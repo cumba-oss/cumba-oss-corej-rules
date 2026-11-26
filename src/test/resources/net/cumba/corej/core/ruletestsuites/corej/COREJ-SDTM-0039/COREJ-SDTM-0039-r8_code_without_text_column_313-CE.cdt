@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0039 expect=violation domain=CE
+#note "SDTMIG 3.1.3: CE with CEBDSYCD and no CEBODSYS column: row 2 populated code -> 1; pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CE class=EVENTS label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CEBDSYCD type=Num
+---
+S1 | CE | S1-001 | 1 | NAUSEA | Nausea | 
+S1 | CE | S1-001 | 2 | HEADACHE | Headache | 10029205
+---

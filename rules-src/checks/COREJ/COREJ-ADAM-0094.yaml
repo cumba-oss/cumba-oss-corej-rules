@@ -4,10 +4,9 @@ Core:
   Id: "COREJ-ADAM-0094"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when a date imputation flag *DTF is present without\
-  \ a date *DT or datetime *DTM of the same root, or a time imputation flag *TMF is\
+Description: "Raise an error when a date imputation flag *DTF is present without a\
+  \ date *DT or datetime *DTM of the same root, or a time imputation flag *TMF is\
   \ present without a time *TM or datetime *DTM of the same root."
-Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -19,19 +18,29 @@ Check:
     var_exists(*TM) and not var_exists(*DTM)
 Outcome:
   Message: "This imputation flag has no timing variable of the same root (*DT or *DTM\
-    \ for *DTF, *TM or *DTM for *TMF); the root of an imputation flag should be identical\
-    \ to the root of the date or time it describes."
+    \ for *DTF, *TM or *DTM for *TMF); an imputation flag represents the level of\
+    \ imputation of the date or time of its own root, so that variable must be present."
 Source:
   Class: "ALL"
   Variable_or_Item: "*DTF with *DT/*DTM; *TMF with *TM/*DTM"
-  Plain_Text: "A date imputation flag *DTF should have a *DT or *DTM of the same root,\
-    \ and a time imputation flag *TMF a *TM or *DTM of the same root."
-  Severity: "Warning"
+  Plain_Text: "A date imputation flag *DTF represents the level of imputation of a\
+    \ *DT (or *DTM), and a time imputation flag *TMF that of a *TM (or *DTM), so a\
+    \ dataset holding the flag must hold a timing variable of the same root: a *DT\
+    \ or *DTM for *DTF, a *TM or *DTM for *TMF."
+  Severity: "Error"
   Rationale: "A flag whose root matches no timing variable flags nothing a reader\
     \ can find."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0094"
+        Version: "2"
+      Version: "1.0"
   - Name: "ADaMIG"
     Version: "1.1"
     References:

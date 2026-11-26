@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-7047 expect=noViolation domain=DD
+#note "IG-example stamp: scenarios/igex-bases/DD-SENDIG-3.0.body (sha256 96572ab953d0) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.0 §6.3.4.2 DD Example 1, p. 81 (3 rows, as printed; rendered). Exp column DDSTRESC present; 3.0 prints no DDDY and one DDDTC (row 2).
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset DD
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DDSEQ    type=Num label="Sequence Number"
+col DDTESTCD type=Char label="Death Diagnosis Short Name"
+col DDTEST   type=Char label="Death Diagnosis Name"
+col DDORRES  type=Char label="Result or Findings as Collected"
+col DDSTRESC type=Char label="Standardized Result in Character Format"
+col DDDTC    type=Char label="Date/time of Diagnosis"
+---
+123456 | DD | 123456-1001 | 1 | DEATHD | Death Diagnosis | SYSTEMIC: Gastric reflux | Gastric reflux | 
+123456 | DD | 123456-1002 | 1 | DEATHD | Death Diagnosis | MUSCULOSKELETAL MISCELLANEOUS: Inflammation, SEVERE | Inflammation | 1996-03-02T15:45:42
+123456 | DD | 123456-1003 | 1 | DEATHD | Death Diagnosis | SYSTEMIC: Amyloidosis | Amyloidosis | 
+---

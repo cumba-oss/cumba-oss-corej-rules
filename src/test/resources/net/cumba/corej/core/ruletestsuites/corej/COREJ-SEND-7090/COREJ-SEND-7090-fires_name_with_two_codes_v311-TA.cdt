@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-7090 expect=violation domain=TA
+#note "SENDIG 3.1.1: ARM Control is carried by arm code 1 (rows 1-3) and by arm code 2 on row 4, one name with two codes; row 4 is the minority record of the name's group and of code 2's group (Control against 100 mg/kg twice), so one record is reported once."
+#runLevel Info
+#library-ref standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=4
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+EXP1 | TA | 1 | Control | 1 | SCRN | Screen | Randomized to Group 1 | Screening
+EXP1 | TA | 1 | Control | 2 | TRT01 | Vehicle Control |  | Treatment
+EXP1 | TA | 1 | Control | 3 | RECOV | Recovery |  | Recovery
+EXP1 | TA | 2 | Control | 1 | SCRN | Screen | Randomized to Group 2 | Screening
+EXP1 | TA | 2 | 100 mg/kg | 2 | TRT02 | 100 mg/kg Drug A |  | Treatment
+EXP1 | TA | 2 | 100 mg/kg | 3 | RECOV | Recovery |  | Recovery
+---

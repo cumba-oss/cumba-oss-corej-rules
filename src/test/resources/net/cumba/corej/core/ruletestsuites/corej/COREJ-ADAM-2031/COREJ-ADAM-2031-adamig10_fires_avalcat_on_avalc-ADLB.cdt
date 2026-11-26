@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2031 expect=violation domain=ADLB
+# W5-ADAM-R AR2 2026-11-22 hand case (ADaMIG 1.0 leg): within ALT, AVALC POSITIVE falls in AVALCAT1 ABNORMAL and NORMAL (rows 1, 2) -> those 2 (the AVALC branch; AVAL empty)
+#library-ref standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col AVALC type=Char
+col AVALCAT1 type=Char
+---
+S1 | S1-001 | ALT | ALT (U/L) |  | POSITIVE | ABNORMAL
+S1 | S1-002 | ALT | ALT (U/L) |  | POSITIVE | NORMAL
+S1 | S1-003 | ALT | ALT (U/L) |  | NEGATIVE | NORMAL
+---

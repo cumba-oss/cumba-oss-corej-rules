@@ -1,0 +1,103 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STNRLO and --STNRHI are both numeric and --STNRLO\
+  \ is greater than --STNRHI."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "LB"
+    - "IS"
+    - "CP"
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "--STNRLO"
+    - "--STNRHI"
+Check:
+  expression: >-
+    is_numeric(--STNRLO) and is_numeric(--STNRHI) and num(--STNRLO) > num(--STNRHI)
+Outcome:
+  Message: "--STNRLO is greater than --STNRHI; --STNRLO is the lower end and --STNRHI\
+    \ the upper end of the reference range for the standardized result, so the lower\
+    \ limit cannot exceed the upper limit."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except LB, IS, CP, OE"
+  Variable: "--STNRLO, --STNRHI"
+  Plain_Text: "Where both standard-unit reference range limits of a Findings record\
+    \ are numeric, the lower limit --STNRLO is not greater than the upper limit --STNRHI."
+  Severity: "Error"
+  Rationale: "The model defines the two variables as the lower and the upper end of\
+    \ one range (the lowest value / the highest value in SDTM 2.0), so a lower end\
+    \ above the upper end describes no range, and every result compared with it reads\
+    \ as out of range. Equal limits are not reported: a degenerate range is not a\
+    \ contradiction the model names (COREJ-SDTM-0721, R-LB-016). Both limits are Num\
+    \ in the model, but a sponsor dataset may carry them as text, so they are compared\
+    \ only where both are numeric (the COREJ-SDTM-2702 guard), and compared as numbers.\
+    \ The four domains whose own entry carries the check are excluded (one owner per\
+    \ finding): LB 0721 (every version), IS 2702 (3.4), CP 6302 (3.4) and OE 6303\
+    \ (3.3, 3.4). R Named under-report (the leftover gap): IS at SDTMIG 3.2 / 3.3\
+    \ (an IG domain whose table has no range variables, so only a sponsor-added ISSTNRLO\
+    \ is lost) and a dataset coded IS, CP or OE at a version where that code is not\
+    \ an IG domain are judged by no rule; the entry reaches every other Findings dataset\
+    \ with both limits, Findings About and sponsor-defined Findings datasets included.\
+    \ Named co-reporters, another claim: where a domain's own entry surfaces --STNRLO\
+    \ / --STNRHI as a variable the domain does not use (an INFO presence finding,\
+    \ e.g. TU 2507, RS 2518 / 2519, QS 2957 / 2958, IE 3565 / 3566, SC 2984–2986,\
+    \ MI 2670 / 2671), this entry still judges the values the dataset carries: one\
+    \ says the column should not be there, this one that its values are inverted —\
+    \ two findings on two claims, not one defect twice. This is not a reference-range-indicator\
+    \ rule: it constrains the two limits, never --NRIND. Roles: --STNRLO and --STNRHI\
+    \ the OPERANDs, gated (2-2, R-4.11 / R-7.8)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7030"
+        Version: "1"
+      Version: "1.0"

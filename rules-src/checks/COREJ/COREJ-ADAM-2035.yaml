@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2035"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRCDOM is populated on a BDS record with a value\
+  \ that is not two characters long or is not the domain code of one of the study's\
+  \ SDTM datasets, the study's SDTM DM dataset being part of the run."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "SRCDOM"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$study_domains"
+  expression: "study_domains()"
+Check:
+  expression: >-
+    not empty(SRCDOM) and (len(SRCDOM) != 2 or upper(SRCDOM) not in upper($study_domains))
+Outcome:
+  Message: "SRCDOM is not the code of an SDTM domain of this study; SRCDOM must hold\
+    \ the identifier of the SDTM domain that relates to the analysis value."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "SRCDOM"
+  Plain_Text: "A populated SRCDOM must be the two-character code of an SDTM domain\
+    \ of the study."
+  Severity: "Error"
+  Rationale: "SRCDOM is one third of the pointer that makes a datapoint traceable;\
+    \ a code that resolves to no domain of the study asserts a provenance the submission\
+    \ cannot support."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2035"
+        Version: "1"
+      Version: "1.0"

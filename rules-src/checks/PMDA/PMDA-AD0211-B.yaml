@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-AD0211-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Analysis Baseline Flag Numeric (ABLFN) variable\
+  \ has a populated value other than 1. For this parameter-level / record-level numeric\
+  \ population flag, 1 indicates the record is included; a missing value is allowed,\
+  \ so only populated values that are not 1 are flagged. ADaMIG 1.0 and 1.1 (the version\
+  \ split of PMDA-AD0211): an 0 is reported here too, the codelist being 1 at these\
+  \ versions; the discouraged 0 is reported, in addition, by PMDA-AD0211-A at INFO\
+  \ (owner FLAG-N ruling, 2026-11-22)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(ABLFN) and ABLFN != 1
+Outcome:
+  Message: "ABLFN is populated with a value other than 1."
+Source_Proposed:
+  Message: "ABLFN value is not 1 or null"
+  Description: "ABLFN (Analysis Baseline Flag Numeric) must be 1 or null. For Parameter-Level\
+    \ and Record-Level Numeric Population Flag variables: 1 = yes (included). Null\
+    \ values are allowed. (ADaMIG 1.0 / 1.1: the codelist is 1, so 0 is reported too;\
+    \ the version split of PMDA-AD0211, owner FLAG-N ruling 2026-11-22)"
+  Domains: "BDS, ADNCA, MDBDS"
+Source:
+  Message: "ABLFN value is not 1 or null"
+  Description: "ABLFN (Analysis Baseline Flag Numeric) must be 1 or null. For Parameter-Level\
+    \ and Record-Level Numeric Population Flag variables: 1 = yes (included). Null\
+    \ values are allowed."
+  Domains: "BDS, ADNCA, MDBDS"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0211"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0211"
+        Version: "1"
+      Version: "6.0"

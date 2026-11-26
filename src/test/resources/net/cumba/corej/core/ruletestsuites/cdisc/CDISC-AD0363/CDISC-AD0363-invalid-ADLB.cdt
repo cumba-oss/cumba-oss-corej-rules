@@ -1,10 +1,10 @@
 #!RuleTest
 #test CDISC-AD0363 expect=violation domain=ADLB
-#runLevel Info
-#note "Authority: ADaM Conformance Rules v5.0, CR363 (failure criteria: 'ONTRTFL is not equal to Y or null'); ADaMIG v1.0, Section 3.2.6, Table 3.2.6.1: Code List / Controlled Terms for ONTRTFL have allowable values of: 'Y' Row 2: ONTRTFL=N is not 'Y' (codelist Y, null allowed) -> fires. Row 1 (ONTRTFL=Y) and row 3 (ONTRTFL null, which the authority allows) stay silent. Since owner ruling Q25 (d), 2026-10-17, the rule is multi-severity: Y / 1 and null pass, N / 0 is reported at INFO, any other value at ERROR; #runLevel Info evaluates the INFO level and each pin names its level."
-#library standard=adamig version=1-0
+# AR1 2026-11-22 (lane W5AR-AR1, FLAG-N two-rule split of CDISC-AD0363): from CDISC-AD0363-invalid-ADLB.cdt; pins derived from CDISC-AD0363's Check before any run
+#note "Re-pinned for CDISC-AD0363, the codelist side, N / 0 reported at ERROR, ADaMIG 1.0: 1 finding(s). The source file described the old multi-severity ladder of CDISC-AD0363 (Q25 (d)); its note no longer applies."
 #expectViolationCount 1
-#expectViolationAt row=2 USUBJID=01-701-1023 severity=INFO
+#expectViolationAt row=2
+#library standard=adamig version=1-0
 dataset ADLB class=BDS label="Laboratory Analysis Dataset"
 col STUDYID type=Char label="Study Identifier"
 col USUBJID type=Char label="Unique Subject Identifier"

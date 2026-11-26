@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2047"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset outside the population pharmacokinetic\
+  \ (popPK) analysis subclass contains RACEN but not RACE, or SEXN but not SEX."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Exclude:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Check:
+  expression: >-
+    var_exists("RACEN") and not var_exists("RACE") or var_exists("SEXN") and not var_exists("SEX")
+Outcome:
+  Message: "A numeric version of a DM variable (RACEN or SEXN) is present without\
+    \ its character version (RACE or SEX); the numeric equivalent of a variable cannot\
+    \ be present in the dataset unless the character version is also present."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "not POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "RACEN/RACE, SEXN/SEX"
+  Plain_Text: "A BDS dataset must not contain RACEN unless it also contains RACE,\
+    \ nor SEXN unless it also contains SEX."
+  Severity: "Error"
+  Rationale: "RACEN and SEXN are the codes of RACE and SEX; without the character\
+    \ version the dataset holds codes whose decode is nowhere in it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2047"
+        Version: "1"
+      Version: "1.0"

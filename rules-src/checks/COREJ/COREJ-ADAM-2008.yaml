@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains TRTPN, TRTAN, PARAMN or\
+  \ ATPTN but not its primary variable (TRTP, TRTA, PARAM or ATPT respectively)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("TRTPN") and not var_exists("TRTP") or var_exists("TRTAN") and not var_exists("TRTA")
+    or var_exists("PARAMN") and not var_exists("PARAM") or var_exists("ATPTN") and not
+    var_exists("ATPT")
+Outcome:
+  Message: "A numeric secondary variable (TRTPN, TRTAN, PARAMN or ATPTN) is present\
+    \ without its primary variable (TRTP, TRTA, PARAM or ATPT); a numeric secondary\
+    \ variable can be included only if its primary variable is also present."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "TRTPN/TRTP, TRTAN/TRTA, PARAMN/PARAM, ATPTN/ATPT"
+  Plain_Text: "An OCCDS dataset must not contain one of the numeric secondary variables\
+    \ TRTPN, TRTAN, PARAMN or ATPTN unless it contains its primary variable (TRTP,\
+    \ TRTA, PARAM or ATPT respectively)."
+  Severity: "Error"
+  Rationale: "A numeric secondary is the code of its primary; alone it is a column\
+    \ of codes whose decode is nowhere in the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2008"
+        Version: "1"
+      Version: "1.0"

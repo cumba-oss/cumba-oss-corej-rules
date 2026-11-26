@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2062"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains TRxxPGyN but not TRxxPGy of the same\
+  \ period and pooling algorithm, or TRxxAGyN but not TRxxAGy of the same period and\
+  \ pooling algorithm."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("TRxxPGyN") and not var_exists("TRxxPGy") or var_exists("TRxxAGyN") and not
+    var_exists("TRxxAGy")
+Outcome:
+  Message: "A pooled treatment code (TRxxPGyN or TRxxAGyN) is present in ADSL without\
+    \ the pooled treatment variable of the same period and pooling algorithm (TRxxPGy\
+    \ or TRxxAGy); TRxxPGyN and TRxxAGyN are the numeric codes of TRxxPGy and TRxxAGy\
+    \ and are included only with them."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRxxPGyN/TRxxPGy, TRxxAGyN/TRxxAGy"
+  Plain_Text: "An ADSL dataset must not contain TRxxPGyN unless it contains TRxxPGy\
+    \ of the same period and pooling, nor TRxxAGyN unless it contains TRxxAGy of the\
+    \ same period and pooling."
+  Severity: "Error"
+  Rationale: "A pooled treatment code is the code of its pooled treatment; alone it\
+    \ is a column of codes whose decode is nowhere in the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2062"
+        Version: "1"
+      Version: "1.0"

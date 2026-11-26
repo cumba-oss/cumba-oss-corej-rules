@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-ADAM-0070 expect=violation domain=ADLB
+# W4-ADAM-JOIN 2026-11-22 (FW-AR5-5). An integrated ADLB: P-001 in studies S1 and S2, one DM record per study. The S2 ADLB
+# record carries AGE 42 where its own DM record says 41: exactly 1 finding (S2, AGE); the S1 record is compared with S1's DM
+# record only. DOMAIN differs (LB vs DM) and is excepted. Pin derived before the run.
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col AGE type=Num
+col SEX type=Char
+---
+S1 | P-001 | LB | ALT | 10 | 40 | F
+S2 | P-001 | LB | ALT | 12 | 42 | F
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN type=Char
+col AGE type=Num
+col SEX type=Char
+---
+S1 | P-001 | DM | 40 | F
+S2 | P-001 | DM | 41 | F
+---

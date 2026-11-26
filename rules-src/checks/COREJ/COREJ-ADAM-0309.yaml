@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-ADAM-0309"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a BDS dataset contains BASE, BTOXGR, BNRIND, BTOXGRL\
-  \ or BTOXGRH but not ABLFL."
+Description: "Raise an error when a BDS dataset contains BASE, BASEC, BTOXGR, BNRIND,\
+  \ BTOXGRL or BTOXGRH but not ABLFL."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -19,19 +19,20 @@ Requirements:
     - "BNRIND"
     - "BTOXGRL"
     - "BTOXGRH"
+    - "BASEC"
 Check:
   expression: >-
     not var_exists("ABLFL")
 Outcome:
-  Message: "ABLFL is absent although BASE, BTOXGR, BNRIND, BTOXGRL or BTOXGRH is present;\
-    \ ABLFL is required if BASE is present, and each baseline toxicity grade or range\
-    \ indicator is defined as the value of the baseline record identified by ABLFL,\
-    \ so ABLFL must be present wherever any of them is."
+  Message: "ABLFL is absent although BASE, BASEC, BTOXGR, BNRIND, BTOXGRL or BTOXGRH\
+    \ is present; ABLFL is required if BASE is present, and BASEC and each baseline\
+    \ toxicity grade or range indicator are defined through the baseline record identified\
+    \ by ABLFL, so ABLFL must be present wherever any of them is."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Variable_or_Item: "ABLFL; BASE, BTOXGR, BNRIND, BTOXGRL, BTOXGRH"
-  Plain_Text: "A BDS dataset that contains BASE, or any of BTOXGR, BNRIND, BTOXGRL\
-    \ and BTOXGRH, must contain ABLFL."
+  Variable_or_Item: "ABLFL; BASE, BTOXGR, BNRIND, BTOXGRL, BTOXGRH, BASEC"
+  Plain_Text: "A BDS dataset that contains BASE, BASEC, or any of BTOXGR, BNRIND,\
+    \ BTOXGRL and BTOXGRH, must contain ABLFL."
   Severity: "Error"
   Rationale: "BASE is the analysis value of the baseline record; without the flag\
     \ nothing says which record that was. A baseline grade or indicator is the value\

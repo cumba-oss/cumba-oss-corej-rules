@@ -19,11 +19,7 @@ Scope:
     - "DV"
     - "EX"
     - "AG"
-    - "CE"
-    - "CM"
     - "EC"
-    - "MH"
-    - "PR"
     - "SU"
     - "APSU"
 Requirements:
@@ -39,7 +35,7 @@ Outcome:
     \ so it applies only to records with --PRESP equal to 'Y'."
 Source:
   Class: "EVENTS, INTERVENTIONS"
-  Domain: "ALL except AE, DS, DV, EX, AG, CE, CM, EC, MH, PR, SU, APSU"
+  Domain: "ALL except AE, DS, DV, EX, AG, EC, SU, APSU"
   Variable: "--REASND"
   Plain_Text: "In an Events or Interventions dataset, --REASND (why a prespecified\
     \ question has no response) is populated only on a record whose --PRESP is \"\
@@ -48,13 +44,26 @@ Source:
   Rationale: "§4.5.7 names --STAT and --REASND together as the pair for prespecified\
     \ terms with no response, and the table puts that state on the prespecified row\
     \ only; a reason for a missing answer on a spontaneously reported record answers\
-    \ no question. SU is excluded beside the instance domains, as in COREJ-SDTM-1526.\
+    \ no question. SU is excluded on its own reason, as in COREJ-SDTM-1526: SUSTAT\
+    \ may record that substance use was not assessed at all, with no prespecified\
+    \ list (COREJ-SDTM-0918), and SUREASND is \"Used in conjunction with SUSTAT\"\
+    \ (SDTMIG 3.4 p. 129:78–79), so the general form would fire on conforming SU data.\
     \ The source tests only that --PRESP is present wherever --REASND is; the record\
-    \ form carries it (an absent --PRESP reports every --REASND record). The per-domain\
-    \ instances COREJ-SDTM-0036, COREJ-SDTM-0243, COREJ-SDTM-0392, COREJ-SDTM-0545,\
-    \ COREJ-SDTM-0151 keep their own rules and are related, not retired (each states\
-    \ the constraint for its domain with its own cell); their domains are excluded\
-    \ here. APSU is excluded with SU: SDTMIG-AP 1.0 §2.1 (p. 6:17–20) reads \"AP domains\
+    \ form carries it (an absent --PRESP reports every --REASND record). The excluded\
+    \ domains and the reason for each (corrected 2026-11-22, B2 FW-2): AE, DS, DV\
+    \ and EX have their own entries that report --REASND itself (AE COREJ-SDTM-0036:\
+    \ not in AE; DS 0305, DV 3100: not used; EX 0466: generally not used), and EC\
+    \ 0545 surfaces ECREASND as generally not used, so a per-record reading here would\
+    \ report the same column twice; AG is judged by COREJ-SDTM-6215 (SDTMIG 3.1.2–\
+    3.2) and COREJ-SDTM-7041 (3.3, 3.4), this same check scoped to AG (one owner per\
+    \ version, since the rule language has no IG-version predicate). Before 2026-11-22\
+    \ the Rationale named the per-domain instances 0036, 0243, 0392, 0545 and 0151\
+    \ as stating this constraint for their domains; they do not: 0243 (CE), 0392 (CM),\
+    \ the MH entries 0152–0154 and PR 1010 test another claim (--REASND ⇒ --STAT NOT\
+    \ DONE), and COREJ-SDTM-0151 is no shipped rule, so CE, CM, MH and PR were judged\
+    \ by no rule for this one and are reached since 2026-11-22, as HO, ML and the\
+    \ other Events and Interventions datasets with a --REASND ⇒ --STAT entry are.\
+    \ APSU is excluded with SU: SDTMIG-AP 1.0 §2.1 (p. 6:17–20) reads \"AP domains\
     \ parallel general observation class domains as well as the Demographics and potentially\
     \ the Comments domains. The structure of AP domains is therefore the same as those\
     \ for study subject domains, with the exception of variables that are only applicable\

@@ -301,8 +301,11 @@ class IntentAbsenceOptOutLintTest
         // 7/7/8 -> 8/8/9, COREJ increment unit 2026-10-26: COREJ-SDTM-2251 (`not empty(--STRF)
         // and empty(DM.RFSTDTC)`), the same flat all of emptiness leaves as COREJ-SDTM-0162,
         // matches under all three readings; none of the four intent rules is returned.
-        expectedCounts.put("empty/non_empty", 8);
-        expectedCounts.put("+is_missing", 8);
+        // 8/8/8 -> 9/9/9 (meta PLAN-corej-cdisc-grounded-ports B2 batch R5, landing 2026-11-22):
+        // COREJ-SDTM-7161, the flat all of emptiness leaves of 2251 / 0162, matches under all three
+        // readings; none of the four intent rules is returned.
+        expectedCounts.put("empty/non_empty", 9);
+        expectedCounts.put("+is_missing", 9);
         // 21 → 8 at the flip (re-measured): the writer spells absence as `not var_exists(...)`,
         // which the model keeps as a structural `not`, so the all-flat-leaves shape this naive
         // reading keys on no longer matches the former exists-family carriers. The reading is a
@@ -315,7 +318,7 @@ class IntentAbsenceOptOutLintTest
         // 9 -> 8 on 2026-11-01 (PACK K rule round review A-M2): CDISC-AD0898 gained CR898's
         // subject half "USUBJID in distinct(USUBJID, domain=...)", a membership leaf, so the flat
         // all-of-emptiness / existence shape this reading keys on no longer matches it.
-        expectedCounts.put("+var_exists/var_not_exists", 8);
+        expectedCounts.put("+var_exists/var_not_exists", 9);
 
         Map<Set<String>, String> readings = new LinkedHashMap<>();
         readings.put(Set.of("empty", "non_empty"), "empty/non_empty");

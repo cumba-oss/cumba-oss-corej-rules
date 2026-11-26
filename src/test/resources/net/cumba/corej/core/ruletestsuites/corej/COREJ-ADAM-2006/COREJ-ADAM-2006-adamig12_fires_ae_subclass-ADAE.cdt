@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-2006 expect=violation domain=ADAE
+# A2 2026-11-22 hand case (ADaMIG 1.2 leg): SubClass ADVERSE EVENT is in scope (APERIODC Perm there, OCCDS 1.1 p. 18:58): APERIOD 2 carries two texts -> rows 2, 3
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+#define standard=adamig version=1-2
+dataset ADAE structure=OCCDS subclass=AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col APERIOD type=Num
+col APERIODC type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Headache | 1 | Period 1
+S1 | S1-001 | 2 | HEADACHE | Headache | 2 | Period 2
+S1 | S1-002 | 1 | HEADACHE | Headache | 2 | Period II
+---

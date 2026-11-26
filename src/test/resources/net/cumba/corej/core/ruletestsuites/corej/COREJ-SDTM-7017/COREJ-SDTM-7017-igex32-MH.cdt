@@ -1,0 +1,56 @@
+#!RuleTest
+#test COREJ-SDTM-7017 expect=noViolation domain=MH
+#note "IG-example stamp: scenarios/igex-bases/MH-3.2.body (sha256 2572ff62a06d) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.2 §MH, Examples 1-2 (pp. 156-157), one MH table + DM; built by lane S05-EVENTS 2026-10-22. MH has no Exp column in 3.2.
+# Synthetic DM: RFSTDTC derived from the printed MHDY (101002 -5, 101003 -3); 123101 takes its MHENTPT 2004-09-18.
+# Example 3 (p. 158) left out (lesson 4; 0e fix pass FX-SDTM-B, D23 / review batch 2 L1): it reuses subject 123101 of Example 1 with MHSEQ 1-8, so MHSEQ 1-5 would collide with Example 1's five records (rows 1-3 repeat Example 1's terms; ISCHEMIC STROKE is STROKE HISTORY there, PRIMARY DIAGNOSIS in Example 1); a merged table would judge one example against the other.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset MH label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHCAT type=Char
+col MHSCAT type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+col MHSTAT type=Char
+col MHREASND type=Char
+col MHBODSYS type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col MHDTC type=Char
+col MHSTDTC type=Char
+col MHDY type=Num
+col MHENRTPT type=Char
+col MHENTPT type=Char
+---
+ABC123 | MH | 123101 | 1 | ASTHMA | Asthma | GENERAL MEDICAL HISTORY | RESPIRATORY |  |  |  |  | Respiratory system disorders |  |  |  |  |  | ONGOING | 2004-09-18
+ABC123 | MH | 123101 | 2 | FREQUENT HEADACHES | Headache | GENERAL MEDICAL HISTORY | CNS |  |  |  |  | Central and peripheral nervous system disorders |  |  |  |  |  | ONGOING | 2004-09-18
+ABC123 | MH | 123101 | 3 | BROKEN LEG | Bone fracture | GENERAL MEDICAL HISTORY | OTHER |  |  |  |  | Musculoskeletal system disorders |  |  |  |  |  | BEFORE | 2004-09-18
+ABC123 | MH | 123101 | 4 | ISCHEMIC STROKE |  | PRIMARY DIAGNOSIS |  |  |  |  |  |  |  |  |  | 2004-09-17T07:30 |  |  |
+ABC123 | MH | 123101 | 5 | CHF | Cardiac failure congestive | CARDIAC MEDICAL HISTORY |  |  |  |  |  | Cardiac disorders |  |  |  | 2004-06 |  |  |
+ABC123 | MH | 101002 | 1 | HISTORY OF EARLY CORONARY ARTERY DISEASE (<55 YEARS OF AGE) |  |  |  | Y | N |  |  |  | 1 | SCREEN | 2006-04-22 |  | -5 |  |
+ABC123 | MH | 101002 | 2 | CONGESTIVE HEART FAILURE |  |  |  | Y | N |  |  |  | 1 | SCREEN | 2006-04-22 |  | -5 |  |
+ABC123 | MH | 101002 | 3 | PERIPHERAL VASCULAR DISEASE |  |  |  | Y | N |  |  |  | 1 | SCREEN | 2006-04-22 |  | -5 |  |
+ABC123 | MH | 101002 | 4 | TRANSIENT ISCHEMIC ATTACK |  |  |  | Y | Y |  |  |  | 1 | SCREEN | 2006-04-22 |  | -5 |  |
+ABC123 | MH | 101002 | 5 | ASTHMA |  |  |  | Y | Y |  |  |  | 1 | SCREEN | 2006-04-22 |  | -5 |  |
+ABC123 | MH | 101003 | 1 | HISTORY OF EARLY CORONARY ARTERY DISEASE (<55 YEARS OF AGE) |  |  |  | Y | Y |  |  |  | 1 | SCREEN | 2006-05-03 |  | -3 |  |
+ABC123 | MH | 101003 | 2 | CONGESTIVE HEART FAILURE |  |  |  | Y | N |  |  |  | 1 | SCREEN | 2006-05-03 |  | -3 |  |
+ABC123 | MH | 101003 | 3 | PERIPHERAL VASCULAR DISEASE |  |  |  | Y | Y |  |  |  | 1 | SCREEN | 2006-05-03 |  | -3 |  |
+ABC123 | MH | 101003 | 4 | TRANSIENT ISCHEMIC ATTACK |  |  |  | Y | N |  |  |  | 1 | SCREEN | 2006-05-03 |  | -3 |  |
+ABC123 | MH | 101003 | 5 | ASTHMA |  |  |  | Y |  | NOT DONE | FORGOT TO ASK |  | 1 | SCREEN | 2006-05-03 |  | -3 |  |
+---
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC123 | DM | 123101 | 2004-09-18
+ABC123 | DM | 101002 | 2006-04-27
+ABC123 | DM | 101003 | 2006-05-06
+---

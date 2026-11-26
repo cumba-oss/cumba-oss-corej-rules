@@ -4,39 +4,44 @@ Core:
   Id: "COREJ-SDTM-0864"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EGELTM is populated and EGTPTREF is empty or absent\
-  \ on an EG record."
+Description: "Raise an error when the EG dataset contains EGELTM and does not contain\
+  \ EGTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EG"
-Requirements:
-  Variables:
-    All:
-    - "EGELTM"
 Check:
   expression: >-
-    not empty(EGELTM) and empty(EGTPTREF)
+    var_exists("EGELTM") and not var_exists("EGTPTREF")
 Outcome:
-  Message: "EGELTM is populated but EGTPTREF is empty; EGELTM is the planned elapsed\
-    \ time relative to the fixed time point reference that EGTPTREF names, so EGTPTREF\
-    \ must be populated wherever EGELTM is."
-  Message_Folded: "EGTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: EGELTM is populated\
-    \ but EGTPTREF is empty; EGELTM is the planned elapsed time relative to the fixed\
-    \ time point reference that EGTPTREF names, so EGTPTREF must be populated wherever\
-    \ EGELTM is."
+  Message: "The dataset carries EGELTM but not EGTPTREF; EGELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in EGTPTREF, so a dataset that\
+    \ carries EGELTM must also carry EGTPTREF."
 Source:
   Class: "Findings"
   Domain: "EG"
-  Variable: "EGTPTREF"
-  Plain_Text: "Where EGELTM is populated, EGTPTREF must be populated."
+  Variable: "EGELTM, EGTPTREF"
+  Plain_Text: "An EG dataset that carries EGELTM also carries EGTPTREF, the reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "Q80: an elapsed time relative to EGTPTREF presupposes it — \"-PT15M\"\
-    \ with no reference identifies nothing. EGTPTREF is the SUBJECT, read ungated\
-    \ with Message folded (2-1); EGELTM a gated TRIGGER. VS COREJ-SDTM-0645 and LB\
-    \ 0750 are the same shape."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EGELTM is defined as the planned elapsed time relative to a\
+    \ fixed time point reference (EGTPTREF): an EG dataset that carries EGELTM and\
+    \ no EGTPTREF column carries an elapsed time with no named reference point — one\
+    \ finding per dataset, whether EGELTM is populated or not. The record-level co-population\
+    \ is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(EGELTM) and empty(EGTPTREF);\
+    \ RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds the presence\
+    \ only; the value check — a populated EGELTM with an empty --TPTREF on its record\
+    \ — is COREJ-SDTM-7242 (every dataset, WARNING), on §4.4.10's populate sentence\
+    \ (If the protocol describes the scheduling of a dose using a reference intervention\
+    \ or assessment, then --TPTREF should be populated): a populated --ELTM is by\
+    \ its definition scheduled relative to a reference, so the sentence's condition\
+    \ holds on its record. The same check modulo the domain as COREJ-SDTM-2249 (every\
+    \ dataset outside EC, EG, EX, LB, PR and VS), which excludes this domain for this\
+    \ entry; copy set E for the round's final merge unit (owner merge doctrine, 2026-11-22;\
+    \ not merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

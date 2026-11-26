@@ -4,36 +4,46 @@ Core:
   Id: "COREJ-SDTM-2970"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when FTORRESU is populated and FTORRES is empty or absent."
+Description: "Raise an error when the FT dataset contains FTORRESU and does not contain\
+  \ FTORRES."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "FT"
-Requirements:
-  Variables:
-    All:
-    - "FTORRESU"
 Check:
   expression: >-
-    not empty(FTORRESU) and empty(FTORRES)
+    var_exists("FTORRESU") and not var_exists("FTORRES")
 Outcome:
-  Message: "FTORRES is empty although FTORRESU is populated; FTORRESU is the unit\
-    \ for FTORRES, so a unit needs a result."
-  Message_Folded: "FTORRES absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: FTORRES is empty although\
-    \ FTORRESU is populated; FTORRESU is the unit for FTORRES, so a unit needs a result."
+  Message: "The dataset carries FTORRESU but not FTORRES; FTORRESU is the unit for\
+    \ FTORRES, so a dataset that carries FTORRESU must also carry FTORRES."
 Source:
   Class: "Findings"
   Domain: "FT"
-  Variable: "FTORRES"
-  Plain_Text: "Where FTORRESU is populated, FTORRES is populated."
+  Variable: "FTORRESU, FTORRES"
+  Plain_Text: "An FT dataset that carries FTORRESU also carries FTORRES, the result\
+    \ the unit is defined for."
   Severity: "Error"
-  Rationale: "A unit of no result qualifies nothing. The per-domain shape of EG COREJ-SDTM-0848\
-    \ and RS COREJ-SDTM-2525 (GI-D7): the standard-unit arm is COREJ-SDTM-1534's,\
-    \ which reaches FT (Findings, FT not excluded), and no general entry carries the\
-    \ original-unit arm. Roles: FTORRES the SUBJECT, read ungated with Message folded\
-    \ (2-1; Core Exp); FTORRESU the TRIGGER, gated."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): FTORRESU is defined as the unit for FTORRES, so it presupposes\
+    \ FTORRES: an FT dataset that carries FTORRESU and no FTORRES column carries a\
+    \ unit with no result to qualify — one finding per dataset, whether FTORRESU is\
+    \ populated or not. The record-level co-population is its own rule (W4-Q80, 2026-11-23:\
+    \ re-shaped from not empty(FTORRESU) and empty(FTORRES); RQ-30, 2026-11-23, the\
+    \ owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated FTORRESU with no value it is the unit of on its record — is COREJ-SDTM-7244\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify). Named double report (Q121 (a), two defects): FTORRES is an Exp variable\
+    \ of the FT table, so a dataset that carries FTORRESU and no FTORRES is reported\
+    \ here (the unit's result column is absent) and by the Expected-variable presence\
+    \ rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2,\
+    \ WARNING) (an Exp column is absent). The same check modulo the domain as the\
+    \ class forms COREJ-SDTM-7169 (SDTMIG 3.3 / 3.4) / 7176 (SDTMIG 3.1.2–3.2), which\
+    \ exclude this domain for this entry; copy set D for the round's final merge unit\
+    \ (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

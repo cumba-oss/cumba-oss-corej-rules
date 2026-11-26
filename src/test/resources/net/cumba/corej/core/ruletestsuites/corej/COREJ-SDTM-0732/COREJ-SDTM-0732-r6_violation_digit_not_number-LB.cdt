@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0732 expect=violation domain=LB
+#note "R6-12 (FDA-SD1298): G2 and 2a carry a digit and are not a number -> fire; 2 and 2.5 are numbers"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 2 finding(s) at rows [1, 2].
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTOXGR type=Char
+---
+S1 | LB | 001 | 1 | G2
+S1 | LB | 001 | 2 | 2a
+S1 | LB | 002 | 3 | 2
+S1 | LB | 002 | 4 | 2.5
+---

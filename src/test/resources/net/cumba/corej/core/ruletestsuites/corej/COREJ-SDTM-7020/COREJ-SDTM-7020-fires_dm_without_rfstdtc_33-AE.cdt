@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-7020 expect=violation domain=AE
+#note "SDTMIG 3.3: DM carries no RFSTDTC column; AE populates AESTDY on two records and AEENDY on one -> ONE dataset-level finding (Sensitivity Dataset); pin derived from the Check and the fixture before any run (lane B2-S1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 U3)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col SITEID type=Char
+col ARMCD type=Char
+---
+S1 | DM | S1-01 | 01 | 10 | A
+---
+
+dataset AE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AESTDY type=Num
+col AEENDY type=Num
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Headache | 2020-01-12 | 2020-01-14 | 12 | 14
+S1 | AE | S1-01 | 2 | NAUSEA | Nausea | 2020-01-03 |  | 3 | 
+---

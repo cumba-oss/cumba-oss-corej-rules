@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2022"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ABLFL, ANLzzFL, ONTRTFL or LVOTFL is populated with\
+  \ a value other than 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    (upper(varname()) in ["ABLFL", "ONTRTFL", "LVOTFL"] or upper(varname()) =~ /^ANL[0-9]{2}FL$/)
+    and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "This flag (ABLFL, ANLzzFL, ONTRTFL or LVOTFL) holds a value other than\
+    \ 'Y'; its codelist is Y, so the flag takes 'Y' for the flagged records and is\
+    \ left empty otherwise."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFL, ANLzzFL, ONTRTFL, LVOTFL"
+  Plain_Text: "A populated ABLFL, ANLzzFL, ONTRTFL or LVOTFL must be Y, the value\
+    \ its codelist lists."
+  Severity: "Error"
+  Rationale: "Every == \"Y\" subset depends on the value set; an N makes the flag\
+    \ two-valued where the table binds it to Y, and consumers that count non-empty\
+    \ values count it as flagged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2022"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2022"
+        Version: "1"
+      Version: "1.0"

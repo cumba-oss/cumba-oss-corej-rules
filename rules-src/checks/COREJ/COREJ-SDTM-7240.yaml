@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7240"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --OCCUR is populated and --STAT is 'NOT DONE' on\
+  \ the same record (the AG and PR leg at SDTMIG 3.1.2 / 3.1.3)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "--OCCUR"
+    - "--STAT:C"
+Check:
+  expression: >-
+    not empty(--OCCUR) and --STAT == "NOT DONE"
+Outcome:
+  Message: "--OCCUR is populated although --STAT is 'NOT DONE' on this record; a prespecified\
+    \ question either has a response in --OCCUR or has no response (--STAT 'NOT DONE'),\
+    \ never both."
+Source:
+  Domain: "AG, PR"
+  Variable: "--OCCUR, --STAT"
+  Plain_Text: "A record with --STAT = \"NOT DONE\" carries no --OCCUR answer."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.2 / 3.1.3 leg of COREJ-SDTM-1528 for the two domains\
+    \ its Domains.Exclude names that have no table at these versions (FW-R2-8, re-derived\
+    \ here: of 1528's ten exclusions, CE 0241, CM 0393, MH 0150 and SU 0917 bind SDTMIG\
+    \ 3.1.2–3.4; AE, DS, DV and EX are the carrier CDISC-CG0087's exclusions, domains\
+    \ whose tables carry no --OCCUR; AG COREJ-SDTM-1091 binds 3.3 / 3.4 with AG at\
+    \ 3.2 COREJ-SDTM-6214's, and PR COREJ-SDTM-1012 binds 3.2–3.4 — so AG and PR were\
+    \ judged by no rule at 3.1.x). SDTMIG 3.1.2 / 3.1.3 print no AG or PR table, so\
+    \ such a dataset in a 3.1.x study is a sponsor-defined dataset, which the general\
+    \ section reaches like any other (the 6214 / COREJ-SDTM-7127 reading). EC is reached\
+    \ by 1528 itself since 2026-11-22 (it is no longer in its Exclude). The rule language\
+    \ has no IG-version predicate, so the reading is its own entry, scoped to the\
+    \ two domains. No row of the situation table populates both, and a record asserting\
+    \ an answer and no answer contradicts itself. Roles: both columns read by positive\
+    \ leaves, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7240"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7240"
+        Version: "1"
+      Version: "1.0"

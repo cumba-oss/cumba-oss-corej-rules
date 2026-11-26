@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-2083 expect=violation domain=ADLB
+# FX-QADAMBDS 2026-11-23 hand case (ADaMIG 1.2 leg): row 1 carries ASPRSDT and ASPREDT with ASPER empty: one defect (the missing ASPER) -> one finding
+#library-ref standard=adamig version=1-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col ASPER type=Num
+col ASPRSDT type=Num
+col ASPREDT type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  | 21000 | 21030
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 1 | 21031 | 21060
+---

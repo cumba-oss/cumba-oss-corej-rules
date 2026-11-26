@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7168 expect=violation domain=ZF
+#note "Rows 1-2: --STRESN beside a non-numeric --STRESC -> fire; numeric (3), --STRESN empty (4) silent"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 2 finding(s) at rows [1, 2].
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset ZF class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ZFSEQ type=Num
+col ZFSTRESC type=Char
+col ZFSTRESN type=Num
+---
+S1 | ZF | 001 | 1 | TRACE | 1
+S1 | ZF | 001 | 2 | >10000 | 10000
+S1 | ZF | 002 | 3 | 12 | 12
+S1 | ZF | 002 | 4 | NEGATIVE | 
+---

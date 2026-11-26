@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-AD0269-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a treatment-flag variable (Treatment Emergent Analysis\
+  \ Flag TRTEMFL, Pre-treatment Flag PREFL, On Treatment Record Flag ONTRTFL, Follow-up\
+  \ Flag FUPFL, or Last Value On Treatment Record Flag LVOTFL) has a value other than\
+  \ Y or empty. ADaMIG 1.0 and 1.1 (the version split of PMDA-AD0269): an 'N' is reported\
+  \ here too, the codelist being 'Y' at these versions; the discouraged 'N' is reported,\
+  \ in addition, by PMDA-AD0269-A at INFO (owner FLAG-N ruling, 2026-11-22)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+  Data_Structures:
+    Exclude:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    upper(varname()) =~ /^(TRTEMFL|PREFL|ONTRTFL|FUPFL|LVOTFL)$/ and not empty(value()) and value()
+    != "Y"
+Outcome:
+  Message: "the treatment flag (TRTEMFL, PREFL, ONTRTFL, FUPFL or LVOTFL) is populated\
+    \ with a value other than 'Y'."
+Source_Proposed:
+  Message: "Variable flag value is not Y or null"
+  Description: "A Treatment Flag variable must have a value that is Y or null. Examples\
+    \ of such Flags variables in ADaM-IG 1.2 are Treatment Emergent Analysis Flag\
+    \ (TRTEMFL), Pre-treatment Flag (PREFL), On Treatment Record Flag (ONTRTFL), Follow-up\
+    \ Flag (FUPFL), and Last Value On Treatment Record Flag (LVOTFL). (ADaMIG 1.0\
+    \ / 1.1: the codelist is Y, so N is reported too; the version split of PMDA-AD0269,\
+    \ owner FLAG-N ruling 2026-11-22)"
+  Domains: "BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+Source:
+  Message: "Variable flag value is not Y or null"
+  Description: "A Treatment Flag variable must have a value that is Y or null. Examples\
+    \ of such Flags variables in ADaM-IG 1.2 are Treatment Emergent Analysis Flag\
+    \ (TRTEMFL), Pre-treatment Flag (PREFL), On Treatment Record Flag (ONTRTFL), Follow-up\
+    \ Flag (FUPFL), and Last Value On Treatment Record Flag (LVOTFL)."
+  Domains: "BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0269"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0269"
+        Version: "1"
+      Version: "6.0"

@@ -1,0 +1,88 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7034"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DECOD and --PTCD are not in a one-to-one relationship\
+  \ across the dataset: one preferred term with more than one code, or one code with\
+  \ more than one preferred term."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "CE"
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "--DECOD"
+    - "--PTCD"
+Check:
+  expression: >-
+    not is_unique_relationship(--DECOD, keys=[--PTCD])
+Outcome:
+  Message: "--DECOD and --PTCD are not one-to-one across the dataset; --DECOD holds\
+    \ the MedDRA preferred term and --PTCD its code, so each preferred term has exactly\
+    \ one code and each code one preferred term."
+Source:
+  Class: "EVENTS"
+  Domain: "ALL except AE, CE, MH"
+  Variable: "--DECOD, --PTCD"
+  Plain_Text: "Across an Events dataset, each MedDRA preferred term in --DECOD has\
+    \ one code in --PTCD, and each code one preferred term."
+  Severity: "Error"
+  Rationale: "The IG's storage rule is stated for events such as adverse events and\
+    \ medical history, and the model's Events class defines the pair for every Events\
+    \ dataset: --DECOD is the preferred term and --PTCD, a Variable Qualifier of --DECOD,\
+    \ its MedDRA code. A preferred term and its code are two renderings of one dictionary\
+    \ node, so across one dataset they correspond one-to-one; a term with two codes,\
+    \ or a code with two terms, means two dictionary versions or a hand edit reached\
+    \ the dataset. AE, CE and MH carry the check in their own entries (0040, 6301,\
+    \ 6300) and are excluded (one owner per finding); the entry reaches the Events\
+    \ datasets that carry the pair without one, in practice a sponsor-defined Events\
+    \ dataset coded with MedDRA (no other SDTMIG Events table has --PTCD). Empty values\
+    \ take no part (is_unique_relationship). A dataset without one of the two columns\
+    \ is not judged (the both-or-neither half is COREJ-SDTM-0039's, class-wide since\
+    \ 2026-11-22; COREJ-SDTM-7035 folded into it). The AE / CE / MH instances carry\
+    \ the same rung since 2026-11-22 (their code cells, Q134). Roles: --DECOD and\
+    \ --PTCD the OPERANDs, gated (2-2, R-4.11 / R-7.8)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7034"
+        Version: "1"
+      Version: "1.0"

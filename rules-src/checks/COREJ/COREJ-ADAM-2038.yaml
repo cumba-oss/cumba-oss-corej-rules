@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the device-level analysis dataset ADDL contains\
+  \ TRTxxPN but not TRTxxP of the same period, or TRTxxAN but not TRTxxA of the same\
+  \ period."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("TRTxxPN") and not var_exists("TRTxxP") or var_exists("TRTxxAN") and not
+    var_exists("TRTxxA")
+Outcome:
+  Message: "A period treatment code (TRTxxPN or TRTxxAN) is present in ADDL without\
+    \ the treatment variable of the same period (TRTxxP or TRTxxA); TRTxxPN cannot\
+    \ be present unless TRTxxP is also present, and TRTxxAN cannot be present unless\
+    \ TRTxxA is also present."
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRTxxPN/TRTxxP, TRTxxAN/TRTxxA"
+  Plain_Text: "An ADDL dataset must not contain TRTxxPN unless it contains TRTxxP\
+    \ of the same period, nor TRTxxAN unless it contains TRTxxA of the same period."
+  Severity: "Error"
+  Rationale: "A period treatment code is the code of its period treatment; carried\
+    \ over into ADDL without it, it is a column of codes whose decode is nowhere in\
+    \ the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2038"
+        Version: "1"
+      Version: "1.0"

@@ -5,7 +5,8 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when MCRITy is empty on a record while it is populated\
-  \ on another record of the same parameter (PARAMCD)."
+  \ on another record of the same parameter (PARAMCD), or while MCRITyML is populated\
+  \ on the same record."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -21,20 +22,23 @@ Bindings:
   expression: "has_mixed_emptiness_within_group(MCRITy, group=[PARAMCD])"
 Check:
   expression: >-
-    $mcrit_mixed == true and empty(MCRITy)
+    empty(MCRITy) and ($mcrit_mixed == true or not empty(MCRITyML))
 Outcome:
-  Message: "MCRITy is empty on this record but populated on other records of the same\
-    \ parameter; the text of a multi-response criterion is populated on every record\
-    \ of the parameter that uses it."
+  Message: "MCRITy is empty on this record although the parameter uses the criterion\
+    \ (MCRITy is populated on another record of the parameter, or MCRITyML is populated\
+    \ on this record); the text of a multi-response criterion is populated on every\
+    \ record of the parameter that uses it."
   Message_Folded: "MCRITy not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: MCRITy is empty on this record but\
-    \ populated on other records of the same parameter; the text of a multi-response\
+    \ one record meets the rest of the condition: MCRITy is empty on this record although\
+    \ the parameter uses the criterion (MCRITy is populated on another record of the\
+    \ parameter, or MCRITyML is populated on this record); the text of a multi-response\
     \ criterion is populated on every record of the parameter that uses it."
 Source:
   Class: "BASIC DATA STRUCTURE"
   Variable_or_Item: "MCRITy, PARAMCD"
   Plain_Text: "Where MCRITy is populated on any record of a parameter, it must be\
-    \ populated on every record of that parameter."
+    \ populated on every record of that parameter; and on a record where MCRITyML\
+    \ is populated, MCRITy must be populated."
   Severity: "Error"
   Rationale: "The asymmetry with CRITy is the content: for CRITy the guide allows\
     \ two patterns, populated only where the criterion is met or on every row (p.\

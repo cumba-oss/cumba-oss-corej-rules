@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7227"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an EG record carries a numeric standardized result\
+  \ (EGSTRESN) and more than one EG record for the subject (USUBJID) has the same\
+  \ combination of EGTESTCD, EGREFID, EGTPTNUM, EGTPT, VISITNUM, EGEVAL, EGLOC, EGMETHOD\
+  \ and EGPOS, a variable absent from the dataset being left out of the combination\
+  \ and an empty value matching only an empty value of the same kind (a missing value\
+  \ another missing value, an empty string another empty string)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "EGTESTCD"
+    - "EGSTRESN"
+Check:
+  expression: >-
+    not empty(EGSTRESN) and not is_unique_set([USUBJID, EGTESTCD, EGREFID, EGTPTNUM, EGTPT,
+    VISITNUM, EGEVAL, EGLOC, EGMETHOD, EGPOS])
+Outcome:
+  Message: "More than one EG record for this subject has the same EGTESTCD, EGREFID,\
+    \ EGTPTNUM, EGTPT, VISITNUM, EGEVAL, EGLOC, EGMETHOD and EGPOS, and this record\
+    \ carries a numeric result in EGSTRESN; each measurement should occur only once\
+    \ per subject, test, ECG, time point, visit, evaluator, lead, method and position."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "USUBJID, EGTESTCD, EGSTRESN"
+  Plain_Text: "Two EG records for one subject that carry a numeric result must not\
+    \ agree on test, ECG reference, time point, visit, evaluator, lead (EGLOC), method\
+    \ and position."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.x leg of COREJ-SDTM-0008, split because the key members\
+    \ differ (FW-R12-1): SDTMIG 3.1.2 / 3.1.3 carry the lead of the measurement in\
+    \ EGLOC (Lead Location Used for Measurement), which SDTMIG 3.2 replaced by EGLEAD\
+    \ (3.2 change log: replacing EGLOC with EGLEAD). Widened as written, 0008's key\
+    \ would lose the lead at 3.1.x (an absent EGLEAD drops out) and report two leads\
+    \ of one ECG as duplicates — the over-report the owner's Q115 ruling (\"agreed,\
+    \ add them.\": lead, method and position are key members) rules out. The key is\
+    \ 0008's with EGLOC in EGLEAD's place, version-true: EGBEATNO, EGREPNUM and EGEVALID\
+    \ are no SDTMIG 3.1.x variables (store sdtmig/3-1-2, 3-1-3), so they are not named.\
+    \ The structure statement is 3.2's word for word (One record per ECG observation\
+    \ per time point per visit per subject). As at 3.2+, the key is asserted for numeric\
+    \ results only: a character result may record several findings for one ECG, as\
+    \ 0008 states. Roles: EGSTRESN the TRIGGER (2-2, gated); the key columns the SUBJECT\
+    \ of the uniqueness test."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7227"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7227"
+        Version: "1"
+      Version: "1.0"

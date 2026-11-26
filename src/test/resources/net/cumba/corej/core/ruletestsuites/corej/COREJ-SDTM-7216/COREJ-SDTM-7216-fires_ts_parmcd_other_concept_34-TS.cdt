@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-7216 expect=violation domain=TS
+#note "A --PARMCD pair: TSPARMCD AGEMIN with the decode Planned Maximum Age of Subjects (AGEMAX) names two concepts (row 2); row 1 is a matching pair."
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=TSPARMCD
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+---
+S1 | TS | 1 | AGEMIN | Planned Minimum Age of Subjects | P18Y
+S1 | TS | 1 | AGEMIN | Planned Maximum Age of Subjects | P65Y
+---

@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-AD0211-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ABLFN is populated and does not equal 1. ADaMIG\
+  \ 1.0 and 1.1 (the version split of CDISC-AD0211): an 0 is reported here too, the\
+  \ codelist being 1 at these versions; the discouraged 0 is reported, in addition,\
+  \ by CDISC-AD0211-A at INFO (owner FLAG-N ruling, 2026-11-22)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ABLFN"
+Check:
+  expression: >-
+    not empty(ABLFN) and ABLFN != 1
+Outcome:
+  Message: "ABLFN is populated with a value other than 1."
+Source_Proposed:
+  Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Subclass: ""
+  SEND_SDTM_Domain: ""
+  Variable_or_Item: "ABLFN"
+  Natural_Language_Rule_Failure_Criteria: "ABLFN is not equal to 1 or null (ADaMIG\
+    \ 1.0 / 1.1: the codelist is 1, so 0 is reported too; the version split of CDISC-AD0211,\
+    \ owner FLAG-N ruling 2026-11-22)"
+  Rule_Failure_Criteria: "ABLFN is not equal to 1 or null"
+  Condition_Failure: ""
+Source:
+  Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFN"
+  Natural_Language_Rule_Failure_Criteria: "ABLFN is not equal to 1 or null"
+  Rule_Failure_Criteria: "ABLFN is not equal to 1 or null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "ADaM Conformance Rules"
+      Rule_Identifier:
+        Id: "CR211"
+        Version: "1"
+      Version: "5.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "ADaM Conformance Rules"
+      Rule_Identifier:
+        Id: "CR211"
+        Version: "1"
+      Version: "5.0"

@@ -31,8 +31,9 @@ Source:
   Domain: "ALL"
   Plain_Text: "A variable whose Controlled Terms, Codelist or Format cell names a\
     \ CDISC codelist that is non-extensible must, when populated, hold a term of that\
-    \ codelist — at SDTMIG 3.2 and 3.3 except --STRF, --ENRF, --STRTPT and --ENRTPT,\
-    \ whose allowed values those versions state themselves (COREJ-SDTM-0022, 0117)."
+    \ codelist — at SDTMIG 3.1.2, 3.1.3, 3.2 and 3.3 except --STRF, --ENRF, --STRTPT\
+    \ and --ENRTPT, whose allowed values those versions state themselves (COREJ-SDTM-0022,\
+    \ 0117 judge them at 3.2 / 3.3; at 3.1.2 / 3.1.3 no rule does — the R of the Rationale)."
   Severity: "Error"
   Rationale: "The one constraint the IG states once per codelist-bound cell, authored\
     \ once: the column names the CDISC codelist, and a non-extensible codelist (AESEV\
@@ -45,7 +46,19 @@ Source:
     \ SKIPS without it — a Library-free statement of which codelist a variable binds\
     \ does not exist outside the per-domain tables, so no Library-free form is authored\
     \ (recorded as a limitation, Q95). A narrowing the IG states below the codelist\
-    \ (--PRESP takes only \"Y\", COREJ-SDTM-0062) is a domain entry's. The four relative-timing\
+    \ (--PRESP takes only \"Y\", COREJ-SDTM-0062) is a domain entry's. Both versions\
+    \ state the condition outright in their conformance list (\"Following SDTM-specified\
+    \ controlled terminology and format guidelines for variables, when provided\"\
+    , p. 20:44, the CDISC-CG0011 sentence U1 located), and bind a variable to a codelist\
+    \ by name in the same column the 3.2 ground reads; the metadata store's sdtmig/3-1-2\
+    \ and 3-1-3 views carry the bindings (130 and 157 variables with codelistIds,\
+    \ 72 and 78 of them non-extensible in the bound CT; measured on store.zip 14517e59…\
+    ). Both versions also print the four relative-timing variables' own allowed values\
+    \ with \"U\" (§4.1.4.7, p. 42:13, \"Allowable values for --STRF and --ENRF are\"\
+    \ … \"U\"), so the 3.1.x rules take the 3.2 / 3.3 form: the name test leaves the\
+    \ four to their per-version entries 0022 / 0117, whose 3.1.x legs are not authored\
+    \ (S31 deferred them as Version ids entries; W3-b REPORT open item), so at 3.1.x\
+    \ a value of those four outside both lists is not reported (R). The four relative-timing\
     \ variables at 3.2 and 3.3. Wherever a domain defines them, the Library binds\
     \ --STRF/--ENRF/--STRTPT/ --ENRTPT to (STENRF) C66728, in all three versions (R13-3:\
     \ AE defines only AEENRF/AEENRTPT), and none of the 43 cached SDTM CT packages\

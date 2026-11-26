@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-7141 expect=noViolation domain=IE
+#note "IG-example stamp: scenarios/igex-bases/IE-3.4.body (sha256 ac554c6f85d1) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.4 §6.3.4 Example 1 (p. 194); built by lane P1 2026-10-23 (coverage increment, Q119 (a)). The example prints no TI: a minimal invented TI (the two criteria IE names, IETESTCD/IETEST/IECAT as IE prints them) lets the TI-membership rules walk the example.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset IE label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IESPID type=Char
+col IETESTCD type=Char
+col IETEST type=Char
+col IECAT type=Char
+col IEORRES type=Char
+col IESTRESC type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col IEDTC type=Char
+col IEDY type=Num
+---
+XYZ | IE | XYZ-0007 | 1 | 17 | EXCL17 | Ventricular Rate | EXCLUSION | Y | Y | 1 | WEEK -8 | -56 | 1999-01-10 | -58
+XYZ | IE | XYZ-0007 | 2 | 3 | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION | N | N | 1 | WEEK -8 | -56 | 1999-01-10 | -58
+XYZ | IE | XYZ-0047 | 1 | 3 | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION | N | N | 1 | WEEK -8 | -56 | 1999-01-12 | -56
+XYZ | IE | XYZ-0096 | 1 | 3 | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION | N | N | 1 | WEEK -8 | -56 | 1999-01-13 | -55
+---
+
+dataset TI label="Trial Inclusion/Exclusion Criteria"
+col STUDYID type=Char
+col DOMAIN type=Char
+col IETESTCD type=Char
+col IETEST type=Char
+col IECAT type=Char
+---
+XYZ | TI | EXCL17 | Ventricular Rate | EXCLUSION
+XYZ | TI | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION
+---

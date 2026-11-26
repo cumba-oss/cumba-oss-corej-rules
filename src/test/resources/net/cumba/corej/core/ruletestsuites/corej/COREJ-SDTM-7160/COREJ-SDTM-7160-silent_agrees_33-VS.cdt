@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-7160 expect=noViolation domain=VS
+#note "SDTMIG 3.3: every VISIT is the one SV records for the subject and VISITNUM; row 3 S1-01 VISITNUM 3 is in SV only for S1-02 (the visit list is per subject: COREJ-SDTM-2247s finding, not here; RV-W5YR-R5 LOW-3); pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset VS class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTEST type=Char
+col VSORRES type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+---
+S1 | VS | S1-01 | 1 | SYSBP | Systolic Blood Pressure | 120 | 1 | SCREENING
+S1 | VS | S1-01 | 2 | SYSBP | Systolic Blood Pressure | 121 | 2 | WEEK 1
+S1 | VS | S1-01 | 3 | SYSBP | Systolic Blood Pressure | 122 | 3 | VISIT 3
+---
+
+dataset SV class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col SVSTDTC type=Char
+---
+S1 | SV | S1-01 | 1 | SCREENING | 2020-01-01
+S1 | SV | S1-01 | 2 | WEEK 1 | 2020-01-08
+S1 | SV | S1-02 | 2 | WEEK 2 | 2020-01-15
+S1 | SV | S1-02 | 3 | WEEK 3 | 2020-01-22
+---

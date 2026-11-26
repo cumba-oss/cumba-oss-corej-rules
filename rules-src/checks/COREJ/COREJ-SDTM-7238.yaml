@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7238"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the CO dataset is neither a variable\
+  \ of the SDTM model for CO or of the CO specification table, nor an identifier or\
+  \ timing variable of the SDTM model, nor a COVAL continuation column."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+- name: "$timing_variables"
+  expression: "get_model_filtered_variables(key_name=\"role\", key_value=\"Timing\"\
+    , model_class=\"Findings\")"
+- name: "$identifier_variables"
+  expression: "get_model_filtered_variables(key_name=\"role\", key_value=\"Identifier\"\
+    , model_class=\"Findings\")"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+    and upper(varname()) not in upper($timing_variables) and upper(varname()) not in
+    upper($identifier_variables) and not upper(varname()) =~ /^COVAL[0-9]+$/ and upper(varname())
+    not in ["COUSCHFL", "CORSTIND", "CORSTMOD", "COIMPLBL", "CORESLOC", "CODTHREL", "COEXCLFL",
+    "COREASEX", "FETUSID", "RPHASE", "RPPLDY", "RPPLSTDY", "RPPLENDY", "CONOMDY", "CONOMLBL",
+    "CORPDY", "CORPSTDY", "CORPENDY", "CODETECT"]
+Outcome:
+  Message: "This variable is not a variable of the SDTM model for CO or of the CO\
+    \ specification table, not an identifier or timing variable, and not a COVAL continuation\
+    \ column; the SDTM does not allow the addition of new variables."
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The CO dataset carries only the variables of the SDTM model for CO\
+    \ and of the CO specification table, identifier and timing variables, and the\
+    \ COVAL continuation columns its assumptions name."
+  Severity: "Error"
+  Rationale: "CO is not a general observation class dataset, so it takes no sponsor\
+    \ variable beyond its own table and assumptions; at 3.3 and 3.4 the assumptions\
+    \ admit any identifier or timing variable, so no literal list holds (the 3.2 entry\
+    \ COREJ-SDTM-4000 reads one, because 3.2 Assumption 6 names them). The admitted\
+    \ set is computed: the SDTM model's variables for CO, the IG's variables for CO,\
+    \ the model's identifier and timing variables, and the COVAL continuation columns.\
+    \ The would-generally-not-be-used qualifiers stay admitted here (their INFO rung\
+    \ is COREJ-SDTM-4001 / 4002). The §2.7 names are left to COREJ-SDTM-7212 / 7213\
+    \ (in-round unit W4-4022, 2026-11-23; review RV-W5YR-R9 MED-2, FW-R9-5): the SEND-only\
+    \ variables SDTMIG 3.4 §2.7 says must NEVER be used (--USCHFL, --METHOD, --RSTIND,\
+    \ --RSTMOD, --IMPLBL, --RESLOC, --DTHREL, --EXCLFL, --REASEX, FETUSID, RPHASE,\
+    \ RPPLDY, RPPLSTDY, RPPLENDY, --NOMDY, --NOMLBL, --RPDY, --RPSTDY, --RPENDY, --DETECT)\
+    \ are reported on CO by COREJ-SDTM-7212 / 7213, whose reach keeps CO, so this\
+    \ entry does not report them too (Q121, one defect one finding) — before W4-4022\
+    \ a CO carrying COUSCHFL was reported by both. The exempted set is the version's\
+    \ §2.7 list with the CO prefix, less --METHOD (§2.7 forbids it as an Interventions\
+    \ variable and 7212 does not test it, so a COMETHOD stays this entry's unlisted\
+    \ variable); the names this entry already admits as model identifier or timing\
+    \ variables are listed too, so the exemption does not depend on the Library's\
+    \ rosters. The SDTMIG 3.3 leg is COREJ-SDTM-4022 (the §2.7 list differs by version,\
+    \ and one id never carries a different Check per IG version: owner 2026-11-22,\
+    \ OQ-1). One finding per extra variable. Roles: the variable cursor (each column)\
+    \ the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7238"
+        Version: "1"
+      Version: "1.0"

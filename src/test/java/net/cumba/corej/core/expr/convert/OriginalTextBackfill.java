@@ -490,8 +490,12 @@ public final class OriginalTextBackfill
 
     // ---- CG Publisher-ID parser (reused by StandardsLinkageBackfill) ------
 
-    /** Result of {@link #parseCgIds}: the resolved ids and any tokens that did not parse. */
-    record CgParse(List<String> ids, List<String> unparseable)
+    /**
+     * Result of {@link #parseCgIds}: the resolved {@code CG} ids, the bare-number tokens read as
+     * {@code SEND Conformance Rules} ids ({@code SEND278}, {@code SEND253.1}), and any tokens that
+     * did not parse.
+     */
+    record CgParse(List<String> ids, List<String> sendIds, List<String> unparseable)
     {
     }
 
@@ -501,17 +505,35 @@ public final class OriginalTextBackfill
 
     private static final Pattern CG_FULL = Pattern.compile("^CG\\d+(?:\\.\\d+)?$");
 
-    private static final Pattern CG_BARE = Pattern.compile("^(\\d+)(\\.\\d+)?$");
+    private static final Pattern SEND_BARE = Pattern.compile("^(\\d+)(\\.\\d+)?$");
 
     /**
      * Parses an FDA {@code Publisher ID} cell into a list of {@code CG####} ids. Splits on
      * {@code , / ;} and the word {@code and}; expands {@code CGnnnn-CGmmmm} ranges; keeps full
-     * {@code CG…} ids verbatim; pads bare numbers to {@code CG%04d} (keeping any decimal sub-id).
-     * Any other token is returned in {@link CgParse#unparseable()}.
+     * {@code CG…} ids verbatim. Any other token is returned in {@link CgParse#unparseable()}.
+     *
+     * <p>
+     * ⛔ A <strong>bare number</strong> is NOT a {@code CG} id. The FDA sheet's {@code Publisher ID}
+     * cell lists the SDTMIG conformance ids with their {@code CG} prefix and then the SENDIG
+     * conformance ids as bare numbers ({@code SD0001 "CG0408, 278"}: {@code 278} is the SEND rule
+     * <em>"dataset has no records"</em>, {@code CG0278} a Trial Summary INTTYPE rule). Padding them
+     * to {@code CG%04d} linked 96 FDA rules (118 files) to unrelated {@code CG} rules (W4-3, rule
+     * round 2026-11-CG; {@code StandardsLinkageCgParseGuardTest}). They are returned in
+     * {@link CgParse#sendIds()} in the {@code SEND Conformance Rules} identity form ({@code SEND} +
+     * the number without padding + any decimal sub-id), which this tool does not link.
+     * </p>
+     *
+     * <p>
+     * A slash shorthand such as {@code CG0408/0409} therefore reads its second half as
+     * {@code SEND409}: the FDA v1.6 sheet never writes that form (every CG id carries its prefix),
+     * so the parse follows the sheet's own convention, and a future edition that uses it surfaces
+     * as a {@code bare number(s)} gap row of the backfill, never as a silent link.
+     * </p>
      */
     static CgParse parseCgIds(String raw)
     {
         List<String> ids = new ArrayList<>();
+        List<String> sendIds = new ArrayList<>();
         List<String> unparseable = new ArrayList<>();
         for (String token : CG_TOKEN_SPLIT.split(raw, -1))
         {
@@ -536,17 +558,17 @@ public final class OriginalTextBackfill
                 ids.add(t);
                 continue;
             }
-            Matcher bare = CG_BARE.matcher(t);
+            Matcher bare = SEND_BARE.matcher(t);
             if (bare.matches())
             {
                 int n = Integer.parseInt(bare.group(1));
                 String frac = bare.group(2);
-                ids.add(String.format(Locale.ROOT, "CG%04d", n) + (frac == null ? "" : frac));
+                sendIds.add("SEND" + n + (frac == null ? "" : frac));
                 continue;
             }
             unparseable.add(t);
         }
-        return new CgParse(ids, unparseable);
+        return new CgParse(ids, sendIds, unparseable);
     }
 
     // ---- workbook reader --------------------------------------------------

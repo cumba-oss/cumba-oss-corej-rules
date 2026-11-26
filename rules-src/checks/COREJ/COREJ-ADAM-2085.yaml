@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2085"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AWU is populated on a record on which AWLO and AWHI\
+  \ are both empty, in a BDS dataset that contains AWU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AWU"
+Check:
+  expression: >-
+    not empty(AWU) and empty(AWLO) and empty(AWHI)
+Outcome:
+  Message: "AWU is populated on this record but AWLO and AWHI are both empty; AWU\
+    \ is the unit used for AWLO and AWHI on the same record, so it cannot be populated\
+    \ where neither is."
+  Message_Folded: "AWLO and AWHI absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: AWU is populated on\
+    \ this record but AWLO and AWHI are both empty; AWU is the unit used for AWLO\
+    \ and AWHI on the same record, so it cannot be populated where neither is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AWU, AWLO, AWHI"
+  Plain_Text: "A populated AWU must have a populated AWLO or AWHI on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-2027\
+    \ (owner 2026-11-23, the amended Q80 method, CLOSE-OUT §D.3). A unit with no value\
+    \ to qualify on its record is a unit of nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2085"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2085"
+        Version: "1"
+      Version: "1.0"

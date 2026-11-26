@@ -4,36 +4,46 @@ Core:
   Id: "COREJ-SDTM-2525"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when RSORRESU is populated and RSORRES is empty or absent."
+Description: "Raise an error when the RS dataset contains RSORRESU and does not contain\
+  \ RSORRES."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "RS"
-Requirements:
-  Variables:
-    All:
-    - "RSORRESU"
 Check:
   expression: >-
-    not empty(RSORRESU) and empty(RSORRES)
+    var_exists("RSORRESU") and not var_exists("RSORRES")
 Outcome:
-  Message: "RSORRES is empty although RSORRESU is populated; RSORRESU is the unit\
-    \ for RSORRES, so a unit needs a result."
-  Message_Folded: "RSORRES absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: RSORRES is empty although\
-    \ RSORRESU is populated; RSORRESU is the unit for RSORRES, so a unit needs a result."
+  Message: "The dataset carries RSORRESU but not RSORRES; RSORRESU is the unit for\
+    \ RSORRES, so a dataset that carries RSORRESU must also carry RSORRES."
 Source:
   Class: "Findings"
   Domain: "RS"
-  Variable: "RSORRES"
-  Plain_Text: "Where RSORRESU is populated, RSORRES is populated."
+  Variable: "RSORRESU, RSORRES"
+  Plain_Text: "An RS dataset that carries RSORRESU also carries RSORRES, the result\
+    \ the unit is defined for."
   Severity: "Error"
-  Rationale: "A unit of no result qualifies nothing. The per-domain shape of EG COREJ-SDTM-0848\
-    \ (GI-D7): the standard-unit arm is COREJ-SDTM-1534's, which reaches RS, and no\
-    \ general entry carries the original-unit arm. 3.2's RS has no RSORRESU. Roles:\
-    \ RSORRES the SUBJECT, read ungated with Message folded (2-1; Core Exp); RSORRESU\
-    \ the TRIGGER, gated."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): RSORRESU is defined as the unit for RSORRES, so it presupposes\
+    \ RSORRES: an RS dataset that carries RSORRESU and no RSORRES column carries a\
+    \ unit with no result to qualify — one finding per dataset, whether RSORRESU is\
+    \ populated or not. The record-level co-population is its own rule (W4-Q80, 2026-11-23:\
+    \ re-shaped from not empty(RSORRESU) and empty(RSORRES); RQ-30, 2026-11-23, the\
+    \ owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated RSORRESU with no value it is the unit of on its record — is COREJ-SDTM-7244\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify). Named double report (Q121 (a), two defects): RSORRES is an Exp variable\
+    \ of the RS table, so a dataset that carries RSORRESU and no RSORRES is reported\
+    \ here (the unit's result column is absent) and by the Expected-variable presence\
+    \ rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2,\
+    \ WARNING) (an Exp column is absent). The same check modulo the domain as the\
+    \ class forms COREJ-SDTM-7169 (SDTMIG 3.3 / 3.4) / 7176 (SDTMIG 3.1.2–3.2), which\
+    \ exclude this domain for this entry; copy set D for the round's final merge unit\
+    \ (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

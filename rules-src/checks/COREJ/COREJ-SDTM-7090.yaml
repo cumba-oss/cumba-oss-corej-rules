@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7090"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the TS dataset has no record for at least one of\
+  \ the recommended parameters TITLE, INDIC, TCNTRL, RANDOM, TRT, AGESPAN, AGEMIN,\
+  \ AGEMAX, AGEU, SEXPOP, PLANSUB, OBJPRIM, OBJSEC."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD"
+Bindings:
+- name: "$ts_parmcds"
+  expression: "distinct(TSPARMCD)"
+Check:
+  expression: >-
+    not contains_all($ts_parmcds, ["TITLE", "INDIC", "TCNTRL", "RANDOM", "TRT", "AGESPAN", "AGEMIN",
+    "AGEMAX", "AGEU", "SEXPOP", "PLANSUB", "OBJPRIM", "OBJSEC"])
+Outcome:
+  Message: "TS lacks at least one of the parameters of the SDTMIG 3.1.2 minimum recommended\
+    \ set TITLE, INDIC, TCNTRL, RANDOM, TRT, AGESPAN, AGEMIN, AGEMAX, AGEU, SEXPOP,\
+    \ PLANSUB, OBJPRIM, OBJSEC; each of these parameters is recommended for the Trial\
+    \ Summary dataset."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "TS has a record for each of the 13 parameters SDTMIG 3.1.2 TS Assumption\
+    \ 4 recommends without a condition: TITLE, INDIC, TCNTRL, RANDOM, TRT, AGESPAN,\
+    \ AGEMIN, AGEMAX, AGEU, SEXPOP, PLANSUB, OBJPRIM, OBJSEC. COMPTRT, recommended\
+    \ only \"when applicable\", is not tested."
+  Severity: "Warning"
+  Rationale: "SDTMIG 3.1.2 has no Required designation for a Trial Summary parameter\
+    \ (its Appendix C3 carries no such column: the S31-2 account of COREJ-SDTM-1427\
+    \ / 1421), so 1427's Required list has no 3.1.2 leg; what 3.1.2 states instead\
+    \ is this minimum recommended set, and the rule tests exactly the set as printed,\
+    \ less COMPTRT, whose condition (when applicable) the data does not show; the\
+    \ IG's own Example 3 is the warrant for leaving it out — it omits COMPTRT and\
+    \ says why (p. 253:7–9, \"Contain all the recommended minimum set of parameters\
+    \ except COMPTRT. Since the TCNTL record indicates that this trial is placebo-controlled,\
+    \ the sponsor decided that COMPTRT would be redundant, and did not submit it.\"\
+    ), and it carries the other 13, so it is pinned silent. Reported once for the\
+    \ dataset, as 1427; the message names the list, the engine cannot name the missing\
+    \ member. X The 3.1.2 examples omit parameters of the set and are pinned as reporters\
+    \ (Q6·B26 / Q71: an example never relaxes a rule): Example 1 says so itself (p.\
+    \ 251:9–10, \"Contain parameters from the recommended minimal set. The recommended\
+    \ (but not required ) parameters OBJSEC, TCNTRL, and PLANSUB are missing.\"),\
+    \ and Example 2 is described as \"AGEMIN, AGEMAX and AGEU are included, but AGESPAN\
+    \ is missing\" (p. 252:5) — its full table (p. 252:17–75, 19 rows) also lacks\
+    \ OBJPRIM and OBJSEC; both report here at WARNING, which is what recommended (but\
+    \ not required) means. A study whose TS lacks TCNTRL because the trial has no\
+    \ control still reports: the set names TCNTRL without a condition, unlike COMPTRT.\
+    \ Roles: TSPARMCD the SUBJECT, read through the dataset-level list $ts_parmcds\
+    \ (gated, Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7090"
+        Version: "1"
+      Version: "1.0"

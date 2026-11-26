@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7176"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Findings dataset contains --ORRESU and does not\
+  \ contain --ORRES."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "MO"
+    - "PE"
+    - "QS"
+    - "SR"
+    - "TR"
+    - "VS"
+    - "APEG"
+    - "APLB"
+    - "APMO"
+    - "APPE"
+    - "APQS"
+    - "APSR"
+    - "APTR"
+    - "APVS"
+Check:
+  expression: >-
+    var_exists("--ORRESU") and not var_exists("--ORRES")
+Outcome:
+  Message: "The dataset carries --ORRESU but not --ORRES; --ORRESU is the unit for\
+    \ --ORRES, so a dataset that carries --ORRESU must also carry --ORRES."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, LB, MO, PE, QS, SR, TR, VS, APEG, APLB, APMO, APPE, APQS,\
+    \ APSR, APTR, APVS"
+  Variable: "--ORRESU, --ORRES"
+  Plain_Text: "A Findings dataset that carries --ORRESU also carries --ORRES, the\
+    \ result the unit is defined for."
+  Severity: "Error"
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): as COREJ-SDTM-7169, at the versions before SDTM 1.7: the model\
+    \ defines no --ORREF there (SDTM 1.2–1.4: Unit for --ORRES), so the Check reads\
+    \ --ORRES alone — a Findings dataset that carries --ORRESU and no --ORRES column\
+    \ carries a unit with no result to qualify, one finding per dataset. The record-level\
+    \ co-population is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(--ORRESU)\
+    \ and empty(--ORRES); RQ-30, 2026-11-23, the owner's amended Q80 method): Q80\
+    \ grounds the presence only; the value check — a populated --ORRESU with no value\
+    \ it is the unit of on its record — is COREJ-SDTM-7244 (every Findings dataset,\
+    \ ERROR), on the model's Variable Qualifier sentence (within an observation …\
+    \ only meaningful in the context of the variable they qualify). Named double report\
+    \ (Q121 (a)): where --ORRES is Exp, also COREJ-SDTM-0115 (SDTMIG 3.1.3 / 3.2,\
+    \ ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2, WARNING). The same check modulo the\
+    \ domain as COREJ-SDTM-7169 and the per-domain entries named under Scope; copy\
+    \ set D for the round's final merge unit (owner merge doctrine, 2026-11-22; not\
+    \ merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7176"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7176"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7176"
+        Version: "1"
+      Version: "1.0"

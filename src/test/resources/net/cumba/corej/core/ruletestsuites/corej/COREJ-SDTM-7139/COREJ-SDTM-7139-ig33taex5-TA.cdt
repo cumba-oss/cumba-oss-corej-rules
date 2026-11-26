@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-7139 expect=noViolation domain=TA
+#note "W5YR-R3 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R3): IG-example hand scenario of scenarios/igex-bases/TA-3.3-ex5.body (sha256 3bf850c9f379); pin derived before the run (build/static.py): the highest TAETORD of every arm carries no TATRANS, so the IG example is silent (stamp principle)"
+#expectViolationCount 0
+# SDTMIG 3.3 TA Example 5 (§7.2.1 pp. 371-371, 16 rows as printed): Example Trial 5; the IG prints no TE table for this trial, so TE is absent (a rule needing TE is withheld or reports the absence — a construction reporter, never an IG finding). TABRANCH / TATRANS (Exp) present.
+#   Built by fix pass FIX-SDTM (COV, 2026-11-12, Q119 (a), A6-R10: its own base); NOT stamped by stamp-igex.py (an -exN body) — hand scenarios <ID>-ig<V>exN-<DOM>.cdt carry the pins (FIX-SDTM/scripts/walk2.py).
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col TAETORD type=Num label="Planned Order of Element within Arm"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col TATRANS type=Char label="Transition Rule"
+col EPOCH type=Char label="Epoch"
+---
+EX5 | TA | A | A | 1 | SCRN | Screen | Randomized to A |  | SCREENING
+EX5 | TA | A | A | 2 | A | Trt A |  |  | TREATMENT
+EX5 | TA | A | A | 3 | RESTA | Rest A |  | If disease progression, go to Follow-up Epoch | TREATMENT
+EX5 | TA | A | A | 4 | A | Trt A |  |  | TREATMENT
+EX5 | TA | A | A | 5 | RESTA | Rest A |  | If disease progression, go to Follow-up Epoch | TREATMENT
+EX5 | TA | A | A | 6 | A | Trt A |  |  | TREATMENT
+EX5 | TA | A | A | 7 | RESTA | Rest A |  |  | TREATMENT
+EX5 | TA | A | A | 8 | FU | Follow-up |  |  | FOLLOW-UP
+EX5 | TA | B | B | 1 | SCRN | Screen | Randomized to B |  | SCREENING
+EX5 | TA | B | B | 2 | B | Trt B |  |  | TREATMENT
+EX5 | TA | B | B | 3 | RESTB | Rest B |  | If disease progression, go to Follow-up Epoch | TREATMENT
+EX5 | TA | B | B | 4 | B | Trt B |  |  | TREATMENT
+EX5 | TA | B | B | 5 | RESTB | Rest B |  | If disease progression, go to Follow-up Epoch | TREATMENT
+EX5 | TA | B | B | 6 | B | Trt B |  |  | TREATMENT
+EX5 | TA | B | B | 7 | RESTB | Rest B |  |  | TREATMENT
+EX5 | TA | B | B | 8 | FU | Follow-up |  |  | FOLLOW-UP
+---

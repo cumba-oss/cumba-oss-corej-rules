@@ -4,9 +4,10 @@ Core:
   Id: "CDISC-AD0211"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ABLFN is populated and does not equal 1. Multi-severity\
-  \ since owner ruling Q25 (d), 2026-10-17: 1 and null pass, 0 is reported at INFO,\
-  \ any other value at the rule's own severity (Error)."
+Description: "Raise an error when ABLFN is populated and does not equal 1. At ADaMIG\
+  \ 1.2 and 1.3 an 0 is accepted here (the guide lets the codelist be changed to Y,\
+  \ N); the discouraged 0 is reported by CDISC-AD0211-A at INFO, and ADaMIG 1.0 /\
+  \ 1.1 are CDISC-AD0211-B (owner FLAG-N ruling, 2026-11-22)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -17,17 +18,10 @@ Requirements:
     All:
     - "ABLFN"
 Check:
-  ERROR:
-    expression: >-
-      not empty(ABLFN) and ABLFN not in [1, 0]
-  INFO:
-    expression: >-
-      ABLFN == 0
-    Message: "ABLFN equals 0. Reported for information, not as an error (owner ruling\
-      \ Q25 (d)): 0 belongs to the Y/N/null flag scheme ADaMIG allows a producer to specify."
+  expression: >-
+    not empty(ABLFN) and ABLFN not in [1, 0]
 Outcome:
-  Message: "ABLFN is populated with a value other than 1 (or 0, which is reported\
-    \ at INFO)."
+  Message: "ABLFN is populated with a value other than 1 or 0."
 Source:
   Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
   Variable_or_Item: "ABLFN"
@@ -36,22 +30,6 @@ Source:
 Standards:
 - Organization: "CDISC"
   Standards:
-  - Name: "ADaMIG"
-    Version: "1.0"
-    References:
-    - Origin: "ADaM Conformance Rules"
-      Rule_Identifier:
-        Id: "CR211"
-        Version: "1"
-      Version: "5.0"
-  - Name: "ADaMIG"
-    Version: "1.1"
-    References:
-    - Origin: "ADaM Conformance Rules"
-      Rule_Identifier:
-        Id: "CR211"
-        Version: "1"
-      Version: "5.0"
   - Name: "ADaMIG"
     Version: "1.2"
     References:

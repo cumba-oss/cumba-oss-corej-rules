@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-7143 expect=noViolation domain=SV
+#note "W5YR-R4 2026-11-22: every planned triple is a TV record; the unplanned visit (SVUPDES) and the follow-up visit without VISITDY are not judged (SDTMIG 3.1.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 0
+dataset SV label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVUPDES type=Char
+---
+S1 | SV | 101 | 1 | SCREEN | -7 | 2006-01-15 | 2006-01-15 | 
+S1 | SV | 101 | 2 | DAY 1 | 1 | 2006-01-22 | 2006-01-22 | 
+S1 | SV | 101 | 3 | WEEK 1 | 8 | 2006-01-29 | 2006-01-29 | 
+S1 | SV | 101 | 3.1 |  |  | 2006-02-02 | 2006-02-02 | Evaluation of AE
+S1 | SV | 101 | 8 | FOLLOW-UP |  | 2006-04-01 | 2006-04-01 | 
+---
+
+dataset TV label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+---
+S1 | TV | 1 | SCREEN | -7
+S1 | TV | 2 | DAY 1 | 1
+S1 | TV | 3 | WEEK 1 | 8
+S1 | TV | 4 | WEEK 2 | 15
+S1 | TV | 8 | FOLLOW-UP | 
+---

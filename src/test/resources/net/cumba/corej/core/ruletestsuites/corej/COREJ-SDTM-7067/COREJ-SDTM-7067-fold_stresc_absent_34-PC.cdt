@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-7067 expect=violation domain=PC
+#note "B2-S5 2026-11-22: PCSTRESC column absent and a record is derived: one dataset-level finding (Message_Folded) (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCORRES type=Char
+col PCDRVFL type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGX | Drug X | 12.5 | 
+S1 | PC | S1-01 | 2 | DRUGX | Drug X |  | Y
+---

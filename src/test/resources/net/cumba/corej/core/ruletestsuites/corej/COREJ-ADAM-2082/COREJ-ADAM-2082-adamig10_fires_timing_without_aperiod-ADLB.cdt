@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2082 expect=violation domain=ADLB
+# FX-QADAMBDS 2026-11-23 hand case (ADaMIG 1.0 leg): row 1 APERIOD with APERSDT/APEREDT; row 2 APERSDT with APERIOD empty -> row 2; row 3 nothing populated: silent
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col APERIOD type=Num
+col APERSDT type=Num
+col APEREDT type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 1 | 21000 | 21030
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  | 21031 | 
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  |  | 
+---

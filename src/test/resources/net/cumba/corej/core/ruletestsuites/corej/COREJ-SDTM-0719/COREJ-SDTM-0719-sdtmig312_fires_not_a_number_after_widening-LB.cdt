@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0719 expect=violation domain=LB
+# R12 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R12, lane W5YR-R12): SDTMIG 3.1.2 leg of COREJ-SDTM-0719-fires_not_a_number_after_widening-LB.cdt; pin = the source's pin, derived before any run: the 3.1.2 Check is the source Check
+#note "COV RS-Q132 2026-11-12: the widened pattern still reports what is no number: 4,00 (a malformed group), <= alone, 1,0000 — all 3 rows fire; pin derived from the Check before the run"
+#runLevel Info
+#library standard=sdtmig version=3-1-2
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset LB class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBSTRESC type=Char
+col LBSTNRLO type=Char
+---
+S1 | LB | S1-001 | 1 | CHOL | 4,00 | 0
+S1 | LB | S1-001 | 2 | CHOL | <= | 0
+S1 | LB | S1-001 | 3 | CHOL | 1,0000 | 0
+---

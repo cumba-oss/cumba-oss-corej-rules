@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2017"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in RFL or PFL, and which\
+  \ ADSL does not also carry, is populated with a value other than 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "ADAM OTHER"
+Bindings:
+- name: "$adsl_data_type"
+  expression: "cross_dataset_variable_metadata(\"data_type\", domain=\"ADSL\")"
+Check:
+  expression: >-
+    (ends_with(upper(varname()), "RFL") or ends_with(upper(varname()), "PFL")) and
+    empty($adsl_data_type) and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "This parameter- or record-level population flag (name ending in RFL or\
+    \ PFL) holds a value other than 'Y'; such a flag takes 'Y' for the included records\
+    \ and is left empty otherwise."
+Source:
+  Class: "BASIC DATA STRUCTURE; ADAM OTHER"
+  Variable_or_Item: "every variable whose name ends in RFL or PFL"
+  Plain_Text: "A populated parameter- or record-level character population flag (a\
+    \ name ending in RFL or PFL) must be Y, unless ADSL carries a variable of the\
+    \ same name (a subject-level flag copied from ADSL)."
+  Severity: "Error"
+  Rationale: "A parameter- or record-level population is selected by == \"Y\"; at\
+    \ these versions the guide gives the flag one value, so an N (or any other value)\
+    \ is a value the convention does not define, and a consumer that counts non-empty\
+    \ values counts it as included."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2017"
+        Version: "1"
+      Version: "1.0"

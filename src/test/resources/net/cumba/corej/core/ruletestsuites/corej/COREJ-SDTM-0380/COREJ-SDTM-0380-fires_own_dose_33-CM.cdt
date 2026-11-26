@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0380 expect=violation domain=CM
+#note "SDTMIG 3.3: the own-dose branch, units the token list does not name: row 1 INSULIN 10 U with CMDOSE written 10.0 (str() reads 10) / CMDOSU U, row 2 Albuterol 2 puff with 2 / PUFF (other case) -> 2 (rows 1, 2); row 3 ASPIRIN alone; row 4 VITAMIN D 1000 with CMDOSE 400 (another number, no unit token); pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM class=INTERVENTIONS label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDOSE type=Num
+col CMDOSU type=Char
+---
+S1 | CM | S1-001 | 1 | INSULIN 10 U | 10.0 | U
+S1 | CM | S1-001 | 2 | Albuterol 2 puff | 2 | PUFF
+S1 | CM | S1-002 | 1 | ASPIRIN | 100 | MG
+S1 | CM | S1-002 | 2 | VITAMIN D 1000 | 400 | IU
+---

@@ -4,32 +4,31 @@ Core:
   Id: "COREJ-SDTM-0618"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when VSSTRESN is populated and VSSTRESU is empty or\
-  \ absent."
+Description: "Raise a warning when VSSTRESN is populated, or VSSTRESC holds a numeric\
+  \ value and VSORRESU is populated, and VSSTRESU is empty or absent."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "VSSTRESN"
 Check:
   expression: >-
-    not empty(VSSTRESN) and empty(VSSTRESU)
+    (not empty(VSSTRESN) or is_numeric(VSSTRESC) and not empty(VSORRESU)) and empty(VSSTRESU)
 Outcome:
-  Message: "VSSTRESU is empty although VSSTRESN is populated; a populated VSSTRESN\
-    \ should carry its unit in VSSTRESU."
+  Message: "VSSTRESU is empty although VSSTRESN is populated (or VSSTRESC holds a\
+    \ number with an original unit in VSORRESU); a populated VSSTRESN should carry\
+    \ its unit in VSSTRESU."
   Message_Folded: "VSSTRESU absent or not populated in any record of the dataset,\
     \ and at least one record meets the rest of the condition: VSSTRESU is empty although\
-    \ VSSTRESN is populated; a populated VSSTRESN should carry its unit in VSSTRESU."
+    \ VSSTRESN is populated (or VSSTRESC holds a number with an original unit in VSORRESU);\
+    \ a populated VSSTRESN should carry its unit in VSSTRESU."
 Source:
   Class: "Findings"
   Domain: "VS"
   Variable: "VSSTRESU, VSSTRESN"
-  Plain_Text: "Where VSSTRESN is populated, VSSTRESU should be populated."
+  Plain_Text: "Where VSSTRESN is populated (or VSSTRESC holds a number and VSORRESU\
+    \ is populated), VSSTRESU should be populated."
   Severity: "Warning"
   Rationale: "A standardised vital sign without a unit cannot be pooled across sites\
     \ that collected in different units — the purpose of the standard columns. As\

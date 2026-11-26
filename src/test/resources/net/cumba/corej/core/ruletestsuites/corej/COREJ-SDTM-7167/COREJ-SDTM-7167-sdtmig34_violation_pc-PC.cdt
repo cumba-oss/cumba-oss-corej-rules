@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7167 expect=violation domain=PC
+#note "Row 1: numeric --STRESC, --STRESN empty -> fires; copied (2), non-numeric (3), empty (4) silent"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 1 finding(s) at rows [1].
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PC class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+---
+S1 | PC | 001 | 1 | 12 | 
+S1 | PC | 001 | 2 | 12 | 12
+S1 | PC | 002 | 3 | BLQ | 
+S1 | PC | 002 | 4 |  | 
+---

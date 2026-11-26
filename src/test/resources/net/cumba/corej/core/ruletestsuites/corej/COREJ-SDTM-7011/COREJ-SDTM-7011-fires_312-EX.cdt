@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7011 expect=violation domain=EX
+#note "SDTMIG 3.1.2: EX (the IG table carries EXVAMT / EXVAMTU): row 2 has EXVAMT 5 and no EXVAMTU -> 1 (row 2); row 3 has no amount; pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXTRTV type=Char
+col EXVAMT type=Num
+col EXVAMTU type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | SALINE | 10 | mL
+S1 | EX | S1-001 | 2 | DRUG A | SALINE | 5 | 
+S1 | EX | S1-002 | 1 | DRUG A |  |  | 
+---

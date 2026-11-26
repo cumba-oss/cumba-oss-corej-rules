@@ -1,0 +1,117 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7172"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of a Findings dataset with the same --TEST\
+  \ do not all carry the same --TESTCD."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BS"
+    - "CP"
+    - "CV"
+    - "DA"
+    - "DD"
+    - "EG"
+    - "FA"
+    - "FT"
+    - "GF"
+    - "IE"
+    - "IS"
+    - "LB"
+    - "MB"
+    - "MI"
+    - "MK"
+    - "MO"
+    - "MS"
+    - "NV"
+    - "OE"
+    - "PC"
+    - "PE"
+    - "PP"
+    - "QS"
+    - "RE"
+    - "RP"
+    - "RS"
+    - "SC"
+    - "SR"
+    - "SS"
+    - "TR"
+    - "TU"
+    - "UR"
+    - "VS"
+    - "APFT"
+    - "APQS"
+    - "APRS"
+Requirements:
+  Variables:
+    All:
+    - "--TESTCD"
+    - "--TEST"
+Check:
+  expression: >-
+    not empty(--TEST) and is_inconsistent_across_dataset(--TESTCD, keys=[--TEST])
+Outcome:
+  Message: "--TESTCD differs between records that share the same --TEST; --TEST is\
+    \ the long name of --TESTCD, so one test name takes one code."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except BS, CP, CV, DA, DD, EG, FA, FT, GF, IE, IS, LB, MB, MI, MK,\
+    \ MO, MS, NV, OE, PC, PE, PP, QS, RE, RP, RS, SC, SR, SS, TR, TU, UR, VS, APFT,\
+    \ APQS, APRS"
+  Variable: "--TESTCD"
+  Plain_Text: "Records that share --TEST must carry the same --TESTCD."
+  Severity: "Error"
+  Rationale: "The converse of COREJ-SDTM-7171, the class form of COREJ-SDTM-0613 (VS)\
+    \ and its siblings: --TEST is the synonym of --TESTCD, so one test name takes\
+    \ one code. Minority rows reported, as 7171; the row guard not empty(--TEST).\
+    \ Roles: both columns gated (R-7.8)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7172"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7172"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7172"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7172"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7172"
+        Version: "1"
+      Version: "1.0"

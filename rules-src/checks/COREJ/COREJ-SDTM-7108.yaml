@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7108"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the CO dataset is not a variable of\
+  \ the CO specification table or of its assumptions."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "DOMAIN", "RDOMAIN", "USUBJID", "COSEQ", "IDVAR",
+    "IDVARVAL", "COREF", "COVAL", "COEVAL", "CODTC", "COGRPID", "COREFID", "COSPID", "VISIT",
+    "VISITNUM", "VISITDY", "TAETORD", "CODY", "COTPT", "COTPTNUM", "COELTM", "COTPTREF", "CORFTDTC"]
+    and not upper(varname()) =~ /^COVAL[0-9]+$/
+Outcome:
+  Message: "This variable is not a variable of the CO specification table (STUDYID,\
+    \ DOMAIN, RDOMAIN, USUBJID, COSEQ, IDVAR, IDVARVAL, COREF, COVAL, COEVAL, CODTC,\
+    \ COGRPID, COREFID, COSPID, VISIT, VISITNUM, VISITDY, TAETORD, CODY, COTPT, COTPTNUM,\
+    \ COELTM, COTPTREF, CORFTDTC) or a continuation column its assumptions name; the\
+    \ SDTM does not allow the addition of new variables."
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The CO dataset carries only STUDYID, DOMAIN, RDOMAIN, USUBJID, COSEQ,\
+    \ IDVAR, IDVARVAL, COREF, COVAL, COEVAL, CODTC, COGRPID, COREFID, COSPID, VISIT,\
+    \ VISITNUM, VISITDY, TAETORD, CODY, COTPT, COTPTNUM, COELTM, COTPTREF, CORFTDTC,\
+    \ and the continuation columns its assumptions name."
+  Severity: "Error"
+  Rationale: "CO is not a general observation class dataset, so it takes no sponsor\
+    \ variable beyond its own table and assumptions. The general COREJ-SDTM-1522 reaches\
+    \ only the three general observation classes. As a literal the list needs no Library\
+    \ roster. One finding per extra variable. At SDTMIG 3.2 the CO assumptions close\
+    \ the list themselves: the table, the COVAL continuation columns (Assumption 3)\
+    \ and the 13 identifier and timing variables Assumption 6 names (\"Only following\
+    \ …\"); later versions admit any identifier or timing variable, which no literal\
+    \ list holds. COEVALID is not a 3.2 CO variable. §2.7 (fold of RV-B2-S5 MED-1\
+    \ / RV-B2-Y24 MED, 2026-11-22): \"Other variables defined in the SDTM are allowed\
+    \ for use as defined in this SDTMIG\" admits the variables of the SDTM model's\
+    \ own CO dataset, and the SDTM 1.4 CO table (SDTMIG 3.2's model) lists POOLID\
+    \ beside the IG's eleven (our metadata store, products/models/sdtm/1-4.json),\
+    \ so POOLID is admitted (a comment on pool-level data). Assumption 6's \"Only\
+    \ following Identifier and Timing variables … may be added\" governs the variables\
+    \ added to CO, not a variable of the model's CO dataset itself. The SDTMIG 3.1.2\
+    \ leg of COREJ-SDTM-4000, split by version: the CO table and Assumptions 3 / 6\
+    \ read as at 3.1.3 and 3.2 (§5.2.1, p. 64–65), but SDTMIG 3.1.2 has no §2.7 and\
+    \ its model, SDTM 1.2, lists no POOLID in CO (our metadata store, products/models/sdtm/1-2.json),\
+    \ so a POOLID column is reported here and admitted at 3.1.3 and 3.2. Roles: the\
+    \ variable cursor (each column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7108"
+        Version: "1"
+      Version: "1.0"

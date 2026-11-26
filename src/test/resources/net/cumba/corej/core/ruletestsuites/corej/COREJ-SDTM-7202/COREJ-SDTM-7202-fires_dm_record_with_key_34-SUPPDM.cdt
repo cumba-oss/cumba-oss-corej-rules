@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7202 expect=violation domain=SUPPDM
+#note "W5YR-R9 2026-11-23: row 2 qualifies a DM record and populates IDVAR and IDVARVAL; row 1 leaves both empty (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SUPPDM class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | DM | 101 |  |  | RACEOTH | Race, Other | MAORI | CRF | 
+S1 | DM | 102 | ARMCD | A | RANDDTC | Randomization Date | 2010-01-02 | CRF | 
+---

@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-3561 expect=violation domain=SV
+#note "W5YR-R4 2026-11-22: row 2: SVSTDTC 2020-02 (every date of February 2020) lies strictly inside TRTA (2020-01-15 to 2020-03-12), whose EPOCH differs; silent under the old is_complete_date_part guard (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SV class="SPECIAL PURPOSE" label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVUPDES type=Char
+col EPOCH type=Char
+---
+S1 | SV | S1-01 | 1 | SCREENING |  | 2020-01-05 | 2020-01-05 |  | SCREENING
+S1 | SV | S1-01 | 2 | MONTH 1 |  | 2020-02 | 2020-02 |  | SCREENING
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | 2020-01-01 | 2020-01-15 | 1 | SCREENING
+S1 | SE | S1-01 | 2 | TRTA | 2020-01-15 | 2020-03-12 | 2 | TREATMENT
+---

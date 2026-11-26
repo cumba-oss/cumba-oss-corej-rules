@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-7040 expect=violation domain=DM
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.2: the Define codelists RACE (WHITE, ASIAN) and SEX (M, F); row 2 RACE Asian and row 3 SEX f match a coded value only ignoring case -> 2; row 3 RACE MARTIAN is in no case a coded value (COREJ-SDTM-0113's) -> not this entry's; row 1 exact -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-2
+#define-xml COREJ-SDTM-7040-dm-codelists-define.xml
+#expectViolationCount 2
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SEX type=Char
+col RACE type=Char
+---
+S1 | DM | S1-01 | M | WHITE
+S1 | DM | S1-02 | F | Asian
+S1 | DM | S1-03 | f | MARTIAN
+---

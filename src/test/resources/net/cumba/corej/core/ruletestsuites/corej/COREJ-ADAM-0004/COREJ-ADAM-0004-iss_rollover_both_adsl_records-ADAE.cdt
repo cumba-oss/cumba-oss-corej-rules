@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0004 expect=noViolation domain=ADAE
+# W4-ADAM-JOIN 2026-11-22 (FW-AR5-5). An integrated package: P-001 rolled over from S1 into S2 and has an ADSL record in each
+# study, so every ADAE record finds the ADSL record of its own study: silent under the [STUDYID, USUBJID] key.
+#library-ref standard=adamig version=1-3
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | P-001 | HEADACHE | Headache
+S2 | P-001 | NAUSEA | Nausea
+---
+
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+---
+S1 | P-001 | 40
+S2 | P-001 | 41
+---

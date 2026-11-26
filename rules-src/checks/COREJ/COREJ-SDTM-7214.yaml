@@ -1,0 +1,84 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7214"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when APID, IDVAR and IDVARVAL are populated on an SQAP--\
+  \ record, RDOMAIN names a domain present in the study, IDVAR is a variable of that\
+  \ dataset, and the dataset has no record of the associated person whose IDVAR variable\
+  \ equals IDVARVAL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SQAP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "APID"
+    - "IDVAR"
+    - "IDVARVAL"
+Bindings:
+- name: "$study_domains"
+  expression: "study_domains()"
+- name: "$rdomain_variables_upper"
+  expression: "upper(referenced_dataset_variables(RDOMAIN))"
+Check:
+  expression: >-
+    not empty(APID) and not empty(IDVAR) and not empty(IDVARVAL) and RDOMAIN in $study_domains and
+    upper(IDVAR) in upper($rdomain_variables_upper) and referenced_record_count(RDOMAIN, IDVARVAL,
+    key_variable=IDVAR, keys=[APID]) == 0
+Outcome:
+  Message: "No record of the parent dataset (RDOMAIN) for this associated person has\
+    \ the value in IDVARVAL in the variable named by IDVAR; an SQAP-- record relates\
+    \ back to its parent record(s) via STUDYID, RDOMAIN, APID and IDVAR/IDVARVAL."
+Source:
+  Domain: "SQAP--"
+  Variable: "IDVARVAL"
+  Plain_Text: "An SQAP-- record that names its parent by APID, RDOMAIN, IDVAR and\
+    \ IDVARVAL has at least one parent record of that associated person with that\
+    \ key in the AP-- dataset RDOMAIN names."
+  Severity: "Error"
+  Rationale: "The AP twin of COREJ-SDTM-2130: an SQAP-- dataset is the SUPP-- dataset\
+    \ of an AP-- parent under the shortened name (§8.4.2; SDTMIG-AP 1.0 §2.1.4), so\
+    \ its key names its parent record(s) as a SUPP-- key does — with APID in USUBJID's\
+    \ place, since USUBJID is a subject-only identifier (SDTMIG-AP 1.0 §2.1) and every\
+    \ AP record carries APID (§2). 2130 looks the parent up by USUBJID, which an SQAP--\
+    \ record leaves empty or does not carry, so it cannot judge one; the SQAP-- datasets\
+    \ are this entry's, and 2130 stays on CO, RELREC and SUPP-- (one Check per key:\
+    \ the two keys are two Requirements sets, R-5.25). Only resolvable keys are judged:\
+    \ the parent present in the study and IDVAR a variable of it (the other cases\
+    \ are COREJ-SDTM-2128 and COREJ-SDTM-2129, which reach SQAP-- since batch R10).\
+    \ The AP-- RDOMAIN resolves to its submitted dataset, a split APFA parent (APFAMH)\
+    \ included (probe R10-1). Values are compared as text (IDVARVAL is Char, a --SEQ\
+    \ is Num). Roles: IDVARVAL the SUBJECT; RDOMAIN, APID, IDVAR OPERANDS — all read\
+    \ by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7214"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7214"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7214"
+        Version: "1"
+      Version: "1.0"

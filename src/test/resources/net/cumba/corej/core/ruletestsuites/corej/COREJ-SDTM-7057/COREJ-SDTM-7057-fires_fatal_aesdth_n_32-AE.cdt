@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7057 expect=violation domain=AE
+# W5-SDTM batch S4 (meta PLAN-corej-cdisc-grounded-ports, block B2, lane B2-S4, 2026-11-22): pin derived from the Check before any run.
+#note "fires (SDTMIG 3.2 leg): AEOUT FATAL with AESDTH N (row 1); FATAL with Y, FATAL with AESDTH empty (not collected), a non-fatal outcome with N are silent"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEOUT   type=Char
+col AESDTH  type=Char
+---
+S1 | AE | S1-001 | 1 | MYOCARDIAL INFARCTION | FATAL | N
+S1 | AE | S1-001 | 2 | NAUSEA | RECOVERED/RESOLVED | N
+S1 | AE | S1-002 | 1 | STROKE | FATAL | Y
+S1 | AE | S1-003 | 1 | SEPSIS | FATAL | 
+---

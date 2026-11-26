@@ -1,0 +1,84 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7046"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFICDTC is empty or absent for a subject who has\
+  \ a DS record with DSDECOD 'INFORMED CONSENT OBTAINED' and a populated DSSTDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Bindings:
+- name: "$ic_dated_subjects"
+  expression: "distinct(USUBJID, domain=\"DS\", filter=(DSDECOD == \"INFORMED CONSENT\
+    \ OBTAINED\" and not empty(DSSTDTC)))"
+Check:
+  expression: >-
+    USUBJID in $ic_dated_subjects and empty(RFICDTC)
+Outcome:
+  Message: "RFICDTC is empty although the subject's informed consent is dated in DS\
+    \ (DSDECOD 'INFORMED CONSENT OBTAINED' with DSSTDTC); RFICDTC is left empty only\
+    \ in studies that do not collect the date of informed consent."
+  Message_Folded: "RFICDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RFICDTC is empty although\
+    \ the subject's informed consent is dated in DS (DSDECOD 'INFORMED CONSENT OBTAINED'\
+    \ with DSSTDTC); RFICDTC is left empty only in studies that do not collect the\
+    \ date of informed consent."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFICDTC"
+  Plain_Text: "A subject whose DS records carry a dated INFORMED CONSENT OBTAINED\
+    \ milestone has RFICDTC populated: the study collects the date of informed consent."
+  Severity: "Error"
+  Rationale: "The RFICDTC cell allows an empty RFICDTC only where the study does not\
+    \ collect the date of informed consent; a DS informed-consent milestone with a\
+    \ date shows that this study collected it, so RFICDTC is owed for that subject.\
+    \ The corpus carrier fires on every empty RFICDTC, which the cell does not support\
+    \ (a study that collects no consent date conforms with RFICDTC empty); this entry\
+    \ takes the slice the data can show. The milestone is read by its controlled term\
+    \ (INFORMED CONSENT OBTAINED, the PROTMLST term the DS examples use), as COREJ-SDTM-2199;\
+    \ a sponsor term for the consent milestone is not read (under-reporting). Its\
+    \ neighbour 2199 compares a populated RFICDTC with the earliest consent date;\
+    \ this entry reports the empty one, so the two never fire on one subject. Roles:\
+    \ RFICDTC the SUBJECT, read ungated (2-1) with Message folded; the DS milestone\
+    \ a TRIGGER through $ic_dated_subjects (a study without DS, or without those columns,\
+    \ dates no consent and is silent)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7046"
+        Version: "1"
+      Version: "1.0"

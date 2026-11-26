@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0178-A expect=violation domain=ADLB
+# AR1 2026-11-22 (lane W5AR-AR1, FLAG-N two-rule split of CDISC-AD0178): from CDISC-AD0178-invalid-ADLB.cdt; pins derived from CDISC-AD0178-A's Check before any run
+#note "Re-pinned for CDISC-AD0178-A, the discouraged-N rule (INFO), ADaMIG 1.0: 1 finding(s). The source file described the old multi-severity ladder of CDISC-AD0178 (Q25 (d)); its note no longer applies."
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=ANL01FL
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col ANL01FL type=Char
+col CRIT1FL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Y | N
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | N | N
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 |  | N
+---

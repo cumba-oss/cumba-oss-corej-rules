@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7204"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of a SUPP-- dataset with the same RDOMAIN\
+  \ and QLABEL carry different QNAM values, on a record whose QNAM is not the most\
+  \ common one of the group (every record on a tie), whose QNAM does not end in a\
+  \ digit 1 to 9, and whose first-continuation name (its first seven characters followed\
+  \ by 1) is not among the group's QNAMs."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+    - "SQAP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "QNAM:C"
+    - "QLABEL"
+Bindings:
+- name: "$label_qnams"
+  expression: "distinct(QNAM, group=[RDOMAIN, QLABEL])"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(QNAM, keys=[RDOMAIN, QLABEL]) and not QNAM =~ /[1-9]$/ and
+    concat(prefix(QNAM, 7), "1") not in $label_qnams
+Outcome:
+  Message: "This QLABEL also labels another QNAM of the same RDOMAIN; QLABEL is the\
+    \ Synonym Qualifier of QNAM, an alternative name for one variable, so two qualifier\
+    \ names do not share one label (a long-text continuation keeps the original label)."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Domain: "SUPP--, SQAP--"
+  Variable: "QNAM"
+  Plain_Text: "Within one parent domain of a SUPP-- dataset, the records sharing a\
+    \ QLABEL share one QNAM, except the records of one long-text family (an unsuffixed\
+    \ QNAM and its continuations formed by appending a digit), which carry the original\
+    \ label by design."
+  Severity: "Error"
+  Rationale: "The reverse of COREJ-SDTM-7203, the reading COREJ-SDTM-4010 takes of\
+    \ a Synonym Qualifier: from SDTMIG 3.3 QLABEL carries that role, an alternative\
+    \ name for one variable, so a label naming two QNAMs names two variables at once.\
+    \ SDTMIG 3.1.2–3.2 give QLABEL no role (only \"the long name or label associated\
+    \ with QNAM\", a map from name to label), so they are not bound. The long-text\
+    \ exemption — §4.5.3.2 makes a text longer than 200 characters one value stored\
+    \ under several QNAMs that all keep the original label: an unsuffixed NSV name\
+    \ and its continuations (AEOTHSP, AEOTHSP1, AEOTHSP2), or the continuations of\
+    \ a parent-domain variable (MHTERM1, MHTERM2; AEACNOT1 for the 8-character AEACNOTH).\
+    \ So a record whose QNAM ends in a digit 1 to 9 is not judged, and neither is\
+    \ a record whose first-continuation name (prefix(QNAM, 7) followed by 1) labels\
+    \ the same group. Two QNAMs that differ in a final digit only and are no continuation\
+    \ (an indexed pair sharing one label) are therefore not reported, and §4.2.8.3's\
+    \ multiple values for a non-result qualifier are uniquely labelled by the IG's\
+    \ own rule. The group is RDOMAIN and QLABEL, as 7203. Roles: QNAM the SUBJECT,\
+    \ QLABEL and RDOMAIN KEYs, all gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7204"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7204"
+        Version: "1"
+      Version: "1.0"

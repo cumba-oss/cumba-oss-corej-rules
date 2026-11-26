@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1528 expect=violation domain=EC
+#note "SDTMIG 3.2: EC (out of Domains.Exclude since 2026-11-22): row 1 ECOCCUR Y and ECSTAT NOT DONE -> 1 (row 1); row 2 NOT DONE without an answer; pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EC class=INTERVENTIONS label="Exposure as Collected"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ECSEQ type=Num
+col ECTRT type=Char
+col ECPRESP type=Char
+col ECOCCUR type=Char
+col ECSTAT type=Char
+---
+S1 | EC | S1-001 | 1 | DRUG A | Y | Y | NOT DONE
+S1 | EC | S1-001 | 2 | DRUG A | Y |  | NOT DONE
+---

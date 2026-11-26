@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-7142 expect=noViolation domain=TD
+#note "W5YR-R3 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R3): ANCH1DT and RANDDT (lower case: a column match) are ADSL variables; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset TD label="Trial Disease Assessments"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TDORDER type=Num
+col TDANCVAR type=Char
+col TDSTOFF type=Char
+col TDTGTPAI type=Char
+---
+EX1 | TD | 1 | ANCH1DT | P0D | P6W
+EX1 | TD | 2 | randdt | P0D | P8W
+---
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col ANCH1DT type=Num
+col RANDDT type=Num
+---
+EX1 | EX1-001 | 21915 | 21915
+---

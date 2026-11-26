@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2084 expect=violation domain=ADLB
+# FX-QADAMBDS 2026-11-23 hand case (ADaMIG 1.2 leg): row 1 APHASE with PHSDT/PHEDT; row 2 PHSDT with APHASE empty -> row 2; row 3 nothing populated: silent
+#library-ref standard=adamig version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col APHASE type=Char
+col PHSDT type=Num
+col PHEDT type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | TREATMENT | 21000 | 21030
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  | 21031 | 
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  |  | 
+---

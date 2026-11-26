@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7039 expect=violation domain=CE
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.2 leg: three records with the preferred term Headache, CESOC Nervous system disorders twice and Vascular disorders once -> the minority record (1); Nausea consistent -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+dataset CE class="EVENTS" label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CESOC type=Char
+---
+S1 | CE | S1-01 | 1 | HEADACHE | Headache | Nervous system disorders
+S1 | CE | S1-02 | 2 | HEAD ACHE | Headache | Nervous system disorders
+S1 | CE | S1-03 | 3 | HEADACHE | Headache | Vascular disorders
+S1 | CE | S1-01 | 4 | NAUSEA | Nausea | X
+S1 | CE | S1-02 | 5 | NAUSEA | Nausea | X
+---

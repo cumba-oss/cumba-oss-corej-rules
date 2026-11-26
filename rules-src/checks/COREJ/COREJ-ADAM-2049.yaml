@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2049"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains FLGREASC but not FLGREAS."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "FLGREASC"
+Check:
+  expression: >-
+    not var_exists("FLGREAS")
+Outcome:
+  Message: "FLGREASC is present but FLGREAS is absent; FLGREASC is the character representation\
+    \ of FLGREAS, and the primary variable of a pair must be included whenever its\
+    \ secondary is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "FLGREASC, FLGREAS"
+  Plain_Text: "A popPK dataset must not contain FLGREASC unless it also contains FLGREAS."
+  Severity: "Error"
+  Rationale: "A data-issue reason text without the numeric reason it represents leaves\
+    \ the flagged records without the code the analysis reads."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2049"
+        Version: "1"
+      Version: "1.0"

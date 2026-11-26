@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-7060 expect=violation domain=AG
+# W5-SDTM batch S4 (meta PLAN-corej-cdisc-grounded-ports, block B2, lane B2-S4, 2026-11-22): pin derived from the Check before any run.
+#note "fires (SDTMIG 3.4 leg): rows 1-2 repeat one ALBUTEROL administration of XYZ-001 on every key column; row 3 (another dose) is silent"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AG label="Procedure Agents"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AGSEQ    type=Num
+col AGTRT    type=Char
+col AGPRESP  type=Char
+col AGOCCUR  type=Char
+col AGDOSE   type=Num
+col AGDOSU   type=Char
+col AGROUTE  type=Char
+col VISITNUM type=Num
+col AGSTDTC  type=Char
+col AGENDTC  type=Char
+col AGDUR    type=Char
+---
+XYZ | AG | XYZ-001 | 1 | ALBUTEROL | Y | Y | 2 | PUFF | RESPIRATORY (INHALATION) | 2 | 2013-06-18T10:05 |  | 
+XYZ | AG | XYZ-001 | 2 | ALBUTEROL | Y | Y | 2 | PUFF | RESPIRATORY (INHALATION) | 2 | 2013-06-18T10:05 |  | 
+XYZ | AG | XYZ-001 | 3 | ALBUTEROL | Y | Y | 4 | PUFF | RESPIRATORY (INHALATION) | 2 | 2013-06-18T10:05 |  | 
+---

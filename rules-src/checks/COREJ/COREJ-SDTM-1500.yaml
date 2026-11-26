@@ -12,6 +12,7 @@ Scope:
     Exclude:
     - "SUPP--"
     - "SQ--"
+    - "SQAP--"
     - "RELREC"
     - "RELREF"
     - "POOLDEF"
@@ -43,8 +44,8 @@ Outcome:
     \ domain code is used both as the dataset name and as the value of DOMAIN, so\
     \ DOMAIN must equal the first two characters of the dataset name."
 Source:
-  Domain: "ALL except SUPP--, SQ--, RELREC, RELREF, POOLDEF, AP--, APRELSUB, AE, AG,\
-    \ CE, CM, DS, EC, EG, EX, LB, MH, PE, PR, SU, VS"
+  Domain: "ALL except SUPP--, SQ--, SQAP--, RELREC, RELREF, POOLDEF, AP--, APRELSUB,\
+    \ AE, AG, CE, CM, DS, EC, EG, EX, LB, MH, PE, PR, SU, VS"
   Variable: "DOMAIN"
   Plain_Text: "The value of DOMAIN is the 2-character domain code by which the dataset\
     \ is named (the first two characters of the dataset name, so a split dataset keeps\
@@ -61,8 +62,14 @@ Source:
     \ COREJ-SDTM-0834, COREJ-SDTM-0460, COREJ-SDTM-0700, COREJ-SDTM-0129, COREJ-SDTM-0780,\
     \ COREJ-SDTM-0990, COREJ-SDTM-0900, COREJ-SDTM-0601 keep their own rules and are\
     \ related, not retired (each states the constraint for its domain with its own\
-    \ cell); their domains are excluded here. Roles: DOMAIN the SUBJECT, (2-2, in\
-    \ Variables.All: every SDTM domain dataset carries it as Req)."
+    \ cell); their domains are excluded here. AG, EC and PR have no table at SDTMIG\
+    \ 3.1.2 / 3.1.3 and their instances bind 3.2 or later, so their 3.1.x leg is COREJ-SDTM-7239\
+    \ (AG at 3.2 is COREJ-SDTM-6200's). Roles: DOMAIN the SUBJECT, (2-2, in Variables.All:\
+    \ every SDTM domain dataset carries it as Req). SQAP-- (the AP supplemental qualifiers,\
+    \ SDTMIG 3.2–3.4) is excluded with SUPP-- and SQ--: the four-character SQ-- token\
+    \ does not reach a six-character SQAPxx name (probe R10-1), and an SQAP-- dataset\
+    \ carries RDOMAIN, not DOMAIN (SDTMIG-AP 1.0 §2.1.4), as every supplemental-qualifier\
+    \ dataset does."
 Standards:
 - Organization: "COREJ"
   Standards:

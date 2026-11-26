@@ -1,0 +1,95 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7178"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PEORRES is not 'NORMAL' but, compared without regard\
+  \ to letter case, is NORMAL, WNL, WITHIN NORMAL LIMITS, NAD, NO ABNORMALITY DETECTED,\
+  \ NO ABNORMALITIES DETECTED or NO ABNORMAL FINDINGS."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEORRES:C"
+Check:
+  expression: >-
+    not empty(PEORRES) and PEORRES != "NORMAL" and upper(PEORRES) in ["NORMAL", "WNL",
+    "WITHIN NORMAL LIMITS", "NAD", "NO ABNORMALITY DETECTED", "NO ABNORMALITIES DETECTED",
+    "NO ABNORMAL FINDINGS"]
+Outcome:
+  Message: "PEORRES states a normal examination in another wording or letter case;\
+    \ where the examination was completed and there were no abnormal findings, PEORRES\
+    \ should be 'NORMAL'."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEORRES"
+  Plain_Text: "A PEORRES that itself states, in another wording or another letter\
+    \ case, that the examination found nothing abnormal (WNL, WITHIN NORMAL LIMITS,\
+    \ NAD, NO ABNORMALITY DETECTED, NO ABNORMALITIES DETECTED, NO ABNORMAL FINDINGS,\
+    \ or NORMAL not in upper case) is written \"NORMAL\"."
+  Severity: "Warning"
+  Rationale: "The PEORRES cell names the one value a completed examination with no\
+    \ abnormal findings takes. Whether a given record is such an examination is not\
+    \ observable in general — that half of the sentence is the catalogued COREJ-SDTM-0823\
+    \ (UNOBSERVABLE-ANTECEDENT, SDTMIG 3.2–3.4), whose Rationale names a sponsor's\
+    \ \"WITHIN NORMAL LIMITS\" as the failure the sentence targets — but a value that\
+    \ says so in its own words is observable: the record asserts the antecedent and\
+    \ spells the result otherwise. This entry reads that slice only, through a closed\
+    \ list of wordings (the carrier's); a value outside the list is never reported,\
+    \ so an abnormal finding, whatever its text, is never reported. The sentence stands\
+    \ in the PE table at every version (3.2 and 3.1.x print the value without quotation\
+    \ marks, the same value), so SDTMIG 3.1.2 and 3.1.3 are bound on their own items\
+    \ beside the carrier's 3.2–3.4. PE examples walked (3.2–3.4): no example row prints\
+    \ a listed wording other than NORMAL, so no example clashes. Roles: PEORRES the\
+    \ SUBJECT, read by positive leaves only (not empty, the comparison, the list membership)\
+    \ and gated (2-2: an absent PEORRES states no wording)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7178"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7178"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7178"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7178"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7178"
+        Version: "1"
+      Version: "1.0"

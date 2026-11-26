@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2024"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PARAMTYP does not hold the same value on every record\
+  \ of a parameter (PARAMCD), an empty PARAMTYP counting as a value, on each record\
+  \ whose PARAMTYP differs from the value most records of the parameter hold, or on\
+  \ every record of the parameter where no value is held by most of them."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMTYP"
+    - "PARAMCD"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(PARAMTYP, include_empty=true, keys=[PARAMCD])
+Outcome:
+  Message: "PARAMTYP on this record differs from the PARAMTYP the other records of\
+    \ this parameter carry (an empty PARAMTYP counted as a value); PARAMTYP indicates\
+    \ whether the whole parameter is derived, so it must be the same on every record\
+    \ of a parameter."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARAMTYP, PARAMCD"
+  Plain_Text: "Within a BDS dataset, PARAMTYP must hold one value — an empty PARAMTYP\
+    \ counted as a value — on every record of a parameter."
+  Severity: "Error"
+  Rationale: "PARAMTYP describes the parameter, not the record: a parameter with DERIVED\
+    \ on some records and an empty PARAMTYP on others says both that it is and that\
+    \ it is not derived, and a display that selects on it splits the parameter."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2024"
+        Version: "1"
+      Version: "1.0"

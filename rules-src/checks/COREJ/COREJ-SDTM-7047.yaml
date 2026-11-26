@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7047"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFICDTC and RFSTDTC are both populated and RFICDTC\
+  \ is definitely after RFSTDTC, comparing at the precision both share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFICDTC"
+    - "RFSTDTC"
+Check:
+  expression: >-
+    not empty(RFICDTC) and not empty(RFSTDTC) and date(RFICDTC) > date(RFSTDTC)
+Outcome:
+  Message: "RFICDTC is after RFSTDTC; RFICDTC and RFPENDTC represent the entire period\
+    \ of a subject's involvement in the study, from providing informed consent, so\
+    \ the subject reference start date/time cannot precede the informed consent."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFICDTC, RFSTDTC"
+  Plain_Text: "Where both are populated, RFICDTC must not be later than RFSTDTC: the\
+    \ subject's involvement in the study begins at informed consent, and the subject\
+    \ reference start lies within it."
+  Severity: "Error"
+  Rationale: "DM Assumption 10 makes RFICDTC the start of the subject's involvement\
+    \ in the study; the subject reference period (RFSTDTC–RFENDTC) is a period of\
+    \ that involvement — first study exposure, or the enrollment date in the designs\
+    \ 10a names — so it cannot start before the consent. The values may be equal:\
+    \ SDTMIG 3.2 Assumption 11 names a study whose RFSTDTC \"was defined as the date\
+    \ the informed consent was signed\", so only a definite reversal fires. The engine's\
+    \ date() comparison reads a partial date as a range and fires only when the order\
+    \ is definite (the COREJ-SDTM-2304 form). SDTMIG 3.2 and earlier state no involvement\
+    \ period and are not bound. Roles: RFICDTC and RFSTDTC OPERANDs (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7047"
+        Version: "1"
+      Version: "1.0"

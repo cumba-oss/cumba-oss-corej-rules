@@ -1,0 +1,92 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7112"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is a TA ARMCD value and ARM a TA ARM value,\
+  \ ARMCD is not 'SCRNFAIL' or 'NOTASSGN', and no TA record pairs the two, in a study\
+  \ whose arms each have at most one branch element in TA."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD:C"
+    - "ARM"
+    - "TA.ARMCD"
+    - "TA.ARM"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_arms"
+  expression: "distinct([ARMCD, ARM], domain=\"TA\")"
+- name: "$ta_armcd"
+  expression: "distinct(ARMCD, domain=\"TA\")"
+- name: "$ta_arm"
+  expression: "distinct(ARM, domain=\"TA\")"
+- name: "$ta_branch_rows"
+  expression: "record_count(domain=\"TA\", filter=(not empty(TABRANCH)))"
+- name: "$ta_branch_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH) and not\
+    \ empty(ARMCD)))"
+Check:
+  expression: >-
+    not empty(ARMCD) and not empty(ARM) and ARMCD not in ["SCRNFAIL", "NOTASSGN"] and
+    $ta_branch_rows <= count($ta_branch_arms) and ARMCD in $ta_armcd and ARM in $ta_arm and
+    tuple(ARMCD, ARM) not in $ta_arms
+Outcome:
+  Message: "ARMCD and ARM are each a value of the Trial Arms (TA) dataset, but no\
+    \ TA arm pairs them; the values of ARM and ARMCD in DM must match entries in the\
+    \ Trial Arms dataset."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMCD, ARM"
+  Plain_Text: "Where ARMCD and ARM are each a value of the Trial Arms dataset, they\
+    \ are the code and the description of one TA arm; a multistage study is left unchecked."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-1300 / 1301 test each value against TA on its own, so a DM\
+    \ pair made of two TA values of different arms (ARMCD A with ARM Placebo, where\
+    \ TA pairs A with Drug A) passes both. This entry reads the pair against TA's\
+    \ own pairs (the COREJ-SEND-0638 shape). It fires only where both values are TA\
+    \ values, so a value outside TA stays the single finding of 1300 / 1301 (one defect,\
+    \ one finding: Q121); the reserved codes are exempt in the IG's spelling, as in\
+    \ 1300. Accepted double, named: a doubly wrong pair where TA itself pairs one\
+    \ code with two descriptions is also TA's one-to-one rule COREJ-SDTM-4010's finding\
+    \ (a different defect, in TA). Without TA the rule is withheld; the no-TA case\
+    \ is meta PLAN-corej-coverage-s1-follow-ups O-1101's (one owner). The ACTARMCD\
+    \ / ACTARM pair is not carried at these versions (SDTMIG 3.1.3 / 3.2 state no\
+    \ actual-arm pairing; COREJ-SDTM-7114 reads it within DM). SDTMIG 3.3 / 3.4 are\
+    \ COREJ-SDTM-7113 (no reserved values there). Roles: ARMCD, ARM the SUBJECTS,\
+    \ gated (2-2); TA.ARMCD, TA.ARM the KEYs of the TA sets."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7112"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7112"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7112"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,93 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7091"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable other than a relative-timing variable\
+  \ (--STRF, --ENRF, --STRTPT or --ENRTPT) is bound to a non-extensible CDISC controlled\
+  \ terminology codelist and is populated with a value that is not a term of that\
+  \ codelist."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not ends_with(upper(varname()), "STRF") and not ends_with(upper(varname()), "ENRF") and not
+    ends_with(upper(varname()), "STRTPT") and not ends_with(upper(varname()), "ENRTPT") and
+    var_codelist_extensible("LIBRARY") == false and not empty(var_codelist_coded_values("LIBRARY"))
+    and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY")
+Outcome:
+  Message: "The value is not a term of the non-extensible CDISC controlled terminology\
+    \ codelist the SDTMIG binds to this variable; a non-extensible codelist admits\
+    \ no sponsor term, so the value must be one of the codelist's published terms\
+    \ or empty."
+  Output_Variables:
+  - "library_variable_codelist"
+  - "!library_variable_codelist_coded_values"
+Source:
+  Domain: "ALL"
+  Plain_Text: "A variable whose Controlled Terms, Codelist or Format cell names a\
+    \ CDISC codelist that is non-extensible must, when populated, hold a term of that\
+    \ codelist — at SDTMIG 3.1.2, 3.1.3, 3.2 and 3.3 except --STRF, --ENRF, --STRTPT\
+    \ and --ENRTPT, whose allowed values those versions state themselves (COREJ-SDTM-0022,\
+    \ 0117 judge them at 3.2 / 3.3; at 3.1.2 / 3.1.3 no rule does — the R of the Rationale)."
+  Severity: "Error"
+  Rationale: "The one constraint the IG states once per codelist-bound cell, authored\
+    \ once: the column names the CDISC codelist, and a non-extensible codelist (AESEV\
+    \ C66769, ACN C66767, OUT C66768, NY C66742 — extensibility is a Library fact,\
+    \ read at run time) admits no sponsor term. The cells' Examples: lists are not\
+    \ the codelist — AEACN's omits two valid ACN terms; the Library's list is. An\
+    \ extensible codelist is deliberately out of reach here: a sponsor-added term\
+    \ is legitimate exactly when the Define-XML declares it, which COREJ-SDTM-0113\
+    \ reads. Reads the Library; the engine gates the rule on library_available() and\
+    \ SKIPS without it — a Library-free statement of which codelist a variable binds\
+    \ does not exist outside the per-domain tables, so no Library-free form is authored\
+    \ (recorded as a limitation, Q95). A narrowing the IG states below the codelist\
+    \ (--PRESP takes only \"Y\", COREJ-SDTM-0062) is a domain entry's. Both versions\
+    \ state the condition outright in their conformance list (\"Following SDTM-specified\
+    \ controlled terminology and format guidelines for variables, when provided\"\
+    , p. 20:44, the CDISC-CG0011 sentence U1 located), and bind a variable to a codelist\
+    \ by name in the same column the 3.2 ground reads; the metadata store's sdtmig/3-1-2\
+    \ and 3-1-3 views carry the bindings (130 and 157 variables with codelistIds,\
+    \ 72 and 78 of them non-extensible in the bound CT; measured on store.zip 14517e59…\
+    ). Both versions also print the four relative-timing variables' own allowed values\
+    \ with \"U\" (§4.1.4.7, p. 42:13, \"Allowable values for --STRF and --ENRF are\"\
+    \ … \"U\"), so the 3.1.x rules take the 3.2 / 3.3 form: the name test leaves the\
+    \ four to their per-version entries 0022 / 0117, whose 3.1.x legs are not authored\
+    \ (S31 deferred them as Version ids entries; W3-b REPORT open item), so at 3.1.x\
+    \ a value of those four outside both lists is not reported (R). The four relative-timing\
+    \ variables at 3.2 and 3.3. Wherever a domain defines them, the Library binds\
+    \ --STRF/--ENRF/--STRTPT/ --ENRTPT to (STENRF) C66728, in all three versions (R13-3:\
+    \ AE defines only AEENRF/AEENRTPT), and none of the 43 cached SDTM CT packages\
+    \ carrying C66728 has \"U\" (29 packages carry the seven terms with \"UNKNOWN\"\
+    , 14 add \"BEFORE/DURING\") — so this check reported every \"U\" that SDTMIG 3.2\
+    \ §4.1.4.7 and 3.3 §4.4.7 instruct as ERROR, the outcome Q16 (a) rejected (\"\
+    an ERROR would punish a sponsor for following the guide\"), and contradicted COREJ-SDTM-0118/0119/0121/0122,\
+    \ which accept it. Under Q20 (b) the per-version entries 0022/0117 are the more\
+    \ specific statement for these four variables — each version's own sentence on\
+    \ each variable's allowed values, against a general column definition — so at\
+    \ 3.2 and 3.3 this rule does not reach them (a name test, the 0022 dispatch reversed).\
+    \ No finding is lost: each per-version set holds only C66728 terms plus \"U\"\
+    , so every other value outside the codelist is already an ERROR there. At 3.4\
+    \ the guide's own sets are subsets of C66728, the two rules agree, and the 3.4\
+    \ rule is unchanged. What a \"U\" at 3.2/3.3 gets is ruled — Q104 (a′), 2026-10-08:\
+    \ no finding (those guides instruct it); this narrowing is the ruled shape, and\
+    \ Q16 (a)'s WARNING arm is superseded. Why a per-version split rather than one\
+    \ name test in a single check: a single check would also drop the four from the\
+    \ 3.4 rule — sound there (every 3.4 finding on them is a duplicate of 0120/0123),\
+    \ but a change to 3.4 that R6 H1 does not ask for; the split leaves the 3.4 rule's\
+    \ check, Description and Message as they were."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0112"
+        Version: "1"
+      Version: "1.0"

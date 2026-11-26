@@ -79,8 +79,11 @@ class CaseFoldedNameTestCensusTest
     // as CDISC-CG0349 writes it - prefix(varname(), 2) and prefix(upper(varname()), 2), both not
     // in $domain_list (catalog sdtm/_GENERAL.md: "A name is compared as written and in upper
     // case").
+    // + COREJ-SDTM-7229 / 7233 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R12,
+    // landing lane LND-B23f, 2026-11-23): the SDTMIG 3.1.3 / 3.1.2 legs of 2183 carry its
+    // two-sided prefix test.
     private static final Set<String> TWO_SIDED_NAME_TESTS = Set.of("CDISC-CG0349",
-            "COREJ-SDTM-2183");
+            "COREJ-SDTM-2183", "COREJ-SDTM-7229", "COREJ-SDTM-7233");
 
     /**
      * Name membership / equality probes deliberately NOT folded. Empty since 2026-09-28, when
@@ -196,7 +199,34 @@ class CaseFoldedNameTestCensusTest
     // new COREJ-SEND-7089 folds its --NOMDY name test; re-derived from the run.
     // 204 -> 205 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4, landing 2026-11-22): the
     // new COREJ-SEND-7052 folds its --ORRESU name exclusion; re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 205; // 121 -> 148, COREJ landing 2026-10-26:
+    // 205 -> 207 (meta PLAN-corej-cdisc-grounded-ports B2 W3-b, landing 2026-11-22): the new
+    // COREJ-SDTM-7091 / 7092 carry 0124's four ends_with(upper(varname()), ...) name tests each.
+    // 209 -> 210 (meta PLAN-corej-cdisc-grounded-ports B3 A2, landing 2026-11-22): the new
+    // COREJ-ADAM-2013 folds its two zz-index name tests; re-derived from the run.
+    // 210 -> 213 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R5, landing lane LND-B23d,
+    // 2026-11-22): the new COREJ-SDTM-7156 / 7157 / 7158 fold their varname() name tests;
+    // re-derived from the run.
+    // 213 -> 214 (meta PLAN-corej-cdisc-grounded-ports B2 release batch P1, landing lane LND-B23f,
+    // 2026-11-23): the new COREJ-SDTM-7216 folds its upper(varname()) name test; re-derived from
+    // the run.
+    // 214 -> 215 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R11, landing lane LND-B23f,
+    // 2026-11-23): the new COREJ-SEND-7091 (7216's SENDIG twin) folds its upper(varname()) name
+    // test; re-derived from the run.
+    // 215 -> 219 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R12, landing lane LND-B23f,
+    // 2026-11-23): the folded name tests of R12's new and widened rules (lane-measured
+    // +4); re-derived from the run.
+    // 219 -> 220 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR3, landing lane LND-B23h,
+    // 2026-11-23): the new COREJ-ADAM-2036 folds its upper(varname()) imputation-flag name filter;
+    // re-derived from the run.
+    // 220 -> 221 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR5, landing lane LND-B23h,
+    // 2026-11-23): the new COREJ-ADAM-2043 folds its y-index name tests; re-derived from the run.
+    // 221 -> 241 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
+    // 2026-11-23): the folded name tests of AR1's nine new COREJ-ADAM rules and the 22 FLAG-N
+    // split siblings (lane-measured +20); re-derived from the run.
+    // 241 -> 244 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR8, landing lane LND-B23i,
+    // 2026-11-23): the new COREJ-ADAM-2052 / 2053 / 2058 fold their upper(varname()) name tests
+    // (lane-measured +3); re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 245; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -272,7 +302,32 @@ class CaseFoldedNameTestCensusTest
     // 338 -> 339 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4, landing 2026-11-22): the
     // name-test site of the new COREJ-SEND-7052 (folded literals 339 + 466 = 805); re-derived
     // from the run.
-    private static final int EXPECTED_FOLDED_SITES = 339; // 221 -> 267, COREJ landing 2026-10-26:
+    // 339 -> 347 (meta PLAN-corej-cdisc-grounded-ports B2 W3-b, landing 2026-11-22): the four
+    // name-test sites of each of the new COREJ-SDTM-7091 / 7092 (folded literals 347 + 466 = 813).
+    // 349 -> 351 (meta PLAN-corej-cdisc-grounded-ports B3 A2, landing 2026-11-22): the two
+    // name-test sites of the new COREJ-ADAM-2013; re-derived from the run.
+    // 351 -> 355 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R5, landing lane LND-B23d,
+    // 2026-11-22): the folded name-test sites of the new COREJ-SDTM-7156 / 7157 / 7158; re-derived
+    // from the run.
+    // 355 -> 356 (meta PLAN-corej-cdisc-grounded-ports B2 release batch P1, landing lane LND-B23f,
+    // 2026-11-23): the folded name-test site of the new COREJ-SDTM-7216; re-derived from the run.
+    // 356 -> 357 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R11, landing lane LND-B23f,
+    // 2026-11-23): the folded name-test site of the new COREJ-SEND-7091; re-derived from the run.
+    // 357 -> 363 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R12, landing lane LND-B23f,
+    // 2026-11-23): the folded name-test sites of R12's new and widened rules
+    // (lane-measured +6); re-derived from the run.
+    // 363 -> 364 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR3, landing lane LND-B23h,
+    // 2026-11-23): the folded name-test site of the new COREJ-ADAM-2036; re-derived from the run.
+    // 364 -> 366 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR5, landing lane LND-B23h,
+    // 2026-11-23): the two folded name-test sites of the new COREJ-ADAM-2043; re-derived from
+    // the run.
+    // 366 -> 381 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
+    // 2026-11-23): the folded name-test sites of AR1's new rules and split siblings (lane-measured
+    // +15; folded literals 381 + 496 = 877); re-derived from the run.
+    // 381 -> 390 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR8, landing lane LND-B23i,
+    // 2026-11-23): the folded name-test sites of the new COREJ-ADAM-2052 / 2053 / 2058
+    // (lane-measured +9; folded literals 390 + 496 = 886); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 391; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -366,7 +421,22 @@ class CaseFoldedNameTestCensusTest
     // 315 -> 316 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3, landing 2026-11-22): the
     // widened COREJ-SEND-3606 adds the upper(varname()) == "VISITDY" probe; re-derived from the
     // run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 316; // 64 -> 184, COREJ landing
+    // 327 -> 329 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R5, landing lane LND-B23d,
+    // 2026-11-22): the folded membership tests of R5 (7156-7158 and the widened 2267); re-derived
+    // from the run.
+    // 329 -> 331 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R4, landing lane LND-B23e,
+    // 2026-11-23): the folded membership tests of the new COREJ-SDTM-7146 (SE) and 7147 (SV), two
+    // upper(varname()) not in lists each; re-derived from the run.
+    // 331 -> 335 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R1, landing lane LND-B23e,
+    // 2026-11-23): the folded membership tests of the new COREJ-SDTM-7117-7120 (the DM lists);
+    // re-derived from the run.
+    // 335 -> 339 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R12, landing lane LND-B23f,
+    // 2026-11-23): the folded membership tests of R12's new and widened rules
+    // (lane-measured +4); re-derived from the run.
+    // 339 -> 343 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
+    // 2026-11-23): the folded membership tests of AR1's new rules (lane-measured +4); re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 344; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -442,7 +512,19 @@ class CaseFoldedNameTestCensusTest
     // 465 -> 466 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3, landing 2026-11-22): the
     // VISITDY probe of the widened COREJ-SEND-3606 (folded literals 338 + 466 = 804); re-derived
     // from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 466; // 160 -> 296, COREJ landing
+    // 477 -> 480 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R5, landing lane LND-B23d,
+    // 2026-11-22): the folded membership sites of R5; re-derived from the run.
+    // 480 -> 484 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R4, landing lane LND-B23e,
+    // 2026-11-23): two sites each of COREJ-SDTM-7146 and 7147; re-derived from the run.
+    // 484 -> 488 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R1, landing lane LND-B23e,
+    // 2026-11-23): one site each of COREJ-SDTM-7117-7120; re-derived from the run.
+    // 488 -> 492 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R12, landing lane LND-B23f,
+    // 2026-11-23): the folded membership sites of R12's new and widened rules
+    // (lane-measured +4); re-derived from the run.
+    // 492 -> 496 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
+    // 2026-11-23): the folded membership sites of AR1's new rules (lane-measured +4); re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 502; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

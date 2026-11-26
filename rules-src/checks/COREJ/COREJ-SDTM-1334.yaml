@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-1334"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED' and\
-  \ ARMCD is populated."
+Description: "Raise an error when ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED', or\
+  \ is 'SCREENING NOT COMPLETED' and the bound CT's ARMNRS codelist carries that term,\
+  \ and ARMCD or ARM is populated."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,22 +16,44 @@ Requirements:
   Variables:
     All:
     - "ARMNRS:C"
+    Any:
     - "ARMCD"
+    - "ARM"
+Bindings:
+- name: "$armnrs_terms"
+  expression: "var_codelist_coded_values(\"ARMNRS\", \"LIBRARY\")"
 Check:
   expression: >-
-    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED"] and not empty(ARMCD)
+    (ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED"] or ARMNRS == "SCREENING NOT COMPLETED" and ARMNRS
+    in $armnrs_terms) and (not empty(ARMCD) or not empty(ARM))
 Outcome:
-  Message: "ARMCD is populated although ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED';\
-    \ a subject not assigned to an arm has ARMCD empty and the reason in ARMNRS."
+  Message: "ARMCD or ARM is populated although ARMNRS gives a not-assigned reason\
+    \ ('SCREEN FAILURE', 'NOT ASSIGNED' or 'SCREENING NOT COMPLETED'); a subject not\
+    \ assigned to an arm has ARMCD and ARM empty and the reason in ARMNRS."
+  Output_Variables:
+  - "!$armnrs_terms"
 Source:
   Class: "Special-Purpose"
   Domain: "DM"
-  Variable: "ARMCD"
-  Plain_Text: "Where ARMNRS is SCREEN FAILURE or NOT ASSIGNED, ARMCD is empty."
+  Variable: "ARMCD, ARM"
+  Plain_Text: "Where ARMNRS is SCREEN FAILURE or NOT ASSIGNED — or SCREENING NOT COMPLETED,\
+    \ where the bound CT carries that term — ARMCD and ARM are empty."
   Severity: "Error"
-  Rationale: "The ARMCD cell defines the state of an unassigned subject; the two ARMNRS\
-    \ values are the ARMNRS cell's own examples of being unassigned. Roles: ARMCD\
-    \ the SUBJECT, ARMNRS a TRIGGER, both read by positive leaves (2-2, gated)."
+  Rationale: "The ARMCD and ARM cells define the state of an unassigned subject in\
+    \ the same words: both planned-arm variables empty, the reason in ARMNRS. The\
+    \ two IG values are the ARMNRS cell's own examples of being unassigned. SCREENING\
+    \ NOT COMPLETED is no IG value; it is a term of the CT codelist SDTMIG 3.4's ARMNRS\
+    \ row binds (ARMNULRS, C142179; the 3.3 row names no codelist, so at 3.3 the term\
+    \ is never read), whose definition reads \"An indication that the subject did\
+    \ not complete the screening process\" — a subject who did not complete screening\
+    \ was not assigned. It is read only where the run's bound CT carries the term\
+    \ ($armnrs_terms, the variable's Library codelist from our metadata store): a\
+    \ CT edition without it, or a run without CT, leaves that arm inert and the IG's\
+    \ two values judged as before. Roles: ARMNRS a TRIGGER, gated (2-2); ARMCD and\
+    \ ARM the SUBJECTs, each read by a positive leaf of one branch of the inner or,\
+    \ so they form one Any group (R-4.29): the rule is withheld only where DM has\
+    \ neither. A populated ARM that is a reserved non-arm value (Screen Failure) is\
+    \ also COREJ-SDTM-1337's finding, a named double report."
 Standards:
 - Organization: "COREJ"
   Standards:

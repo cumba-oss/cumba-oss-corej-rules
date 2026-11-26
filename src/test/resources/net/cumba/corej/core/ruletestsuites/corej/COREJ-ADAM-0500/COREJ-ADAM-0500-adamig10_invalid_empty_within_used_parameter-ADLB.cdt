@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-0500 expect=violation domain=ADLB
+# W5-ADAM-R AR2 2026-11-22 hand case (ADaMIG 1.0 leg): ALT uses BASETYPE (row 1); row 2 of ALT has none -> row 2; AST never uses it: silent (per parameter at 1.0)
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col BASETYPE type=Char
+col BASE type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | LAST | 10
+S1 | S1-001 | ALT | ALT (U/L) | 12 |  | 
+S1 | S1-001 | AST | AST (U/L) | 5 |  | 5
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-7135 expect=violation domain=TS
+#note "W5YR-R3 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R3): country names in TSVAL are not COUNTRY terms; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-2
+#library codelist-terms COUNTRY CAN MEX USA
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 |  | FCNTRY | Planned Country of Investigational Sites | United States of America |  | USA | ISO 3166 | 
+XYZ | TS | 1 |  | FCNTRY | Planned Country of Investigational Sites | CAN |  | CAN | ISO 3166 | 
+---

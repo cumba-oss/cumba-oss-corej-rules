@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-ADAM-0025"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when ADSL contains a subperiod variable PxxSw, PxxSwSDT\
-  \ or PxxSwEDT but does not contain the planned treatment variable TRTxxP for the\
+Description: "Raise an error when ADSL contains a subperiod variable (PxxSw, PxxSwSDT,\
+  \ PxxSwSTM, PxxSwSDM, PxxSwSDF, PxxSwSTF, PxxSwEDT, PxxSwETM, PxxSwEDM, PxxSwEDF\
+  \ or PxxSwETF) but does not contain the planned treatment variable TRTxxP for the\
   \ same period."
 Executability: "Fully Executable"
 Scope:
@@ -15,18 +16,27 @@ Scope:
 Check:
   expression: >-
     var_exists("PxxSw") and not var_exists("TRTxxP") or var_exists("PxxSwSDT") and not
-    var_exists("TRTxxP") or var_exists("PxxSwEDT") and not var_exists("TRTxxP")
+    var_exists("TRTxxP") or var_exists("PxxSwSTM") and not var_exists("TRTxxP") or
+    var_exists("PxxSwSDM") and not var_exists("TRTxxP") or var_exists("PxxSwSDF") and not
+    var_exists("TRTxxP") or var_exists("PxxSwSTF") and not var_exists("TRTxxP") or
+    var_exists("PxxSwEDT") and not var_exists("TRTxxP") or var_exists("PxxSwETM") and not
+    var_exists("TRTxxP") or var_exists("PxxSwEDM") and not var_exists("TRTxxP") or
+    var_exists("PxxSwEDF") and not var_exists("TRTxxP") or var_exists("PxxSwETF") and not
+    var_exists("TRTxxP")
 Outcome:
-  Message: "A subperiod variable (PxxSw, PxxSwSDT or PxxSwEDT) is present but TRTxxP,\
-    \ the planned treatment for the same period, is absent; ADSL must contain TRTxxP\
-    \ for every period that has subperiod variables."
+  Message: "A subperiod variable (PxxSw, PxxSwSDT, PxxSwSTM, PxxSwSDM, PxxSwSDF, PxxSwSTF,\
+    \ PxxSwEDT, PxxSwETM, PxxSwEDM, PxxSwEDF or PxxSwETF) is present but TRTxxP, the\
+    \ planned treatment for the same period, is absent; ADSL must contain TRTxxP for\
+    \ every period that has subperiod variables."
 Source:
   Class: "SUBJECT LEVEL ANALYSIS DATASET"
-  Variable_or_Item: "PxxSw, PxxSwSDT, PxxSwEDT, TRTxxP"
-  Plain_Text: "Where ADSL carries a subperiod variable of period xx, it must carry\
-    \ TRTxxP for the same xx."
+  Variable_or_Item: "PxxSw, PxxSwSDT, PxxSwSTM, PxxSwSDM, PxxSwSDF, PxxSwSTF, PxxSwEDT,\
+    \ PxxSwETM, PxxSwEDM, PxxSwEDF, PxxSwETF, TRTxxP"
+  Plain_Text: "Where ADSL carries a subperiod variable of period xx (any of the eleven\
+    \ PxxSw… variables of the subperiod table), it must carry TRTxxP for the same\
+    \ xx."
   Severity: "Error"
-  Rationale: "A subperiod variable PxxSw exists only for a period xx of the study;\
+  Rationale: "A subperiod variable PxxSw… exists only for a period xx of the study;\
     \ a period without a planned treatment cannot be analysed by treatment, which\
     \ is what periods are for."
 Standards:

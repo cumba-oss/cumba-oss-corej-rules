@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2045"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset of the BDS or OCCDS structure (MDBDS and\
+  \ MDOCCDS included) has a name that starts neither with AD nor with AX."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    not starts_with(ds_name(), "AD", case_sensitive=false) and not starts_with(ds_name(), "AX",
+    case_sensitive=false)
+Outcome:
+  Message: "This dataset is of a defined ADaM data structure but its name does not\
+    \ start with AD; ADaM analysis datasets must be named using the convention ADxxxxxx."
+Source:
+  Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE BASIC DATA\
+    \ STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "(dataset name)"
+  Plain_Text: "An analysis dataset of the BDS or OCCDS structure (the medical-device\
+    \ ones included) must be named using the convention ADxxxxxx, so its name starts\
+    \ with AD."
+  Severity: "Error"
+  Rationale: "The prefix is how a reviewer, and the engine's own structure detection,\
+    \ tell an ADaM dataset from a tabulation or a non-ADaM analysis dataset; a BDS\
+    \ dataset under another name is read as neither."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2045"
+        Version: "1"
+      Version: "1.0"

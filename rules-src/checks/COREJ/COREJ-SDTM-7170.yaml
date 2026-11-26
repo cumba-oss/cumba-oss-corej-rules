@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7170"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ORRES and --STRESC are both numeric, differ as\
+  \ numbers, and --ORRESU equals a populated --STRESU or both units are empty, on\
+  \ a Findings record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+    - "--STRESC"
+Check:
+  expression: >-
+    is_numeric(--ORRES) and is_numeric(--STRESC) and num(--ORRES) != num(--STRESC) and (not
+    empty(--ORRESU) and --ORRESU == --STRESU or empty(--ORRESU) and empty(--STRESU))
+Outcome:
+  Message: "--STRESC differs from --ORRES as a number although no unit conversion\
+    \ applies (--ORRESU equals --STRESU, or neither is given); --STRESC is either\
+    \ the conversion of --ORRES to standard units or the assignment of its value."
+  Message_Folded: "--ORRESU and --STRESU absent or not populated in any record of\
+    \ the dataset, and at least one record meets the rest of the condition: --STRESC\
+    \ differs from --ORRES as a number although no unit conversion applies (--ORRESU\
+    \ equals --STRESU, or neither is given); --STRESC is either the conversion of\
+    \ --ORRES to standard units or the assignment of its value."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STRESC, --ORRES"
+  Plain_Text: "Where --ORRES and --STRESC are numeric and the original unit equals\
+    \ the standard unit (or neither is given), the two values must be the same number."
+  Severity: "Error"
+  Rationale: "The SDTM sibling of COREJ-SEND-3923 (as widened). With --ORRESU equal\
+    \ to a populated --STRESU there is no unit to convert, so --STRESC is the assigned\
+    \ --ORRES value; with no unit on either side, the same. A reformatted number (1.0\
+    \ / 1) is not reported: num() compares the values, and --STRESC is the result\
+    \ in a standard format (NOT-GROUNDED there). Roles: --ORRES and --STRESC the compared\
+    \ pair, gated (R-7.8); --ORRESU and --STRESU read ungated (an absent column reads\
+    \ empty and joins the both-empty arm, the 3923 reading), with Message folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7170"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7170"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7170"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7170"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7170"
+        Version: "1"
+      Version: "1.0"

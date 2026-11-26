@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AWTDIFF is populated on a record on which AWTARGET\
+  \ is empty, or on which ADY and ARELTM are both empty, in a BDS dataset that contains\
+  \ ADY or ARELTM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AWTDIFF"
+    Any:
+    - "ADY"
+    - "ARELTM"
+Check:
+  expression: >-
+    not empty(AWTDIFF) and (empty(AWTARGET) or empty(ADY) and empty(ARELTM))
+Outcome:
+  Message: "AWTDIFF is populated on this record but AWTARGET is empty, or ADY and\
+    \ ARELTM are both empty; AWTDIFF is the absolute difference between ADY or ARELTM\
+    \ and AWTARGET, so it cannot be populated where a side of that difference is empty."
+  Message_Folded: "AWTARGET, ADY and ARELTM absent or not populated in any record\
+    \ of the dataset, and at least one record meets the rest of the condition: AWTDIFF\
+    \ is populated on this record but AWTARGET is empty, or ADY and ARELTM are both\
+    \ empty; AWTDIFF is the absolute difference between ADY or ARELTM and AWTARGET,\
+    \ so it cannot be populated where a side of that difference is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AWTDIFF, AWTARGET, ADY, ARELTM"
+  Plain_Text: "A populated AWTDIFF must have a populated AWTARGET, and a populated\
+    \ ADY or ARELTM, on the same record."
+  Severity: "Error"
+  Rationale: "A difference needs both of its sides. An AWTDIFF beside an empty AWTARGET,\
+    \ or beside an empty analysis day and an empty relative time, is a number no derivation\
+    \ produced — whichever anchor and Day-0 convention the producer used."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2026"
+        Version: "1"
+      Version: "1.0"

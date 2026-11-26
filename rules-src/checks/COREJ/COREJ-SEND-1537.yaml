@@ -4,36 +4,46 @@ Core:
   Id: "COREJ-SEND-1537"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EGENINT is populated and EGTPTREF is empty or absent."
+Description: "Raise an error when the EG dataset contains EGENINT and does not contain\
+  \ EGTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EG"
-Requirements:
-  Variables:
-    All:
-    - "EGENINT"
 Check:
   expression: >-
-    not empty(EGENINT) and empty(EGTPTREF)
+    var_exists("EGENINT") and not var_exists("EGTPTREF")
 Outcome:
-  Message: "EGENINT is populated but EGTPTREF is empty; EGENINT is relative to the\
-    \ time point reference EGTPTREF, so EGTPTREF must be populated wherever EGENINT\
-    \ is."
-  Message_Folded: "EGTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: EGENINT is populated\
-    \ but EGTPTREF is empty; EGENINT is relative to the time point reference EGTPTREF,\
-    \ so EGTPTREF must be populated wherever EGENINT is."
+  Message: "The dataset carries EGENINT but not EGTPTREF; EGENINT is an interval bound\
+    \ relative to the time point reference EGTPTREF, so a dataset that carries EGENINT\
+    \ must also carry EGTPTREF."
 Source:
   Class: "Findings"
   Domain: "EG"
-  Variable: "EGTPTREF"
-  Plain_Text: "Where EGENINT is populated, EGTPTREF must be populated."
+  Variable: "EGENINT, EGTPTREF"
+  Plain_Text: "An EG dataset that carries EGENINT also carries EGTPTREF, the reference\
+    \ point the interval is relative to."
   Severity: "Error"
-  Rationale: "EGENINT is defined relative to EGTPTREF (Q80, as CL COREJ-SEND-0949);\
-    \ EGTPTREF the SUBJECT (folded). One operand per entry. EGENINT is absent at 3.0\
-    \ (no leg)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EGENINT is defined as the planned end of an assessment interval\
+    \ relative to Time Point Reference (EGTPTREF): an EG dataset that carries EGENINT\
+    \ and no EGTPTREF column carries an interval bound with no named reference point\
+    \ — one finding per dataset, whether EGENINT is populated or not. The record-level\
+    \ co-population is its own rule (Q-SEND-A2, 2026-11-23: re-shaped from not empty(EGENINT)\
+    \ and empty(EGTPTREF); the owner's amended Q80 method, CLOSE-OUT §D.3: the content\
+    \ sentence searched and found): Q80 grounds the presence only; the value check\
+    \ — a populated EGENINT with an empty EGTPTREF on its record — is the class form\
+    \ COREJ-SEND-7025 (Findings, ERROR), on the --EVLINT cells' own sentence (EG /\
+    \ CV / RE: Used in place of --STINT and --ENINT when --TPTREF is not available)\
+    \ and §4.4.7.2.3 (… the --STINT and --ENINT variables, which specify the start\
+    \ and end of the period over which the assessment was evaluated, based on the\
+    \ --TPTREF anchor), whose Domains.Exclude no longer names EG (the same landing\
+    \ unit), so that the class form reaches the EG records this entry no longer reads.\
+    \ The same presence check modulo the domain as the CV 1624 and RE 1925 instances\
+    \ (copy set SEND-H for the round's final merge unit; not merged here). Roles:\
+    \ the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

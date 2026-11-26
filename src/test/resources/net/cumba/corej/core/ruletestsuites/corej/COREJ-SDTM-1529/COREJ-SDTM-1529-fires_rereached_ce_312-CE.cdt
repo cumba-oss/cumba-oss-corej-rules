@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1529 expect=violation domain=CE
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.1.2: CE reached since the FW-2 widening (its own entry tests --REASND => --STAT, another claim): row 1 CEREASND on a record that is not prespecified -> 1; row 2 prespecified -> silent; silent under the old rule (CE was excluded); pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 1
+dataset CE class="EVENTS" label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEPRESP type=Char
+col CEOCCUR type=Char
+col CESTAT type=Char
+col CEREASND type=Char
+---
+S1 | CE | S1-01 | 1 | ITEM A |  |  | NOT DONE | FORGOT
+S1 | CE | S1-01 | 2 | ITEM B | Y |  | NOT DONE | FORGOT
+---

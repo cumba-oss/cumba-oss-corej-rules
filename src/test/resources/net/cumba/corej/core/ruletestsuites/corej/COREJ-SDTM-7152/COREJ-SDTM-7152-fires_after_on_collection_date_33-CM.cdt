@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7152 expect=violation domain=CM
+#note "SDTMIG 3.3: row 1 CMSTRTPT AFTER with CMSTTPT the date portion of CMDTC (a datetime); row 2 BEFORE on that date; row 3 AFTER against an earlier date; row 4 AFTER against a text anchor; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CM class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDTC type=Char
+col CMSTRTPT type=Char
+col CMSTTPT type=Char
+---
+S1 | CM | S1-01 | 1 | ASPIRIN | 2020-01-05T10:30 | AFTER | 2020-01-05
+S1 | CM | S1-01 | 2 | IBUPROFEN | 2020-01-05T10:30 | BEFORE | 2020-01-05
+S1 | CM | S1-01 | 3 | PARACETAMOL | 2020-01-05 | AFTER | 2020-01-01
+S1 | CM | S1-01 | 4 | NAPROXEN | 2020-01-05 | AFTER | INFORMED CONSENT
+---

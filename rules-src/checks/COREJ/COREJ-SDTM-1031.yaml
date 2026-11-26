@@ -4,42 +4,45 @@ Core:
   Id: "COREJ-SDTM-1031"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PRRFTDTC is populated and PRTPTREF is empty or absent\
-  \ on a PR record."
+Description: "Raise an error when the PR dataset contains PRRFTDTC and does not contain\
+  \ PRTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "PR"
-Requirements:
-  Variables:
-    All:
-    - "PRRFTDTC"
 Check:
   expression: >-
-    not empty(PRRFTDTC) and empty(PRTPTREF)
+    var_exists("PRRFTDTC") and not var_exists("PRTPTREF")
 Outcome:
-  Message: "PRRFTDTC is populated but PRTPTREF is empty; PRRFTDTC is the date/time\
-    \ of the fixed reference time point that PRTPTREF names, so PRTPTREF must be populated\
-    \ wherever PRRFTDTC is."
-  Message_Folded: "PRTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: PRRFTDTC is populated\
-    \ but PRTPTREF is empty; PRRFTDTC is the date/time of the fixed reference time\
-    \ point that PRTPTREF names, so PRTPTREF must be populated wherever PRRFTDTC is."
+  Message: "The dataset carries PRRFTDTC but not PRTPTREF; PRRFTDTC is the date/time\
+    \ of the fixed reference point defined by PRTPTREF, so a dataset that carries\
+    \ PRRFTDTC must also carry PRTPTREF."
 Source:
   Class: "Interventions"
   Domain: "PR"
-  Variable: "PRTPTREF"
-  Plain_Text: "Where PRRFTDTC is populated, PRTPTREF must be populated."
+  Variable: "PRRFTDTC, PRTPTREF"
+  Plain_Text: "A PR dataset that carries PRRFTDTC also carries PRTPTREF, the reference\
+    \ point the date belongs to."
   Severity: "Error"
-  Rationale: "Q80: PRRFTDTC dates the point PRTPTREF names; without the name it dates\
-    \ nothing. The cell's PRTRTREF is an IG typo carried through all three versions:\
-    \ a rule authored from the cell verbatim would read a column that does not exist\
-    \ and never fire, so the entry is authored against PRTPTREF, the variable the\
-    \ PRTPTREF cell itself describes (\"Description of the fixed reference point referred\
-    \ to by PRELTM, PRTPTNUM, and PRTPT\"). Roles: PRRFTDTC a TRIGGER, gated; PRTPTREF\
-    \ the SUBJECT, read ungated with Message folded (2-1). Not the converse (RM-11):\
-    \ a named reference with no date is not a defect."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): PRRFTDTC is defined as the Date/time for a fixed reference\
+    \ time point defined by PRTPTREF (the cell prints PRTRTREF): a PR dataset that\
+    \ carries PRRFTDTC and no PRTPTREF column carries a reference date with no named\
+    \ reference point — one finding per dataset, whether PRRFTDTC is populated or\
+    \ not. The record-level co-population is its own rule (W4-Q80, 2026-11-23: re-shaped\
+    \ from not empty(PRRFTDTC) and empty(PRTPTREF); RQ-30, 2026-11-23, the owner's\
+    \ amended Q80 method): Q80 grounds the presence only; the value check — a populated\
+    \ PRRFTDTC with an empty --TPTREF on its record — is COREJ-SDTM-7243 (every general-observation\
+    \ dataset but PP / APPP, WARNING), on §4.4.10's populate sentence (If the protocol\
+    \ describes the scheduling of a dose using a reference intervention or assessment,\
+    \ then --TPTREF should be populated): a populated --RFTDTC dates the reference\
+    \ time point, so the sentence's condition holds on its record. The same check\
+    \ modulo the domain as COREJ-SDTM-2196 (Interventions, Events and Findings outside\
+    \ EC, EG, EX, LB, PR, VS and PP), which excludes this domain for this entry; copy\
+    \ set F for the round's final merge unit (owner merge doctrine, 2026-11-22; not\
+    \ merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

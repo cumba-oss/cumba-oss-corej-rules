@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-7178 expect=violation domain=PE
+#note "W5YR-R7 2026-11-22 (B2 release R7): each listed wording other than NORMAL in upper case is reported once (rows 2-8, WNL in lower case on row 8), row 1 NORMAL silent; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 7
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+#expectViolationAt row=5
+#expectViolationAt row=6
+#expectViolationAt row=7
+#expectViolationAt row=8
+dataset PE class="FINDINGS" label="Physical Examination"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PESEQ type=Num
+col PETESTCD type=Char
+col PETEST type=Char
+col PEORRES type=Char
+col PESTAT type=Char
+---
+S1 | PE | S1-01 | 1 | HEART | Heart | NORMAL | 
+S1 | PE | S1-01 | 2 | LUNGS | Lungs | WITHIN NORMAL LIMITS | 
+S1 | PE | S1-01 | 3 | SKIN | Skin | NAD | 
+S1 | PE | S1-01 | 4 | EYES | Eyes | No Abnormality Detected | 
+S1 | PE | S1-01 | 5 | EARS | Ears | NO ABNORMALITIES DETECTED | 
+S1 | PE | S1-01 | 6 | NOSE | Nose | no abnormal findings | 
+S1 | PE | S1-01 | 7 | NECK | Neck | normal | 
+S1 | PE | S1-01 | 8 | BACK | Back | wnl | 
+---

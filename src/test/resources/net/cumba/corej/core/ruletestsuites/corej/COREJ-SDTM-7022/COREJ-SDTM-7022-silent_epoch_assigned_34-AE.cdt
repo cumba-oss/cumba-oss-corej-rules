@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-7022 expect=noViolation domain=AE
+#note "SDTMIG 3.4: every record inside an element carries EPOCH; a partial AESTDTC with EPOCH empty is not judged; pin derived from the Check and the fixture before any run (lane B2-S1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 U3)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset AE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESTDTC type=Char
+col EPOCH type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Headache | 2020-01-15 | TREATMENT
+S1 | AE | S1-01 | 2 | HEADACHE | Headache | 2020-01-05 | SCREENING
+S1 | AE | S1-01 | 3 | HEADACHE | Headache | 2020-01 | 
+---
+
+dataset SE class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01-01 | 2020-01-10 | SCREENING
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-10 | 2020-02-10 | TREATMENT
+---

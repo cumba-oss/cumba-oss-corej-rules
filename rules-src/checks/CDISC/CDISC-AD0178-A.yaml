@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-AD0178-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when ANLzzFL equals 'N': a discouraged\
+  \ value the flag scheme of the guide lets a producer specify (owner ruling Q25 (d);\
+  \ the owner FLAG-N ruling, 2026-11-22: the INFO rung of CDISC-AD0178 as its own\
+  \ rule)."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FL$/ and value() == "N"
+Outcome:
+  Message: "ANLzzFL equals 'N'. Reported for information, not as an error (owner ruling\
+    \ Q25 (d)): 'N' belongs to the Y/N/null flag scheme ADaMIG allows a producer to\
+    \ specify."
+Source_Proposed:
+  Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE"
+  Subclass: ""
+  SEND_SDTM_Domain: ""
+  Variable_or_Item: "ANLzzFL where zz is an integer [01-99, zero-padded]"
+  Natural_Language_Rule_Failure_Criteria: "ANLzzFL where zz is an integer [01-99,\
+    \ zero-padded] is equal to N (reported for information: N belongs to the flag\
+    \ scheme ADaMIG lets a producer specify; owner ruling Q25 (d), the FLAG-N two-rule\
+    \ shape 2026-11-22)"
+  Rule_Failure_Criteria: "ANLzzFL where zz is an integer [01-99, zero-padded] = N"
+  Condition_Failure: ""
+Source:
+  Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ANLzzFL where zz is an integer [01-99, zero-padded]"
+  Natural_Language_Rule_Failure_Criteria: "ANLzzFL is not equal to Y or null where\
+    \ zz is a zero-padded two-digit integer [01-99]"
+  Rule_Failure_Criteria: "ANLzzFL is not equal to Y or null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "ADaM Conformance Rules"
+      Rule_Identifier:
+        Id: "CR178"
+        Version: "1"
+      Version: "5.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "ADaM Conformance Rules"
+      Rule_Identifier:
+        Id: "CR178"
+        Version: "1"
+      Version: "5.0"

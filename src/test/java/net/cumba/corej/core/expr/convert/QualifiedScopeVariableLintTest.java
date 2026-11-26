@@ -146,7 +146,11 @@ class QualifiedScopeVariableLintTest
             "COREJ-ADAM-1072|AE.AEHLGTCD", "COREJ-ADAM-1073|AE.AEBODSYS",
             "COREJ-ADAM-1074|AE.AEBDSYCD", "COREJ-ADAM-1075|AE.AESOC", "COREJ-ADAM-1076|AE.AESOCCD",
             "COREJ-ADAM-1077|AE.AESER", "COREJ-ADAM-1078|AE.AEACN", "COREJ-ADAM-1079|AE.AEREL",
-            "COREJ-ADAM-1080|AE.AESTDTC", "COREJ-ADAM-1081|AE.AEENDTC");
+            "COREJ-ADAM-1080|AE.AESTDTC", "COREJ-ADAM-1081|AE.AEENDTC",
+            // PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 (landing lane LND-B23b, 2026-11-22):
+            // COREJ-SDTM-7020 names DM.RFSTDTC only in Requirements.Variables.None - the gate "DM
+            // carries no RFSTDTC column" - and never reads it (R-4.30 + R-4.12, the 0204-A form)
+            "COREJ-SDTM-7020|DM.RFSTDTC");
 
     @Test
     void qualifiedScopeVariableEntriesAreWellFormed() throws Exception

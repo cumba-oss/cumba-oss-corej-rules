@@ -4,42 +4,46 @@ Core:
   Id: "COREJ-SDTM-0831"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when PEORRESU is populated and PEORRES is empty or absent\
-  \ on a PE record."
+Description: "Raise an error when the PE dataset contains PEORRESU and does not contain\
+  \ PEORRES."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "PE"
-Requirements:
-  Variables:
-    All:
-    - "PEORRESU"
 Check:
   expression: >-
-    not empty(PEORRESU) and empty(PEORRES)
+    var_exists("PEORRESU") and not var_exists("PEORRES")
 Outcome:
-  Message: "PEORRESU is populated but PEORRES is empty; PEORRESU is the unit for PEORRES,\
-    \ so PEORRES must be populated wherever PEORRESU is."
-  Message_Folded: "PEORRES absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: PEORRESU is populated but\
-    \ PEORRES is empty; PEORRESU is the unit for PEORRES, so PEORRES must be populated\
-    \ wherever PEORRESU is."
+  Message: "The dataset carries PEORRESU but not PEORRES; PEORRESU is the unit for\
+    \ PEORRES, so a dataset that carries PEORRESU must also carry PEORRES."
 Source:
   Class: "Findings"
   Domain: "PE"
-  Variable: "PEORRES"
-  Plain_Text: "Where PEORRESU is populated, PEORRES must be populated."
+  Variable: "PEORRESU, PEORRES"
+  Plain_Text: "A PE dataset that carries PEORRESU also carries PEORRES, the result\
+    \ the unit is defined for."
   Severity: "Error"
-  Rationale: "Q80: PEORRESU is defined as the unit for PEORRES, so it presupposes\
-    \ PEORRES; a unit qualifying nothing usually means the result was dropped in mapping\
-    \ while its unit survived. VS COREJ-SDTM-0617's shape. Roles: PEORRES the SUBJECT,\
-    \ read ungated with Message folded (2-1; it is Core Exp, also COREJ-SDTM-0828's);\
-    \ PEORRESU a TRIGGER read by a positive leaf, gated. PE's other unit rules have\
-    \ no instance. PE specifies no PESTRESU or PESTRESN (the extraction's PE-REF-2),\
-    \ so VS 0618/0619 do not carry over. The converse (a numeric PEORRES needs a unit,\
-    \ VS 0616) is not authored: PEORRES is \"Text description of any abnormal findings\"\
-    \ (3.4 p. 316:72), so no PE sentence or example gives a numeric result a unit."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): PEORRESU is defined as the unit for PEORRES, so it presupposes\
+    \ PEORRES: a PE dataset that carries PEORRESU and no PEORRES column carries a\
+    \ unit with no result to qualify — one finding per dataset, whether PEORRESU is\
+    \ populated or not. The record-level co-population is its own rule (W4-Q80, 2026-11-23:\
+    \ re-shaped from not empty(PEORRESU) and empty(PEORRES); RQ-30, 2026-11-23, the\
+    \ owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated PEORRESU with no value it is the unit of on its record — is COREJ-SDTM-7244\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify). Named double report (Q121 (a), two defects): PEORRES is an Exp variable\
+    \ of the PE table, so a dataset that carries PEORRESU and no PEORRES is reported\
+    \ here (the unit's result column is absent) and by the Expected-variable presence\
+    \ rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2,\
+    \ WARNING) (an Exp column is absent). The same check modulo the domain as the\
+    \ class forms COREJ-SDTM-7169 (SDTMIG 3.3 / 3.4) / 7176 (SDTMIG 3.1.2–3.2), which\
+    \ exclude this domain for this entry; copy set D for the round's final merge unit\
+    \ (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

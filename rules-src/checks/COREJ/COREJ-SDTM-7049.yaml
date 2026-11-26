@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7049"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFXENDTC is populated and RFXSTDTC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXENDTC"
+Check:
+  expression: >-
+    not empty(RFXENDTC) and empty(RFXSTDTC)
+Outcome:
+  Message: "RFXENDTC is populated but RFXSTDTC is empty; RFXSTDTC and RFXENDTC always\
+    \ represent the date/time of first and last study exposure, so a subject with\
+    \ a last exposure has a first one."
+  Message_Folded: "RFXSTDTC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: RFXENDTC is populated\
+    \ but RFXSTDTC is empty; RFXSTDTC and RFXENDTC always represent the date/time\
+    \ of first and last study exposure, so a subject with a last exposure has a first\
+    \ one."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFXSTDTC"
+  Plain_Text: "A subject with a last study exposure (RFXENDTC populated) has its first\
+    \ study exposure in RFXSTDTC."
+  Severity: "Error"
+  Rationale: "The two variables are one pair, the first and the last study exposure\
+    \ (3.3 / 3.4 Assumption 10b; the 3.1.3 / 3.2 cells define each by the same exposures);\
+    \ a populated last exposure means the subject was exposed, so the first exposure\
+    \ exists and RFXSTDTC is owed. Roles: RFXENDTC a TRIGGER, gated (2-2); RFXSTDTC\
+    \ the SUBJECT, read ungated (2-1) with Message folded: an absent RFXSTDTC beside\
+    \ a populated RFXENDTC is reported once per dataset. A named double report: for\
+    \ a subject with EX records, an empty RFXSTDTC is also COREJ-SDTM-1323's finding,\
+    \ which reports an EX subject's empty RFXSTDTC as differing from the earliest\
+    \ EXSTDTC. The entry is not gated on the subject's absence from EX: 1323 needs\
+    \ EX with EXSTDTC, and a subject whose EX lacks it would then be judged by neither."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7049"
+        Version: "1"
+      Version: "1.0"

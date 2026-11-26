@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0929 expect=noViolation domain=SU
+# R12 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R12, lane W5YR-R12): SDTMIG 3.1.2 leg of COREJ-SDTM-0929-k9f1_silent_collected_32-SU.cdt; pin = the source's pin, derived before any run: the 3.1.2 Check is the source Check
+#note "RS-K9F1 2026-11-12: the Define-XML declares SUDUR Collected: complete start and end dates beside a collected duration are not reported (the Rule version 1 proxy reported both rows - fails under the pre-fix rule) (SDTMIG 3.1.2 leg (cloned from the source's 3.2+ case)); pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 0
+#define-xml k9f1-collected.xml
+dataset SU
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUSEQ type=Num
+col SUTRT type=Char
+col SUSTDTC type=Char
+col SUENDTC type=Char
+col SUDUR type=Char
+---
+S1 | SU | S1-001 | 1 | TERM 1 | 2005-10-12 | 2005-10-13 | P1D
+S1 | SU | S1-001 | 2 | TERM 2 | 2005-10-14 | 2005-10-15 | P1D
+---

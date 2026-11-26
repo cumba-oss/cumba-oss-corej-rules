@@ -4,37 +4,45 @@ Core:
   Id: "COREJ-SDTM-0751"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when LBRFTDTC is populated and LBTPTREF is empty or absent\
-  \ on an LB record."
+Description: "Raise an error when the LB dataset contains LBRFTDTC and does not contain\
+  \ LBTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "LB"
-Requirements:
-  Variables:
-    All:
-    - "LBRFTDTC"
 Check:
   expression: >-
-    not empty(LBRFTDTC) and empty(LBTPTREF)
+    var_exists("LBRFTDTC") and not var_exists("LBTPTREF")
 Outcome:
-  Message: "LBRFTDTC is populated but LBTPTREF is empty; LBRFTDTC is the date/time\
-    \ of the reference time point that LBTPTREF names, so LBTPTREF must be populated\
-    \ wherever LBRFTDTC is."
-  Message_Folded: "LBTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: LBRFTDTC is populated\
-    \ but LBTPTREF is empty; LBRFTDTC is the date/time of the reference time point\
-    \ that LBTPTREF names, so LBTPTREF must be populated wherever LBRFTDTC is."
+  Message: "The dataset carries LBRFTDTC but not LBTPTREF; LBRFTDTC is the date/time\
+    \ of the fixed reference point defined by LBTPTREF, so a dataset that carries\
+    \ LBRFTDTC must also carry LBTPTREF."
 Source:
   Class: "Findings"
   Domain: "LB"
-  Variable: "LBTPTREF"
-  Plain_Text: "Where LBRFTDTC is populated, LBTPTREF must be populated."
+  Variable: "LBRFTDTC, LBTPTREF"
+  Plain_Text: "An LB dataset that carries LBRFTDTC also carries LBTPTREF, the reference\
+    \ point the date belongs to."
   Severity: "Error"
-  Rationale: "Q80: LBRFTDTC dates the point LBTPTREF names; without the name it dates\
-    \ nothing. LBTPTREF is the SUBJECT, read ungated with Message folded. Not the\
-    \ converse: a named reference with no date is not a defect (RM-11)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): LBRFTDTC is defined as the Date/time of the reference time\
+    \ point, LBTPTREF: an LB dataset that carries LBRFTDTC and no LBTPTREF column\
+    \ carries a reference date with no named reference point — one finding per dataset,\
+    \ whether LBRFTDTC is populated or not. The record-level co-population is its\
+    \ own rule (W4-Q80, 2026-11-23: re-shaped from not empty(LBRFTDTC) and empty(LBTPTREF);\
+    \ RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds the presence\
+    \ only; the value check — a populated LBRFTDTC with an empty --TPTREF on its record\
+    \ — is COREJ-SDTM-7243 (every general-observation dataset but PP / APPP, WARNING),\
+    \ on §4.4.10's populate sentence (If the protocol describes the scheduling of\
+    \ a dose using a reference intervention or assessment, then --TPTREF should be\
+    \ populated): a populated --RFTDTC dates the reference time point, so the sentence's\
+    \ condition holds on its record. The same check modulo the domain as COREJ-SDTM-2196\
+    \ (Interventions, Events and Findings outside EC, EG, EX, LB, PR, VS and PP),\
+    \ which excludes this domain for this entry; copy set F for the round's final\
+    \ merge unit (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -4,32 +4,31 @@ Core:
   Id: "COREJ-SDTM-0128"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when EGSTRESN is populated and EGSTRESU is empty or\
-  \ absent."
+Description: "Raise a warning when EGSTRESN is populated, or EGSTRESC holds a numeric\
+  \ value and EGORRESU is populated, and EGSTRESU is empty or absent."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EG"
-Requirements:
-  Variables:
-    All:
-    - "EGSTRESN"
 Check:
   expression: >-
-    not empty(EGSTRESN) and empty(EGSTRESU)
+    (not empty(EGSTRESN) or is_numeric(EGSTRESC) and not empty(EGORRESU)) and empty(EGSTRESU)
 Outcome:
-  Message: "EGSTRESU is empty although EGSTRESN is populated; a populated EGSTRESN\
-    \ should carry its unit in EGSTRESU."
+  Message: "EGSTRESU is empty although EGSTRESN is populated (or EGSTRESC holds a\
+    \ number with an original unit in EGORRESU); a populated EGSTRESN should carry\
+    \ its unit in EGSTRESU."
   Message_Folded: "EGSTRESU absent or not populated in any record of the dataset,\
     \ and at least one record meets the rest of the condition: EGSTRESU is empty although\
-    \ EGSTRESN is populated; a populated EGSTRESN should carry its unit in EGSTRESU."
+    \ EGSTRESN is populated (or EGSTRESC holds a number with an original unit in EGORRESU);\
+    \ a populated EGSTRESN should carry its unit in EGSTRESU."
 Source:
   Class: "Findings"
   Domain: "EG"
   Variable: "EGSTRESU, EGSTRESN"
-  Plain_Text: "Where EGSTRESN is populated, EGSTRESU must be populated."
+  Plain_Text: "Where EGSTRESN is populated (or EGSTRESC holds a number and EGORRESU\
+    \ is populated), EGSTRESU must be populated."
   Severity: "Warning"
   Rationale: "A numeric ECG measurement without a unit is uninterpretable. The IG\
     \ states this by worked example rather than as a dependency, which is what keeps\

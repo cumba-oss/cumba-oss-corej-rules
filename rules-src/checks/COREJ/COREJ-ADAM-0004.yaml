@@ -6,7 +6,7 @@ Core:
   Version: "2"
 Description: "Raise an error when a populated USUBJID in an ADaM dataset other than\
   \ ADSL (a BDS, OCCDS, ADaM Other, device-level or reference-data dataset) has no\
-  \ matching record in ADSL."
+  \ matching record in ADSL for the same study (matched on STUDYID and USUBJID)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -21,7 +21,10 @@ Requirements:
     All:
     - "USUBJID"
     - "ADSL.USUBJID"
+    - "STUDYID"
     All_Or_None:
+    - - "STUDYID"
+      - "ADSL.STUDYID"
     - - "USUBJID"
       - "ADSL.USUBJID"
   Datasets:
@@ -29,21 +32,23 @@ Requirements:
 Match_Datasets:
 - Name: "ADSL"
   Keys:
+  - "STUDYID"
   - "USUBJID"
   Join_Type: "left"
 Check:
   expression: >-
     not empty(USUBJID) and not ADSL._matched_
 Outcome:
-  Message: "This USUBJID has no record in ADSL; every subject in an ADaM dataset must\
-    \ have its record in ADSL."
+  Message: "This USUBJID has no record in ADSL for this STUDYID; every subject in\
+    \ an ADaM dataset must have its record in ADSL."
   Output_Variables:
   - "USUBJID"
 Source:
   Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE; ADAM OTHER; DEVICE LEVEL\
     \ ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
   Variable_or_Item: "USUBJID"
-  Plain_Text: "A USUBJID in any other ADaM dataset must have a record in ADSL."
+  Plain_Text: "A USUBJID in any other ADaM dataset must have a record in ADSL for\
+    \ the same study (STUDYID)."
   Severity: "Error"
   Rationale: "A subject analysed in a BDS dataset but absent from ADSL has no population\
     \ flags and no planned treatment, so it falls out of every analysis without an\

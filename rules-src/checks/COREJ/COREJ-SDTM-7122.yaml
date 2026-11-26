@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7122"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARM equals 'Screen Failure' or 'Not Assigned' only\
+  \ when letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARM:C"
+Check:
+  expression: >-
+    upper(ARM) in ["SCREEN FAILURE", "NOT ASSIGNED"] and ARM not in ["Screen Failure",
+    "Not Assigned"]
+Outcome:
+  Message: "ARM carries a reserved non-treatment value ('Screen Failure' or 'Not Assigned')\
+    \ in a letter case other than the SDTMIG's; ARM should spell the reserved value\
+    \ exactly as the SDTMIG does."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARM"
+  Plain_Text: "Where ARM carries one of the reserved non-treatment values SDTMIG 3.1.2\
+    \ gives it, it carries it in the IG's spelling: Screen Failure or Not Assigned."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.1.2 version id of COREJ-SDTM-1173: SDTMIG 3.1.2 has no\
+    \ ACTARM, so only Screen Failure and Not Assigned are reserved texts there, and\
+    \ 1173's four-value list (Q149, which rests on the ACTARM cell of 3.1.3 / 3.2)\
+    \ would report an ARM value 3.1.2 reserves for nothing (Q140 (2)). One Check cannot\
+    \ carry two lists, so the version is its own entry. Roles: ARM the SUBJECT, read\
+    \ in a character position by positive leaves only (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7122"
+        Version: "1"
+      Version: "1.0"

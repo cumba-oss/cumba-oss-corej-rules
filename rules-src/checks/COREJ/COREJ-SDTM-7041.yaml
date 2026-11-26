@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7041"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --REASND is populated and --PRESP is not 'Y' or\
+  \ is absent (the AG reading at SDTMIG 3.3 / 3.4)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "--REASND"
+Check:
+  expression: >-
+    not empty(--REASND) and --PRESP != "Y"
+Outcome:
+  Message: "--REASND is populated on a record that is not prespecified (--PRESP is\
+    \ not 'Y'); --REASND gives the reason a prespecified question has no response,\
+    \ so it applies only to records with --PRESP equal to 'Y'."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "--REASND"
+  Plain_Text: "In an Events or Interventions dataset, --REASND (why a prespecified\
+    \ question has no response) is populated only on a record whose --PRESP is \"\
+    Y\"."
+  Severity: "Error"
+  Rationale: "The AG reading of COREJ-SDTM-1529 at SDTMIG 3.3 and 3.4, where AG is\
+    \ an IG domain with AGPRESP, AGOCCUR, AGSTAT and AGREASND; 1529 excludes AG so\
+    \ that the domain has one owner for the check, and COREJ-SDTM-6215 carries the\
+    \ same check for AG at 3.1.2–3.2 (two entries for one domain: the COREJ-SDTM-2276\
+    \ / 2296 shape). Until 2026-11-22 AG at 3.3 / 3.4 was judged by no rule for this\
+    \ check: 1529 excluded AG on the reason that AG COREJ-SDTM-1090 states the constraint,\
+    \ but 1090 tests --REASND ⇒ --STAT NOT DONE, another claim (B2 FW-2). The parent's\
+    \ reading (its sections as SDTMIG 3.4 numbers them): §4.5.7 names --STAT and --REASND\
+    \ together as the pair for prespecified terms with no response, and the table\
+    \ puts that state on the prespecified row only; a reason for a missing answer\
+    \ on a spontaneously reported record answers no question. The source tests only\
+    \ that --PRESP is present wherever --REASND is; the record form carries it (an\
+    \ absent --PRESP reports every --REASND record). Roles: --REASND the SUBJECT (2-2,\
+    \ gated); --PRESP a TRIGGER read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7041"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7041"
+        Version: "1"
+      Version: "1.0"

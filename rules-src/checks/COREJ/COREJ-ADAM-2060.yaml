@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2060"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of a medical-device occurrence dataset\
+  \ (MDOCCDS) or a device-level analysis dataset (ADDL) has a data type (character\
+  \ or numeric) different from the type the CDISC Library defines for it in that structure."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    not empty(var_type("LIBRARY")) and var_type() != var_type("LIBRARY")
+Outcome:
+  Message: "This variable's data type differs from the type the CDISC Library specifies\
+    \ for it in the medical-device data structure; it must be Char or Num as the ADaMIG-MD\
+    \ specification gives."
+Source:
+  Class: "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE; DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "every variable of the ADaMIG-MD tables the CDISC Library defines\
+    \ for the structure"
+  Plain_Text: "A standard MDOCCDS or ADDL variable must have the type (Char or Num)\
+    \ its table's Type column gives."
+  Severity: "Error"
+  Rationale: "As COREJ-ADAM-2059, for the device structures: a device date stored\
+    \ as text cannot be ordered against the subject's timeline."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2060"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2086"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AWU is populated on a record on which AWTARGET,\
+  \ AWTDIFF, AWLO and AWHI are all empty, in a BDS dataset that contains AWU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AWU"
+Check:
+  expression: >-
+    not empty(AWU) and empty(AWTARGET) and empty(AWTDIFF) and empty(AWLO) and empty(AWHI)
+Outcome:
+  Message: "AWU is populated on this record but AWTARGET, AWTDIFF, AWLO and AWHI are\
+    \ all empty; AWU is the unit used for AWTARGET, AWTDIFF, AWLO and AWHI on the\
+    \ same record, so it cannot be populated where none of them is."
+  Message_Folded: "AWTARGET, AWTDIFF, AWLO and AWHI absent or not populated in any\
+    \ record of the dataset, and at least one record meets the rest of the condition:\
+    \ AWU is populated on this record but AWTARGET, AWTDIFF, AWLO and AWHI are all\
+    \ empty; AWU is the unit used for AWTARGET, AWTDIFF, AWLO and AWHI on the same\
+    \ record, so it cannot be populated where none of them is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AWU, AWTARGET, AWTDIFF, AWLO, AWHI"
+  Plain_Text: "A populated AWU must have a populated AWTARGET, AWTDIFF, AWLO or AWHI\
+    \ on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0273\
+    \ (owner 2026-11-23, the amended Q80 method, CLOSE-OUT §D.3; the ADaMIG 1.2–1.3\
+    \ twin of COREJ-ADAM-2085). A unit with no value to qualify on its record is a\
+    \ unit of nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2086"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2086"
+        Version: "1"
+      Version: "1.0"

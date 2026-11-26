@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0039 expect=violation domain=XE
+#note "SDTMIG 3.4: sponsor Events XE with XEPTCD and no XEDECOD column: the disjunct reports each populated code, record by record (7035 folded it once) -> 2; pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset XE class=EVENTS label="Sponsor Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XESEQ type=Num
+col XETERM type=Char
+col XEPTCD type=Num
+---
+S1 | XE | S1-001 | 1 | HEADACHE | 10019211
+S1 | XE | S1-001 | 2 | NAUSEA | 10028813
+S1 | XE | S1-001 | 3 | RASH | 
+---

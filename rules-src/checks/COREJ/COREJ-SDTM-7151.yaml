@@ -1,0 +1,94 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7151"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in a Findings dataset, --ENDTC is populated and\
+  \ --DTC is empty or absent on the same record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ENDTC"
+Check:
+  expression: >-
+    not empty(--ENDTC) and empty(--DTC)
+Outcome:
+  Message: "--ENDTC is populated but --DTC is empty; in the Findings class an interval\
+    \ collection holds its start in --DTC and its end in --ENDTC, so --DTC must be\
+    \ populated wherever --ENDTC is."
+  Message_Folded: "--DTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --ENDTC is populated but\
+    \ --DTC is empty; in the Findings class an interval collection holds its start\
+    \ in --DTC and its end in --ENDTC, so --DTC must be populated wherever --ENDTC\
+    \ is."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--DTC"
+  Plain_Text: "In a Findings dataset, a record whose collection is an interval (--ENDTC\
+    \ populated) has the start of the collection in --DTC."
+  Severity: "Error"
+  Rationale: "The SDTMIG sibling of COREJ-SEND-3610. §4.1.4.8 / §4.4.8 table the Findings\
+    \ date/time variables: an Interval Collection uses --DTC and --ENDTC, and \"For\
+    \ timed lab collections … the LBDTC variable would be used for the start date/time\
+    \ of the collection and LBENDTC for the end\", a sentence the section extends\
+    \ to every Findings dataset (\"the single-point and interval collections to use\
+    \ the same date/time variables consistently across all datasets for the Findings\
+    \ general observation class\"). An --ENDTC without --DTC is an interval with no\
+    \ start. FA is reached through the Findings class. AP reach (SPLIT §2, AP-FIX\
+    \ K1): an associated-persons dataset takes its parent domain's class and, by SDTMIG-AP\
+    \ 1.0 §2.1 (its Ground item), the general assumptions of the SDTMIG, so its records\
+    \ are judged as the subject's are (the 3.2–3.4 legs; SDTMIG-AP binds no 3.1.x).\
+    \ No COREJ-SDTM rule tests --ENDTC without --DTC (CG-D2, corpus bce5dda3b). Roles:\
+    \ --DTC the SUBJECT (2-1), read ungated through its live fold trigger empty(--DTC),\
+    \ with Message folded (R-4.11c): a dataset with no --DTC column reports once;\
+    \ --ENDTC a TRIGGER read by a positive leaf, gated (2-2). R-4.29 holds (one conjunction)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7151"
+        Version: "1"
+      Version: "1.0"

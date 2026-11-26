@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-ADAM-0176 expect=violation domain=ADCM
+# W5-ADAM A1 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, block B3): ADaMIG 1.2 OCCDS leg of COREJ-ADAM-0176, derived from its BDS case COREJ-ADAM-0176-invalid_mapping_differs_from_adsl-ADEFF.cdt - the BDS indicator columns dropped, CMSEQ, CMTRT, CMDECOD added, rows and pin unchanged (the Check is unchanged); derived before any run. Under the pre-A1 rule this dataset is out of Scope (BDS only): skipped, never reported.
+# Row 2: APHASEN 2 names APHASE2 Treatment in ADSL, APHASE says Follow-up.
+#expectViolationCount 1
+#library-ref standard=adamig version=1-2
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col APHASE type=Char
+col APHASEN type=Num
+---
+S1 | 1001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | Screening | 1
+S1 | 1001 | 2 | ASPIRIN | ACETYLSALICYLIC ACID | Follow-up | 2
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
+col APHASE3 type=Char
+col TRT01P type=Char
+col TRT02P type=Char
+col P01S1 type=Char
+col P01S2 type=Char
+col P01S3 type=Char
+col P02S1 type=Char
+col P02S2 type=Char
+col P02S3 type=Char
+---
+S1 | 1001 | Screening | Treatment | Follow-up | Drug A | Drug B | Escalation | Maintenance | De-escalation | Escalation | Maintenance | De-escalation
+---

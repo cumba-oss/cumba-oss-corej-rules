@@ -1,0 +1,120 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7171"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of a Findings dataset with the same --TESTCD\
+  \ do not all carry the same --TEST."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BS"
+    - "CP"
+    - "CV"
+    - "DA"
+    - "DD"
+    - "EG"
+    - "FA"
+    - "FT"
+    - "GF"
+    - "IE"
+    - "IS"
+    - "LB"
+    - "MB"
+    - "MI"
+    - "MK"
+    - "MO"
+    - "MS"
+    - "NV"
+    - "OE"
+    - "PC"
+    - "PE"
+    - "PP"
+    - "QS"
+    - "RE"
+    - "RP"
+    - "RS"
+    - "SC"
+    - "SR"
+    - "SS"
+    - "TR"
+    - "TU"
+    - "UR"
+    - "VS"
+    - "APFT"
+    - "APQS"
+    - "APRS"
+Requirements:
+  Variables:
+    All:
+    - "--TEST"
+    - "--TESTCD"
+Check:
+  expression: >-
+    not empty(--TESTCD) and is_inconsistent_across_dataset(--TEST, keys=[--TESTCD])
+Outcome:
+  Message: "--TEST differs between records that share the same --TESTCD; --TESTCD\
+    \ is the short name of the test --TEST names, so one short name names one test."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except BS, CP, CV, DA, DD, EG, FA, FT, GF, IE, IS, LB, MB, MI, MK,\
+    \ MO, MS, NV, OE, PC, PE, PP, QS, RE, RP, RS, SC, SR, SS, TR, TU, UR, VS, APFT,\
+    \ APQS, APRS"
+  Variable: "--TEST"
+  Plain_Text: "Records that share --TESTCD must carry the same --TEST."
+  Severity: "Error"
+  Rationale: "The class form of COREJ-SDTM-0612 (VS) and its per-domain siblings:\
+    \ --TESTCD is the short value of --TEST, and --TEST its Synonym Qualifier, so\
+    \ one code names one test. is_inconsistent_across_dataset reports the minority\
+    \ rows of a code (every row only on a tie). The row guard not empty(--TESTCD)\
+    \ keeps records with an empty code out of the grouping. Roles: both columns gated\
+    \ (R-7.8). RS where RSCAT separates two tests under one RSTESTCD is not grounded\
+    \ (the carrier's RSCAT-blind test over-reports there); RS is excluded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7171"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7171"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7171"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7171"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7171"
+        Version: "1"
+      Version: "1.0"

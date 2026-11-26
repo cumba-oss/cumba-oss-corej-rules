@@ -4,41 +4,45 @@ Core:
   Id: "COREJ-SDTM-0578"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ECRFTDTC is populated and ECTPTREF is empty or absent\
-  \ on the same EC record."
+Description: "Raise an error when the EC dataset contains ECRFTDTC and does not contain\
+  \ ECTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EC"
-Requirements:
-  Variables:
-    All:
-    - "ECRFTDTC"
 Check:
   expression: >-
-    not empty(ECRFTDTC) and empty(ECTPTREF)
+    var_exists("ECRFTDTC") and not var_exists("ECTPTREF")
 Outcome:
-  Message: "ECRFTDTC is populated but ECTPTREF is empty; ECRFTDTC is the date/time\
-    \ of the fixed reference time point defined by ECTPTREF, so ECTPTREF must be populated\
-    \ wherever ECRFTDTC is."
-  Message_Folded: "ECTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: ECRFTDTC is populated\
-    \ but ECTPTREF is empty; ECRFTDTC is the date/time of the fixed reference time\
-    \ point defined by ECTPTREF, so ECTPTREF must be populated wherever ECRFTDTC is."
+  Message: "The dataset carries ECRFTDTC but not ECTPTREF; ECRFTDTC is the date/time\
+    \ of the fixed reference point defined by ECTPTREF, so a dataset that carries\
+    \ ECRFTDTC must also carry ECTPTREF."
 Source:
   Class: "Interventions"
   Domain: "EC"
-  Variable: "ECTPTREF"
-  Plain_Text: "Where ECRFTDTC is populated, ECTPTREF must be populated: ECRFTDTC dates\
-    \ the reference point ECTPTREF names."
+  Variable: "ECRFTDTC, ECTPTREF"
+  Plain_Text: "An EC dataset that carries ECRFTDTC also carries ECTPTREF, the reference\
+    \ point the date belongs to."
   Severity: "Error"
-  Rationale: "A date for a reference nobody named. The converse is not a rule: §4.4.10\
-    \ (\"Time points may or may not have an associated --TPTREF\") and Example 6 (ECTPTREF\
-    \ = \"STD BREAKFAST\", no ECRFTDTC) license a reference without its date. Roles:\
-    \ ECRFTDTC a TRIGGER read by a positive leaf, gated (R-4.11); ECTPTREF the SUBJECT,\
-    \ verdict 2-1, ungated with Message folded (R-4.11c), which also carries the presence\
-    \ report of CDISC-CG0090. Walked: no example carries ECRFTDTC — no finding."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): ECRFTDTC is defined as the date/time for a fixed reference\
+    \ time point defined by ECTPTREF: an EC dataset that carries ECRFTDTC and no ECTPTREF\
+    \ column carries a reference date with no named reference point — one finding\
+    \ per dataset, whether ECRFTDTC is populated or not. The record-level co-population\
+    \ is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(ECRFTDTC) and\
+    \ empty(ECTPTREF); RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds\
+    \ the presence only; the value check — a populated ECRFTDTC with an empty --TPTREF\
+    \ on its record — is COREJ-SDTM-7243 (every general-observation dataset but PP\
+    \ / APPP, WARNING), on §4.4.10's populate sentence (If the protocol describes\
+    \ the scheduling of a dose using a reference intervention or assessment, then\
+    \ --TPTREF should be populated): a populated --RFTDTC dates the reference time\
+    \ point, so the sentence's condition holds on its record. The same check modulo\
+    \ the domain as COREJ-SDTM-2196 (Interventions, Events and Findings outside EC,\
+    \ EG, EX, LB, PR, VS and PP), which excludes this domain for this entry; copy\
+    \ set F for the round's final merge unit (owner merge doctrine, 2026-11-22; not\
+    \ merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

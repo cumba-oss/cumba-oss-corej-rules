@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-7159 expect=violation domain=AE
+#note "SDTMIG 3.3: RFPENDTC 2020-02-15; row 1 AESTDTC later, row 2 AEENDTC later, row 3 both earlier, row 4 AESTDTC 2020-02 (not definitely later), row 5 subject S1-02 has no RFPENDTC; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | 2020-03-01 | 
+S1 | AE | S1-01 | 2 | NAUSEA | 2020-02-10 | 2020-02-20
+S1 | AE | S1-01 | 3 | RASH | 2020-01-10 | 2020-02-15
+S1 | AE | S1-01 | 4 | COUGH | 2020-02 | 
+S1 | AE | S1-02 | 1 | FEVER | 2020-05-01 | 
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col RFPENDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-01 | 2020-02-15
+S1 | DM | S1-02 | 2020-01-01 | 
+---

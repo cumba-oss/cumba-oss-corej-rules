@@ -4,52 +4,44 @@ Core:
   Id: "COREJ-SDTM-0600"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ECELTM is populated and ECTPTREF is empty or absent\
-  \ on an EC record."
+Description: "Raise an error when the EC dataset contains ECELTM and does not contain\
+  \ ECTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EC"
-Requirements:
-  Variables:
-    All:
-    - "ECELTM"
 Check:
   expression: >-
-    not empty(ECELTM) and empty(ECTPTREF)
+    var_exists("ECELTM") and not var_exists("ECTPTREF")
 Outcome:
-  Message: "ECELTM is populated but ECTPTREF is empty; ECELTM is the planned elapsed\
-    \ time relative to the fixed reference that ECTPTREF names, so ECTPTREF must be\
-    \ populated wherever ECELTM is."
-  Message_Folded: "ECTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: ECELTM is populated\
-    \ but ECTPTREF is empty; ECELTM is the planned elapsed time relative to the fixed\
-    \ reference that ECTPTREF names, so ECTPTREF must be populated wherever ECELTM\
-    \ is."
+  Message: "The dataset carries ECELTM but not ECTPTREF; ECELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in ECTPTREF, so a dataset that\
+    \ carries ECELTM must also carry ECTPTREF."
 Source:
   Class: "Interventions"
   Domain: "EC"
-  Variable: "ECTPTREF"
-  Plain_Text: "Where ECELTM is populated, ECTPTREF must be populated: a planned elapsed\
-    \ time is relative to the fixed reference ECTPTREF names."
+  Variable: "ECELTM, ECTPTREF"
+  Plain_Text: "An EC dataset that carries ECELTM also carries ECTPTREF, the reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "The EC mirror of EX COREJ-SDTM-0497, whose cell is word for word the\
-    \ same: Q80 — an elapsed time relative to ECTPTREF presupposes it, so an offset\
-    \ with no reference measures from nothing. The EC extraction recorded the reverse\
-    \ direction only (COREJ-SDTM-0578's ECRFTDTC ⇒ ECTPTREF) and missed this one,\
-    \ as the EX extraction first did; a Q99 coverage gap. Only ECELTM is a trigger:\
-    \ ECTPT's cell does not define ECTPT through ECTPTREF, and §4.4.10 (\"Time points\
-    \ may or may not have an associated --TPTREF\") licenses a time point without\
-    \ one (Q103); nor is the converse a rule (a named reference with no elapsed time\
-    \ is ordinary). Roles: ECELTM a TRIGGER read by a positive leaf, gated (R-4.11);\
-    \ ECTPTREF the SUBJECT, verdict 2-1 (Q91 D1) — its leaf empty(ECTPTREF) is a live\
-    \ fold trigger, so it is read ungated and Message folded reports its absence,\
-    \ or its blankness on every record, once per dataset (R-4.11c). Walked: EC Example\
-    \ 6 in all three versions (3.4 pp. 116–117, 3.3 pp. 111–113, 3.2 pp. 107–108;\
-    \ render of 3.3 p. 111) — every ECELTM (-PT30M) has ECTPTREF STD BREAKFAST; no\
-    \ other EC example carries ECELTM, and no EC table outside §6.1.3.2 exists in\
-    \ any version (R9c's search) — no finding."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): ECELTM is defined as the planned elapsed time relative to the\
+    \ planned fixed reference (ECTPTREF): an EC dataset that carries ECELTM and no\
+    \ ECTPTREF column carries an elapsed time with no named reference point — one\
+    \ finding per dataset, whether ECELTM is populated or not. The record-level co-population\
+    \ is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(ECELTM) and empty(ECTPTREF);\
+    \ RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds the presence\
+    \ only; the value check — a populated ECELTM with an empty --TPTREF on its record\
+    \ — is COREJ-SDTM-7242 (every dataset, WARNING), on §4.4.10's populate sentence\
+    \ (If the protocol describes the scheduling of a dose using a reference intervention\
+    \ or assessment, then --TPTREF should be populated): a populated --ELTM is by\
+    \ its definition scheduled relative to a reference, so the sentence's condition\
+    \ holds on its record. The same check modulo the domain as COREJ-SDTM-2249 (every\
+    \ dataset outside EC, EG, EX, LB, PR and VS), which excludes this domain for this\
+    \ entry; copy set E for the round's final merge unit (owner merge doctrine, 2026-11-22;\
+    \ not merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-7021 expect=noViolation domain=VS
+#note "SDTMIG 3.3: every record inside an element carries EPOCH; a partial VSDTC with EPOCH empty is not judged; pin derived from the Check and the fixture before any run (lane B2-S1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 U3)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset VS class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSORRES type=Char
+col VSDTC type=Char
+col EPOCH type=Char
+---
+S1 | VS | S1-01 | 1 | SYSBP | 120 | 2020-01-15 | TREATMENT
+S1 | VS | S1-01 | 2 | SYSBP | 120 | 2020-01-05 | SCREENING
+S1 | VS | S1-01 | 3 | SYSBP | 120 | 2020-01 | 
+---
+
+dataset SE class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01-01 | 2020-01-10 | SCREENING
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-10 | 2020-02-10 | TREATMENT
+---

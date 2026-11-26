@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7017 expect=violation domain=AE
+#note "SDTMIG 3.4: row 2 AESTDTC 2020-02-15 after AEDTC 2020-02-10; row 1 before; row 3 a partial AESTDTC in the same month (not definitely after); pin derived from the Check and the fixture before any run (lane B2-S1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 U3)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset AE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEDTC type=Char
+col AESTDTC type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Headache | 2020-02-10 | 2020-02-01
+S1 | AE | S1-01 | 2 | NAUSEA | Nausea | 2020-02-10 | 2020-02-15
+S1 | AE | S1-01 | 3 | RASH | Rash | 2020-02-10 | 2020-02
+---

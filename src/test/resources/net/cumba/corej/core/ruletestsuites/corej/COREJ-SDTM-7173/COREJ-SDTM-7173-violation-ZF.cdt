@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7173 expect=violation domain=ZF
+#note "Two flagged records of one subject and assessment (rows 1-2 share USUBJID 001) -> both reported; another position (3), unflagged (4) silent"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 2 finding(s) at rows [1, 2].
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset ZF class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ZFSEQ type=Num
+col ZFTESTCD type=Char
+col ZFPOS type=Char
+col ZFLOBXFL type=Char
+---
+S1 | ZF | 001 | 1 | A | SITTING | Y
+S1 | ZF | 001 | 2 | A | SITTING | Y
+S1 | ZF | 002 | 3 | A | STANDING | Y
+S1 | ZF | 002 | 4 | A | SITTING | 
+---

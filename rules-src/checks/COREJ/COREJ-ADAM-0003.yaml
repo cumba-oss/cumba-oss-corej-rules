@@ -4,7 +4,8 @@ Core:
   Id: "COREJ-ADAM-0003"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when more than one record in ADSL carries the same USUBJID."
+Description: "Raise an error when more than one record in ADSL carries the same USUBJID\
+  \ within the same study (STUDYID)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -14,16 +15,17 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
+    - "STUDYID"
 Check:
   expression: >-
-    not is_unique_set([USUBJID])
+    not is_unique_set([STUDYID, USUBJID])
 Outcome:
-  Message: "More than one ADSL record carries this USUBJID; ADSL must hold exactly\
-    \ one record per subject."
+  Message: "More than one ADSL record carries this USUBJID for this STUDYID; ADSL\
+    \ must hold exactly one record per subject."
 Source:
   Class: "SUBJECT LEVEL ANALYSIS DATASET"
-  Variable_or_Item: "USUBJID"
-  Plain_Text: "No two ADSL records may carry the same USUBJID."
+  Variable_or_Item: "STUDYID, USUBJID"
+  Plain_Text: "No two ADSL records may carry the same STUDYID and USUBJID."
   Severity: "Error"
   Rationale: "Every merge of ADSL onto a BDS dataset assumes it; a duplicated subject\
     \ silently doubles that subject's rows downstream."

@@ -4,37 +4,51 @@ Core:
   Id: "COREJ-SEND-0723"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EXELTM is populated and EXTPTREF is empty or absent."
+Description: "Raise an error when the EX dataset contains EXELTM and does not contain\
+  \ EXTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EX"
-Requirements:
-  Variables:
-    All:
-    - "EXELTM"
 Check:
   expression: >-
-    not empty(EXELTM) and empty(EXTPTREF)
+    var_exists("EXELTM") and not var_exists("EXTPTREF")
 Outcome:
-  Message: "EXELTM is populated but EXTPTREF is empty; EXELTM is the planned elapsed\
-    \ time relative to the fixed reference point that EXTPTREF names."
-  Message_Folded: "EXTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: EXELTM is populated\
-    \ but EXTPTREF is empty; EXELTM is the planned elapsed time relative to the fixed\
-    \ reference point that EXTPTREF names."
+  Message: "The dataset carries EXELTM but not EXTPTREF; EXELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in EXTPTREF, so a dataset that\
+    \ carries EXELTM must also carry EXTPTREF."
 Source:
   Class: "Interventions"
   Domain: "EX"
-  Variable: "EXTPTREF"
-  Plain_Text: "Where EXELTM is populated, EXTPTREF must be populated."
+  Variable: "EXELTM, EXTPTREF"
+  Plain_Text: "An EX dataset that carries EXELTM also carries EXTPTREF, the reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "Q80: an elapsed time relative to EXTPTREF presupposes it (EXELTM cell).\
-    \ EXTPTREF is the SUBJECT, ungated with Message folded; EXELTM a gated TRIGGER.\
-    \ The pilot's COREJ-SEND-0920 shape. 3.0's cell names EXTPTNUM and EXTPT unconditionally:\
-    \ COREJ-SEND-0724, 0725; 3.1 / 3.1.1 make them conditional (if used), which no\
-    \ data decides."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EXELTM is defined as the planned elapsed time relative to the\
+    \ planned fixed reference (EXTPTREF), and EXTPTREF as the name of the fixed reference\
+    \ point referred to by EXELTM: an EX dataset that carries EXELTM and no EXTPTREF\
+    \ column carries an elapsed time with no named reference point — one finding per\
+    \ dataset, whether EXELTM is populated or not. The record-level co-population\
+    \ is its own rule (Q-SEND-A2, 2026-11-23: re-shaped from not empty(EXELTM) and\
+    \ empty(EXTPTREF); the owner's amended Q80 method, CLOSE-OUT §D.3: the content\
+    \ sentence searched and found): Q80 grounds the presence only; the value check\
+    \ — a populated EXELTM with an empty EXTPTREF on its record — is the class form\
+    \ COREJ-SEND-3619 (SENDIG 3.1 / 3.1.1, every dataset, WARNING), on SENDIG §4.4.7.2.2's\
+    \ own sentence (If instances of an activity are scheduled at planned time intervals\
+    \ relative to a fixed reference point …, the following timing variables should\
+    \ be used: --TPTREF, the anchor, and --ELTM, the elapsed time from it), whose\
+    \ Domains.Exclude no longer names EX (the same landing unit), so that the class\
+    \ form reaches the EX records this entry no longer reads. No record-level rule\
+    \ at SENDIG 3.0 (a named gap): its §4.4.7 (p. 31:26–31) only enumerates the time\
+    \ point variables (Not all time points will require all of these variables) and\
+    \ its one populate sentence (p. 32:5) is --RFTDTC's. At 3.0 this entry and the\
+    \ presence class form COREJ-SEND-7029 carry the presence only; one presence check\
+    \ modulo the domain, copy set SEND-E for the round's final merge unit (owner merge\
+    \ doctrine, 2026-11-22; not merged here). Roles: the dataset's column list the\
+    \ SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

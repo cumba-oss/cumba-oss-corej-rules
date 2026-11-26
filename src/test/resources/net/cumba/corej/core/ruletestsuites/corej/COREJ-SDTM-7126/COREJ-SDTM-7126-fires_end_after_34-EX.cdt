@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-7126 expect=violation domain=EX
+#note "SDTMIG 3.4: S1-001's RFXENDTC 2020-02-10 equals the latest EXSTDTC (COREJ-SDTM-1324's second alternative) while EX row 2 ends 2020-02-20 -> 1 (row 2, the EXENDTC arm); pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXSTDTC type=Char
+col RFXENDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-01 | 2020-02-10
+---
+
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | 2020-01-01 | 2020-01-31
+S1 | EX | S1-001 | 2 | DRUG A | 2020-02-10 | 2020-02-20
+---

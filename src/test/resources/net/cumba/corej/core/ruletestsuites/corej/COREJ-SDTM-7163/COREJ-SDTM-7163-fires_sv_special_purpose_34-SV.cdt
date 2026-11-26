@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-7163 expect=violation domain=SV
+#note "SDTMIG 3.4: SV is reached through Special Purpose (row 1 TAETORD 5); pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SV class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col TAETORD type=Num
+---
+S1 | SV | S1-01 | 1 | SCREENING | 5
+S1 | SV | S1-01 | 2 | WEEK 1 | 2
+---
+
+dataset TA class="TRIAL DESIGN"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screening | SCREENING
+S1 | TA | A | Drug A | 2 | TRT | Treatment | TREATMENT
+---

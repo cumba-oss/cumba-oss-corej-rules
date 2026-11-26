@@ -4,18 +4,15 @@ Core:
   Id: "COREJ-ADAM-0814"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains USUBJID and USUBJIDN and, among the records on which both are populated,\
-  \ one value of USUBJID corresponds to more than one value of USUBJIDN or one value\
-  \ of USUBJIDN to more than one value of USUBJID."
+Description: "Raise an error when a BDS dataset contains USUBJID and USUBJIDN and,\
+  \ among the records on which both are populated, one value of USUBJID corresponds\
+  \ to more than one value of USUBJIDN or one value of USUBJIDN to more than one value\
+  \ of USUBJID."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-  Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -31,15 +28,15 @@ Outcome:
     \ them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
   Variable_or_Item: "USUBJID, USUBJIDN"
-  Plain_Text: "Where a popPK dataset carries USUBJID and USUBJIDN, each value of either\
+  Plain_Text: "Where a BDS dataset carries USUBJID and USUBJIDN, each value of either\
     \ must correspond to exactly one value of the other across the dataset, over the\
     \ records on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a subject has two codes, or one code stands for two of them, the model's numeric\
-    \ reading of a record disagrees with its character one."
+  Rationale: "USUBJIDN is the numeric representation of USUBJID; an analysis that\
+    \ sorts, models or merges by the numeric member reads it in place of the character\
+    \ one, so when a subject has two codes, or one code stands for two of them, its\
+    \ numeric reading of a record disagrees with its character one."
 Standards:
 - Organization: "COREJ"
   Standards:

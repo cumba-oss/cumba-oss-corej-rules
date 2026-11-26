@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSUBJID and RDEVID are both populated on a record\
+  \ of an Associated Persons dataset or of APRELSUB."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "RSUBJID"
+    - "RDEVID"
+Check:
+  expression: >-
+    not empty(RSUBJID) and not empty(RDEVID)
+Outcome:
+  Message: "RSUBJID and RDEVID are both populated on this Associated Persons record;\
+    \ SREL describes one relationship of the associated person, to the subject or\
+    \ pool in RSUBJID, to the device in RDEVID, or to the study when both are empty,\
+    \ so a record populates at most one of RSUBJID and RDEVID."
+Source:
+  Domain: "AP--, APRELSUB"
+  Variable: "RSUBJID, RDEVID"
+  Plain_Text: "An Associated Persons record relates its associated person to a subject\
+    \ or pool (RSUBJID), to a device (RDEVID) or, with neither, to the study, so RSUBJID\
+    \ and RDEVID are not both populated on one record."
+  Severity: "Error"
+  Rationale: "SREL is one value per record, and its cell reads it in exactly one of\
+    \ three ways, chosen by which identifier is populated: the relationship to the\
+    \ subject or pool in RSUBJID, to the device in RDEVID, or, with both empty, to\
+    \ the study; the variable's label names the same three alternatives (Subject,\
+    \ Device, or Study Relationship, §2.1.1 p. 7:14–15). A record that populates both\
+    \ identifiers leaves one SREL value to describe two relationships, a case the\
+    \ cell does not provide; the AP IG records several relationships of one associated\
+    \ person as several APRELSUB records, one per relationship (§4.1, COREJ-SDTM-5611),\
+    \ and the APRELSUB SREL cell repeats the case split (§4.1.1 p. 28:54–59; its second\
+    \ sentence reads \"to the subject or pool identified in RDEVID\", an evident slip\
+    \ for the device, which changes nothing here). Roles: RSUBJID and RDEVID are TRIGGERs\
+    \ read only by positive leaves, both gated (Variables.All, R-4.11): without an\
+    \ RDEVID column (Perm) no record can relate to a device, so the rule has nothing\
+    \ to judge and skips. A pooled associated person (APID a pool) is judged like\
+    \ any record. Examples walked: the APAE example (§3.3.3 p. 15:55) and the APLB\
+    \ example (§3.3.4 p. 20:4–10) populate RDEVID with RSUBJID empty; no AP example\
+    \ populates both — no clash."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7008"
+        Version: "1"
+      Version: "1.0"

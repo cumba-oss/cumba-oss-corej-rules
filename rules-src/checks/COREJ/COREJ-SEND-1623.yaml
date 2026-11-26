@@ -4,35 +4,46 @@ Core:
   Id: "COREJ-SEND-1623"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when CVSTINT is populated and CVTPTREF is empty or absent."
+Description: "Raise an error when the CV dataset contains CVSTINT and does not contain\
+  \ CVTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CV"
-Requirements:
-  Variables:
-    All:
-    - "CVSTINT"
 Check:
   expression: >-
-    not empty(CVSTINT) and empty(CVTPTREF)
+    var_exists("CVSTINT") and not var_exists("CVTPTREF")
 Outcome:
-  Message: "CVSTINT is populated but CVTPTREF is empty; CVSTINT is relative to the\
-    \ time point reference CVTPTREF, so CVTPTREF must be populated wherever CVSTINT\
-    \ is."
-  Message_Folded: "CVTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: CVSTINT is populated\
-    \ but CVTPTREF is empty; CVSTINT is relative to the time point reference CVTPTREF,\
-    \ so CVTPTREF must be populated wherever CVSTINT is."
+  Message: "The dataset carries CVSTINT but not CVTPTREF; CVSTINT is an interval bound\
+    \ relative to the time point reference CVTPTREF, so a dataset that carries CVSTINT\
+    \ must also carry CVTPTREF."
 Source:
   Class: "Findings"
   Domain: "CV"
-  Variable: "CVTPTREF"
-  Plain_Text: "Where CVSTINT is populated, CVTPTREF must be populated."
+  Variable: "CVSTINT, CVTPTREF"
+  Plain_Text: "A CV dataset that carries CVSTINT also carries CVTPTREF, the reference\
+    \ point the interval is relative to."
   Severity: "Error"
-  Rationale: "CVSTINT is defined relative to CVTPTREF (Q80, as CL COREJ-SEND-0949);\
-    \ CVTPTREF the SUBJECT (folded). One operand per entry."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): CVSTINT is defined as the planned start of an assessment interval\
+    \ relative to Time Point Reference (CVTPTREF): a CV dataset that carries CVSTINT\
+    \ and no CVTPTREF column carries an interval bound with no named reference point\
+    \ — one finding per dataset, whether CVSTINT is populated or not. The record-level\
+    \ co-population is its own rule (Q-SEND-A2, 2026-11-23: re-shaped from not empty(CVSTINT)\
+    \ and empty(CVTPTREF); the owner's amended Q80 method, CLOSE-OUT §D.3: the content\
+    \ sentence searched and found): Q80 grounds the presence only; the value check\
+    \ — a populated CVSTINT with an empty CVTPTREF on its record — is the class form\
+    \ COREJ-SEND-7024 (Findings, ERROR), on the --EVLINT cells' own sentence (EG /\
+    \ CV / RE: Used in place of --STINT and --ENINT when --TPTREF is not available)\
+    \ and §4.4.7.2.3 (… the --STINT and --ENINT variables, which specify the start\
+    \ and end of the period over which the assessment was evaluated, based on the\
+    \ --TPTREF anchor), whose Domains.Exclude no longer names CV (the same landing\
+    \ unit), so that the class form reaches the CV records this entry no longer reads.\
+    \ The same presence check modulo the domain as the EG 1536 and RE 1924 instances\
+    \ (copy set SEND-G for the round's final merge unit; not merged here). Roles:\
+    \ the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

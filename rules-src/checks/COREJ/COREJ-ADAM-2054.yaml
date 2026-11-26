@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2054"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when some subject in ADSL has two populated planned treatments\
+  \ (TRTxxP) that differ, and a period that has a TRTxxP variable has neither TRxxSDT\
+  \ nor TRxxSDTM."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Bindings:
+- name: "$trtp_max"
+  expression: "row_max(name_pattern=\"^TRT[0-9][0-9]P$\")"
+- name: "$missing_periods"
+  expression: "minus(substring(find_vars(\"TRTxxP\"), 4, 2), subtract=union(substring(find_vars(\"\
+    TRxxSDT\"), 3, 2), substring(find_vars(\"TRxxSDTM\"), 3, 2)))"
+Check:
+  expression: >-
+    count($missing_periods) > 0 and not empty(TRTxxP) and not empty($trtp_max) and TRTxxP !=
+    $trtp_max
+Outcome:
+  Message: "A subject is planned more than one treatment (two different TRTxxP), so\
+    \ the design gives multiple treatments to the same subject, but a period with\
+    \ TRTxxP has neither TRxxSDT nor TRxxSDTM; in such a design TRxxSDT and/or TRxxSDTM\
+    \ are required for every period."
+wildcards:
+  xx:
+    min: 1
+    max: 99
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRTxxP; TRxxSDT, TRxxSDTM"
+  Plain_Text: "In a design that gives multiple treatments to the same subject, every\
+    \ period xx with a planned treatment TRTxxP must have TRxxSDT and/or TRxxSDTM."
+  Severity: "Error"
+  Rationale: "In a crossover the period start date is what places every record in\
+    \ its period; without it the period of an exposure, an event or a measurement\
+    \ cannot be derived."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2054"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2054"
+        Version: "1"
+      Version: "1.0"

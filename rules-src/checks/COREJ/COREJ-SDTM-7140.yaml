@@ -1,0 +1,90 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7140"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TV names every TA arm (two or more) in ARMCD and\
+  \ every arm carries exactly the same set of visits (VISITNUM, VISIT, VISITDY, TVSTRL,\
+  \ TVENRL), so the timing of visits does not depend on the arm and ARMCD and ARM\
+  \ should be blank."
+Severity: "Warning"
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TA.ARMCD"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$tv_arms"
+  expression: "distinct(ARMCD, filter=(not empty(ARMCD)))"
+- name: "$ta_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(ARMCD)))"
+- name: "$tv_visits"
+  expression: "distinct([VISITNUM, VISIT, VISITDY, TVSTRL, TVENRL], filter=(not empty(ARMCD)))"
+- name: "$tv_arm_visits"
+  expression: "distinct([ARMCD, VISITNUM, VISIT, VISITDY, TVSTRL, TVENRL], filter=(not\
+    \ empty(ARMCD)))"
+Check:
+  expression: >-
+    not empty(ARMCD) and count($tv_arms) >= 2 and count(minus($ta_arms, subtract=$tv_arms)) == 0 and
+    count($tv_arm_visits) == (count($tv_visits) * count($tv_arms))
+Outcome:
+  Message: "TV lists every arm (ARMCD) with exactly the same visits; when the timing\
+    \ of visits does not depend on which arm a subject is in, ARMCD and ARM should\
+    \ be blank on every TV record."
+Source:
+  Class: "Trial Design"
+  Domain: "TV"
+  Variable: "ARMCD, ARM"
+  Plain_Text: "Where TV lists every arm of TA, two or more, and each arm with exactly\
+    \ the same visits, ARMCD (and its synonym ARM) is blank on every TV record."
+  Severity: "Warning"
+  Rationale: "The cells state the condition and the consequence: where the timing\
+    \ of visits does not depend on the arm, ARMCD and ARM are blank and TV takes the\
+    \ structure One Record per Planned Visit. The condition is observable only where\
+    \ TV itself shows it: TV names every arm of TA by ARMCD, two or more, and the\
+    \ visits of each arm — the distinct (VISITNUM, VISIT, VISITDY, TVSTRL, TVENRL)\
+    \ rows of its records — are the same set for every arm, which holds exactly when\
+    \ the distinct (ARMCD, visit) rows number the arms times the visits. A repeated\
+    \ record does not change the sets. The finding is one per TV dataset (Sensitivity:\
+    \ Dataset), on the populated ARMCD. ARM is ARMCD's synonym qualifier, so a populated\
+    \ ARM beside the ARMCD reported is the same defect and is not reported again (Q121);\
+    \ the Message names both. Visits that differ by arm (Example Trial 7) and an arm\
+    \ TV does not list are not judged. Roles: ARMCD the SUBJECT, gated (an absent\
+    \ ARMCD is the conforming case), and the key of the per-arm visit sets; TA.ARMCD\
+    \ the OPERAND set; the visit columns members of the compared tuples."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7140"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7140"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7140"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,98 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --BODSYS does not have the same value across the\
+  \ records with the same --DECOD."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+  Domains:
+    Exclude:
+    - "DS"
+    - "DV"
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "--BODSYS"
+    - "--DECOD"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(--BODSYS, keys=[--DECOD])
+Outcome:
+  Message: "--BODSYS differs from the value of the other records with the same --DECOD;\
+    \ --BODSYS is the body system or organ class the sponsor assigns to the preferred\
+    \ term in --DECOD for analysis, so every record with the same preferred term carries\
+    \ the same --BODSYS."
+Source:
+  Class: "EVENTS"
+  Domain: "ALL except DS, DV, HO"
+  Variable: "--BODSYS"
+  Plain_Text: "Across the dataset, the records with the same preferred term in --DECOD\
+    \ carry the same body system or organ class in --BODSYS."
+  Severity: "Error"
+  Rationale: "Reach (widened 2026-11-22, review RV-B2-S2 MED-2): every Ground item\
+    \ is an Events-class row of the SDTM model, so the entry reaches every Events\
+    \ dataset that carries the pair — AE, CE and MH, and a sponsor-defined Events\
+    \ dataset coded with MedDRA — except DS, DV and HO, whose own entries (0305, 3100,\
+    \ 3716) surface --BODSYS as not used (one owner, the 1529 doctrine). --BODSYS\
+    \ is the body system or organ class assigned for analysis from the dictionary\
+    \ hierarchy, and §4.3.5 makes it the one class the sponsor's analysis and summary\
+    \ tables use: a preferred term summarised under two body systems in one dataset\
+    \ is not one assignment. So the records with the same --DECOD carry one --BODSYS.\
+    \ SDTMIG 3.1.2's AE / MH assumption d (p. 97:21, p. 112:17: AEBODSYS / MHBODSYS\
+    \ is the system organ class from the coding dictionary associated with the adverse\
+    \ event by the sponsor, which may differ from the primary SOC) ties the class\
+    \ to the sponsor's choice, not to the record: it says the analysis SOC need not\
+    \ be the primary one, not that one preferred term may be summarised under two\
+    \ classes, so it does not relax the per-term reading. Key and minority semantics\
+    \ as COREJ-SDTM-7036. Roles: --BODSYS the SUBJECT and --DECOD the KEY, both gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7038"
+        Version: "1"
+      Version: "1.0"

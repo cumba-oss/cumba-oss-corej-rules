@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7030 expect=violation domain=XF
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.4, limits carried as text in a sponsor-defined Findings dataset: row 1 12 above 5 compared as numbers -> 1; row 2 a non-numeric lower limit -> silent; row 3 9 below 10 (a text compare would invert it) -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset XF class="FINDINGS" label="Sponsor Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XFSEQ type=Num
+col XFTESTCD type=Char
+col XFORRES type=Char
+col XFSTRESC type=Char
+col XFSTNRLO type=Char
+col XFSTNRHI type=Char
+---
+S1 | XF | S1-01 | 1 | T1 | 7 | 7 | 12 | 5
+S1 | XF | S1-01 | 2 | T2 | 7 | 7 | <5 | 10
+S1 | XF | S1-01 | 3 | T3 | 7 | 7 | 9 | 10
+---

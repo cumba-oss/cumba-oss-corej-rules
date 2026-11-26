@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-2044 expect=violation domain=ADLB
+# W5-ADAM AR5 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, lane W5AR-AR5)
+#library-ref standard=adamig version=1-1
+#note "D2: S1-009 has no DM record -> 2 findings, one per record; S1-001 is in DM"
+#expectViolationCount 2
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAM type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+---
+S1 | S1-001 | Alanine Aminotransferase (U/L) | ALT | 10
+S1 | S1-009 | Alanine Aminotransferase (U/L) | ALT | 12
+S1 | S1-009 | Alanine Aminotransferase (U/L) | ALT | 13
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+---
+S1 | S1-001 | 40
+S1 | S1-002 | 50
+---

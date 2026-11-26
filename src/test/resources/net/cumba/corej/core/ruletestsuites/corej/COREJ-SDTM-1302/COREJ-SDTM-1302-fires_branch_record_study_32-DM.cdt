@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-1302 expect=violation domain=DM
+#note "SDTMIG 3.2: the former valid_blank_armcd_branch_record fixture: three branch records over two arms; without the guard subject 002s ACTARMCD C (not a TA value) fires -> 1 (row 2); pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARMCD type=Char
+---
+XYZ | DM | 001 | A
+XYZ | DM | 002 | C
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+XYZ | TA | A | Drug A | 1 | SCRN | Randomized to Drug A | SCREENING
+XYZ | TA | A | Drug A | 2 | DRGA |  | TREATMENT
+XYZ | TA | B | Drug B | 1 | SCRN | Randomized to Drug B | SCREENING
+XYZ | TA | B | Drug B | 2 | DRGB |  | TREATMENT
+XYZ | TA |  |  | 1 | SCRN | Randomized | SCREENING
+---

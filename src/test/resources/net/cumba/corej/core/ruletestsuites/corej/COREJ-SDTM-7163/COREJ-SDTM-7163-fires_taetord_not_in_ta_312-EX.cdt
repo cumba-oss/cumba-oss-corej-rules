@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-7163 expect=violation domain=EX
+#note "SDTMIG 3.1.2: row 2 TAETORD 3 is not a TAETORD of TA; row 1 TAETORD 2 is; row 3 empty; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+col TAETORD type=Num
+---
+S1 | EX | S1-01 | 1 | DRUG A | 2020-01-02 | 2
+S1 | EX | S1-01 | 2 | DRUG A | 2020-01-03 | 3
+S1 | EX | S1-01 | 3 | DRUG A | 2020-01-04 | 
+---
+
+dataset TA class="TRIAL DESIGN"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screening | SCREENING
+S1 | TA | A | Drug A | 2 | TRT | Treatment | TREATMENT
+---

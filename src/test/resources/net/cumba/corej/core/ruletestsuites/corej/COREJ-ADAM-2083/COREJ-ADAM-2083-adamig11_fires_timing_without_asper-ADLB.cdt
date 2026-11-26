@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2083 expect=violation domain=ADLB
+# FX-QADAMBDS 2026-11-23 hand case (ADaMIG 1.1 leg): row 1 ASPER with ASPRSDT/ASPREDT; row 2 ASPRSDT with ASPER empty -> row 2; row 3 nothing populated: silent
+#library-ref standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col ASPER type=Num
+col ASPRSDT type=Num
+col ASPREDT type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 1 | 21000 | 21030
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  | 21031 | 
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  |  | 
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2026 expect=violation domain=ADLB
+# W5-ADAM-R AR2 2026-11-22 hand case (ADaMIG 1.0 leg): row 2: AWTDIFF 1 beside an empty AWTARGET -> row 2; row 1 complete, row 3 AWTDIFF empty
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col ADY type=Num
+col AWTARGET type=Num
+col AWTDIFF type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 15 | 14 | 1
+S1 | S1-001 | ALT | ALT (U/L) | 11 | 29 |  | 1
+S1 | S1-001 | ALT | ALT (U/L) | 12 | 43 | 42 | 
+---

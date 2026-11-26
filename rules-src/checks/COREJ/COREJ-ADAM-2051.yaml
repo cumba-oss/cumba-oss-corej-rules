@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2051"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains COHORTC but not COHORT."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "COHORTC"
+Check:
+  expression: >-
+    not var_exists("COHORT")
+Outcome:
+  Message: "COHORTC is present but COHORT is absent; COHORTC is the character representation\
+    \ of COHORT, and the primary variable of a pair must be included whenever its\
+    \ secondary is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "COHORTC, COHORT"
+  Plain_Text: "A popPK dataset must not contain COHORTC unless it also contains COHORT."
+  Severity: "Error"
+  Rationale: "A cohort text without the numeric cohort the model reads leaves the\
+    \ subpopulation without its code."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2051"
+        Version: "1"
+      Version: "1.0"

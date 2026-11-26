@@ -4,9 +4,9 @@ Core:
   Id: "COREJ-SDTM-3562"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when TAETORD is populated, SVSTDTC is a complete date\
-  \ strictly inside a Subject Elements element of the subject, and TAETORD differs\
-  \ from that element's TAETORD."
+Description: "Raise an error when TAETORD is populated, SVSTDTC, complete or partial,\
+  \ lies wholly and strictly inside a Subject Elements element of the subject, and\
+  \ TAETORD differs from that element's TAETORD."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -32,9 +32,9 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(TAETORD) and is_complete_date_part(SVSTDTC) and not empty(SE.TAETORD) and not
-    empty(SE.SESTDTC) and not empty(SE.SEENDTC) and date(SVSTDTC) > date(SE.SESTDTC) and
-    date(SVSTDTC) < date(SE.SEENDTC) and TAETORD != SE.TAETORD
+    not empty(TAETORD) and not empty(SVSTDTC) and not empty(SE.TAETORD) and not empty(SE.SESTDTC)
+    and not empty(SE.SEENDTC) and date(SVSTDTC) > date(SE.SESTDTC) and date(SVSTDTC) <
+    date(SE.SEENDTC) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD in SV is not the planned order (TAETORD) of the subject's element\
     \ (SE) in which the visit starts; if TAETORD is added to SV, its value must be\
@@ -44,13 +44,22 @@ Source:
   Domain: "SV"
   Variable: "TAETORD"
   Plain_Text: "Where TAETORD is populated and SVSTDTC falls strictly inside one of\
-    \ the subject's SE elements, TAETORD is that element's planned order (TAETORD)."
+    \ the subject's SE elements (for a partial SVSTDTC, every date it can stand for),\
+    \ TAETORD is that element's planned order (TAETORD)."
   Severity: "Error"
   Rationale: "The per-domain shape of EG COREJ-SDTM-0874 (A6-R4) with the anchor the\
     \ assumption names: the value at the start of the visit is the one of the SE element\
     \ in which SVSTDTC falls. A start on an element boundary belongs to both and is\
-    \ not judged. Roles: TAETORD the SUBJECT and SVSTDTC an OPERAND, both read by\
-    \ positive leaves and gated (2-2); the SE columns OPERANDs through the join."
+    \ not judged. A partial SVSTDTC (B2 release R4, CDISC-CG0217) is judged exactly\
+    \ where every date it can stand for lies strictly inside one element: the date\
+    \ comparison reads a partial value as the range of its possible completions and\
+    \ holds only on a definite order (the hull rule, rule guide semantics/comparison.md;\
+    \ the reading of COREJ-SDTM-2301 / 2302), so the element at the start of the visit\
+    \ is then determined and the assumption applies unchanged; a partial value whose\
+    \ range reaches an element bound stays silent. The is_complete_date_part(SVSTDTC)\
+    \ guard the entry carried until 2026-11-22 skipped those determined cases. Roles:\
+    \ TAETORD the SUBJECT and SVSTDTC an OPERAND, both read by positive leaves and\
+    \ gated (2-2); the SE columns OPERANDs through the join."
 Standards:
 - Organization: "COREJ"
   Standards:

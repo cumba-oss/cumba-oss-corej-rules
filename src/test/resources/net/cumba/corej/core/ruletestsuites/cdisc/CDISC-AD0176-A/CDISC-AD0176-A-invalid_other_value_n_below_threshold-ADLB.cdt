@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-AD0176-A expect=violation domain=ADLB
+# AR1 2026-11-22 (lane W5AR-AR1, FLAG-N two-rule split of CDISC-AD0176): from CDISC-AD0176-invalid_other_value_n_below_threshold-ADLB.cdt; pins derived from CDISC-AD0176-A's Check before any run
+#note "Re-pinned for CDISC-AD0176-A, the discouraged-N rule (INFO), ADaMIG 1.0: 1 finding(s). The source file described the old multi-severity ladder of CDISC-AD0176 (Q25 (d)); its note no longer applies."
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col ABLFL   type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | 20 | Y
+CDISCPILOT01 | 01-701-1023 | ALT | 21 | X
+CDISCPILOT01 | 01-701-1028 | ALT | 22 | N
+CDISCPILOT01 | 01-701-1034 | ALT | 23 |
+---

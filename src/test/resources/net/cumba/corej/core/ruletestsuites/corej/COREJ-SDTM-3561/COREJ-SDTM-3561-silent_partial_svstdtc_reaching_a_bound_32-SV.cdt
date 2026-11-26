@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-3561 expect=noViolation domain=SV
+#note "W5YR-R4 2026-11-22: row 2: SVSTDTC 2020-01 may fall in SCRN or in TRTA (its range reaches the 2020-01-15 bound): the element at the start is undetermined, not judged (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset SV class="SPECIAL PURPOSE" label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVUPDES type=Char
+col EPOCH type=Char
+---
+S1 | SV | S1-01 | 1 | SCREENING |  | 2020-01-05 | 2020-01-05 |  | SCREENING
+S1 | SV | S1-01 | 2 | DAY 1 |  | 2020-01 | 2020-01 |  | SCREENING
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | 2020-01-01 | 2020-01-15 | 1 | SCREENING
+S1 | SE | S1-01 | 2 | TRTA | 2020-01-15 | 2020-03-12 | 2 | TREATMENT
+---

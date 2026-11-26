@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-0578 expect=violation domain=EC
+#note "EC carries a ECRFTDTC column that is empty on every record and no ECTPTREF column: the presence form reads the column list, not the values -> one finding; pin derived from the Check and the fixture before any run (lane W4-Q80 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit W4-Q80)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset EC class="INTERVENTIONS" label="EC"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ECSEQ type=Num
+col ECTRT type=Char
+col ECRFTDTC type=Char
+---
+S1 | EC | S1-01 | 1 | T1 | 
+S1 | EC | S1-01 | 2 | T1 | 
+---

@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-7216 expect=violation domain=VS
+#note "Another domain, the same convention: VSTESTCD SYSBP with the decode Diastolic Blood Pressure (DIABP) names two concepts (row 2); row 1 is a matching pair."
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=VSTESTCD
+dataset VS label="Vital Signs"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTEST type=Char
+---
+S1 | VS | S1-001 | 1 | SYSBP | Systolic Blood Pressure
+S1 | VS | S1-001 | 2 | SYSBP | Diastolic Blood Pressure
+---

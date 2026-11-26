@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0482 expect=violation domain=EX
+#note "SDTMIG 3.1.2 (batch R5): row 1 EXENDTC 2020/01/05 is not ISO 8601; row 2 valid; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+S1 | EX | S1-01 | 1 | DRUG A | 2020-01-02 | 2020/01/05
+S1 | EX | S1-01 | 2 | DRUG A | 2020-01-06T08:00 | 2020-01-07
+---

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-AD0176-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Analysis Baseline Flag character (ABLFL) variable\
+  \ has a populated value other than Y. For this parameter-level / record-level character\
+  \ population flag, Y indicates the record is included; an empty value is allowed,\
+  \ so only non-empty values that are not Y are flagged. ADaMIG 1.0 and 1.1 (the version\
+  \ split of PMDA-AD0176): an 'N' is reported here too, the codelist being 'Y' at\
+  \ these versions; the discouraged 'N' is reported, in addition, by PMDA-AD0176-A\
+  \ at INFO (owner FLAG-N ruling, 2026-11-22)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ABLFL"
+Check:
+  expression: >-
+    not empty(ABLFL) and ABLFL != "Y"
+Outcome:
+  Message: "ABLFL is populated with a value other than 'Y'."
+Source_Proposed:
+  Message: "ABLFL value is not Y or null"
+  Description: "Analysis Baseline Flag character (ABLFL) must be Y or null. For parameter-level\
+    \ and record-level character population flag variables: Y = yes (included). Null\
+    \ values are allowed. (ADaMIG 1.0 / 1.1: the codelist is Y, so N is reported too;\
+    \ the version split of PMDA-AD0176, owner FLAG-N ruling 2026-11-22)"
+  Domains: "BDS, ADNCA, MDBDS"
+Source:
+  Message: "ABLFL value is not Y or null"
+  Description: "Analysis Baseline Flag character (ABLFL) must be Y or null. For parameter-level\
+    \ and record-level character population flag variables: Y = yes (included). Null\
+    \ values are allowed."
+  Domains: "BDS, ADNCA, MDBDS"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0176"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0176"
+        Version: "1"
+      Version: "6.0"

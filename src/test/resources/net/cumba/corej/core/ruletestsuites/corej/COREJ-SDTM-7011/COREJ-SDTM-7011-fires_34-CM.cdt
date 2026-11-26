@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7011 expect=violation domain=CM
+#note "SDTMIG 3.4: CM with a sponsor-carried CMVAMT: row 2 has CMVAMT 5 and no CMVAMTU -> 1 (row 2); pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM class=INTERVENTIONS label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMTRTV type=Char
+col CMVAMT type=Num
+col CMVAMTU type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN | SALINE | 10 | mL
+S1 | CM | S1-001 | 2 | ASPIRIN | SALINE | 5 | 
+S1 | CM | S1-002 | 1 | IBUPROFEN |  |  | 
+---

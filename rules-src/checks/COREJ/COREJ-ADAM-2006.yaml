@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2006"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains APERIOD and APERIODC and,\
+  \ among the records on which both are populated, one value of APERIOD corresponds\
+  \ to more than one value of APERIODC or one value of APERIODC to more than one value\
+  \ of APERIOD."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "APERIOD"
+    - "APERIODC"
+Check:
+  expression: >-
+    has_multiple_values_for(APERIODC, APERIOD) or has_multiple_values_for(APERIOD, APERIODC)
+Outcome:
+  Message: "APERIOD and APERIODC are not one-to-one: among the records where both\
+    \ are populated, this record's value of one corresponds to more than one value\
+    \ of the other; APERIODC is the text of the period APERIOD numbers, one text per\
+    \ period."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "APERIODC, APERIOD"
+  Plain_Text: "Where an OCCDS dataset carries APERIOD and APERIODC, each value of\
+    \ either must correspond to exactly one value of the other across the dataset,\
+    \ over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "APERIODC is the text of the period APERIOD numbers; a period with two\
+    \ texts, or a text with two periods, makes every table sorted or labelled by one\
+    \ of them disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2006"
+        Version: "1"
+      Version: "1.0"

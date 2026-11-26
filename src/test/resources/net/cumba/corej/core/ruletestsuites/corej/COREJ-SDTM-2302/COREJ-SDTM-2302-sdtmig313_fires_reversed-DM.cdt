@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-2302 expect=violation domain=DM
+#note "SDTMIG 3.1.3: row 1 RFXSTDTC definitely after RFXENDTC -> 1 (row 1); row 2 equal, row 3 partial (not definite), row 4 no end are silent; the widened leg (release batch R1); pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXSTDTC type=Char
+col RFXENDTC type=Char
+---
+S1 | DM | S1-001 | 2020-02-01 | 2020-01-15
+S1 | DM | S1-002 | 2020-01-15 | 2020-01-15
+S1 | DM | S1-003 | 2020-01 | 2020-01-15
+S1 | DM | S1-004 | 2020-01-01 | 
+---

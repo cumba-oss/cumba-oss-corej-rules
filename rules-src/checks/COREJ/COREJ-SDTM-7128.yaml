@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7128"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXDOSE or EXDOSTOT is populated and EXDOSU is empty\
+  \ or absent on an EX record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    Any:
+    - "EXDOSE"
+    - "EXDOSTOT"
+Check:
+  expression: >-
+    empty(EXDOSU) and (not empty(EXDOSE) or not empty(EXDOSTOT))
+Outcome:
+  Message: "EXDOSE or EXDOSTOT is populated but EXDOSU is empty; EXDOSU holds the\
+    \ units for EXDOSE and EXDOSTOT, so a dose amount must carry its unit."
+  Message_Folded: "EXDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXDOSE or EXDOSTOT is populated\
+    \ but EXDOSU is empty; EXDOSU holds the units for EXDOSE and EXDOSTOT, so a dose\
+    \ amount must carry its unit."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDOSU"
+  Plain_Text: "Where EXDOSE or EXDOSTOT is populated, EXDOSU must be populated."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.2 / 3.1.3 leg of COREJ-SDTM-0479, in the form of CM's\
+    \ COREJ-SDTM-0395. At these two versions the EXDOSU cell names EXDOSE and EXDOSTOT\
+    \ only — the one EX --DOSU cell that leaves out --DOSTXT (SDTMIG 3.2–3.4 print\
+    \ EXDOSE, EXDOSTOT, or EXDOSTXT) — and the more specific cell governs over the\
+    \ SDTM 1.2 / 1.3 --DOSU row (Q20 (b)), so there is no EXDOSTXT arm here. A separate\
+    \ entry, not a Version ids split of 0479: such a split would re-id 0479's shipped\
+    \ SDTMIG 3.2–3.4 rule (a version id may not equal the entry id), the COREJ-SDTM-0854\
+    \ / 0858 precedent; one Check serves both versions. Roles: EXDOSU the SUBJECT,\
+    \ verdict 2-1, read ungated, Message folded reporting its absence or its blankness\
+    \ on every record once per dataset (R-4.11c); EXDOSE, EXDOSTOT alternative TRIGGERs\
+    \ read positively, one Any group (R-4.29). EXDOSTOT is named by the cell though\
+    \ the SDTMIG 3.1.2 / 3.1.3 EX table does not list it; it is kept because the cell\
+    \ names it (0479's reading)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7128"
+        Version: "1"
+      Version: "1.0"

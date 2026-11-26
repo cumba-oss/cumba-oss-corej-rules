@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7118"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the DM dataset is not a variable of\
+  \ the DM specification table, not one of the timing variables VISITNUM, VISIT, VISITDY\
+  \ and not DMXFN, SETCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "DOMAIN", "USUBJID", "SUBJID", "RFSTDTC", "RFENDTC",
+    "RFXSTDTC", "RFXENDTC", "RFICDTC", "RFPENDTC", "DTHDTC", "DTHFL", "SITEID", "INVID", "INVNAM",
+    "BRTHDTC", "AGE", "AGEU", "SEX", "RACE", "ETHNIC", "ARMCD", "ARM", "ACTARMCD", "ACTARM",
+    "COUNTRY", "DMDTC", "DMDY", "VISITNUM", "VISIT", "VISITDY", "DMXFN", "SETCD", "SPECIES",
+    "STRAIN", "SBSTRAIN"]
+Outcome:
+  Message: "This variable is not a DM variable (the 28 variables of the DM table (SDTMIG\
+    \ 3.1.3 by its attached DM specification)), nor one DM Assumption 8 admits (VISITNUM,\
+    \ VISIT, VISITDY, DMXFN) or section 2.7 admits (SETCD); only those timing variables\
+    \ are permissible, and DMXFN is the only additional qualifier variable that may\
+    \ be added."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The DM dataset carries only STUDYID, DOMAIN, USUBJID, SUBJID, RFSTDTC,\
+    \ RFENDTC, RFXSTDTC, RFXENDTC, RFICDTC, RFPENDTC, DTHDTC, DTHFL, SITEID, INVID,\
+    \ INVNAM, BRTHDTC, AGE, AGEU, SEX, RACE, ETHNIC, ARMCD, ARM, ACTARMCD, ACTARM,\
+    \ COUNTRY, DMDTC, DMDY, VISITNUM, VISIT, VISITDY, DMXFN, SETCD (the never-used\
+    \ SPECIES, STRAIN, SBSTRAIN are COREJ-SDTM-1327 findings)."
+  Severity: "Error"
+  Rationale: "DM Assumption 8 closes the list: of the timing variables only VISITNUM,\
+    \ VISIT, VISITDY may be added, and DMXFN is the only additional qualifier. Being\
+    \ the DM-specific sentence it governs over §2.7's \"Other variables defined in\
+    \ the SDTM are allowed\" for qualifiers and timing by Q20 (b), the more specific\
+    \ statement governing, with the model's other DM variables read per model version\
+    \ otherwise: every SDTM model DM variable the IG table lacks (AGETXT, SETCD, SPECIES,\
+    \ STRAIN, SBSTRAIN, RPATHCD, store products/models/sdtm) is a qualifier, so none\
+    \ is admitted by §2.7 — except SETCD, which §2.7 names for DM itself (\"must therefore\
+    \ be used with extreme caution\", with the Trial Sets dataset), the more specific\
+    \ statement for that variable. At SDTMIG 3.1.3 §2.7 is the attached SDTMIG-ATT-VARIABLES-ALLOWED\
+    \ (p. 1), which names SETCD (Demographics) in the same extreme-caution list, so\
+    \ the shared 3.1.3 / 3.2 list admits SETCD at both versions. No admitted name\
+    \ is a variable §2.7 says must never be used in a human-trial DM (SPECIES, STRAIN,\
+    \ SBSTRAIN, RPATHCD). The never-used names SPECIES, STRAIN, SBSTRAIN are left\
+    \ to COREJ-SDTM-1327, which report them at this version (one defect, one finding:\
+    \ Q121), so the list passes them over. So the general §2.7 entry excludes DM at\
+    \ these versions. The DM slice of the reference-period study days (CG0637–0639:\
+    \ a DMRPSTDY is no admitted name) is closed here. The list is the DM table our\
+    \ metadata store serves for 3.1.3 / 3.2: the 28 variables of the DM table (SDTMIG\
+    \ 3.1.3 by its attached DM specification) (products/standards/sdtmig), plus the\
+    \ admitted names; as a literal it needs no Library roster (the COREJ-SDTM-4009\
+    \ / 4018 precedent). One finding per extra variable. Sibling version ids: 7117,\
+    \ 7119, 7120. Roles: the variable cursor (each column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7118"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7118"
+        Version: "1"
+      Version: "1.0"

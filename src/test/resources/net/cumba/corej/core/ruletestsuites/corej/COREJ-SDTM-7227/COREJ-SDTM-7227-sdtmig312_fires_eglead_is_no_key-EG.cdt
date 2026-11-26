@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-7227 expect=violation domain=EG
+#note "R12 2026-11-22: SDTMIG 3.1.2 leg; two numeric QTCF results at one visit that differ only in an EGLEAD column (no SDTMIG 3.1.x variable, not in the 3.1.x key) and agree on EGLOC: duplicates -> both rows (0008 at 3.2+ keys on EGLEAD: silent there); pin derived from the Check before the run"
+#library standard=sdtmig version=3-1-2
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EG class="FINDINGS" label="ECG Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGTEST type=Char
+col EGORRES type=Char
+col EGSTRESC type=Char
+col EGSTRESN type=Num
+col EGLOC type=Char
+col EGLEAD type=Char
+col VISITNUM type=Num
+---
+S1 | EG | S1-301 | 1 | QTCF | QTcF Interval | 410 | 410 | 410 | LEAD 2 | LEAD 2 | 4
+S1 | EG | S1-301 | 2 | QTCF | QTcF Interval | 430 | 430 | 430 | LEAD 2 | LEAD V5 | 4
+---

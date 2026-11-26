@@ -4,18 +4,15 @@ Core:
   Id: "COREJ-ADAM-0817"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains FLGREAS and FLGREASC and, among the records on which both are populated,\
-  \ one value of FLGREAS corresponds to more than one value of FLGREASC or one value\
-  \ of FLGREASC to more than one value of FLGREAS."
+Description: "Raise an error when a BDS dataset contains FLGREAS and FLGREASC and,\
+  \ among the records on which both are populated, one value of FLGREAS corresponds\
+  \ to more than one value of FLGREASC or one value of FLGREASC to more than one value\
+  \ of FLGREAS."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-  Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -31,15 +28,15 @@ Outcome:
     \ them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
   Variable_or_Item: "FLGREAS, FLGREASC"
-  Plain_Text: "Where a popPK dataset carries FLGREAS and FLGREASC, each value of either\
+  Plain_Text: "Where a BDS dataset carries FLGREAS and FLGREASC, each value of either\
     \ must correspond to exactly one value of the other across the dataset, over the\
     \ records on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a data-issue reason has two codes, or one code stands for two of them, the model's\
-    \ numeric reading of a record disagrees with its character one."
+  Rationale: "FLGREAS and FLGREASC are two representations of one value; an analysis\
+    \ that sorts, models or merges by one member reads it in place of the other, so\
+    \ when a flag reason has two codes, or one code stands for two of them, the two\
+    \ readings of a record disagree."
 Standards:
 - Organization: "COREJ"
   Standards:

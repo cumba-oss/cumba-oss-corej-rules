@@ -4,41 +4,46 @@ Core:
   Id: "COREJ-SDTM-0848"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EGORRESU is populated and EGORRES is empty or absent\
-  \ on an EG record."
+Description: "Raise an error when the EG dataset contains EGORRESU and does not contain\
+  \ EGORRES."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EG"
-Requirements:
-  Variables:
-    All:
-    - "EGORRESU"
 Check:
   expression: >-
-    not empty(EGORRESU) and empty(EGORRES)
+    var_exists("EGORRESU") and not var_exists("EGORRES")
 Outcome:
-  Message: "EGORRESU is populated but EGORRES is empty; EGORRESU is the unit for EGORRES,\
-    \ so EGORRES must be populated wherever EGORRESU is."
-  Message_Folded: "EGORRES absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: EGORRESU is populated but\
-    \ EGORRES is empty; EGORRESU is the unit for EGORRES, so EGORRES must be populated\
-    \ wherever EGORRESU is."
+  Message: "The dataset carries EGORRESU but not EGORRES; EGORRESU is the unit for\
+    \ EGORRES, so a dataset that carries EGORRESU must also carry EGORRES."
 Source:
   Class: "Findings"
   Domain: "EG"
-  Variable: "EGORRES"
-  Plain_Text: "Where EGORRESU is populated, EGORRES must be populated."
+  Variable: "EGORRESU, EGORRES"
+  Plain_Text: "An EG dataset that carries EGORRESU also carries EGORRES, the result\
+    \ the unit is defined for."
   Severity: "Error"
-  Rationale: "Q80: EGORRESU is defined as the unit for EGORRES, so it presupposes\
-    \ EGORRES; a unit qualifying nothing usually means the result was dropped in mapping\
-    \ while its unit survived. A derived record (EGDRVFL \"Y\"), which may leave EGORRES\
-    \ empty, has no original unit either (Example 1 rows 5–6 leave EGORRESU empty),\
-    \ so it is not exempted. Roles: EGORRES the SUBJECT, read ungated with Message\
-    \ folded (2-1; it is Core Exp, also COREJ-SDTM-0876/0877's); EGORRESU a TRIGGER\
-    \ read by a positive leaf, gated. VS COREJ-SDTM-0617, LB 0773 and PE 0831 are\
-    \ the same shape."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EGORRESU is defined as the unit for EGORRES, so it presupposes\
+    \ EGORRES: an EG dataset that carries EGORRESU and no EGORRES column carries a\
+    \ unit with no result to qualify — one finding per dataset, whether EGORRESU is\
+    \ populated or not. The record-level co-population is its own rule (W4-Q80, 2026-11-23:\
+    \ re-shaped from not empty(EGORRESU) and empty(EGORRES); RQ-30, 2026-11-23, the\
+    \ owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated EGORRESU with no value it is the unit of on its record — is COREJ-SDTM-7244\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify). Named double report (Q121 (a), two defects): EGORRES is an Exp variable\
+    \ of the EG table, so a dataset that carries EGORRESU and no EGORRES is reported\
+    \ here (the unit's result column is absent) and by the Expected-variable presence\
+    \ rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2,\
+    \ WARNING) (an Exp column is absent). The same check modulo the domain as the\
+    \ class forms COREJ-SDTM-7169 (SDTMIG 3.3 / 3.4) / 7176 (SDTMIG 3.1.2–3.2), which\
+    \ exclude this domain for this entry; copy set D for the round's final merge unit\
+    \ (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

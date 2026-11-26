@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7240 expect=noViolation domain=PR
+#note "SDTMIG 3.1.2: the four rows of the situation table: spontaneous (all empty), Y / Y, Y / N, Y / empty / NOT DONE -> silent; pin derived from the Check and the fixture before any run (lane W4-B2b 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit AG/EC/PR 3.1.x)"
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 0
+dataset PR class=INTERVENTIONS label="Procedures"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PRSEQ type=Num
+col PRTRT type=Char
+col PRPRESP type=Char
+col PROCCUR type=Char
+col PRSTAT type=Char
+---
+S1 | PR | S1-01 | 1 | SURGERY |  |  | 
+S1 | PR | S1-01 | 2 | SURGERY | Y | Y | 
+S1 | PR | S1-01 | 3 | SURGERY | Y | N | 
+S1 | PR | S1-01 | 4 | SURGERY | Y |  | NOT DONE
+---

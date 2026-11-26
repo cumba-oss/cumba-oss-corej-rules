@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2082"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of a BDS dataset, any of APERSDT, APERSTM,\
+  \ APERSDTM, APEREDT, APERETM or APEREDTM is populated and APERIOD is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    empty(APERIOD) and (not empty(APERSDT) or not empty(APERSTM) or not empty(APERSDTM) or not
+    empty(APEREDT) or not empty(APERETM) or not empty(APEREDTM))
+Outcome:
+  Message: "A period timing variable (APERSDT, APERSTM, APERSDTM, APEREDT, APERETM\
+    \ or APEREDTM) is populated on this record but APERIOD is empty; each is a date\
+    \ or time of the period defined by APERIOD on the same record, so it cannot be\
+    \ populated where APERIOD is empty."
+  Message_Folded: "APERIOD absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A period timing variable\
+    \ (APERSDT, APERSTM, APERSDTM, APEREDT, APERETM or APEREDTM) is populated on this\
+    \ record but APERIOD is empty; each is a date or time of the period defined by\
+    \ APERIOD on the same record, so it cannot be populated where APERIOD is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APERIOD; APERSDT, APERSTM, APERSDTM, APEREDT, APERETM, APEREDTM"
+  Plain_Text: "Where any of the period timing variables APERSDT, APERSTM, APERSDTM,\
+    \ APEREDT, APERETM, APEREDTM is populated, APERIOD must be populated on the same\
+    \ record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0180\
+    \ (owner 2026-11-23, the amended Q80 method, CLOSE-OUT §D.3; the owner's OQ-2\
+    \ (a) ruling of the same day, CG-Q9, authored a cell-worded relationship as a\
+    \ record-level rule). A start or end of a period on a record that names no period\
+    \ cannot be compared with anything, and an analysis by period loses it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2082"
+        Version: "1"
+      Version: "1.0"

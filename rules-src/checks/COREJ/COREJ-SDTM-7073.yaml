@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7073"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the POOLDEF dataset is not a variable\
+  \ of the SDTM model's POOLDEF table."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "POOLDEF"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "POOLID", "USUBJID"]
+Outcome:
+  Message: "This variable is not a variable of the POOLDEF dataset the SDTM defines\
+    \ (STUDYID, POOLID, USUBJID); the SDTM does not allow the addition of new variables."
+Source:
+  Domain: "POOLDEF"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The POOLDEF dataset carries only STUDYID, POOLID, USUBJID."
+  Severity: "Error"
+  Rationale: "POOLDEF (Pool Definition) is a Relationship dataset of no general observation\
+    \ class. The SDTMIG prints no POOLDEF table; it names the dataset where it admits\
+    \ POOLID for human clinical trials (§2.7, quoted per version), and the SDTM model\
+    \ at the IG's model version defines it. U0 probe: our metadata store serves no\
+    \ POOLDEF dataset in any SDTMIG product (3.1.2–3.4), and serves it in the SDTM\
+    \ model products, STUDYID, POOLID and USUBJID in SDTM 1.3 (the model of SDTMIG\
+    \ 3.1.3). SDTM 1.4 and later add APID, so SDTMIG 3.2–3.4 is the separate entry\
+    \ COREJ-SDTM-7072; SDTM 1.2 (SDTMIG 3.1.2) defines no POOLDEF and has no leg.\
+    \ The general COREJ-SDTM-1522 reaches only the three general observation classes.\
+    \ As a literal the list needs no Library roster. One finding per extra variable.\
+    \ Roles: the variable cursor (each column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7073"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0199 expect=violation domain=ADCM
+# W5-ADAM release AR3 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, block B3, lane W5AR-AR3): ADaMIG 1.2 OCCDS leg of COREJ-ADAM-0199, derived from its BDS case COREJ-ADAM-0199-invalid_differs_from_adsl-ADLB.cdt - the BDS indicator columns dropped, CMSEQ, CMTRT, CMDECOD added, rows and pin unchanged (the Check is unchanged); derived before any run. Under the pre-AR3 rule this dataset is out of Scope (BDS only): skipped, never reported.
+# Row 2: APEREDTM 2020-01-10T08:30:00 but ADSL AP02EDTM is 2020-02-10T09:00:00.
+#expectViolationCount 1
+#library-ref standard=adamig version=1-2
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col APERIOD type=Num
+col APEREDTM type=DateTime
+---
+S1 | S1-001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | 1 | 2020-01-10T08:00:00
+S1 | S1-001 | 2 | ASPIRIN | ACETYLSALICYLIC ACID | 2 | 2020-01-10T08:30:00
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AP01EDTM type=DateTime
+col AP02EDTM type=DateTime
+---
+S1 | S1-001 | 2020-01-10T08:00:00 | 2020-02-10T09:00:00
+---

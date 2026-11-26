@@ -1,0 +1,99 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7194"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML declares MedDRA as the external\
+  \ dictionary of --DECOD and --LLT matches a MedDRA Lowest Level Term only when letter\
+  \ case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "--LLT"
+Bindings:
+- name: "$llt_any_case"
+  expression: "valid_external_dictionary_value(--LLT, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"LLT\", case_sensitive=false)"
+- name: "$llt_case"
+  expression: "valid_external_dictionary_value(--LLT, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"LLT\", case_sensitive=true)"
+Check:
+  expression: >-
+    not empty(--LLT) and upper(var_external_dictionary("--DECOD", "DEFINE")) == "MEDDRA" and
+    $llt_any_case == true and $llt_case == false
+Outcome:
+  Message: "--LLT matches a MedDRA Lowest Level Term only when letter case is ignored,\
+    \ and the Define-XML declares MedDRA as the dictionary of --DECOD; data from an\
+    \ external dictionary that is not in upper case should be in the case the dictionary\
+    \ prescribes, so write --LLT in the term's MedDRA letter case."
+Source:
+  Class: "Events"
+  Domain: "CE, MH"
+  Variable: "--LLT"
+  Plain_Text: "Where the Define-XML declares MedDRA as the dictionary of the domain's\
+    \ --DECOD, a populated --LLT that is a MedDRA Lowest Level Term when letter case\
+    \ is ignored is written in the letter case MedDRA gives that term."
+  Severity: "Warning"
+  Rationale: "The CE / MH slice of COREJ-SDTM-7193, for the reason COREJ-SDTM-7014\
+    \ gives: CE and MH name no dictionary (MH Assumption 2c makes coding conditional),\
+    \ and the engine's dictionary gate is global (a MedDRA dictionary loaded for AE\
+    \ serves every rule), so an unconditional MedDRA case check would report a CE\
+    \ or MH coded with another dictionary whose values happen to name a MedDRA Lowest\
+    \ Level Term in another case. The rule runs only where the Define-XML declares\
+    \ MedDRA for the domain's --DECOD — the level is the coding's, and the declaration\
+    \ sits on the decoded term — exactly the gate of COREJ-SDTM-0139 / 0141 / 0268\
+    \ and of BW's 7014 / 7026 (upper(var_external_dictionary(\"--DECOD\", \"DEFINE\"\
+    )) == \"MEDDRA\"), and SKIPS without a Define-XML (the Define reader is unservable)\
+    \ or without a loaded MedDRA. The yield wrote the gate on --LLT's own declaration;\
+    \ it is taken on --DECOD's, as 7026: a sponsor that adds --LLT to CE or MH seldom\
+    \ declares a dictionary on it. CE and MH carry no --LLT in their IG tables; the\
+    \ rule judges a sponsor-added --LLT (the COREJ-SDTM-0039 CE / MH reading), so\
+    \ a conforming CE or MH without it is SKIPPED by its Variables.All gate. It fires\
+    \ only where the case-insensitive lookup succeeds and the case-sensitive one fails,\
+    \ so a value that is no Lowest Level Term in any case stays COREJ-SDTM-0041's\
+    \ — no double report. Roles: --LLT the SUBJECT, gated (Variables.All); --DECOD\
+    \ is read only as the Define-XML item whose dictionary the gate reads, never as\
+    \ a column."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7194"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7194"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7194"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7194"
+        Version: "1"
+      Version: "1.0"

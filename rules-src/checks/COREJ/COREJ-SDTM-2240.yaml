@@ -4,9 +4,9 @@ Core:
   Id: "COREJ-SDTM-2240"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when the role the Define-XML states for a variable differs\
-  \ from the role the SDTMIG gives that variable."
-Severity: "Warning"
+Description: "Raise an error when the role the Define-XML states for a variable differs\
+  \ from the role the SDTMIG gives that variable, or the SDTM model gives it where\
+  \ the SDTMIG does not define the dataset's domain."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -18,26 +18,40 @@ Check:
     var_role("LIBRARY")
 Outcome:
   Message: "The role the Define-XML states for this variable differs from its role\
-    \ in the SDTMIG; a role given in the Define-XML corresponds to the role of the\
-    \ variable in the SDTM."
+    \ in the SDTMIG (or, for a sponsor-defined domain, in the SDTM model); a role\
+    \ given in the Define-XML is the role the SDTMIG or the SDTM model gives the variable."
 Source:
   Domain: "ALL"
   Variable: "every variable of the dataset"
   Plain_Text: "Where the Define-XML states a role for a variable, the role is the\
-    \ one the SDTMIG (from the SDTM) gives that variable."
-  Severity: "Warning"
+    \ one the SDTMIG gives that variable, or, for a variable of a dataset whose domain\
+    \ the SDTMIG does not define (a sponsor-defined domain), the one the SDTM model\
+    \ gives it."
+  Severity: "Error"
   Rationale: "SDTMIG 3.2 lists the role among the Define-XML attributes that should\
     \ be included, if desired, and says what it is: the role in the SDTM. Stating\
     \ it is optional (the same item adds that the roles of the standard domains need\
     \ not be specified), so an absent Define role is never reported; a stated one\
     \ that names another role contradicts the IG table. SDTMIG 3.3 and 3.4 no longer\
     \ list variable-level Define attributes (§3.2.1 keeps dataset-level metadata only)\
-    \ and §2.1 only classifies variables by role, so CG0010's 3.3 and 3.4 legs are\
-    \ not funded (Q140). The cursor walks the dataset's variables (the catalog has\
-    \ no Define variable universe); a Define variable absent from the dataset is not\
-    \ judged. Reads the Define unguarded: no Define-free arm, so it skips without\
-    \ a Define. Roles: the variable's Define role the SUBJECT, the library role an\
-    \ OPERAND (metadata, no record read)."
+    \ and §2.1 only classifies variables by role; since 2026-11-22 (DA-R1, the Define-XML\
+    \ specification an accepted related document) the 3.3 and 3.4 legs rest on the\
+    \ Define-XML specification itself: 2.0 and 2.1 both state that the role values\
+    \ the IG provides are the ones used for the standard domains, and 2.1 adds that\
+    \ the roles of standard variables an IG does not define are those of the SDTM.\
+    \ 2.1 The sponsor-defined-domain arm at 3.3 / 3.4 rests on Define-XML 2.1 alone\
+    \ (2.0 names only the IG; the SDTMIG 3.1.2–3.2 item names the SDTM itself): var_role(\"\
+    LIBRARY\") gives a dataset whose domain the run's IG does not define the role\
+    \ of the SDTM model's variable of its observation class (rule-guide/reference/functions.md\
+    \ §var_role), so the one Check carries both arms at every version; a Define-XML\
+    \ 2.0 study at 3.3 / 3.4 is judged by the 2.1 clause too (the rule cannot tell\
+    \ the Define version apart, and no sentence of 2.0 contradicts it). A standard\
+    \ variable the IG table does not list, added to a standard domain, has no Library\
+    \ role and is not judged (a named under-report). The cursor walks the dataset's\
+    \ variables (the catalog has no Define variable universe); a Define variable absent\
+    \ from the dataset is not judged. Reads the Define unguarded: no Define-free arm,\
+    \ so it skips without a Define. Roles: the variable's Define role the SUBJECT,\
+    \ the library role an OPERAND (metadata, no record read)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -59,6 +73,22 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2240"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2240"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:

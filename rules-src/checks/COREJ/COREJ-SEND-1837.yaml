@@ -4,36 +4,44 @@ Core:
   Id: "COREJ-SEND-1837"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when VSSTRESU is populated and VSSTRESC is empty or absent."
+Description: "Raise an error when the VS dataset contains VSSTRESU and does not contain\
+  \ VSSTRESC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "VSSTRESU"
 Check:
   expression: >-
-    not empty(VSSTRESU) and empty(VSSTRESC)
+    var_exists("VSSTRESU") and not var_exists("VSSTRESC")
 Outcome:
-  Message: "VSSTRESU is populated but VSSTRESC is empty; VSSTRESU is the standardized\
-    \ unit used for VSSTRESC and VSSTRESN, so VSSTRESC must be populated wherever\
-    \ VSSTRESU is."
-  Message_Folded: "VSSTRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: VSSTRESU is populated\
-    \ but VSSTRESC is empty; VSSTRESU is the standardized unit used for VSSTRESC and\
-    \ VSSTRESN, so VSSTRESC must be populated wherever VSSTRESU is."
+  Message: "The dataset carries VSSTRESU but not VSSTRESC; VSSTRESU is the unit of\
+    \ VSSTRESC, so a dataset that carries VSSTRESU must also carry VSSTRESC."
 Source:
   Class: "Findings"
   Domain: "VS"
-  Variable: "VSSTRESC"
-  Plain_Text: "Where VSSTRESU is populated, VSSTRESC must be populated."
+  Variable: "VSSTRESU, VSSTRESC"
+  Plain_Text: "A VS dataset that carries VSSTRESU also carries VSSTRESC, the result\
+    \ the unit qualifies."
   Severity: "Error"
-  Rationale: "Q80, SDTM COREJ-SDTM-0619: a standard unit with no standard result cannot\
-    \ be reconciled; VSSTRESC holds all results. VSSTRESC is the SUBJECT, ungated\
-    \ with Message folded; VSSTRESU a gated TRIGGER."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): VSSTRESU is defined as the standardized unit used for VSSTRESC\
+    \ and VSSTRESN (3.0: VSSTRESC or VSSTRESN; VSSTRESN is the numeric copy of VSSTRESC,\
+    \ so a standardized result is never in VSSTRESN alone): a VS dataset that carries\
+    \ VSSTRESU and no VSSTRESC column carries a unit with no result to qualify — one\
+    \ finding per dataset, whether VSSTRESU is populated or not. The record-level\
+    \ co-population is its own rule (Q-SEND-B, 2026-11-23: re-shaped from not empty(VSSTRESU)\
+    \ and empty(VSSTRESC); the owner's amended Q80 method, CLOSE-OUT §D.3: the content\
+    \ sentence searched and found): Q80 grounds the presence only; the value check\
+    \ — a populated VSSTRESU with an empty VSSTRESC on its record — is the class form\
+    \ COREJ-SEND-7044 (Findings, ERROR), on SENDIG §2.4's Variable Qualifier sentence\
+    \ (Variable Qualifiers are used to further modify or describe a specific variable\
+    \ within an observation and are only meaningful in the context of the variable\
+    \ they qualify; the owner's 2026-11-23 ruling on COREJ-SDTM-7244 / 7245: that\
+    \ sentence is the content sentence of a unit, at ERROR), whose Domains.Exclude\
+    \ no longer names VS, so that the class form reaches the VS records this entry\
+    \ no longer reads. Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7068 expect=violation domain=CP
+#note "B2-S5 2026-11-22: fires on a derived record with CPSTRESC empty; row 2 (not derived, both empty) is not this rule's (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPORRES type=Char
+col CPSTRESC type=Char
+col CPDRVFL type=Char
+---
+S1 | CP | S1-01 | 1 | CD4 | CD4 Cells | 520 | 520 | 
+S1 | CP | S1-01 | 2 | CD4 | CD4 Cells |  |  | 
+S1 | CP | S1-01 | 3 | CD4 | CD4 Cells |  |  | Y
+---

@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7133"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --VAMTU is populated and --VAMT is empty or absent,\
+  \ in an Interventions dataset other than EX."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "--VAMTU"
+Check:
+  expression: >-
+    not empty(--VAMTU) and empty(--VAMT)
+Outcome:
+  Message: "--VAMTU is populated but --VAMT is empty; --VAMTU is the unit of the amount\
+    \ in --VAMT, so a vehicle unit without an amount qualifies nothing."
+  Message_Folded: "--VAMT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --VAMTU is populated but\
+    \ --VAMT is empty; --VAMTU is the unit of the amount in --VAMT, so a vehicle unit\
+    \ without an amount qualifies nothing."
+Source:
+  Class: "INTERVENTIONS"
+  Domain: "ALL except EX"
+  Variable: "--VAMT"
+  Plain_Text: "Outside EX, where --VAMTU is populated, --VAMT must be populated."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.2 / 3.1.3 leg of COREJ-SDTM-7132, split by version for\
+    \ one reason: at these two versions the EX table carries EXVAMT and EXVAMTU, and\
+    \ COREJ-SDTM-0025 (arm 2) already reports a populated EXVAMTU without EXVAMT on\
+    \ the IG's own EX cells, so EX is excluded here — one owner per finding; the rule\
+    \ language has no IG-version predicate, hence two entries (the 7009 / 7010 split).\
+    \ The model (SDTM 1.2 / 1.3) makes --VAMTU the Variable Qualifier of --VAMT, the\
+    \ unit of that amount (Q80). Outside EX no SDTMIG 3.1.2 / 3.1.3 Interventions\
+    \ table (CM, SU) lists --VAMTU, so the rule judges what a sponsor carries from\
+    \ the model's Interventions qualifiers. Roles: --VAMTU the TRIGGER (gated); --VAMT\
+    \ the SUBJECT (verdict 2-1, read ungated, Message folded)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7133"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7133"
+        Version: "1"
+      Version: "1.0"

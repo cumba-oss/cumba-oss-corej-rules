@@ -4,13 +4,15 @@ Core:
   Id: "COREJ-SDTM-4010"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TA records with the same ARMCD carry different ARM\
-  \ values, or records with the same ARM carry different ARMCD values."
+Description: "Raise an error when TA, DM or TV records with the same ARMCD carry different\
+  \ ARM values, or records with the same ARM carry different ARMCD values."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "DM"
     - "TA"
+    - "TV"
 Requirements:
   Variables:
     All:
@@ -21,23 +23,48 @@ Check:
     is_inconsistent_across_dataset(ARM, keys=[ARMCD]) or is_inconsistent_across_dataset(ARMCD,
     keys=[ARM])
 Outcome:
-  Message: "ARMCD and ARM are not paired one to one in TA; ARM is the name of the\
-    \ arm ARMCD codes (its synonym qualifier), so one arm has one code and one name."
+  Message: "ARMCD and ARM are not paired one to one in this dataset; ARM is the name\
+    \ of the arm ARMCD codes (its synonym qualifier), so one arm has one code and\
+    \ one name, in TA and in the DM and TV values taken from it."
 Source:
-  Class: "Trial Design"
-  Domain: "TA"
+  Class: "Special-Purpose, Trial Design"
+  Domain: "DM, TA, TV"
   Variable: "ARM, ARMCD"
-  Plain_Text: "Within TA, records with the same ARMCD carry the same ARM, and records\
-    \ with the same ARM carry the same ARMCD."
+  Plain_Text: "Within TA, within DM and within TV, records with the same ARMCD carry\
+    \ the same ARM, and records with the same ARM carry the same ARMCD."
   Severity: "Error"
   Rationale: "ARMCD is TA's topic and ARM its synonym qualifier — another name for\
     \ the same arm — so a code with two names or a name with two codes describes two\
-    \ arms as one. The pairing inside SE, TA and TE for elements is COREJ-SDTM-2000.\
-    \ The minority records of a disagreeing group are reported. Roles: ARMCD, ARM\
-    \ the SUBJECTS and KEYs of each other, gated (Req, 2-2)."
+    \ arms as one. ARM is the Synonym Qualifier of ARMCD in DM and in TV as well,\
+    \ and at SDTMIG 3.3 / 3.4 DM Assumption 4 states it: TA's one-to-one relationship\
+    \ must be preserved in DM's ARM and ARMCD. Each of DM, TA and TV is judged on\
+    \ its own records (the special DM values, e.g. SCRNFAIL / Screen Failure at 3.1.2–\
+    3.2, are one to one too); TV's ARM may be blank on every record, and a blank value\
+    \ is not compared. The DM pair against TA's pairs is COREJ-SDTM-7112 / 7113: a\
+    \ DM pair that is wrong both ways (a code with two names, none of them TA's) is\
+    \ reported by both, two different defects (within DM, and against TA). The pairing\
+    \ inside SE, TA and TE for elements is COREJ-SDTM-2000. The minority records of\
+    \ a disagreeing group are reported. Roles: ARMCD, ARM the SUBJECTS and KEYs of\
+    \ each other, gated (Req, 2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4010"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:

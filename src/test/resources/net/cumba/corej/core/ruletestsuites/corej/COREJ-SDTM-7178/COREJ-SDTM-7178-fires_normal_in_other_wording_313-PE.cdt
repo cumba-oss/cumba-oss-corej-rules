@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7178 expect=violation domain=PE
+#note "W5YR-R7 2026-11-22 (B2 release R7): a normal examination written WNL (row 2) and Normal (row 3); NORMAL and an abnormal finding are silent; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-1-3
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset PE class="FINDINGS" label="Physical Examination"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PESEQ type=Num
+col PETESTCD type=Char
+col PETEST type=Char
+col PEORRES type=Char
+col PESTAT type=Char
+---
+S1 | PE | S1-01 | 1 | HEART | Heart | NORMAL | 
+S1 | PE | S1-01 | 2 | LUNGS | Lungs | WNL | 
+S1 | PE | S1-01 | 3 | SKIN | Skin | Normal | 
+S1 | PE | S1-01 | 4 | ABDOMEN | Abdomen | Enlarged liver | 
+---

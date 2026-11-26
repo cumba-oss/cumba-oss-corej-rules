@@ -1,0 +1,86 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2070"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADSL record with a populated USUBJID has no DM\
+  \ record with the same STUDYID and USUBJID."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DM.USUBJID"
+    - "STUDYID"
+    All_Or_None:
+    - - "STUDYID"
+      - "DM.STUDYID"
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "STUDYID"
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(USUBJID) and not DM._matched_
+Outcome:
+  Message: "This ADSL subject has no DM record with the same STUDYID and USUBJID;\
+    \ the ADSL identifiers STUDYID and USUBJID are copies of DM's for the subject's\
+    \ own study."
+  Output_Variables:
+  - "STUDYID"
+  - "USUBJID"
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "STUDYID, USUBJID"
+  Plain_Text: "An ADSL record's STUDYID and USUBJID must be those of a DM record:\
+    \ the subject has its DM record in the same study."
+  Severity: "Error"
+  Rationale: "ADSL's identifiers are copied from DM; an ADSL subject with no DM record\
+    \ of its study (a mistyped STUDYID, a subject dropped from DM) has no SDTM source,\
+    \ and COREJ-ADAM-0013 cannot compare its copies because it is never paired."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2070"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2070"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2070"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2070"
+        Version: "1"
+      Version: "1.0"

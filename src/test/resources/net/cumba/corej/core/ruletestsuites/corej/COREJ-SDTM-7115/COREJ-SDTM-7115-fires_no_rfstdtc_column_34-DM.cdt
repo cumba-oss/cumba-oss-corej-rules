@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-7115 expect=violation domain=DM
+#note "SDTMIG 3.4: DM without an RFSTDTC column and DMDY populated on both records: RFSTDTC is read ungated, an absent column is no complete date -> 2; pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DMDY type=Num
+col DMDTC type=Char
+---
+S1 | DM | S1-001 | 1 | 2020-01-01
+S1 | DM | S1-002 | 2 | 2020-01-02
+---

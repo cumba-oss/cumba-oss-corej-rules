@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7038 expect=violation domain=MH
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.2 leg: three records with the preferred term Headache, MHBODSYS Nervous system disorders twice and Vascular disorders once -> the minority record (1); Nausea consistent -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHBODSYS type=Char
+---
+S1 | MH | S1-01 | 1 | HEADACHE | Headache | Nervous system disorders
+S1 | MH | S1-02 | 2 | HEAD ACHE | Headache | Nervous system disorders
+S1 | MH | S1-03 | 3 | HEADACHE | Headache | Vascular disorders
+S1 | MH | S1-01 | 4 | NAUSEA | Nausea | X
+S1 | MH | S1-02 | 5 | NAUSEA | Nausea | X
+---

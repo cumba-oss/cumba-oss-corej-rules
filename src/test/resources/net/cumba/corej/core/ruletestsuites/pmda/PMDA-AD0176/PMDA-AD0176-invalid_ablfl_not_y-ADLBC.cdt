@@ -1,11 +1,10 @@
 #!RuleTest
 #test PMDA-AD0176 expect=violation domain=ADLBC
-#runLevel Info
-#note "ABLFL, when populated, must be Y. Row 1 (N) and row 4 (NA) are populated and outside the permitted set, so both fire; row 2 (Y) passes the membership test and row 3 (blank) is disarmed by the leading `not empty(ABLFL)`. structure=BDS is declared explicitly so the scope verdict is deterministic (the declaration wins over the column heuristic since Fix #154), with the mandatory #library line as its carrier. No lower-case y appears anywhere - this fixture makes no claim about the case sensitivity of `not in`. Record granularity -> 2 violations. Since owner ruling Q25 (d), 2026-10-17, the rule is multi-severity: Y / 1 and null pass, N / 0 is reported at INFO, any other value at ERROR; #runLevel Info evaluates the INFO level and each pin names its level."
+# AR1 2026-11-22 (lane W5AR-AR1, FLAG-N two-rule split of PMDA-AD0176): from PMDA-AD0176-invalid_ablfl_not_y-ADLBC.cdt; pins derived from PMDA-AD0176's Check before any run
+#note "Re-pinned for PMDA-AD0176, the codelist side, N / 0 accepted, ADaMIG 1.3: 1 finding(s). The source file described the old multi-severity ladder of PMDA-AD0176 (Q25 (d)); its note no longer applies."
+#expectViolationCount 1
+#expectViolationAt row=4
 #library standard=adamig version=1-3
-#expectViolationCount 2
-#expectViolationAt row=1 USUBJID=01-701-1015 ABLFL=N severity=INFO
-#expectViolationAt row=4 USUBJID=01-701-1045 ABLFL=NA severity=ERROR
 dataset ADLBC structure=BDS
 col STUDYID type=Char
 col USUBJID type=Char

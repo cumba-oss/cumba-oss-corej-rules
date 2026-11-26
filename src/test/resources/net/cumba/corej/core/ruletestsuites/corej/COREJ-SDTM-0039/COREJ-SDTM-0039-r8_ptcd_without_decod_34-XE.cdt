@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0039 expect=violation domain=XE
+#note "SDTMIG 3.4: sponsor Events XE (folded from COREJ-SDTM-7035): row 1 XEPTCD populated, XEDECOD empty -> fire; row 2 both; row 3 neither -> 1 (row 1); pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset XE class=EVENTS label="Sponsor Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XESEQ type=Num
+col XETERM type=Char
+col XEDECOD type=Char
+col XEPTCD type=Num
+---
+S1 | XE | S1-001 | 1 | HEADACHE |  | 10019211
+S1 | XE | S1-001 | 2 | NAUSEA | Nausea | 10028813
+S1 | XE | S1-001 | 3 | RASH |  | 
+---

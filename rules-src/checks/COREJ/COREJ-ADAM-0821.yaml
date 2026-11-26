@@ -4,18 +4,14 @@ Core:
   Id: "COREJ-ADAM-0821"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains FORM and FORMN and, among the records on which both are populated, one\
-  \ value of FORM corresponds to more than one value of FORMN or one value of FORMN\
-  \ to more than one value of FORM."
+Description: "Raise an error when a BDS dataset contains FORM and FORMN and, among\
+  \ the records on which both are populated, one value of FORM corresponds to more\
+  \ than one value of FORMN or one value of FORMN to more than one value of FORM."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-  Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -30,15 +26,15 @@ Outcome:
     \ where both are populated there must be a one-to-one mapping between them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
   Variable_or_Item: "FORM, FORMN"
-  Plain_Text: "Where a popPK dataset carries FORM and FORMN, each value of either\
-    \ must correspond to exactly one value of the other across the dataset, over the\
-    \ records on which both are populated."
+  Plain_Text: "Where a BDS dataset carries FORM and FORMN, each value of either must\
+    \ correspond to exactly one value of the other across the dataset, over the records\
+    \ on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a formulation has two codes, or one code stands for two of them, the model's\
-    \ numeric reading of a record disagrees with its character one."
+  Rationale: "FORM and FORMN are two representations of one value; an analysis that\
+    \ sorts, models or merges by one member reads it in place of the other, so when\
+    \ a dose form has two codes, or one code stands for two of them, the two readings\
+    \ of a record disagree."
 Standards:
 - Organization: "COREJ"
   Standards:

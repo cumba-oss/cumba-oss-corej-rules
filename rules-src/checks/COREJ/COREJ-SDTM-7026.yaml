@@ -1,0 +1,103 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML declares MedDRA as the external\
+  \ dictionary of --DECOD and --BODSYS matches a MedDRA System Organ Class only when\
+  \ letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "--BODSYS"
+Bindings:
+- name: "$bodsys_soc_any_case"
+  expression: "valid_external_dictionary_value(--BODSYS, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"SOC\", case_sensitive=false)"
+- name: "$bodsys_soc_case"
+  expression: "valid_external_dictionary_value(--BODSYS, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"SOC\", case_sensitive=true)"
+Check:
+  expression: >-
+    not empty(--BODSYS) and upper(var_external_dictionary("--DECOD", "DEFINE")) == "MEDDRA" and
+    $bodsys_soc_any_case == true and $bodsys_soc_case == false
+Outcome:
+  Message: "--BODSYS matches a MedDRA System Organ Class only when letter case is\
+    \ ignored, and the Define-XML declares MedDRA as the dictionary of --DECOD; data\
+    \ from an external dictionary that is not in upper case should be in the case\
+    \ the dictionary prescribes, so write --BODSYS in the term's MedDRA letter case."
+Source:
+  Class: "Events"
+  Domain: "CE, MH"
+  Variable: "--BODSYS"
+  Plain_Text: "Where the Define-XML declares MedDRA as the dictionary of the domain's\
+    \ --DECOD, a populated --BODSYS that is a MedDRA System Organ Class when letter\
+    \ case is ignored is written in the letter case MedDRA gives that term."
+  Severity: "Warning"
+  Rationale: "The CE / MH slice of COREJ-SDTM-7013, split by domain in the fold of\
+    \ review RV-B2-BW HIGH-1, for the reason COREJ-SDTM-7014 gives: CE and MH name\
+    \ no dictionary, and the engine's dictionary gate is global, so an unconditional\
+    \ MedDRA case check would report an MH coded with another dictionary whose upper-case\
+    \ body system names a MedDRA System Organ Class in another case (MHBODSYS PSYCHIATRIC\
+    \ DISORDERS under WHO-ART). The rule runs only where the Define-XML declares MedDRA\
+    \ for the domain's --DECOD — the body system is the coding's, and the declaration\
+    \ sits on the decoded term — exactly the gate of COREJ-SDTM-0141 (MH) and COREJ-SDTM-0268\
+    \ (CE), and SKIPS without a Define-XML or a loaded MedDRA. It fires only where\
+    \ the case-insensitive System Organ Class lookup succeeds and the case-sensitive\
+    \ one fails, so a value that is no System Organ Class in any case stays 0141's\
+    \ / 0268's — no double report. Roles: --BODSYS the SUBJECT, gated (Variables.All);\
+    \ --DECOD is read only as the Define-XML item whose dictionary the gate reads,\
+    \ never as a column. Examples walked: the MH examples print a non-MedDRA body\
+    \ system (Respiratory system disorders) or one in MedDRA's case (Cardiac disorders),\
+    \ and run without a Define-XML — no clash."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7026"
+        Version: "1"
+      Version: "1.0"

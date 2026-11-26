@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7238 expect=noViolation domain=CO
+#note "W4-4022 2026-11-23: moved from COREJ-SDTM-4022 with its SDTMIG 3.4 leg (pin unchanged). FIX-SDTM 2026-11-12: COVAL1 and COVAL2 are the continuation columns the assumption names, in no model or IG list here; nothing is reported; pin derived from the Check before the run (library lines: the hermetic form of CDISC-CG0013-D's cases)"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#library model-column-order CO STUDYID DOMAIN RDOMAIN USUBJID COSEQ IDVAR IDVARVAL COREF COVAL COEVAL CODTC
+#library model-class-variables FINDINGS STUDYID:Identifier DOMAIN:Identifier USUBJID:Identifier --SEQ:Identifier --GRPID:Identifier --REFID:Identifier --SPID:Identifier --LNKID:Identifier --TESTCD:Topic VISITNUM:Timing VISIT:Timing VISITDY:Timing TAETORD:Timing EPOCH:Timing --DTC:Timing --STDTC:Timing --ENDTC:Timing --DY:Timing --STDY:Timing --ENDY:Timing --DUR:Timing --TPT:Timing --TPTNUM:Timing --ELTM:Timing --TPTREF:Timing --RFTDTC:Timing
+#library domain-variables CO STUDYID:Identifier DOMAIN:Identifier RDOMAIN:Identifier USUBJID:Identifier COSEQ:Identifier IDVAR:Identifier IDVARVAL:Identifier "COREF:Record Qualifier" COVAL:Topic "COEVAL:Record Qualifier" CODTC:Timing
+#expectViolationCount 0
+dataset CO
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+col COVAL1 type=Char
+col COVAL2 type=Char
+---
+S1 | CO | 001 | 1 | First 200 | Next 200 | Rest
+---

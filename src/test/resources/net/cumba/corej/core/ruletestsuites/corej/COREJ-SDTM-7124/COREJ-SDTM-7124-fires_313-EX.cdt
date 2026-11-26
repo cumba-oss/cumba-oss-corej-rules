@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-7124 expect=violation domain=EX
+#note "SDTMIG 3.1.3: DM: S1-001 ACTARMCD NOTTRT, S1-002 ACTARMCD A; EX row 1 (S1-001, EPOCH TREATMENT) fires, row 2 (S1-001, EPOCH RUN-IN) is exempt, row 3 (S1-002) is treated -> 1 (row 1); pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-001 | A | NOTTRT
+S1 | DM | S1-002 | A | A
+---
+
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EPOCH type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | TREATMENT
+S1 | EX | S1-001 | 2 | PLACEBO | RUN-IN
+S1 | EX | S1-002 | 1 | DRUG A | TREATMENT
+---

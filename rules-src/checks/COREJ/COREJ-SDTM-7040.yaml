@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7040"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable bound to a codelist in the Define-XML\
+  \ holds a value that equals a coded value of that codelist only when letter case\
+  \ is ignored."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and var_has_codelist("DEFINE") == true and not
+    empty(var_codelist_coded_values("DEFINE")) and upper(value()) in
+    upper(var_codelist_coded_values("DEFINE")) and value() not in
+    var_codelist_coded_values("DEFINE")
+Outcome:
+  Message: "The value matches a coded value of the variable's Define-XML codelist\
+    \ only when letter case is ignored; the case used in the text data must match\
+    \ the case used in the controlled terminology provided in the Define-XML."
+Source:
+  Domain: "ALL"
+  Variable: "every variable bound to a codelist in the Define-XML"
+  Plain_Text: "A value that equals a coded value of the codelist the Define-XML declares\
+    \ for its variable only when letter case is ignored is written in the case that\
+    \ codelist uses."
+  Severity: "Error"
+  Rationale: "SDTMIG 3.2 ties the case of the submitted text to the case of the controlled\
+    \ terminology the Define-XML provides, not to the case of the CDISC codelist;\
+    \ the CDISC codelist's case is a later rule, SDTMIG 3.3 / 3.4 §4.3.2, which COREJ-SDTM-1194\
+    \ carries and which does not bind 3.2. So at 3.2 the reference is the Define codelist,\
+    \ and a value that equals one of its coded values only when case is ignored breaks\
+    \ the must. Any Define codelist with coded values counts, extensible or not: the\
+    \ sentence names no extensibility. A value outside the codelist in every case\
+    \ is not this entry's: COREJ-SDTM-7042 reports it (the SDTMIG 3.2 reading of COREJ-SDTM-0113,\
+    \ membership ignoring case, WARNING), so this entry owns the case arm alone and\
+    \ no value is reported twice by the two (measured on the AESEV Mild / Define MILD\
+    \ example: 7040 1 finding, 7042 0). Named overlap, the Q121 house shape: with\
+    \ the CDISC Library loaded, COREJ-SDTM-0124 (3.2 non-extensible membership against\
+    \ the Library's CT, ERROR) reports the same Mild too — two sources and two reasons\
+    \ (the Library's term against the Define-XML's declared term), each its own owner;\
+    \ on the same example 0124 reports 1. A variable bound to an external dictionary\
+    \ lists no coded values and is not tested (the 0113 guard). Reads the Define unguarded,\
+    \ as 0113: without a Define-XML the rule skips. Roles: the value the SUBJECT;\
+    \ the Define codelist an OPERAND (metadata)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7040"
+        Version: "1"
+      Version: "1.0"

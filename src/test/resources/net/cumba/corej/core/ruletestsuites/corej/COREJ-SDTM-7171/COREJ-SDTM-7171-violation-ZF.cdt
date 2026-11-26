@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7171 expect=violation domain=ZF
+#note "Minority row 3 (one code, two names) -> fires"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 1 finding(s) at rows [3].
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset ZF class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ZFSEQ type=Num
+col ZFTESTCD type=Char
+col ZFTEST type=Char
+---
+S1 | ZF | 001 | 1 | A | Alpha
+S1 | ZF | 001 | 2 | A | Alpha
+S1 | ZF | 002 | 3 | A | Alfa
+S1 | ZF | 002 | 4 | B | Beta
+---

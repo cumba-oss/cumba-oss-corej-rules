@@ -1,0 +1,124 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7167"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --STRESC holds a numeric value and --STRESN is\
+  \ empty on a Findings record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BS"
+    - "CP"
+    - "CV"
+    - "DA"
+    - "EG"
+    - "FA"
+    - "FT"
+    - "GF"
+    - "IS"
+    - "LB"
+    - "MB"
+    - "MI"
+    - "MK"
+    - "MO"
+    - "MS"
+    - "NV"
+    - "OE"
+    - "PP"
+    - "QS"
+    - "RE"
+    - "RP"
+    - "RS"
+    - "SC"
+    - "SR"
+    - "TR"
+    - "UR"
+    - "VS"
+    - "APBS"
+    - "APCP"
+    - "APCV"
+    - "APDA"
+    - "APEG"
+    - "APFA"
+    - "APFT"
+    - "APGF"
+    - "APIS"
+    - "APLB"
+    - "APMB"
+    - "APMI"
+    - "APMK"
+    - "APMO"
+    - "APMS"
+    - "APNV"
+    - "APOE"
+    - "APPP"
+    - "APQS"
+    - "APRE"
+    - "APRP"
+    - "APRS"
+    - "APSC"
+    - "APSR"
+    - "APTR"
+    - "APUR"
+    - "APVS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESN"
+    - "--STRESC"
+Check:
+  expression: >-
+    not empty(--STRESC) and is_numeric(--STRESC) and empty(--STRESN)
+Outcome:
+  Message: "--STRESN is empty although --STRESC holds a numeric value; numeric values\
+    \ of --STRESC are converted to numeric type and written to --STRESN."
+  Message_Folded: "--STRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STRESN is empty although\
+    \ --STRESC holds a numeric value; numeric values of --STRESC are converted to\
+    \ numeric type and written to --STRESN."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except BS, CP, CV, DA, EG, FA, FT, GF, IS, LB, MB, MI, MK, MO, MS,\
+    \ NV, OE, PP, QS, RE, RP, RS, SC, SR, TR, UR, VS, APBS, APCP, APCV, APDA, APEG,\
+    \ APFA, APFT, APGF, APIS, APLB, APMB, APMI, APMK, APMO, APMS, APNV, APOE, APPP,\
+    \ APQS, APRE, APRP, APRS, APSC, APSR, APTR, APUR, APVS"
+  Variable: "--STRESN, --STRESC"
+  Plain_Text: "Where --STRESC holds a numeric value, --STRESN should hold it in numeric\
+    \ type."
+  Severity: "Warning"
+  Rationale: "The class form of COREJ-SDTM-0614 (VS) and its 26 per-domain siblings:\
+    \ the chapter 4 sentence states the conversion class-wide. The Requirements gate\
+    \ keeps a dataset whose table has no --STRESN (PE, IE at some versions) out, as\
+    \ PMDA-SD1122 does. AP reach (K2): the AP twins of the excluded owners are excluded\
+    \ with them (the yield's reading, RV-B2-Y24 MED-2: a literal QS does not exclude\
+    \ APQS), so the entry reaches only AP Findings datasets with no excluded parent.\
+    \ Roles: --STRESC the TRIGGER (positive leaf, gated); --STRESN the SUBJECT, gated\
+    \ (R-7.8; a table without --STRESN is not reached, verdict 2-1′ with COREJ-SDTM-0115\
+    \ / 5203 the absence reporters) and Message folded for a column present and empty\
+    \ on every record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7167"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7167"
+        Version: "1"
+      Version: "1.0"

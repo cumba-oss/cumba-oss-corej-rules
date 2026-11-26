@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-AD0212-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an Analyzed Record Flag zz Numeric (ANLzzFN) variable\
+  \ has a populated value other than 1. For these parameter-level / record-level numeric\
+  \ population flags, 1 indicates the record is included; a missing value is allowed.\
+  \ ADaMIG 1.0 and 1.1 (the version split of PMDA-AD0212): an 0 is reported here too,\
+  \ the codelist being 1 at these versions; the discouraged 0 is reported, in addition,\
+  \ by PMDA-AD0212-A at INFO (owner FLAG-N ruling, 2026-11-22)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+  Data_Structures:
+    Exclude:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FN$/ and not empty(value()) and value() != 1
+Outcome:
+  Message: "ANLzzFN is populated with a value other than 1."
+Source_Proposed:
+  Message: "ANLzzFN value is not 1 or null"
+  Description: "ANLzzFN (Analyzed Record Flag zz Numeric) must be 1 or null. For Parameter-Level\
+    \ and Record-Level Numeric Population Flag variables: 1 = yes (included). Null\
+    \ values are allowed. (ADaMIG 1.0 / 1.1: the codelist is 1, so 0 is reported too;\
+    \ the version split of PMDA-AD0212, owner FLAG-N ruling 2026-11-22)"
+  Domains: "BDS, ADNCA, MDBDS, ADAMOTHER"
+Source:
+  Message: "ANLzzFN value is not 1 or null"
+  Description: "ANLzzFN (Analyzed Record Flag zz Numeric) must be 1 or null. For Parameter-Level\
+    \ and Record-Level Numeric Population Flag variables: 1 = yes (included). Null\
+    \ values are allowed."
+  Domains: "BDS, ADNCA, MDBDS, ADAMOTHER"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0212"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0212"
+        Version: "1"
+      Version: "6.0"

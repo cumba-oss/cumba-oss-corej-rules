@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7195 expect=violation domain=AE
+#note "SDTMIG 3.2: dummy MedDRA: row 1 Headaches NEC in case; rows 2 HEADACHES NEC and 3 nausea and vomiting symptoms are HLTs only case-insensitively -> fire; row 4 Headache NEC no HLT (the lookup rule's); row 5 empty -> 2 (rows 2, 3); pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#dictionaries dummy
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEHLT type=Char
+---
+S1 | AE | S1-001 | 1 | X | Headaches NEC
+S1 | AE | S1-001 | 2 | X | HEADACHES NEC
+S1 | AE | S1-001 | 3 | X | nausea and vomiting symptoms
+S1 | AE | S1-002 | 4 | X | Headache NEC
+S1 | AE | S1-002 | 5 | X | 
+---

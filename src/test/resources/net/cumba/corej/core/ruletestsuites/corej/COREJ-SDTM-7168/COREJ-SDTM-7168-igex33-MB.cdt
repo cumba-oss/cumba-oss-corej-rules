@@ -1,0 +1,46 @@
+#!RuleTest
+#test COREJ-SDTM-7168 expect=noViolation domain=MB
+#note "IG-example stamp: scenarios/igex-bases/MB-3.3.body (sha256 4fc048dd2e07) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.3 §6.3.7.3 MB/MS Examples 1, 3 and 4, the mb.xpt tables (p. 210:5 – p. 217:40; the 3.3 tables print no MBRSLSCL and Example 3 prints MBLNKID where 3.4 prints MBLNKGRP), one MB dataset; built by lane D-SPEC 2026-11-03 (SDTM gap increment, Q119 (a)). Columns an example does not print are empty on its rows. As printed: Example 4 names MBGPRID and MBTRESN (C-957). Example 3 rows 1-2: the "1" before MBREFID read as MBGRPID (AFB records grouped), empty. FIX-A 2026-11-03 (A6-R10): Example 2 is split out to MB-3.3-ex2.body (its columns differ and the merge changed COREJ-SDTM-2718's verdict).
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset MB label="Microbiology Specimen"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col MBSEQ type=Num
+col MBGRPID type=Char
+col MBGPRID type=Char
+col MBLNKID type=Char
+col MBREFID type=Char
+col MBTESTCD type=Char
+col MBTEST type=Char
+col MBTSTDTL type=Char
+col MBORRES type=Char
+col MBORRESU type=Char
+col MBSTRESC type=Char
+col MBSTRESN type=Num
+col MBTRESN type=Num
+col MBSTRESU type=Char
+col MBNAM type=Char
+col MBSPEC type=Char
+col MBLOC type=Char
+col MBSPCCND type=Char
+col MBMETHOD type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col MBDTC type=Char
+col MBENDTC type=Char
+---
+ABC | MB | ABC-001-002 |  | 1 |  |  | 1 | SPEC01 | MCORGIDN | Microbial Organism Identification |  | ENTEROCOCCUS FAECALIS |  | ENTEROCOCCUS FAECALIS |  |  |  | CENTRAL LAB ABC | FLUID | SKIN |  | MICROBIAL CULTURE, SOLID | 1 | VISIT 1 | 2005-07-21T08:00 | 
+ABC | MB | ABC-001-002 |  | 2 |  |  | 2 | SPEC01 | MCORGIDN | Microbial Organism Identification |  | ENTEROCOCCUS FAECALIS |  | ENTEROCOCCUS FAECALIS |  |  |  | LOCAL LAB XYZ | FLUID | SKIN |  | MICROBIAL CULTURE, SOLID | 1 | VISIT 1 | 2005-07-21T08:00 | 
+ABC | MB | ABC-01-101 |  | 1 | 1 |  |  | 100.1 | AFB | Acid-Fast Bacilli | DETECTION | PRESENT |  | PRESENT |  |  |  |  |  | STOMACH | CONCENTRATED | ZIEHL NEELSEN ACID FAST STAIN | 1 | WEEK 1 | 2011-01-17T06:00 | 
+ABC | MB | ABC-01-101 |  | 2 | 1 |  |  | 100.1 | AFB | Acid-Fast Bacilli | CELL COUNT | 3+ |  | 3+ |  |  |  |  |  | STOMACH | CONCENTRATED | ZIEHL NEELSEN ACID FAST STAIN | 1 | WEEK 1 | 2011-01-17T06:00 | 
+ABC | MB | ABC-01-101 | ABC765 | 3 |  |  |  | 100.2 | MTBCMPLX | Mycobacterium Tuberculosis Complex | DETECTION | PRESENT |  | PRESENT |  |  |  |  |  | STOMACH |  | NUCLEIC ACID AMPLIFICATION TEST | 1 | WEEK 1 | 2011-01-17T06:00 | 
+ABC | MB | ABC-01-101 |  | 4 | 2 |  | 1 | 100.3 | MTB | Mycobacterium tuberculosis | DETECTION | PRESENT |  | PRESENT |  |  |  |  |  | STOMACH |  | MICROBIAL CULTURE, SOLID | 1 | WEEK 1 | 2011-01-17T06:00 | 
+ABC | MB | ABC-01-101 |  | 5 | 2 |  | 1 | 100.3 | MTB | Mycobacterium tuberculosis | COLONY COUNT | 147 | CFU | 14700 | 14700 |  | CFU/mL |  |  | STOMACH |  | MICROBIAL CULTURE, SOLID | 1 | WEEK 1 | 2011-01-17T06:00 | 
+ABC | MB | ABC-01-101 |  | 6 | 2 |  | 1 | 100.3 | MTB | Mycobacterium tuberculosis | COLONY COUNT | 2+ |  | 2+ |  |  |  |  |  | STOMACH |  | MICROBIAL CULTURE, SOLID | 1 | WEEK 1 | 2011-01-17T06:00 | 
+ABC | MB | ABC-01-601 |  | 1 |  | 1 |  | 600 | MTB | Mycobacterium tuberculosis | DETECTION | PRESENT |  | PRESENT |  |  |  |  | SPUTUM | LUNG |  | MICROBIAL CULTURE, SOLID | 5 | WEEK 5 | 2011-03-01T22:00 | 2011-03-02T06:00
+ABC | MB | ABC-01-601 |  | 2 |  | 1 |  | 600 | MTB | Mycobacterium tuberculosis | COLONY COUNT | 87 | CFU/mL | 87 |  | 87 | CFU/mL |  | SPUTUM | LUNG |  | MICROBIAL CULTURE, SOLID | 5 | WEEK 5 | 2011-03-01T22:00 | 2011-03-02T06:00
+---

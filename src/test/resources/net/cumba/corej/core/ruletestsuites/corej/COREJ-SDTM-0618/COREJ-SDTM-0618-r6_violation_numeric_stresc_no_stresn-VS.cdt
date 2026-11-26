@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0618 expect=violation domain=VS
+#note "R6-11 (CDISC-CG0425): a numeric VSSTRESC with VSORRESU and both VSSTRESN and VSSTRESU empty -> fires (silent before the widening: red first); a text result (2) silent"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 1 finding(s) at rows [1].
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset VS class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSORRESU type=Char
+col VSSTRESC type=Char
+col VSSTRESN type=Num
+col VSSTRESU type=Char
+---
+S1 | VS | 001 | 1 | A | mg | 5.5 |  | 
+S1 | VS | 001 | 2 | A |  | NEG |  | 
+---

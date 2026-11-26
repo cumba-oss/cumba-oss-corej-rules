@@ -1,0 +1,93 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7025"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset contains exactly one of the variables\
+  \ --STTPT and --STRTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "AG"
+    - "CE"
+    - "CM"
+    - "HO"
+    - "PR"
+    - "SU"
+Check:
+  expression: >-
+    var_exists("--STTPT") and not var_exists("--STRTPT") or var_exists("--STRTPT") and not
+    var_exists("--STTPT")
+Outcome:
+  Message: "The dataset carries one of --STTPT and --STRTPT without the other; --STTPT\
+    \ is the reference time point referred to by --STRTPT, and --STRTPT identifies\
+    \ the start of the observation relative to the reference time point defined by\
+    \ --STTPT, so a dataset with one must also have the other."
+Source:
+  Domain: "ALL except AG, CE, CM, HO, PR, SU"
+  Variable: "--STTPT, --STRTPT"
+  Plain_Text: "A dataset that carries --STTPT also carries --STRTPT, and a dataset\
+    \ that carries --STRTPT also carries --STTPT: each is defined through the other."
+  Severity: "Error"
+  Rationale: "The generic presence sibling of the per-domain start-pair rules (0259\
+    \ CE, 0407 CM, 0931 SU, 1034 PR, 1102 AG, 3743 HO), which own their domains and\
+    \ are excluded (TH-D5), and the SDTM twin of COREJ-SEND-7008. The S1 direction\
+    \ was the carrier's (--STTPT present ⇒ --STRTPT present; batch R5 adds the converse):\
+    \ the --STTPT model row names it the reference point referred to by --STRTPT,\
+    \ and §4.1.4.7 / §4.4.7 anchors --STRTPT in --STTPT. One finding per dataset.\
+    \ AG, HO and PR are excluded at every version though their own entries bind SDTMIG\
+    \ 3.3+ / 3.2+ / 3.2+ (the COREJ-SDTM-3894 precedent): a sponsor dataset of that\
+    \ code at an earlier version is not judged. Both directions (batch R5, CDISC-CG0062):\
+    \ the --STRTPT model row defines it through --STTPT (its Ground items), so a dataset\
+    \ with --STRTPT and no --STTPT carries a timing variable nothing anchors or refers\
+    \ to; the Check takes the per-domain owners' or-form (COREJ-SDTM-0091), and every\
+    \ excluded owner tests both directions, so nothing is reported twice. The version-blind\
+    \ exclusions above carry over to the converse direction (AG at 3.1.2–3.2, HO and\
+    \ PR at 3.1.2 / 3.1.3): named, harmless (no standard dataset of those codes at\
+    \ those versions). Roles: each column read only by var_exists, no record leaf.\
+    \ The record-level pair is COREJ-SDTM-1507 / 3894's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7025"
+        Version: "1"
+      Version: "1.0"

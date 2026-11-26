@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SDTM-7225 expect=violation domain=XX
+#note "R12 2026-11-22: SDTMIG 3.1.2 leg; a custom dataset that identifies its subject by POOLID and carries no USUBJID: POOLID is no SDTMIG 3.1.x variable, so USUBJID is missing -> 1 (COREJ-SDTM-2194 at 3.2-3.4 accepts POOLID: silent there); pin derived from the Check before the run"
+#library standard=sdtmig version=3-1-2
+#library custom-domain XX
+#expectViolationCount 1
+dataset XX class="EVENTS" label="Custom Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col POOLID type=Char
+col XXSEQ type=Num
+col XXTERM type=Char
+---
+S1 | XX | P1 | 1 | EVENT A
+---

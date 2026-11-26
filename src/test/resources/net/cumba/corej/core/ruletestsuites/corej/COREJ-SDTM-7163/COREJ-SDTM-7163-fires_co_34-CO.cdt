@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-7163 expect=violation domain=CO
+#note "SDTMIG 3.4: CO is judged (COREJ-SDTM-4002 reports the presence at INFO, another defect; RV-W5YR-R5 LOW-1): row 1 TAETORD 7 is not in TA; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CO class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+col TAETORD type=Num
+---
+S1 | CO | S1-01 | 1 | A comment | 7
+S1 | CO | S1-01 | 2 | Another | 1
+---
+
+dataset TA class="TRIAL DESIGN"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screening | SCREENING
+S1 | TA | A | Drug A | 2 | TRT | Treatment | TREATMENT
+---

@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7042"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable is populated with a value that is not\
+  \ in the non-empty permissible value set the Define-XML declares for it, even when\
+  \ letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and var_has_codelist("DEFINE") == true and not
+    empty(var_codelist_coded_values("DEFINE")) and upper(value()) not in
+    upper(var_codelist_coded_values("DEFINE"))
+Outcome:
+  Message: "The value is not in the permissible value set the Define-XML declares\
+    \ for this variable, in any letter case; all values in the study's permissible\
+    \ value set should be included in the Define-XML, so either the value is wrong\
+    \ or the declared set is incomplete."
+Source:
+  Domain: "ALL"
+  Variable: "every variable bound to a codelist in the Define-XML"
+  Plain_Text: "A populated variable for which the Define-XML declares a codelist with\
+    \ coded values holds a value that is one of those coded values when letter case\
+    \ is ignored."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.2 reading of COREJ-SDTM-0113 (its 3.2 leg until 2026-11-22;\
+    \ the COREJ-SDTM-2276 / 2296 version split, since the rule language has no IG-version\
+    \ predicate). At 3.2 a value that equals a declared coded value only when case\
+    \ is ignored breaks another, stronger sentence — §4.1.2.4's must on the case of\
+    \ the text data (COREJ-SDTM-7040, ERROR) — so this entry compares ignoring case\
+    \ and reports only a value the declared set does not hold in any case: one finding\
+    \ per defect, each at its own rung. The rest is 0113's reading: the sponsor's\
+    \ declared set decides (an extensible codelist's sponsor term is legitimate exactly\
+    \ when it is declared); a variable bound to an external dictionary lists no coded\
+    \ values and is not tested; Library-free, it skips where no Define-XML is supplied.\
+    \ Roles: the value the SUBJECT; the Define codelist an OPERAND (metadata)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7042"
+        Version: "1"
+      Version: "1.0"

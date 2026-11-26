@@ -4,18 +4,15 @@ Core:
   Id: "COREJ-ADAM-0813"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains SUBJTYP and SUBJTYPC and, among the records on which both are populated,\
-  \ one value of SUBJTYP corresponds to more than one value of SUBJTYPC or one value\
-  \ of SUBJTYPC to more than one value of SUBJTYP."
+Description: "Raise an error when a BDS dataset contains SUBJTYP and SUBJTYPC and,\
+  \ among the records on which both are populated, one value of SUBJTYP corresponds\
+  \ to more than one value of SUBJTYPC or one value of SUBJTYPC to more than one value\
+  \ of SUBJTYP."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-  Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -31,15 +28,15 @@ Outcome:
     \ them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
   Variable_or_Item: "SUBJTYP, SUBJTYPC"
-  Plain_Text: "Where a popPK dataset carries SUBJTYP and SUBJTYPC, each value of either\
+  Plain_Text: "Where a BDS dataset carries SUBJTYP and SUBJTYPC, each value of either\
     \ must correspond to exactly one value of the other across the dataset, over the\
     \ records on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a subject type has two codes, or one code stands for two of them, the model's\
-    \ numeric reading of a record disagrees with its character one."
+  Rationale: "SUBJTYP and SUBJTYPC are two representations of one value; an analysis\
+    \ that sorts, models or merges by one member reads it in place of the other, so\
+    \ when a subject type has two codes, or one code stands for two of them, the two\
+    \ readings of a record disagree."
 Standards:
 - Organization: "COREJ"
   Standards:

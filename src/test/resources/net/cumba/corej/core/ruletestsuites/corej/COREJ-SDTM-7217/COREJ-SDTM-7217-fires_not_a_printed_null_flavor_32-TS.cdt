@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7217 expect=violation domain=TS
+#note "SDTMIG 3.2: TSVALNF NP (an ISO 21090 code the IG table does not print; released as printed), unk (a printed code in another letter case) and NONE are not codes of the printed table (rows 2-4); PINF (row 1) is; row 5 has TSVAL and no TSVALNF."
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+---
+S1 | TS | 1 | AGEMAX | Planned Maximum Age of Subjects |  | PINF
+S1 | TS | 1 | AGEMIN | Planned Minimum Age of Subjects |  | NP
+S1 | TS | 1 | PLANSUB | Planned Number of Subjects |  | unk
+S1 | TS | 1 | LENGTH | Trial Length |  | NONE
+S1 | TS | 1 | TITLE | Trial Title | A study | 
+---

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0013 expect=violation domain=ADSL
+# W4-ADAM-JOIN 2026-11-22 (FW-AR5-5). An integrated ADSL: P-001 in studies S1 and S2, one ADSL and one DM record per study.
+# The S2 ADSL record carries AGE 42 where its own DM record says 41: exactly 1 finding (S2, AGE). The S1 record is a copy of
+# S1's DM record and is not compared with S2's. Pin derived before the run.
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+col SEX type=Char
+---
+S1 | P-001 | 40 | F
+S2 | P-001 | 42 | F
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+col SEX type=Char
+---
+S1 | P-001 | 40 | F
+S2 | P-001 | 41 | F
+---

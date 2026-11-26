@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-2077 expect=violation domain=ADLB
+# FX-QADAMBDS 2026-11-23 hand case (ADaMIG 1.1 leg): row 2: TRTPN 2 with TRTP empty -> row 2; row 1 has both
+#library-ref standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col TRTP type=Char
+col TRTPN type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | Drug A | 1
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  | 2
+---

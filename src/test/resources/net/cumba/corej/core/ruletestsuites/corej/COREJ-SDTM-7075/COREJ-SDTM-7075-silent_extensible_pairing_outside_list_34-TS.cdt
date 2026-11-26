@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-7075 expect=noViolation domain=TS
+#note "B2-W2B9 2026-11-22: TPHASE, TBLIND, TTYPE and INTMODEL are paired with extensible codelists (C66737, C66735, C66739, C99076 in the bound store): values outside their lists are not judged; RANDOM Y keeps the codetable served (SDTMIG 3.4 leg); pin derived from the Check and the codetable_terms contract before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=TPHASE codelist=C66737 terms="NOT APPLICABLE,EARLY PHASE I,PHASE I TRIAL,PHASE IA TRIAL,PHASE IB TRIAL,PHASE I/II TRIAL,PHASE I/II/III TRIAL,PHASE I/III TRIAL,PHASE II TRIAL,PHASE II/III TRIAL,PHASE IIA TRIAL,PHASE IIB TRIAL,PHASE III TRIAL,PHASE IIIA TRIAL,PHASE IIIB TRIAL,PHASE IV TRIAL,PHASE V TRIAL"
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=TBLIND codelist=C66735 terms="DOUBLE BLIND,OPEN LABEL,SINGLE BLIND,OPEN LABEL TO TREATMENT AND DOUBLE BLIND TO IMP DOSE,OBSERVER BLIND"
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=TTYPE codelist=C66739 terms="BIO-AVAILABILITY,BIO-EQUIVALENCE,DIAGNOSIS,DOSE RESPONSE,EFFICACY,FOOD EFFECT,IMMUNOGENICITY,PHARMACODYNAMIC,PHARMACOECONOMIC,PHARMACOGENETIC,PHARMACOGENOMIC,PHARMACOKINETIC,PREVENTION,SAFETY,TOLERABILITY,TREATMENT,ADHESION PERFORMANCE,ALCOHOL EFFECT,DEVICE-DRUG INTERACTION,DRUG-DRUG INTERACTION,THOROUGH QT,BIOSIMILARITY,DOSE FINDING,DOSE PROPORTIONALITY,POSITION EFFECT,SWALLOWING FUNCTION,USABILITY TESTING,WATER EFFECT,REACTOGENICITY,ECG,MASS BALANCE"
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=INTMODEL codelist=C99076 terms="CROSS-OVER,FACTORIAL,PARALLEL,SINGLE GROUP,SEQUENTIAL"
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=RANDOM codelist=C66742 terms=N,Y
+#expectViolationCount 0
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 |  | TPHASE | Trial Phase Classification | Phase II Trial |  |  |  |
+XYZ | TS | 1 |  | TBLIND | Trial Blinding Schema | DOUBLE-BLIND |  |  |  |
+XYZ | TS | 1 |  | TTYPE | Trial Type | EFFICACY AND SAFETY |  |  |  |
+XYZ | TS | 1 |  | INTMODEL | Intervention Model | PARALLEL GROUP |  |  |  |
+XYZ | TS | 1 |  | RANDOM | Trial is Randomized | Y |  |  |  |
+---

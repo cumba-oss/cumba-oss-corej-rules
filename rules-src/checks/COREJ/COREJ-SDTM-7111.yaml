@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7111"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ACTARMCD is empty and ACTARM is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD"
+    - "ACTARM"
+Check:
+  expression: >-
+    empty(ACTARMCD) and not empty(ACTARM)
+Outcome:
+  Message: "ACTARM is populated although ACTARMCD is empty; where ACTARMCD is empty,\
+    \ ACTARM must be empty too and ARMNRS gives the reason ACTARMCD is empty."
+  Message_Folded: "ACTARMCD not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: ACTARM is populated although ACTARMCD\
+    \ is empty; where ACTARMCD is empty, ACTARM must be empty too and ARMNRS gives\
+    \ the reason ACTARMCD is empty."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARM, ACTARMCD"
+  Plain_Text: "A DM record whose actual arm code ACTARMCD is empty carries no actual\
+    \ arm description in ACTARM."
+  Severity: "Error"
+  Rationale: "The ACTARM half of Assumption 4a's second sentence; its ARMNRS half\
+    \ is COREJ-SDTM-1332, the reverse direction COREJ-SDTM-1171. It also serves the\
+    \ ACTARMCD-empty slice of FDA-SD1364 (an ARMNRS reason beside a populated actual\
+    \ arm, re-routed here by the U2-Y yield Y5); the ACTARMCD-populated slice stays\
+    \ COREJ-SDTM-1335's. Roles: ACTARM the SUBJECT, ACTARMCD its partner, both gated\
+    \ (2-2, R-7.8)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7111"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7111"
+        Version: "1"
+      Version: "1.0"

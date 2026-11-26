@@ -4,18 +4,15 @@ Core:
   Id: "COREJ-ADAM-0812"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains STUDYID and STUDYIDN and, among the records on which both are populated,\
-  \ one value of STUDYID corresponds to more than one value of STUDYIDN or one value\
-  \ of STUDYIDN to more than one value of STUDYID."
+Description: "Raise an error when a BDS dataset contains STUDYID and STUDYIDN and,\
+  \ among the records on which both are populated, one value of STUDYID corresponds\
+  \ to more than one value of STUDYIDN or one value of STUDYIDN to more than one value\
+  \ of STUDYID."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-  Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -31,15 +28,15 @@ Outcome:
     \ them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
   Variable_or_Item: "STUDYID, STUDYIDN"
-  Plain_Text: "Where a popPK dataset carries STUDYID and STUDYIDN, each value of either\
+  Plain_Text: "Where a BDS dataset carries STUDYID and STUDYIDN, each value of either\
     \ must correspond to exactly one value of the other across the dataset, over the\
     \ records on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a study has two codes, or one code stands for two of them, the model's numeric\
-    \ reading of a record disagrees with its character one."
+  Rationale: "STUDYIDN is the numeric representation of STUDYID; an analysis that\
+    \ sorts, models or merges by the numeric member reads it in place of the character\
+    \ one, so when a study has two codes, or one code stands for two of them, its\
+    \ numeric reading of a record disagrees with its character one."
 Standards:
 - Organization: "COREJ"
   Standards:

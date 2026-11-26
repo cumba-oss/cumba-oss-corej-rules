@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-7091 expect=violation domain=BW
+#note "SENDIG 3.1.1, bound CT sendct-2025-09-26: a SEND-only codelist pair. Row 2 pairs BWTESTCD BW (Body Weight) with the decode Terminal Body Weight, the name of the TERMBW concept, so BWTESTCD is reported once; rows 1 and 3 pair one concept each."
+#library-ref standard=sendig version=3-1-1 ct=sendct-2025-09-26
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=BWTESTCD
+dataset BW label="Body Weight"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BWSEQ type=Num
+col BWTESTCD type=Char
+col BWTEST type=Char
+---
+EXP1 | BW | EXP1-1-M01 | 1 | BW | Body Weight
+EXP1 | BW | EXP1-1-M01 | 2 | BW | Terminal Body Weight
+EXP1 | BW | EXP1-1-M01 | 3 | TERMBW | Terminal Body Weight
+---

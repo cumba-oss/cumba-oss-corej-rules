@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-7245 expect=violation domain=LB
+#note "SDTMIG 3.4: row 2 is NOT DONE and still carries LBSTRESU with no standardized value it is the unit of; row 1 has its result, row 3 leaves the unit empty, row 4 carries a range the unit qualifies; pin derived from the Check and the IG before the run (lane RQ-30 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2, the Q80 amended-method value rule)"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBSTNRLO type=Num
+col LBSTAT type=Char
+---
+S1 | LB | S1-01 | 1 | T1 | 5.1 | 5.1 | mmol/L |  | 
+S1 | LB | S1-01 | 2 | T1 |  |  | mmol/L |  | NOT DONE
+S1 | LB | S1-01 | 3 | T1 |  |  |  |  | NOT DONE
+S1 | LB | S1-01 | 4 | T1 |  |  | mmol/L | 3.9 | NOT DONE
+---

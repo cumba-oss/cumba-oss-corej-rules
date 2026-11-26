@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2079"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TRTPGyN is populated on a record on which TRTPGy\
+  \ for the same pooling scheme is empty, in a BDS dataset that contains TRTPGyN."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "TRTPGyN"
+Check:
+  expression: >-
+    not empty(TRTPGyN) and empty(TRTPGy)
+Outcome:
+  Message: "TRTPGyN is populated on this record but TRTPGy is empty; TRTPGyN is the\
+    \ numeric code for TRTPGy on the same record, so it cannot be populated where\
+    \ TRTPGy is empty."
+  Message_Folded: "TRTPGy absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: TRTPGyN is populated on\
+    \ this record but TRTPGy is empty; TRTPGyN is the numeric code for TRTPGy on the\
+    \ same record, so it cannot be populated where TRTPGy is empty."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "TRTPGyN, TRTPGy"
+  Plain_Text: "A populated TRTPGyN must have a populated TRTPGy for the same pooling\
+    \ scheme on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0154\
+    \ (review RV-QADAMBDS MED-2; owner 2026-11-23, the amended Q80 method, CLOSE-OUT\
+    \ §D.3 / §D.4). A numeric code of an empty value codes nothing: an analysis by\
+    \ TRTPGyN counts the record under a group whose label is missing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2079"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2079"
+        Version: "1"
+      Version: "1.0"

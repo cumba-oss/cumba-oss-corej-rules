@@ -4,7 +4,8 @@ Core:
   Id: "COREJ-SDTM-1339"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when AGE and AGETXT are both populated on a DM record."
+Description: "Raise a warning when AGE and AGETXT are both populated on a DM record,\
+  \ or both empty."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -18,25 +19,55 @@ Requirements:
     - "AGETXT"
 Check:
   expression: >-
-    not empty(AGE) and not empty(AGETXT)
+    not empty(AGE) and not empty(AGETXT) or empty(AGE) and empty(AGETXT)
 Outcome:
-  Message: "AGE and AGETXT are both populated; either the AGE or AGETXT variable should\
-    \ be populated, but not both — populate AGE when an integer age is available."
+  Message: "AGE and AGETXT are both populated, or both empty; either the AGE or AGETXT\
+    \ variable should be populated, but not both — populate AGE when an integer age\
+    \ is available, AGETXT when the age is known only as a range."
+  Message_Folded: "AGE and AGETXT absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: AGE and AGETXT are\
+    \ both populated, or both empty; either the AGE or AGETXT variable should be populated,\
+    \ but not both — populate AGE when an integer age is available, AGETXT when the\
+    \ age is known only as a range."
 Source:
   Class: "Special-Purpose"
   Domain: "DM"
   Variable: "AGE, AGETXT"
-  Plain_Text: "A DM record carries the age in AGE or the age range in AGETXT, not\
-    \ both."
+  Plain_Text: "A DM record carries the age in AGE or the age range in AGETXT: one\
+    \ of them, not both and not neither."
   Severity: "Warning"
-  Rationale: "AGETXT is no SDTMIG 3.2–3.4 DM variable but an SDTM model Demographics\
-    \ variable (each IG version's model: v1.4, v1.7, v2.0), and the model row states\
-    \ the exclusivity; Q144 admits the standard as a ground (review FR-2 H1: CG0641\
-    \ becomes an entry, not not a gap). Where AGETXT is absent the rule is withheld.\
-    \ Roles: AGE and AGETXT read by positive leaves, gated (2-2)."
+  Rationale: "AGETXT is no SDTMIG DM variable but an SDTM model Demographics variable\
+    \ (each IG version's model: v1.3, v1.4, v1.7, v2.0), and the model row states\
+    \ the rule in one sentence with two halves: one of the two is populated (\"Either\
+    \ … should be populated\"), and not both. Both halves are one entry: both populated,\
+    \ or both empty, is a record the sentence does not allow. Q144 admits the standard\
+    \ as a ground (review FR-2 H1: CG0641 becomes an entry, not not a gap). Where\
+    \ AGETXT is absent the rule is withheld: a DM without the model variable has not\
+    \ used the either-or, and an empty AGE there is no finding of this sentence (AGE's\
+    \ own Core Exp stands). SDTM v1.2 (SDTMIG 3.1.2) has no AGETXT. A named reporter\
+    \ (Q71): the DM Example 1 screen failure (3.2 / 3.4 row 4) has AGE empty; where\
+    \ the sponsor uses AGETXT, such a screen failure without an age is reported by\
+    \ the both-empty half (the carrier FDA-SD1121 exempts screen failures, the sentence\
+    \ does not; scenario reporter_screen_failure_no_age). An AGETXT column is itself\
+    \ reported by the DM allow-lists COREJ-SDTM-7118–7120 (ERROR, Assumption 8), so\
+    \ the conforming DM carries none and this entry is withheld there; where a sponsor\
+    \ carries AGETXT anyway, the entry keeps WARNING, the rung of the model sentence\
+    \ it judges — the co-population, a different defect from the column's presence,\
+    \ named and not subtracted. Roles: AGE and AGETXT the SUBJECTs, read by both top-level\
+    \ disjuncts and gated (2-2, in Variables.All: R-4.29 — each branch reads both;\
+    \ the out-of-scope verdict of COREJ-ADAM-0149's either-or); Message folded collapses\
+    \ a DM whose AGE and AGETXT are both empty on every record into one finding."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1339"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:

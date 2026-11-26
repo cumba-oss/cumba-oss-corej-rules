@@ -4,16 +4,16 @@ Core:
   Id: "COREJ-ADAM-0849"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains ACYCLEC but not ACYCLE."
+Description: "Raise an error when a BDS dataset outside the NCA subclass contains\
+  \ ACYCLEC but not ACYCLE."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
   Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
+    Exclude:
+    - "NON-COMPARTMENTAL ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -27,23 +27,16 @@ Outcome:
     \ secondary is."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Subclass: "not NON-COMPARTMENTAL ANALYSIS"
   Variable_or_Item: "ACYCLEC, ACYCLE"
-  Plain_Text: "A popPK dataset must not contain ACYCLEC unless it also contains ACYCLE."
+  Plain_Text: "A BDS dataset outside the NCA subclass must not contain ACYCLEC unless\
+    \ it also contains ACYCLE."
   Severity: "Error"
-  Rationale: "A cycle text without the numeric cycle the model reads leaves the by-cycle\
+  Rationale: "A cycle text without the numeric cycle it represents leaves the by-cycle\
     \ grouping without its code."
 Standards:
 - Organization: "COREJ"
   Standards:
-  - Name: "ADaMIG"
-    Version: "1.1"
-    References:
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-ADAM-0849"
-        Version: "2"
-      Version: "1.0"
   - Name: "ADaMIG"
     Version: "1.2"
     References:

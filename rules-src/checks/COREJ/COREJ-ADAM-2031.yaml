@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2031"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within the same parameter (PARAMCD), one populated\
+  \ value of AVAL or AVALC occurs with more than one value of AVALCATy, one value\
+  \ of BASE with more than one value of BASECATy, or one value of CHG or PCHG with\
+  \ more than one value of CHGCATy or PCHGCATy respectively."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMCD"
+Check:
+  expression: >-
+    has_multiple_values_for(AVALCATy, AVAL, within=PARAMCD) or has_multiple_values_for(AVALCATy,
+    AVALC, within=PARAMCD) or has_multiple_values_for(BASECATy, BASE, within=PARAMCD) or
+    has_multiple_values_for(CHGCATy, CHG, within=PARAMCD) or has_multiple_values_for(PCHGCATy, PCHG,
+    within=PARAMCD)
+Outcome:
+  Message: "A categorisation variable (AVALCATy, BASECATy, CHGCATy or PCHGCATy) holds\
+    \ more than one category for this value of the variable it categorises (AVAL,\
+    \ AVALC, BASE, CHG or PCHG) within this parameter; within a parameter each value\
+    \ must be placed in exactly one category."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AVALCATy/AVAL, AVALCATy/AVALC, BASECATy/BASE, CHGCATy/CHG, PCHGCATy/PCHG"
+  Plain_Text: "Within a parameter, each value of a categorised variable must fall\
+    \ in exactly one category of each categorisation of it; one category may hold\
+    \ many values."
+  Severity: "Error"
+  Rationale: "\"Not necessarily a one-to-one mapping\" licenses many values per category,\
+    \ not many categories per value — the asymmetry COREJ-ADAM-0272 carries at 1.1–\
+    1.3. \"may vary by PARAM\" puts the categorisation within a parameter."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2031"
+        Version: "1"
+      Version: "1.0"

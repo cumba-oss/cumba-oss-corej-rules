@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2029"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within the same parameter (PARAMCD) and over the\
+  \ records where both are populated, a value of SHIFTy occurs with more than one\
+  \ value of SHIFTyN, or a value of SHIFTyN with more than one value of SHIFTy."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMCD"
+Check:
+  expression: >-
+    has_multiple_values_for(SHIFTy, SHIFTyN, within=PARAMCD) or has_multiple_values_for(SHIFTyN,
+    SHIFTy, within=PARAMCD)
+Outcome:
+  Message: "SHIFTy and SHIFTyN are not one-to-one within this parameter; within a\
+    \ parameter each value of SHIFTy must have exactly one value of SHIFTyN and the\
+    \ reverse."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "SHIFTy/SHIFTyN"
+  Plain_Text: "Within a parameter, over the records on which both are populated, SHIFTy\
+    \ and SHIFTyN must be one-to-one."
+  Severity: "Error"
+  Rationale: "SHIFTyN orders or codes the shift categories; a break in the map reorders\
+    \ or merges shift categories in every shift table while each display looks normal."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2029"
+        Version: "1"
+      Version: "1.0"

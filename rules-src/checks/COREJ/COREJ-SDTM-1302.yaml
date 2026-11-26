@@ -5,9 +5,8 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when ACTARMCD is populated, is not 'SCRNFAIL', 'NOTASSGN',\
-  \ 'NOTTRT' or 'UNPLAN', and is not a ARMCD value of the Trial Arms (TA) dataset,\
-  \ in a study whose arms each have at most one branch element in TA."
-Executability: "Partially Executable - Possible Underreporting"
+  \ 'NOTTRT' or 'UNPLAN', and is not a ARMCD value of the Trial Arms (TA) dataset."
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
@@ -22,15 +21,10 @@ Requirements:
 Bindings:
 - name: "$ta_armcd"
   expression: "distinct(ARMCD, domain=\"TA\")"
-- name: "$ta_branch_rows"
-  expression: "record_count(domain=\"TA\", filter=(not empty(TABRANCH)))"
-- name: "$ta_branch_arms"
-  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH) and not\
-    \ empty(ARMCD)))"
 Check:
   expression: >-
     not empty(ACTARMCD) and ACTARMCD not in ["SCRNFAIL", "NOTASSGN", "NOTTRT", "UNPLAN"] and
-    $ta_branch_rows <= count($ta_branch_arms) and ACTARMCD not in $ta_armcd
+    ACTARMCD not in $ta_armcd
 Outcome:
   Message: "ACTARMCD is neither a ARMCD value of the Trial Arms (TA) dataset nor one\
     \ of 'SCRNFAIL', 'NOTASSGN', 'NOTTRT' or 'UNPLAN'; ACTARMCD must be an arm of\
@@ -42,7 +36,7 @@ Source:
   Variable: "ACTARMCD"
   Plain_Text: "A populated ACTARMCD (the actual arm code) is a ARMCD value of the\
     \ Trial Arms dataset, or one of the values SDTMIG 3.2 reserves for it (SCRNFAIL,\
-    \ NOTASSGN, NOTTRT, UNPLAN); a multistage study is left unchecked."
+    \ NOTASSGN, NOTTRT, UNPLAN)."
   Severity: "Error"
   Rationale: "SDTMIG 3.2 restricts ACTARMCD to the arms TA defines, with fixed values\
     \ for the subjects outside them; any other value names an arm the study does not\

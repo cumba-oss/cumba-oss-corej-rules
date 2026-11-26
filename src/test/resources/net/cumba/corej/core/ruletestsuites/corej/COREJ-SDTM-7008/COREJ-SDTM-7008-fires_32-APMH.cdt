@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7008 expect=violation domain=APMH
+#note "SDTMIG 3.2: APMH row 2 relates AP02 to subject S1-002 and to device DEV01 at once (both identifiers populated) -> 1 (row 2); row 1 subject only, row 3 device only; pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset APMH label="Associated Persons Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col MHSEQ type=Num
+col RSUBJID type=Char
+col RDEVID type=Char
+col SREL type=Char
+col MHTERM type=Char
+---
+S1 | APMH | AP01 | 1 | S1-001 |  | MOTHER | ASTHMA
+S1 | APMH | AP02 | 1 | S1-002 | DEV01 | FATHER | DIABETES
+S1 | APMH | AP03 | 1 |  | DEV02 | TECHNICIAN | ASTHMA
+---

@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2023"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ABLFN, ANLzzFN, ONTRTFN or LVOTFN is populated with\
+  \ a value other than 1."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    (upper(varname()) in ["ABLFN", "ONTRTFN", "LVOTFN"] or upper(varname()) =~ /^ANL[0-9]{2}FN$/)
+    and not empty(value()) and value() != 1
+Outcome:
+  Message: "This numeric flag (ABLFN, ANLzzFN, ONTRTFN or LVOTFN) holds a value other\
+    \ than 1; its codelist is 1, so the flag takes 1 for the flagged records and is\
+    \ left empty otherwise."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFN, ANLzzFN, ONTRTFN, LVOTFN"
+  Plain_Text: "A populated ABLFN, ANLzzFN, ONTRTFN or LVOTFN must be 1, the value\
+    \ its codelist lists."
+  Severity: "Error"
+  Rationale: "The numeric flag is summed and modelled; a 0 where the codelist is 1\
+    \ makes the flag two-valued and changes every count of its non-empty values."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2023"
+        Version: "1"
+      Version: "1.0"

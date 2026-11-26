@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7156 expect=violation domain=AE
+#note "SDTMIG 3.4: row 1 AEDTC 2020-13-45 is not ISO 8601 (AESTDTC on the same row is invalid too, but listed: COREJ-SDTM-0080, not reported here); row 2 a valid AEDTC; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset AE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AEDTC type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | 2020-1-2 |  | 2020-13-45
+S1 | AE | S1-01 | 2 | NAUSEA | 2020-01-02 | 2020-01-03 | 2020-01-02T10:00
+---

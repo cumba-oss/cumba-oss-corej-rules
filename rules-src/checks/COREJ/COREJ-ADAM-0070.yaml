@@ -6,8 +6,8 @@ Core:
   Version: "2"
 Description: "Raise an error when a variable in an ADaM dataset other than ADSL has\
   \ the same name as a variable in DM (DOMAIN excepted) and holds a different value\
-  \ from DM's for the subject matched on USUBJID, including where the value is populated\
-  \ in one dataset and empty in the other."
+  \ from DM's for the subject matched on STUDYID and USUBJID, including where the\
+  \ value is populated in one dataset and empty in the other."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -22,7 +22,10 @@ Requirements:
     All:
     - "USUBJID"
     - "DM.USUBJID"
+    - "STUDYID"
     All_Or_None:
+    - - "STUDYID"
+      - "DM.STUDYID"
     - - "USUBJID"
       - "DM.USUBJID"
   Datasets:
@@ -30,6 +33,7 @@ Requirements:
 Match_Datasets:
 - Name: "DM"
   Keys:
+  - "STUDYID"
   - "USUBJID"
 Check:
   expression: >-

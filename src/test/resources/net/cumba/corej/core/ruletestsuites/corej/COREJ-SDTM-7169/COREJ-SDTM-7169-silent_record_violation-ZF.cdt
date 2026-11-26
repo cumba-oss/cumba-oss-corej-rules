@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7169 expect=noViolation domain=ZF
+#note "silent: both columns present, so the record-level co-population this pin tested is not carried (Q80 presence only, W4-Q80); formerly: Row 1: a unit qualifying nothing -> fires; --ORREF populated (2, SDTM 1.7), a result (3), no unit (4) silent; pin derived from the Check and the fixture before any run (lane W4-Q80 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit W4-Q80)"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 1 finding(s) at rows [1].
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset ZF class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ZFSEQ type=Num
+col ZFORRES type=Char
+col ZFORRESU type=Char
+col ZFORREF type=Char
+---
+S1 | ZF | 001 | 1 |  | mg | 
+S1 | ZF | 001 | 2 |  | mg | NORMAL
+S1 | ZF | 002 | 3 | 5 | mg | 
+S1 | ZF | 002 | 4 |  |  | 
+---

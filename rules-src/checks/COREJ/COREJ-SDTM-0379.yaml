@@ -5,8 +5,9 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when CMTRT contains a dose amount with its unit (a number\
-  \ followed by a unit such as 'MG', 'ML', 'IU' or '%') or contains, as a separate\
-  \ word, the dose form recorded in CMDOSFRM."
+  \ followed by a unit such as 'MG', 'ML', 'IU' or '%'), contains the record's own\
+  \ CMDOSE followed by its CMDOSU (with or without a space, without regard to case),\
+  \ or contains, as a separate word, the dose form recorded in CMDOSFRM."
 Executability: "Partially Executable"
 Scope:
   Domains:
@@ -20,25 +21,29 @@ Check:
   expression: >-
     not empty(CMTRT) and (upper(CMTRT) =~ /[0-9]\\s*(MG|MCG|UG|G|KG|ML|L|IU|MEQ|MMOL|%)(\\s|\/|$)/
     or not empty(CMDOSFRM) and contains(concat(" ", upper(CMTRT), " "), concat(" ", upper(CMDOSFRM),
-    " ")))
+    " ")) or not empty(CMDOSE) and not empty(CMDOSU) and (contains(CMTRT, concat(str(CMDOSE),
+    CMDOSU), case_sensitive=false) or contains(CMTRT, concat(str(CMDOSE), " ", CMDOSU),
+    case_sensitive=false)))
 Outcome:
   Message: "CMTRT carries dosage or formulation information (a dose amount with its\
-    \ unit, or the dose form held in CMDOSFRM); CMTRT only includes the medication\
-    \ or therapy name, and the dose, its unit and the dose form are represented in\
-    \ CMDOSE, CMDOSU and CMDOSFRM."
+    \ unit, the record's own dose and unit, or the dose form held in CMDOSFRM); CMTRT\
+    \ only includes the medication or therapy name, and the dose, its unit and the\
+    \ dose form are represented in CMDOSE, CMDOSU and CMDOSFRM."
 Source:
   Class: "Interventions"
   Domain: "CM"
-  Variable: "CMTRT, CMDOSFRM"
+  Variable: "CMTRT, CMDOSFRM, CMDOSE, CMDOSU"
   Plain_Text: "CMTRT must hold only the medication or therapy name: no dosage, unit\
     \ or formulation — those belong in CMDOSE, CMDOSU and CMDOSFRM."
   Severity: "Error"
   Rationale: "The IG decomposes an invalid value into its parts, which makes the constraint\
     \ concrete: a dose with its unit and a dose form are what CMTRT may not carry.\
-    \ The check looks for exactly those two things — a number immediately followed\
-    \ by a unit token, and the record's own CMDOSFRM value as a separate word of CMTRT\
-    \ — and nothing else of other qualifying information, which has no observable\
-    \ form (Inference). Group descriptions (\"PRIOR RA MEDICATIONS\", Example 5) carry\
+    \ The check looks for exactly those things — a number immediately followed by\
+    \ a unit token, the record's own CMDOSE followed by its own CMDOSU (with or without\
+    \ one space; the dose as str() renders it, 100 for a stored 100.0; without regard\
+    \ to case), and the record's own CMDOSFRM value as a separate word of CMTRT —\
+    \ and nothing else of other qualifying information, which has no observable form\
+    \ (Inference). Group descriptions (\"PRIOR RA MEDICATIONS\", Example 5) carry\
     \ neither, so the licence at the end of Assumption 2a is not touched. Version\
     \ split: SDTMIG 3.3 and 3.2 state the same constraint with should (COREJ-SDTM-0380);\
     \ one entry carries one severity (Q20: a split is refused), so the two rungs are\
@@ -46,11 +51,14 @@ Source:
     \ and gated (Core Req, its absence the Req reporter's); CMDOSFRM is an OPERAND\
     \ read in one branch only, so it is never gated (R-4.29: gating it would silence\
     \ the unit branch where CMDOSFRM is absent) — its not empty leaf is false on an\
-    \ absent column, so no absent-column verdict is owed. The two branches stay one\
-    \ rule (R-5.25 reason 1): \"ASPIRIN 100MG TABLET\" with CMDOSFRM = \"TABLET\"\
-    \ fires both, and it is one defect. The regular expression is respelled \\\\s\
-    \ where it read \\s, and keeps \\/. (the brief's direction) would not have passed:\
-    \ the engine's printer escapes every backslash (ExpressionPrinter.slashDelimited,\
+    \ absent column, so no absent-column verdict is owed; CMDOSE and CMDOSU are OPERANDs\
+    \ of the own-dose branch alone, ungated for the same reason (R-4.29), the branch\
+    \ that reaches a unit the token list does not name (INSULIN 10 U, ALBUTEROL 2\
+    \ PUFF). The branches stay one rule (R-5.25 reason 1, Q93.b): \"ASPIRIN 100MG\
+    \ TABLET\" with CMDOSE = 100, CMDOSU = \"MG\" and CMDOSFRM = \"TABLET\" fires\
+    \ all three, and it is one defect. The regular expression is respelled \\\\s where\
+    \ it read \\s, and keeps \\/. (the brief's direction) would not have passed: the\
+    \ engine's printer escapes every backslash (ExpressionPrinter.slashDelimited,\
     \ \\ → \\\\) and its lexer decodes only \\\\ and \\/, so a lone \\s or \\W is\
     \ reprinted \\\\s / \\\\W whether or not the literal holds \\/ — measured with\
     \ CheckExpressionParser.parse + ExpressionPrinter.print from the 10-09 engine\

@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7197 expect=violation domain=AE
+#note "SDTMIG 3.3: dummy MedDRA: row 1 Headaches in case; rows 2 HEADACHES and 3 gastrointestinal signs and symptoms are HLGTs only case-insensitively -> fire; row 4 Headache no HLGT (the lookup rule's); row 5 empty -> 2 (rows 2, 3); pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#dictionaries dummy
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEHLGT type=Char
+---
+S1 | AE | S1-001 | 1 | X | Headaches
+S1 | AE | S1-001 | 2 | X | HEADACHES
+S1 | AE | S1-001 | 3 | X | gastrointestinal signs and symptoms
+S1 | AE | S1-002 | 4 | X | Headache
+S1 | AE | S1-002 | 5 | X | 
+---

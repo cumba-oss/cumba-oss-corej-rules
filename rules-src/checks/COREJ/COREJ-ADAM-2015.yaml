@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS or OCCDS dataset contains a subperiod timing\
+  \ variable (ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM or ASPREDTM) but does not\
+  \ contain ASPER."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "ASPRSDT"
+    - "ASPRSTM"
+    - "ASPRSDTM"
+    - "ASPREDT"
+    - "ASPRETM"
+    - "ASPREDTM"
+Check:
+  expression: >-
+    not var_exists("ASPER")
+Outcome:
+  Message: "ASPER is absent although a subperiod timing variable (ASPRSDT, ASPRSTM,\
+    \ ASPRSDTM, ASPREDT, ASPRETM or ASPREDTM) is present; the subperiod timing variables\
+    \ are defined for the subperiod ASPER identifies, so ASPER must be present wherever\
+    \ any of them is."
+Source:
+  Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ASPER; ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM, ASPREDTM"
+  Plain_Text: "A BDS or OCCDS dataset that contains any of the subperiod timing variables\
+    \ ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM and ASPREDTM must contain ASPER."
+  Severity: "Error"
+  Rationale: "A subperiod start or end without the subperiod it bounds is a date of\
+    \ nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2015"
+        Version: "1"
+      Version: "1.0"

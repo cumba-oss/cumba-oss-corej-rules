@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-7124 expect=noViolation domain=EX
+#note "SDTMIG 3.2: EX record of S1-009, who has no DM record (left join: the joined DM.ACTARMCD reads empty, so the positive trigger is false), and a NOTTRT subject S1-001 without EX records -> silent; pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-001 | A | NOTTRT
+---
+
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EPOCH type=Char
+---
+S1 | EX | S1-009 | 1 | DRUG A | TREATMENT
+---

@@ -1,0 +1,97 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7033"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more AE or CE records of the same subject\
+  \ have the same --TERM, --DECOD, --CAT, --SCAT, --PRESP, --OCCUR, --LOC, --LAT,\
+  \ --DIR, --SEV, --TOXGR, --SER, --REL, VISITNUM, VISITDY, --STTPT and --STDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "--TERM"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, --TERM, --DECOD, --CAT, --SCAT, --PRESP, --OCCUR, --LOC, --LAT,
+    --DIR, --SEV, --TOXGR, --SER, --REL, VISITNUM, VISITDY, --STTPT, --STDTC])
+Outcome:
+  Message: "More than one record of the subject has the same term, coding, category,\
+    \ occurrence, location, severity, toxicity grade, seriousness, causality, visit\
+    \ and start; AE and CE hold one record per event per subject, so each record must\
+    \ represent a different event."
+Source:
+  Class: "Events"
+  Domain: "AE, CE"
+  Variable: "USUBJID, --TERM, --DECOD, --CAT, --SCAT, --PRESP, --OCCUR, --LOC, --LAT,\
+    \ --DIR, --SEV, --TOXGR, --SER, --REL, VISITNUM, VISITDY, --STTPT, --STDTC"
+  Plain_Text: "No two records of a subject in AE or CE describe the same event: they\
+    \ differ in at least one of the event's term, coding, category, occurrence, location,\
+    \ severity, seriousness, causality, visit or start."
+  Severity: "Error"
+  Rationale: "Both domains state their structure as one record per event per subject,\
+    \ and the AE assumption adds that whatever structure the sponsor chooses, each\
+    \ submitted record represents a unique event. The sponsor defines what an event\
+    \ is (the same assumption), so the rule does not judge two records that differ\
+    \ in anything the IG names as distinguishing them: the key is the carrier's content\
+    \ key (subject, --TERM, --DECOD, --CAT, --SCAT, --OCCUR, --LOC, --LAT, --DIR,\
+    \ --SEV, --TOXGR, VISITNUM, VISITDY, --STTPT, --STDTC) plus --PRESP and the two\
+    \ attributes the AE assumption names beside severity as reasons for a new record\
+    \ (\"a new record when severity, causality, or seriousness changes\"): --SER and\
+    \ --REL. Two records equal on all of them describe the same event as far as the\
+    \ data can tell. A key column the dataset does not have is dropped from the key\
+    \ (is_unique_set); an empty value is a key component like any other. Every record\
+    \ of a duplicated key is reported. MH (FDA-SD1201-A) and the other Events domains\
+    \ are not ported: their structure sentence is not this unit's grounded arm. Roles:\
+    \ USUBJID and --TERM KEYs, gated (2-2); the other key columns KEYs read ungated\
+    \ (an absent one leaves the key)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7033"
+        Version: "1"
+      Version: "1.0"

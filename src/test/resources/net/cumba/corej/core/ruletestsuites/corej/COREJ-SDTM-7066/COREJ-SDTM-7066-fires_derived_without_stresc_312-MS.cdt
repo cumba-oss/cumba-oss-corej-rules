@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7066 expect=violation domain=MS
+#note "B2-S5 2026-11-22: fires on a derived record with MSSTRESC empty; row 2 (not derived, both empty) is not this rule's (SDTMIG 3.1.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset MS class="FINDINGS" label="Microbiology Susceptibility"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MSSEQ type=Num
+col MSTESTCD type=Char
+col MSTEST type=Char
+col MSORRES type=Char
+col MSSTRESC type=Char
+col MSDRVFL type=Char
+---
+S1 | MS | S1-01 | 1 | MIC | Minimum Inhibitory Concentration | 4 | 4 | 
+S1 | MS | S1-01 | 2 | MIC | Minimum Inhibitory Concentration |  |  | 
+S1 | MS | S1-01 | 3 | MIC | Minimum Inhibitory Concentration |  |  | Y
+---

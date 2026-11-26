@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7189 expect=violation domain=XE
+#note "SDTMIG 3.3: sponsor Events dataset XE: XEHLTCD 10019231 carries Headaches NEC (row 1) and Headache disorders NEC (row 2) -> both records; row 3 consistent; pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset XE class=EVENTS label="Sponsor Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XESEQ type=Num
+col XETERM type=Char
+col XEHLT type=Char
+col XEHLTCD type=Num
+---
+S1 | XE | S1-001 | 1 | HEADACHE | Headaches NEC | 10019231
+S1 | XE | S1-001 | 2 | HEADACHE | Headache disorders NEC | 10019231
+S1 | XE | S1-001 | 3 | NAUSEA | Nausea and vomiting symptoms | 10028817
+---

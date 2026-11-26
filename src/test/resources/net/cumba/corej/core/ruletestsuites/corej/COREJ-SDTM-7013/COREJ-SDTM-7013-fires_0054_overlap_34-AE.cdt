@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7013 expect=violation domain=AE
+#note "SDTMIG 3.4: the named double report with COREJ-SDTM-0054: AEBODSYS VASCULAR DISORDERS beside AESOC Vascular disorders, both codes 10047065 -> 1 (row 1) here, and 0054 reports the same record for its own defect (AESOC != AEBODSYS while the codes agree); row 2 consistent and in case -> silent; pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEBODSYS type=Char
+col AEBDSYCD type=Char
+col AESOC type=Char
+col AESOCCD type=Char
+---
+S1 | AE | S1-001 | 1 | STROKE | Cerebrovascular accident | VASCULAR DISORDERS | 10047065 | Vascular disorders | 10047065
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | Nervous system disorders | 10029205 | Nervous system disorders | 10029205
+---

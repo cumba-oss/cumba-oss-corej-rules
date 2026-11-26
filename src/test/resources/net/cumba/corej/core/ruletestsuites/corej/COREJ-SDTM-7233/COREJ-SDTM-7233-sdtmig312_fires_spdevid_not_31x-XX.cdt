@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-7233 expect=violation domain=XX
+# RV-W5YR-R12 HIGH-1 fold 2026-11-22: moved here from COREJ-SDTM-7229 (the SDTMIG 3.1.2 leg is 7233's); the case carries no POOLID, so its pin carries
+#note "R12 2026-11-22: SDTMIG 3.1.2 leg; SPDEVID is no SDTMIG 3.1.x variable, so its missing prefix is reported -> 1 (2183 at 3.2+ exempts it); pin derived from the Check before the run"
+#library standard=sdtmig version=3-1-2
+#library custom-domain XX
+#expectViolationCount 1
+#expectViolationAt variable_name=SPDEVID
+dataset XX class="FINDINGS" label="Custom Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col XXSEQ type=Num
+col XXTESTCD type=Char
+col XXORRES type=Char
+---
+S1 | XX | S1-01 | D1 | 1 | T1 | 5
+---

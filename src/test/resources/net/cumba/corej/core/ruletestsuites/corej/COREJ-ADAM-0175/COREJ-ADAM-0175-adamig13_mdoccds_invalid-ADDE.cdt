@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-0175 expect=violation domain=ADDE
+# W5-ADAM release AR3 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, block B3, lane W5AR-AR3): ADaMIG 1.3 MDOCCDS (ADaMIG-MD 1.0 p. 9:32-33) leg of COREJ-ADAM-0175, derived from its BDS case COREJ-ADAM-0175-invalid_char_to_two_codes-ADLB.cdt - the BDS indicator columns dropped, SPDEVID, DESEQ, DETERM, DEDECOD added, rows and pin unchanged (the Check is unchanged); derived before any run. Under the pre-AR3 rule this dataset is out of Scope (BDS only): skipped, never reported.
+# APHASE Treatment maps to two values of APHASEN: the two records of that value are reported.
+#expectViolationCount 2
+#library-ref standard=adamig version=1-3
+dataset ADDE structure="MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DESEQ type=Num
+col DETERM type=Char
+col DEDECOD type=Char
+col APHASE type=Char
+col APHASEN type=Num
+---
+S1 | S1-001 | DEV-01 | 1 | LEAD DISLODGEMENT | Dislodgement | Treatment | 2
+S1 | S1-002 | DEV-01 | 2 | LEAD DISLODGEMENT | Dislodgement | Treatment | 1
+S1 | S1-003 | DEV-01 | 3 | LEAD DISLODGEMENT | Dislodgement | Screening | 3
+---

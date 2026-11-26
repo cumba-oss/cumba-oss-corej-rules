@@ -1,0 +1,90 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7185"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dose-normalized pharmacokinetic parameter (by\
+  \ the bound CT's PKPARM test name of PPTESTCD) has a standard unit (PPSTRESU) that\
+  \ is a term of another PK unit codelist (non-normalized, or normalized by weight)\
+  \ but not of the codelist for parameters normalized by dose amount (PKUDMG, PKUDUG);\
+  \ the bound CT's PK unit codelists are read by the normalization their NCI preferred\
+  \ term names."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPTESTCD"
+    - "PPSTRESU"
+Bindings:
+- name: "$own_units"
+  expression: "pk_unit_terms(normalization=\"dose\")"
+- name: "$none_units"
+  expression: "pk_unit_terms(normalization=\"none\")"
+- name: "$weight_units"
+  expression: "pk_unit_terms(normalization=\"weight\")"
+Check:
+  expression: >-
+    not empty(PPSTRESU) and pk_normalization(PPTESTCD) == "dose" and PPSTRESU not in $own_units and
+    (PPSTRESU in $none_units or PPSTRESU in $weight_units)
+Outcome:
+  Message: "PPSTRESU is not a term of the codelist for parameters normalized by dose\
+    \ amount (PKUDMG, PKUDUG), but of another PK unit codelist (non-normalized, or\
+    \ normalized by weight); the PK unit codelist of PPSTRESU is chosen by whether,\
+    \ and by what, the parameter is normalized."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPSTRESU"
+  Plain_Text: "The standard unit PPSTRESU of a parameter normalized by dose amount\
+    \ (its bound-CT test name, pk_normalization) is not a term only of the PK unit\
+    \ codelists of another normalization class (PKUNIT and PKUWG / PKUWKG): the codelist\
+    \ for parameters normalized by dose amount (PKUDMG, PKUDUG) serves it."
+  Severity: "Error"
+  Rationale: "Assumption 3 assigns the unit codelist of PPORRESU / PPSTRESU by the\
+    \ parameter's normalization class, with no modal: definitional. Whether, and by\
+    \ what, a parameter is normalized is read from the bound CT — pk_normalization(PPTESTCD)\
+    \ answers the class of the record's PPTESTCD from its PKPARM partner's test name\
+    \ (Norm by Dose, Norm by WT), and pk_unit_terms the union of the bound CT's PK\
+    \ unit codelists of a class, found by their NCI preferred term (a test name does\
+    \ not say mg or µg, g or kg, so a class answers the union of its two codelists).\
+    \ The rule reports only a unit that is a term of another class's codelists and\
+    \ of none of its own class's: a unit the codelists share (the subset codelists\
+    \ of Assumption 4) passes, and a unit outside every PK unit codelist (a sponsor\
+    \ extension: the codelists are extensible) is not judged. Bound CT only: a CT\
+    \ without the dose- and weight-normalized sub-codelists (the SDTM CT packages\
+    \ before 2016-09 hold PKUNIT alone) or without PKPARMCD / PKPARM SKIPs the rule\
+    \ visibly, never stricter; a PPTESTCD the bound CT does not hold has no class\
+    \ and is not judged. SDTMIG 3.2's PP binds PKUNIT alone (p. 218:47), so no 3.2\
+    \ leg. One of six sibling entries (three classes × PPORRESU / PPSTRESU: 7181,\
+    \ 7182, 7183, 7184, 7186), one rule per entry so each message names its class\
+    \ (Q93.g); not copies across domains (the merge doctrine reads one Check modulo\
+    \ the domain prefix). COREJ-SDTM-3447 tests that PPORRESU and PPSTRESU share one\
+    \ normalization kind, silent where both are wrong the same way: another check.\
+    \ PP examples walked (3.3 / 3.4): no example row carries a normalized parameter,\
+    \ so no example clashes. The first COREJ reach of pk_normalization / pk_unit_terms\
+    \ (the CDISC carriers use them). Roles: PPSTRESU the SUBJECT, read by positive\
+    \ leaves, gated (2-2); PPTESTCD the KEY of the class lookup, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7185"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7185"
+        Version: "1"
+      Version: "1.0"

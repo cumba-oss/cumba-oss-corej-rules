@@ -177,7 +177,26 @@ class JoinKeyDeclarationLintTest
     // 7019,
     // 7028, 7030, 7034..7039, 7086, 7087 (one each), each declaring its keys (the violation list
     // stayed empty); re-derived from the run.
-    private static final int EXPECTED_ORDINARY = 485; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 485 -> 487 (meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1, landing lane LND-B23b,
+    // 2026-11-22): the keyed SE entries of COREJ-SDTM-7021 and 7022 (one each), each declaring its
+    // keys (the violation list stayed empty); re-derived from the run.
+    // 487 -> 489 (meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S3, landing lane LND-B23b,
+    // 2026-11-22): the keyed DM entries of COREJ-SDTM-7051 and 7052 (USUBJID, one each), each
+    // declaring its keys (the violation list stayed empty); re-derived from the run.
+    // 489 -> 491 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R5, landing lane LND-B23d,
+    // 2026-11-22): the keyed entries of COREJ-SDTM-7159 and 7161, each declaring USUBJID (the
+    // violation list stayed empty); re-derived from the run.
+    // 491 -> 494 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R2, landing lane LND-B23e,
+    // 2026-11-23): the keyed DM entries of COREJ-SDTM-7124, 7125 and 7126, each declaring USUBJID
+    // (the violation list stayed empty); re-derived from the run.
+    // 494 -> 495 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR4, landing lane LND-B23g,
+    // 2026-11-23): the keyed entry of COREJ-ADAM-2042 (its AE join); re-derived from the run.
+    // 495 -> 496 (meta PLAN-corej-cdisc-grounded-ports B3 unit W4-ADAM, landing lane LND-B23g,
+    // 2026-11-23): the keyed DM entry of COREJ-ADAM-2070; COREJ-ADAM-0003, 0004, 0013 and 0070 are
+    // re-keyed to [STUDYID, USUBJID], which conserves the count; re-derived from the run.
+    // 496 -> 497 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR5, landing lane LND-B23h,
+    // 2026-11-23): the keyed DM entry of COREJ-ADAM-2044; re-derived from the run.
+    private static final int EXPECTED_ORDINARY = 497; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

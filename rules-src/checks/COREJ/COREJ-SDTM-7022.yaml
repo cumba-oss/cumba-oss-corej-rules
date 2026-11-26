@@ -1,0 +1,98 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7022"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, in an Events or Interventions dataset, EPOCH is\
+  \ empty and --STDTC has a complete date portion strictly inside the date range (SESTDTC\
+  \ to SEENDTC) of one of the subject's Subject Elements (SE) records whose EPOCH\
+  \ is populated."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "--STDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    empty(EPOCH) and is_complete_date_part(--STDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(--STDTC) > date(SE.SESTDTC) and date(--STDTC) < date(SE.SEENDTC) and
+    not empty(SE.EPOCH)
+Outcome:
+  Message: "EPOCH is empty although --STDTC lies inside the dates of one of the subject's\
+    \ elements in SE; EPOCH should be assigned wherever it can be determined, here\
+    \ the EPOCH of that element."
+  Message_Folded: "EPOCH not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: EPOCH is empty although --STDTC\
+    \ lies inside the dates of one of the subject's elements in SE; EPOCH should be\
+    \ assigned wherever it can be determined, here the EPOCH of that element."
+Source:
+  Class: "INTERVENTIONS, EVENTS"
+  Domain: "ALL"
+  Variable: "EPOCH"
+  Plain_Text: "In an Events or Interventions dataset that carries EPOCH, a record\
+    \ whose --STDTC date lies inside one of the subject's elements in SE carries the\
+    \ EPOCH that can be determined from it."
+  Severity: "Warning"
+  Rationale: "§4.1.3.1 makes EPOCH the epoch of the record's --STDTC in the Interventions\
+    \ and Events classes and asks the sponsor to assign it where possible; EPOCH is\
+    \ left empty only if it is not possible to determine the epoch. The epoch of a\
+    \ date is observable where the date lies inside one of the subject's actual elements:\
+    \ SE records each element the subject passed through with its start and end (SESTDTC,\
+    \ SEENDTC) and its EPOCH. So the rule judges only that slice (S): a complete date\
+    \ portion of --STDTC strictly inside an element whose dates and EPOCH are populated\
+    \ — the containment form of COREJ-SDTM-0092 / 0776, which report a populated EPOCH\
+    \ that differs from that element's. A date on an element boundary (SEENDTC of\
+    \ one element is SESTDTC of the next), a partial date, a date outside every element\
+    \ (before the subject's participation, where EPOCH is to stay empty) and a subject\
+    \ without SE records are not judged; the SE join is an inner one on purpose (a\
+    \ record with no element has nothing to determine its epoch from). A study without\
+    \ SE SKIPS (Datasets). EPOCH is gated: EPOCH may be included as a timing variable\
+    \ as in other general observation-class domains (DS assumption c, cited last at\
+    \ each version), so an absent EPOCH column is no finding (2-2); a present EPOCH\
+    \ empty on every record is reported once, through the fold. SDTMIG 3.2 and earlier\
+    \ carry no such sentence (searched in the 3.1.2, 3.1.3 and 3.2 text layers), so\
+    \ the entry binds 3.3 and 3.4. Roles: EPOCH the SUBJECT, gated (2-2); --STDTC\
+    \ the TRIGGER, gated; SE.SESTDTC, SE.SEENDTC, SE.EPOCH OPERANDs, gated; USUBJID\
+    \ the KEY. The Findings form is COREJ-SDTM-7021. DS is reached (its EPOCH is based\
+    \ on DSSTDTC, DS assumption c); MH is reached too, and an MH record that started\
+    \ before the subject's participation lies outside every element and is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7022"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7022"
+        Version: "1"
+      Version: "1.0"

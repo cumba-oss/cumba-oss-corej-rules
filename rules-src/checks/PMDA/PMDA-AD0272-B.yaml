@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-AD0272-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a 1st Occurrence Flag variable whose name matches\
+  \ AOCC*FL has a value that is not Y or empty. ADaMIG 1.0 and 1.1 (the version split\
+  \ of PMDA-AD0272): an 'N' is reported here too, the codelist being 'Y' at these\
+  \ versions; the discouraged 'N' is reported, in addition, by PMDA-AD0272-A at INFO\
+  \ (owner FLAG-N ruling, 2026-11-22)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+  Data_Structures:
+    Exclude:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    upper(varname()) =~ /^AOCC.*FL$/ and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "the AOCC*FL flag is populated with a value other than 'Y'."
+Source_Proposed:
+  Message: "Variable flag value is not Y or null"
+  Description: "1st Occurrence * Flag (AOCC*FL) variable values must be Y or null.\
+    \ (ADaMIG 1.0 / 1.1: the codelist is Y, so N is reported too; the version split\
+    \ of PMDA-AD0272, owner FLAG-N ruling 2026-11-22)"
+  Domains: "OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+Source:
+  Message: "Variable flag value is not Y or null"
+  Description: "1st Occurrence * Flag (AOCC*FL) variable values must be Y or null."
+  Domains: "OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0272"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0272"
+        Version: "1"
+      Version: "6.0"

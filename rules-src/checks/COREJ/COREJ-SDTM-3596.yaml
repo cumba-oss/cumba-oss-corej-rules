@@ -6,7 +6,8 @@ Core:
   Version: "1"
 Description: "Raise an error when a variable of the SV dataset is neither a variable\
   \ of the SV specification table, nor an identifier its assumptions name, nor a Timing\
-  \ variable of the SDTM model of the version."
+  \ variable of the SDTM model of the version that may be used in a human clinical\
+  \ trial."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -16,29 +17,28 @@ Check:
   expression: >-
     upper(varname()) not in ["STUDYID", "DOMAIN", "USUBJID", "VISITNUM", "VISIT", "VISITDY",
     "SVSTDTC", "SVENDTC", "SVSTDY", "SVENDY", "SVUPDES", "SVSEQ", "SVGRPID", "SVREFID", "SVSPID",
-    "TAETORD", "EPOCH", "RPHASE", "RPPLDY", "RPPLSTDY", "RPPLENDY", "SVDTC", "SVDY", "SVNOMDY",
-    "SVNOMLBL", "SVRPDY", "SVRPSTDY", "SVRPENDY", "SVDUR", "SVSTRF", "SVENRF", "SVEVLINT",
-    "SVEVINTX", "SVSTRTPT", "SVSTTPT", "SVENRTPT", "SVENTPT", "MIDS", "RELMIDS", "MIDSDTC",
-    "SVSTINT", "SVENINT", "SVDETECT"] and upper(varname()) not in ["SVTPT", "SVTPTNUM", "SVELTM",
-    "SVTPTREF", "SVRFTDTC"]
+    "TAETORD", "EPOCH", "RPHASE", "RPPLDY", "RPPLSTDY", "RPPLENDY", "SVDTC", "SVDY", "SVRPDY",
+    "SVRPSTDY", "SVRPENDY", "SVDUR", "SVSTRF", "SVENRF", "SVEVLINT", "SVEVINTX", "SVSTRTPT",
+    "SVSTTPT", "SVENRTPT", "SVENTPT", "MIDS", "RELMIDS", "MIDSDTC", "SVSTINT", "SVENINT"] and
+    upper(varname()) not in ["SVTPT", "SVTPTNUM", "SVELTM", "SVTPTREF", "SVRFTDTC"]
 Outcome:
   Message: "This variable is not a variable of the SV specification table, an identifier\
     \ the assumptions name, or a Timing variable of the SDTM model (STUDYID, DOMAIN,\
     \ USUBJID, VISITNUM, VISIT, VISITDY, SVSTDTC, SVENDTC, SVSTDY, SVENDY, SVUPDES,\
     \ SVSEQ, SVGRPID, SVREFID, SVSPID, TAETORD, EPOCH, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY,\
-    \ SVDTC, SVDY, SVNOMDY, SVNOMLBL, SVRPDY, SVRPSTDY, SVRPENDY, SVDUR, SVSTRF, SVENRF,\
-    \ SVEVLINT, SVEVINTX, SVSTRTPT, SVSTTPT, SVENRTPT, SVENTPT, MIDS, RELMIDS, MIDSDTC,\
-    \ SVSTINT, SVENINT, SVDETECT); the SDTM does not allow the addition of new variables."
+    \ SVDTC, SVDY, SVRPDY, SVRPSTDY, SVRPENDY, SVDUR, SVSTRF, SVENRF, SVEVLINT, SVEVINTX,\
+    \ SVSTRTPT, SVSTTPT, SVENRTPT, SVENTPT, MIDS, RELMIDS, MIDSDTC, SVSTINT, SVENINT);\
+    \ the SDTM does not allow the addition of new variables."
 Source:
   Class: "Special-Purpose"
   Domain: "SV"
   Variable: "every variable of the dataset"
   Plain_Text: "The SV dataset carries only STUDYID, DOMAIN, USUBJID, VISITNUM, VISIT,\
     \ VISITDY, SVSTDTC, SVENDTC, SVSTDY, SVENDY, SVUPDES, SVSEQ, SVGRPID, SVREFID,\
-    \ SVSPID, TAETORD, EPOCH, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SVDTC, SVDY, SVNOMDY,\
-    \ SVNOMLBL, SVRPDY, SVRPSTDY, SVRPENDY, SVDUR, SVSTRF, SVENRF, SVEVLINT, SVEVINTX,\
-    \ SVSTRTPT, SVSTTPT, SVENRTPT, SVENTPT, MIDS, RELMIDS, MIDSDTC, SVSTINT, SVENINT,\
-    \ SVDETECT (the time-point variables are COREJ-SDTM-3563's)."
+    \ SVSPID, TAETORD, EPOCH, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SVDTC, SVDY, SVRPDY,\
+    \ SVRPSTDY, SVRPENDY, SVDUR, SVSTRF, SVENRF, SVEVLINT, SVEVINTX, SVSTRTPT, SVSTTPT,\
+    \ SVENRTPT, SVENTPT, MIDS, RELMIDS, MIDSDTC, SVSTINT, SVENINT (the time-point\
+    \ variables are COREJ-SDTM-3563's)."
   Severity: "Error"
   Rationale: "A special-purpose dataset takes no sponsor variable: the model allows\
     \ no new variable and the sponsor adds no variable beyond the first three bullets,\
@@ -48,14 +48,14 @@ Source:
     \ variables its assumptions name (SVSEQ, SVGRPID, SVREFID, SVSPID) and every Timing\
     \ variable of the SDTM model (SDTM v1.4 §2.2.5, pp. 19–21, at 3.2; SDTM v1.7 §\
     2.2.5, Table 2.2.5.1, pp. 9–10, at 3.3), prefixed SV where the model writes --:\
-    \ TAETORD, EPOCH, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SVDTC, SVDY, SVNOMDY, SVNOMLBL,\
-    \ SVRPDY, SVRPSTDY, SVRPENDY, SVDUR, SVSTRF, SVENRF, SVEVLINT, SVEVINTX, SVSTRTPT,\
-    \ SVSTTPT, SVENRTPT, SVENTPT, MIDS, RELMIDS, MIDSDTC, SVSTINT, SVENINT, SVDETECT;\
-    \ the five time-point variables the assumptions rule out (SVTPT, SVTPTNUM, SVELTM,\
-    \ SVTPTREF, SVRFTDTC) are COREJ-SDTM-3563's, at its own rung, and are not reported\
-    \ here. One list serves both legs: SDTM v1.7's roster contains v1.4's, so the\
-    \ 3.2 leg also admits the twelve names v1.7 added (RPHASE, RPPLDY, RPPLSTDY, RPPLENDY,\
-    \ SVNOMDY, SVNOMLBL, SVRPDY, SVRPSTDY, SVRPENDY, MIDS, RELMIDS, MIDSDTC), an under-report\
+    \ TAETORD, EPOCH, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SVDTC, SVDY, SVRPDY, SVRPSTDY,\
+    \ SVRPENDY, SVDUR, SVSTRF, SVENRF, SVEVLINT, SVEVINTX, SVSTRTPT, SVSTTPT, SVENRTPT,\
+    \ SVENTPT, MIDS, RELMIDS, MIDSDTC, SVSTINT, SVENINT; the five time-point variables\
+    \ the assumptions rule out (SVTPT, SVTPTNUM, SVELTM, SVTPTREF, SVRFTDTC) are COREJ-SDTM-3563's,\
+    \ at its own rung, and are not reported here. One list serves both legs: SDTM\
+    \ v1.7's roster contains v1.4's, so the 3.2 leg also admits the ten names v1.7\
+    \ added that may be used in a human clinical trial (RPHASE, RPPLDY, RPPLSTDY,\
+    \ RPPLENDY, SVRPDY, SVRPSTDY, SVRPENDY, MIDS, RELMIDS, MIDSDTC), an under-report\
     \ named under Executability. The list is the SV table of the SDTM model of the\
     \ version (SDTM v1.4 §2.2.9; SDTM v1.7 §2.2.9) together with every Timing variable\
     \ that model defines. The general COREJ-SDTM-1522 reaches only the three general\

@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2083"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of a BDS dataset, any of ASPRSDT, ASPRSTM,\
+  \ ASPRSDTM, ASPREDT, ASPRETM or ASPREDTM is populated and ASPER is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    empty(ASPER) and (not empty(ASPRSDT) or not empty(ASPRSTM) or not empty(ASPRSDTM) or not
+    empty(ASPREDT) or not empty(ASPRETM) or not empty(ASPREDTM))
+Outcome:
+  Message: "A subperiod timing variable (ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM\
+    \ or ASPREDTM) is populated on this record but ASPER is empty; each is a date\
+    \ or time of the subperiod defined by ASPER on the same record, so it cannot be\
+    \ populated where ASPER is empty."
+  Message_Folded: "ASPER absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A subperiod timing variable\
+    \ (ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM or ASPREDTM) is populated on this\
+    \ record but ASPER is empty; each is a date or time of the subperiod defined by\
+    \ ASPER on the same record, so it cannot be populated where ASPER is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASPER; ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM, ASPREDTM"
+  Plain_Text: "Where any of the subperiod timing variables ASPRSDT, ASPRSTM, ASPRSDTM,\
+    \ ASPREDT, ASPRETM, ASPREDTM is populated, ASPER must be populated on the same\
+    \ record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0190\
+    \ and COREJ-ADAM-2015 (owner 2026-11-23, the amended Q80 method, CLOSE-OUT §D.3;\
+    \ the owner's OQ-2 (a) ruling of the same day, CG-Q9, authored a cell-worded relationship\
+    \ as a record-level rule). A start or end of a subperiod on a record that names\
+    \ no subperiod cannot be compared with anything, and an analysis by subperiod\
+    \ loses it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2083"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2083"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2083"
+        Version: "1"
+      Version: "1.0"

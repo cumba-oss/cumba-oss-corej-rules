@@ -145,9 +145,23 @@ the rule runs for `xx = 01` and asks about `TRT01A`. The positive test is the ru
 >
 > ⚠ **That is all it checks.** One positive presence template clears a rule, and two shapes still
 > lose findings past it: a marker bound **only** by a negated template while another marker has
-> the positive anchor, and a positive anchor under `or` beside a branch with no template
-> (`var_exists("TRTxxP") or X == "Y"` is skipped on zero matches, and the `X` branch with it).
-> Review those by hand.
+> the positive anchor (review it by hand), and a positive anchor under `or` beside a branch with no
+> template (`var_exists("TRTxxP") or X == "Y"` is skipped on zero matches, and the `X` branch with it).
+
+### Every branch needs an anchor with every index
+
+The engine expands a rule over **all** the index letters its templates use together, and starts
+from the columns of the templates that carry all of them. A Check over `TRTxxPN` (`xx`) and
+`TRxxPGyN` (`xx` and `y`) therefore runs only where some `TRxxPGy…` column exists — its `TRTxxPN`
+branch is skipped on every dataset without one, the very dataset it may report on. Write one rule
+per index set (`COREJ-ADAM-2037` for the `xx` pairs, `2062` for the `xx, y` pairs).
+
+> ⛔ **`IndexGroupAnchorLintTest` fails the corpus build** on a rule with an indexed presence
+> template, or mixing index letters, where some top-level `or` branch can be true without a column
+> of a template carrying every index of the rule — no positive `var_exists` or `not empty` of one
+> (inside an inner `or`, every branch needs it), and no such template in
+> `Requirements.Variables.All` that the branch reads. It catches the unanchored `or` branch above
+> too.
 
 ## Pairing templates: `wildcardExclude` and `wildcardPairCatalogue`
 

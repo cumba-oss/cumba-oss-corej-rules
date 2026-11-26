@@ -1,0 +1,44 @@
+#!RuleTest
+#test COREJ-SDTM-7139 expect=noViolation domain=TA
+#note "IG-example stamp: scenarios/igex-bases/TA-3.2.body (sha256 205a5d92b87b) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.2 TA Example Trial 1 (§TA p. 313, 9 rows as printed) with TE Example 1 for the same trial (§TE p. 337, 5 rows as printed); built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Both datasets are printed by the IG for trial EX1 - no invented parent. TABRANCH / TATRANS (Exp) present; TATRANS is empty in every printed row.
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col TAETORD type=Num label="Planned Order of Element within Arm"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col TATRANS type=Char label="Transition Rule"
+col EPOCH type=Char label="Epoch"
+---
+EX1 | TA | P | Placebo | 1 | SCRN | Screen |  |  | Screen
+EX1 | TA | P | Placebo | 2 | RI | Run-In | Randomized to Placebo |  | Run-In
+EX1 | TA | P | Placebo | 3 | P | Placebo |  |  | Treatment
+EX1 | TA | A | A | 1 | SCRN | Screen |  |  | Screen
+EX1 | TA | A | A | 2 | RI | Run-In | Randomized to Drug A |  | Run-In
+EX1 | TA | A | A | 3 | A | Drug A |  |  | Treatment
+EX1 | TA | B | B | 1 | SCRN | Screen |  |  | Screen
+EX1 | TA | B | B | 2 | RI | Run-In | Randomized to Drug B |  | Run-In
+EX1 | TA | B | B | 3 | B | Drug B |  |  | Treatment
+---
+dataset TE label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL type=Char label="Rule for Start of Element"
+col TEENRL type=Char label="Rule for End of Element"
+col TEDUR type=Char label="Planned Duration of Element"
+---
+EX1 | TE | SCRN | Screen | Informed consent | 1 week after start of Element | P7D
+EX1 | TE | RI | Run-In | Eligibility confirmed | 2 weeks after start of Element | P14D
+EX1 | TE | P | Placebo | First dose of study drug, where drug is placebo | 2 weeks after start of Element | P14D
+EX1 | TE | A | Drug A | First dose of study drug, where drug is Drug A | 2 weeks after start of Element | P14D
+EX1 | TE | B | Drug B | First dose of study drug, where drug is Drug B | 2 weeks after start of Element | P14D
+---

@@ -1,0 +1,96 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7169"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Findings dataset contains --ORRESU and contains\
+  \ neither --ORRES nor --ORREF."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "CP"
+    - "EG"
+    - "FT"
+    - "LB"
+    - "MO"
+    - "PE"
+    - "QS"
+    - "RS"
+    - "SR"
+    - "TR"
+    - "VS"
+    - "APCP"
+    - "APEG"
+    - "APFT"
+    - "APLB"
+    - "APMO"
+    - "APPE"
+    - "APQS"
+    - "APRS"
+    - "APSR"
+    - "APTR"
+    - "APVS"
+Check:
+  expression: >-
+    var_exists("--ORRESU") and not var_exists("--ORRES") and not var_exists("--ORREF")
+Outcome:
+  Message: "The dataset carries --ORRESU but neither --ORRES nor --ORREF; --ORRESU\
+    \ is the unit for --ORRES and --ORREF, so a dataset that carries --ORRESU must\
+    \ also carry the result it qualifies."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except CP, EG, FT, LB, MO, PE, QS, RS, SR, TR, VS, APCP, APEG, APFT,\
+    \ APLB, APMO, APPE, APQS, APRS, APSR, APTR, APVS"
+  Variable: "--ORRESU, --ORRES, --ORREF"
+  Plain_Text: "A Findings dataset that carries --ORRESU also carries a result it is\
+    \ the unit of: --ORRES, or (from SDTM 1.7) --ORREF."
+  Severity: "Error"
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): the class form of COREJ-SDTM-0617 (VS) and its ten per-domain\
+    \ siblings. --ORRESU is a Variable Qualifier of --ORRES, and qualifiers are only\
+    \ meaningful in the context of the variable they qualify; from SDTM 1.7 its definition\
+    \ is Unit for --ORRES and --ORREF, so a Findings dataset that carries --ORRESU\
+    \ and neither --ORRES nor --ORREF carries a unit with no result to qualify — one\
+    \ finding per dataset, whether --ORRESU is populated or not; a dataset that carries\
+    \ --ORREF is not reported (S). The record-level co-population is its own rule\
+    \ (W4-Q80, 2026-11-23: re-shaped from not empty(--ORRESU) and empty(--ORRES) and\
+    \ empty(--ORREF); RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds\
+    \ the presence only; the value check — a populated --ORRESU with no value it is\
+    \ the unit of on its record — is COREJ-SDTM-7244 (every Findings dataset, ERROR),\
+    \ on the model's Variable Qualifier sentence (within an observation … only meaningful\
+    \ in the context of the variable they qualify). The record form's double report\
+    \ with COREJ-SDTM-7165 (an empty --ORRES that --STAT and --DRVFL do not explain)\
+    \ is gone with it. Named double report (Q121 (a), two defects): where --ORRES\
+    \ is an Exp variable of the dataset's table, a dataset that carries --ORRESU and\
+    \ neither --ORRES nor --ORREF is reported here and by COREJ-SDTM-0115 (SDTMIG\
+    \ 3.3 / 3.4, ERROR) (an Exp column is absent); where --ORRES is not Exp (a sponsor-defined\
+    \ Findings dataset) only this entry reports it. The same check modulo the domain\
+    \ as the per-domain entries named under Scope (they read no --ORREF: a Check difference\
+    \ the merge unit weighs); copy set D for the round's final merge unit (owner merge\
+    \ doctrine, 2026-11-22; not merged here). Roles: the dataset's column list the\
+    \ SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7169"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7169"
+        Version: "1"
+      Version: "1.0"

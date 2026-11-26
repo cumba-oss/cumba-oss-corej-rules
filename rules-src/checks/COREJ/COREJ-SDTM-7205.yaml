@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7205"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a SUPP-- record's QLABEL names a comment."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+    - "SQAP--"
+Requirements:
+  Variables:
+    All:
+    - "QLABEL"
+Check:
+  expression: >-
+    upper(QLABEL) =~ /COMMENT/
+Outcome:
+  Message: "This supplemental qualifier is labelled as a comment; comments related\
+    \ to records in a parent dataset should be captured in the CO special-purpose\
+    \ domain, not as supplemental qualifiers."
+  Output_Variables:
+  - "QNAM"
+Source:
+  Domain: "SUPP--, SQAP--"
+  Variable: "QLABEL"
+  Plain_Text: "A comment on a parent record is captured in CO, not as a supplemental\
+    \ qualifier; a SUPP-- record labelled as a comment is one."
+  Severity: "Warning"
+  Rationale: "The SDTM twin of COREJ-SEND-0332. A comment is recognised by its label:\
+    \ a QLABEL containing the word comment. Other qualifiers that are in fact comments\
+    \ are not seen (under-reporting); the word is the only marker data carries. A\
+    \ QNAM containing COMM is not used as a marker: the fragment also abbreviates\
+    \ words that are no comment (commercial, committee, common). Roles: QLABEL the\
+    \ SUBJECT, gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7205"
+        Version: "1"
+      Version: "1.0"

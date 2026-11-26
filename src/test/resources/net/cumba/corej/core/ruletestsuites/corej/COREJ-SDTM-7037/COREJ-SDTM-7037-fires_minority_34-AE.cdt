@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7037 expect=violation domain=AE
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.4 leg: three records with the preferred term Headache, AEHLGT Headaches twice and Neurological disorders NEC once -> the minority record (1); Nausea consistent -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEHLGT type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Headache | Headaches
+S1 | AE | S1-02 | 2 | HEAD ACHE | Headache | Headaches
+S1 | AE | S1-03 | 3 | HEADACHE | Headache | Neurological disorders NEC
+S1 | AE | S1-01 | 4 | NAUSEA | Nausea | X
+S1 | AE | S1-02 | 5 | NAUSEA | Nausea | X
+---

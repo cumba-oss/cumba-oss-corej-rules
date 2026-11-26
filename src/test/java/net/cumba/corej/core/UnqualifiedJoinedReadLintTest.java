@@ -225,7 +225,30 @@ class UnqualifiedJoinedReadLintTest
     // SEND 355 -> 389 (meta PLAN-corej-cdisc-grounded-ports, B1 round close, 2026-11-22): the
     // joined (rule, package) pairs of the block's new and widened COREJ-SEND rules, each reading no
     // bare joined column (the violation list stayed empty); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 292, "SDTM", 889,
+    // SDTM 889 -> 893 (meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1, landing lane LND-B23b,
+    // 2026-11-22): the joined (rule, package) pairs of COREJ-SDTM-7021 / 7022 x SDTMIG 3.3 / 3.4,
+    // each reading no bare joined column (the violation list stayed empty); re-derived from the
+    // run.
+    // SDTM 893 -> 897 (meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S3, landing lane LND-B23b,
+    // 2026-11-22): the joined (rule, package) pairs of COREJ-SDTM-7051 / 7052 x SDTMIG 3.3 / 3.4,
+    // each reading no bare joined column (the violation list stayed empty); re-derived from the
+    // run.
+    // SDTM 897 -> 906 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R5, landing lane
+    // LND-B23d, 2026-11-22): the joined rule-packages of COREJ-SDTM-7159 (x4) and 7161 (x5); none
+    // reads a bare joined column; re-derived from the run.
+    // SDTM 906 -> 914 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R2, landing lane
+    // LND-B23e, 2026-11-23): the joined rule-packages of COREJ-SDTM-7124, 7125 and 7126; none
+    // reads a bare joined column; re-derived from the run.
+    // ADaM 292 -> 295 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR4, landing lane
+    // LND-B23g, 2026-11-23): the joined rule-packages of COREJ-ADAM-2042 (x3); none reads a bare
+    // joined column; re-derived from the run.
+    // ADaM 295 -> 299 (meta PLAN-corej-cdisc-grounded-ports B3 unit W4-ADAM, landing lane LND-B23g,
+    // 2026-11-23): the joined rule-packages of COREJ-ADAM-2070 (x4); none reads a bare joined
+    // column; re-derived from the run.
+    // ADaM 299 -> 303 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR5, landing lane
+    // LND-B23h, 2026-11-23): the joined rule-packages of COREJ-ADAM-2044 (x4); none reads a bare
+    // joined column; re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 303, "SDTM", 914,
             "SEND", 389);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/

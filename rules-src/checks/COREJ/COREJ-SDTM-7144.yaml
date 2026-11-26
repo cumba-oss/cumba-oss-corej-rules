@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7144"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SVPRESP is equal to 'Y', VISITNUM and VISIT are\
+  \ each a value of the Trial Visits (TV) dataset, VISITDY is a planned day TV gives\
+  \ that VISITNUM, and no TV record carries this VISITNUM, VISIT and VISITDY together."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVPRESP:C"
+    - "VISITNUM"
+    - "VISIT"
+    - "VISITDY"
+    - "TV.VISITNUM"
+    - "TV.VISIT"
+    - "TV.VISITDY"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+- name: "$tv_visit"
+  expression: "distinct(VISIT, domain=\"TV\")"
+- name: "$tv_visitdy"
+  expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM])"
+- name: "$tv_triples"
+  expression: "distinct([VISITNUM, VISIT, VISITDY], domain=\"TV\")"
+Check:
+  expression: >-
+    SVPRESP == "Y" and not empty(VISITNUM) and not empty(VISIT) and not empty(VISITDY) and VISITNUM
+    in $tv_visitnum and VISIT in $tv_visit and VISITDY in $tv_visitdy and tuple(VISITNUM, VISIT,
+    VISITDY) not in $tv_triples
+Outcome:
+  Message: "VISITNUM, VISIT and VISITDY are not the values of one Trial Visits (TV)\
+    \ record although SVPRESP is 'Y'; for a planned visit, VISIT, VISITNUM and VISITDY\
+    \ must be the values TV defines for that visit."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "VISITNUM, VISIT, VISITDY"
+  Plain_Text: "On an SV record with SVPRESP Y whose VISITNUM and VISIT are Trial Visits\
+    \ values and whose VISITDY is a planned day the Trial Visits dataset gives that\
+    \ VISITNUM, the three values are those of one Trial Visits record."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-7143's constraint with 3.4's marker of a planned visit: SVPRESP\
+    \ = \"Y\", by the definitional SVPRESP cell (\"visits specified in the TV domain\"\
+    ), as COREJ-SDTM-2033 / 2035. Each value on its own is 2033's (VISITNUM), 2035's\
+    \ (VISIT) and COREJ-SDTM-1541's (VISITDY), so only a record whose three values\
+    \ each pass and still form no TV record is judged here — one defect, one finding.\
+    \ A record with SVPRESP empty or the column absent is not judged: the SDTMIG 3.4\
+    \ keyword reading of a planned visit when SVPRESP is absent (VISIT text without\
+    \ UNSCHEDUL) is a proxy no sentence funds (NOT-GROUNDED in the yield). Named double\
+    \ report (Q121 (a)): COREJ-SDTM-2248, as for 7143. Roles: SVPRESP the TRIGGER\
+    \ (positive leaf, 2-2); VISITNUM, VISIT and VISITDY OPERANDs of the triple, gated\
+    \ (2-2; R-7.8); TV's columns OPERANDs of the lookup (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7144"
+        Version: "1"
+      Version: "1.0"

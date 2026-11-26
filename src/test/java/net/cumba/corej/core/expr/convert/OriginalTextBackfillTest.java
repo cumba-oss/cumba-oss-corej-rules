@@ -348,16 +348,28 @@ class OriginalTextBackfillTest
     @Test
     void parseCgIdsHandlesRangeDecimalBareFullAndUnparseable()
     {
-        assertEquals(List.of("CG0021", "CG0040", "CG0049"),
-                OriginalTextBackfill.parseCgIds("CG0021, 40, 49").ids());
+        // ⛔ W4-3: a bare number is a SENDIG conformance id, never a CG id (the old parse padded
+        // "40" to CG0040 and so linked FDA-CT2004 to an unrelated AE rule).
+        CgParse mixed = OriginalTextBackfill.parseCgIds("CG0021, 40, 49");
+        assertEquals(List.of("CG0021"), mixed.ids());
+        assertEquals(List.of("SEND40", "SEND49"), mixed.sendIds());
+        assertTrue(mixed.unparseable().isEmpty());
         assertEquals(List.of("CG0621", "CG0622", "CG0623"),
                 OriginalTextBackfill.parseCgIds("CG0621-CG0623").ids());
-        assertEquals(List.of("CG0253.1"), OriginalTextBackfill.parseCgIds("253.1").ids());
-        assertEquals(List.of("CG0071"), OriginalTextBackfill.parseCgIds("71").ids());
+        CgParse decimal = OriginalTextBackfill.parseCgIds("253.1");
+        assertTrue(decimal.ids().isEmpty());
+        assertEquals(List.of("SEND253.1"), decimal.sendIds());
+        assertEquals(List.of("SEND71"), OriginalTextBackfill.parseCgIds("071").sendIds());
+        assertEquals(List.of("CG0253.1"), OriginalTextBackfill.parseCgIds("CG0253.1").ids());
         assertEquals(List.of("CG0010", "CG0011"),
                 OriginalTextBackfill.parseCgIds("CG0010 and CG0011").ids());
         assertEquals(List.of("CG0010", "CG0011"),
                 OriginalTextBackfill.parseCgIds("CG0010 / CG0011; ").ids());
+        // RV-B2-W43 LOW-2, a decision: a slash shorthand's bare half is a SEND id too (v1.6 never
+        // writes it; a future edition shows it as a gap row, not a silent CG link).
+        CgParse slash = OriginalTextBackfill.parseCgIds("CG0408/0409");
+        assertEquals(List.of("CG0408"), slash.ids());
+        assertEquals(List.of("SEND409"), slash.sendIds());
         CgParse bad = OriginalTextBackfill.parseCgIds("CG0010, FOO");
         assertEquals(List.of("CG0010"), bad.ids());
         assertEquals(List.of("FOO"), bad.unparseable());

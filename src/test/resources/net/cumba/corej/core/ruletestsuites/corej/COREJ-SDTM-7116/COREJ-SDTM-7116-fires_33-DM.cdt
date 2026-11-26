@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7116 expect=violation domain=DM
+#note "SDTMIG 3.3: rows 3 (spaces), 4 (65+) and 6 (no upper bound) are not number-number -> 3 (rows 3, 4, 6); row 2 a decimal bound is a number; pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=3
+#expectViolationAt row=4
+#expectViolationAt row=6
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AGETXT type=Char
+---
+S1 | DM | S1-001 | 18-65
+S1 | DM | S1-002 | 18.5-65
+S1 | DM | S1-003 | 18 - 65
+S1 | DM | S1-004 | 65+
+S1 | DM | S1-005 | 
+S1 | DM | S1-006 | 18-
+---

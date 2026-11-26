@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7235"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --ULOQ is populated and --STRESU is empty or absent."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "--ULOQ"
+Check:
+  expression: >-
+    not empty(--ULOQ) and empty(--STRESU)
+Outcome:
+  Message: "--ULOQ is populated but --STRESU is empty; the units of the upper limit\
+    \ of quantitation will be those used for --STRESU."
+  Message_Folded: "--STRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ULOQ is populated\
+    \ but --STRESU is empty; the units of the upper limit of quantitation will be\
+    \ those used for --STRESU."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except PC"
+  Variable: "--STRESU"
+  Plain_Text: "Where --ULOQ is populated, --STRESU is populated, since it carries\
+    \ the units of --ULOQ."
+  Severity: "Warning"
+  Rationale: "As COREJ-SDTM-7234, for the upper limit: the model's --ULOQ row (from\
+    \ SDTM 1.4) and the SDTMIG 3.4 generic and MS cells (3.3: MS) give its units only\
+    \ as those of --STRESU. The class form of COREJ-SDTM-7179, PC's own entry at the\
+    \ same WARNING rung, which keeps PC out of this scope; one column each with 7234\
+    \ (R-4.29). Not a Q80 reading, as 7234. Named double report with COREJ-SDTM-1195\
+    \ (Q121 (a)) and named double bind with the shipped COREJ-SDTM-1534 (Q121; a NOT\
+    \ DONE record carrying --ULOQ but no result has no conforming state; W4-1534 resolves\
+    \ it), as 7234. Roles: --STRESU the SUBJECT, read ungated with Message folded\
+    \ (2-1); --ULOQ a TRIGGER read only by a positive leaf, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7235"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7235"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7235"
+        Version: "1"
+      Version: "1.0"

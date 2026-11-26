@@ -1,0 +1,100 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7162"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a dataset of the Interventions, Events or Findings\
+  \ class contains none of the timing variables of the SDTM model."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "AP--"
+Bindings:
+- name: "$dataset_variables_upper"
+  expression: "upper(get_column_order_from_dataset())"
+- name: "$timing_variables_upper"
+  expression: "upper(get_model_filtered_variables(key_name=\"role\", key_value=\"\
+    Timing\"))"
+Check:
+  expression: >-
+    not shares_elements_with($dataset_variables_upper, $timing_variables_upper)
+Outcome:
+  Message: "The dataset contains none of the SDTM timing variables; timing variables\
+    \ are an essential component of all SDTM subject-level domain datasets, and in\
+    \ general all domains based on the three general observation classes should have\
+    \ at least one timing variable."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except AP--"
+  Variable: "every timing variable"
+  Plain_Text: "A dataset of the Interventions, Events or Findings class carries at\
+    \ least one timing variable of the SDTM model."
+  Severity: "Warning"
+  Rationale: "The SDTMIG twin of COREJ-SEND-3627, in the carriers' form: both operands\
+    \ are dataset-level lists (the dataset's columns, the model's Timing-role variables),\
+    \ so shares_elements_with reads no cursor (OPERATION_READS_CURSOR_BINDING does\
+    \ not arise). FA is reached through the Findings class. The \"In general\" hedge:\
+    \ Q19 graded \"would generally not be used\" INFO, a hedged non-obligation; this\
+    \ is a hedged obligation, and Q134 takes the higher rung in doubt — WARNING, as\
+    \ 3627. The carriers' IE / SC exclusions are not the IG's (no sentence exempts\
+    \ them): an IE or SC dataset without a timing variable is the hedge's case, named,\
+    \ not excluded. Excluded: AP-- excluded (SPLIT §2, AP-FIX K2 reading): SDTMIG-AP\
+    \ 1.0 §2.1 (its Ground item, the AP exclusion) keeps the variables only applicable\
+    \ to study subjects (such as the identifiers USUBJID and SPDEVID) out of AP data;\
+    \ the ground speaks of \"all SDTM subject-level domain datasets\", which an AP\
+    \ dataset is not (the carrier's own exclusion). The model's Timing list is served\
+    \ by the metadata store's SDTM model for the run's version; where it serves none\
+    \ for the dataset's class the rule SKIPS (the function's no-Library behaviour),\
+    \ never a finding. One finding per dataset. Roles: no column of the dataset is\
+    \ read; the two lists are aggregates."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7162"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7162"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7162"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7162"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7162"
+        Version: "1"
+      Version: "1.0"

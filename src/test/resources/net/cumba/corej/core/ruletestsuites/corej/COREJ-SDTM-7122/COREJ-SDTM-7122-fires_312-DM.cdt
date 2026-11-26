@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7122 expect=violation domain=DM
+#note "SDTMIG 3.1.2: rows 2 SCREEN FAILURE and 3 not assigned match a reserved ARM value only when case is ignored -> 2 (rows 2, 3); rows 4 / 5 Not Treated is no reserved ARM text at 3.1.2 (no ACTARM there); pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARM type=Char
+---
+S1 | DM | S1-001 | Screen Failure
+S1 | DM | S1-002 | SCREEN FAILURE
+S1 | DM | S1-003 | not assigned
+S1 | DM | S1-004 | Not Treated
+S1 | DM | S1-005 | NOT TREATED
+S1 | DM | S1-006 | Drug A
+---

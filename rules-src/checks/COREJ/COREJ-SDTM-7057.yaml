@@ -1,0 +1,93 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7057"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEOUT is 'FATAL' and AESDTH is populated with a\
+  \ value other than 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEOUT:C"
+    - "AESDTH:C"
+Check:
+  expression: >-
+    AEOUT == "FATAL" and not empty(AESDTH) and AESDTH != "Y"
+Outcome:
+  Message: "AEOUT is 'FATAL' but AESDTH is not 'Y'; an adverse event whose outcome\
+    \ is fatal resulted in death, which is what AESDTH records, so AESDTH is 'Y' on\
+    \ this record."
+  Output_Variables:
+  - "AESEQ"
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESDTH, AEOUT"
+  Plain_Text: "On an adverse event whose outcome (AEOUT) is FATAL, a populated AESDTH\
+    \ is \"Y\": the event resulted in death."
+  Severity: "Error"
+  Rationale: "The AESDTH cell asks whether the serious event resulted in death; the\
+    \ AEOUT cell describes the event's outcome, controlled by the non-extensible OUT\
+    \ codelist, whose term for death is FATAL. Read in our metadata store: OUT (C66768)\
+    \ holds FATAL in every SDTM CT package the store carries (43 packages, sdtmct-2014-09-26\
+    \ … sdtmct-2026-03-27), so the literal is the bound CT's term whatever package\
+    \ a study binds (the COREJ-SDTM-1315 reading). An event whose outcome is FATAL\
+    \ resulted in death, so a populated AESDTH that answers otherwise contradicts\
+    \ its own record. S: AESDTH is Perm in every version and is populated only where\
+    \ the seriousness criteria are collected (the CRF shapes of the seriousness assumption);\
+    \ an empty AESDTH is a criterion not collected, not a contradiction, so it is\
+    \ not reported (FDA-SD0090 reports it). The converse is COREJ-SDTM-7058; the subject-level\
+    \ consequence (DTHFL) is COREJ-SDTM-1315; a \"Y\" here making the event serious\
+    \ is COREJ-SDTM-0100. Roles: AEOUT a TRIGGER read by a positive leaf (2-2, gated);\
+    \ AESDTH the SUBJECT, compared with a literal and read by a positive not empty\
+    \ leaf (R-7.8: a compared column is in Requirements; 2-2, gated: an absent AESDTH\
+    \ is the criterion not collected, the S reading)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7057"
+        Version: "1"
+      Version: "1.0"

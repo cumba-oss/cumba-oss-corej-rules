@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7114"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ACTARMCD value carries two or more ACTARM values\
+  \ across DM, or an ACTARM value two or more ACTARMCD values, on the minority records\
+  \ of the group."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD"
+    - "ACTARM"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(ACTARM, keys=[ACTARMCD]) or
+    is_inconsistent_across_dataset(ACTARMCD, keys=[ACTARM])
+Outcome:
+  Message: "ACTARM and ACTARMCD are not paired one to one across DM; the one-to-one\
+    \ relationship of arm code and arm description must be preserved in the values\
+    \ used to populate ACTARM and ACTARMCD."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARMCD, ACTARM"
+  Plain_Text: "Across the DM dataset, one ACTARMCD value goes with one ACTARM value,\
+    \ and one ACTARM value with one ACTARMCD value."
+  Severity: "Error"
+  Rationale: "An actual arm code with two descriptions, or a description with two\
+    \ codes, describes two arms as one. At SDTMIG 3.3 / 3.4 Assumption 4 states it\
+    \ for ACTARM and ACTARMCD in so many words; at 3.1.3 / 3.2 ACTARM is the Synonym\
+    \ Qualifier of ACTARMCD (the COREJ-SDTM-4010 reading for TA), another name for\
+    \ the same arm. The reserved pairs (UNPLAN / Unplanned Treatment, NOTTRT / Not\
+    \ Treated, and at 3.1.3 / 3.2 SCRNFAIL / Screen Failure, NOTASSGN / Not Assigned)\
+    \ are one to one as well. is_inconsistent_across_dataset reports the minority\
+    \ records of a disagreeing group, blank values excluded. Not COREJ-SDTM-1133–\
+    1135 (TE), whose ids only look alike. SDTMIG 3.1.2 has no ACTARMCD / ACTARM. Roles:\
+    \ ACTARMCD, ACTARM the SUBJECTS and KEYs of each other, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7114"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7114"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7114"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7114"
+        Version: "1"
+      Version: "1.0"

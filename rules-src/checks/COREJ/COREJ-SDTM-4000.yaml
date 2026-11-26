@@ -5,7 +5,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a variable of the CO dataset is not a variable of\
-  \ the CO specification table or of its assumptions."
+  \ the CO specification table, of its assumptions or of the SDTM model's CO dataset."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,24 +13,24 @@ Scope:
     - "CO"
 Check:
   expression: >-
-    upper(varname()) not in ["STUDYID", "DOMAIN", "RDOMAIN", "USUBJID", "COSEQ", "IDVAR",
+    upper(varname()) not in ["STUDYID", "DOMAIN", "RDOMAIN", "USUBJID", "POOLID", "COSEQ", "IDVAR",
     "IDVARVAL", "COREF", "COVAL", "COEVAL", "CODTC", "COGRPID", "COREFID", "COSPID", "VISIT",
     "VISITNUM", "VISITDY", "TAETORD", "CODY", "COTPT", "COTPTNUM", "COELTM", "COTPTREF", "CORFTDTC"]
     and not upper(varname()) =~ /^COVAL[0-9]+$/
 Outcome:
-  Message: "This variable is not a variable of the CO specification table (STUDYID,\
-    \ DOMAIN, RDOMAIN, USUBJID, COSEQ, IDVAR, IDVARVAL, COREF, COVAL, COEVAL, CODTC,\
-    \ COGRPID, COREFID, COSPID, VISIT, VISITNUM, VISITDY, TAETORD, CODY, COTPT, COTPTNUM,\
-    \ COELTM, COTPTREF, CORFTDTC) or a continuation column its assumptions name; the\
-    \ SDTM does not allow the addition of new variables."
+  Message: "This variable is not a variable of the CO specification table or the SDTM\
+    \ model's CO dataset (STUDYID, DOMAIN, RDOMAIN, USUBJID, POOLID, COSEQ, IDVAR,\
+    \ IDVARVAL, COREF, COVAL, COEVAL, CODTC, COGRPID, COREFID, COSPID, VISIT, VISITNUM,\
+    \ VISITDY, TAETORD, CODY, COTPT, COTPTNUM, COELTM, COTPTREF, CORFTDTC) or a continuation\
+    \ column its assumptions name; the SDTM does not allow the addition of new variables."
 Source:
   Class: "Special-Purpose"
   Domain: "CO"
   Variable: "every variable of the dataset"
-  Plain_Text: "The CO dataset carries only STUDYID, DOMAIN, RDOMAIN, USUBJID, COSEQ,\
-    \ IDVAR, IDVARVAL, COREF, COVAL, COEVAL, CODTC, COGRPID, COREFID, COSPID, VISIT,\
-    \ VISITNUM, VISITDY, TAETORD, CODY, COTPT, COTPTNUM, COELTM, COTPTREF, CORFTDTC,\
-    \ and the continuation columns its assumptions name."
+  Plain_Text: "The CO dataset carries only STUDYID, DOMAIN, RDOMAIN, USUBJID, POOLID,\
+    \ COSEQ, IDVAR, IDVARVAL, COREF, COVAL, COEVAL, CODTC, COGRPID, COREFID, COSPID,\
+    \ VISIT, VISITNUM, VISITDY, TAETORD, CODY, COTPT, COTPTNUM, COELTM, COTPTREF,\
+    \ CORFTDTC, and the continuation columns its assumptions name."
   Severity: "Error"
   Rationale: "CO is not a general observation class dataset, so it takes no sponsor\
     \ variable beyond its own table and assumptions. The general COREJ-SDTM-1522 reaches\
@@ -39,11 +39,30 @@ Source:
     \ the list themselves: the table, the COVAL continuation columns (Assumption 3)\
     \ and the 13 identifier and timing variables Assumption 6 names (\"Only following\
     \ …\"); later versions admit any identifier or timing variable, which no literal\
-    \ list holds. COEVALID is not a 3.2 CO variable. Roles: the variable cursor (each\
-    \ column) the SUBJECT."
+    \ list holds. COEVALID is not a 3.2 CO variable. §2.7 (fold of RV-B2-S5 MED-1\
+    \ / RV-B2-Y24 MED, 2026-11-22): \"Other variables defined in the SDTM are allowed\
+    \ for use as defined in this SDTMIG\" admits the variables of the SDTM model's\
+    \ own CO dataset, and the SDTM 1.4 CO table (SDTMIG 3.2's model) lists POOLID\
+    \ beside the IG's eleven (our metadata store, products/models/sdtm/1-4.json),\
+    \ so POOLID is admitted (a comment on pool-level data). Assumption 6's \"Only\
+    \ following Identifier and Timing variables … may be added\" governs the variables\
+    \ added to CO, not a variable of the model's CO dataset itself. SDTMIG 3.1.3 prints\
+    \ the same CO table and the same Assumptions 3 and 6 (§5.2.1, p. 64–65, no CDISC\
+    \ annotation on them), and its model, SDTM 1.3, lists POOLID in CO as SDTM 1.4\
+    \ does (our metadata store, products/models/sdtm/1-3.json), so 3.1.3 widens this\
+    \ entry in place; SDTMIG 3.1.2 (SDTM 1.2, no POOLID; no §2.7) is COREJ-SDTM-7108.\
+    \ Roles: the variable cursor (each column) the SUBJECT."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4000"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:

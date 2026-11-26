@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-1500 expect=noViolation domain=SM
+#note "IG-example stamp: scenarios/igex-bases/SM-3.3.body (sha256 c16c05577131) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.3 §5.4 Example 1 (p. 81) + its TM, §7.3.3 Example 1 (p. 389); built by lane P1 2026-10-23 (coverage increment, Q119 (a)). TM carries MIDSTYPE and TMRPT only (TMDEF left out, read by no SM rule). Row 3 prints SMSTDTC 2013-09-24T8:48 (single-digit hour, kept as printed). The MH/CE tables are read by no SM rule and are left out.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset SM label="Subject Disease Milestones"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SMSEQ type=Num
+col MIDS type=Char
+col MIDSTYPE type=Char
+col SMSTDTC type=Char
+col SMENDTC type=Char
+col SMSTDY type=Num
+col SMENDY type=Num
+---
+XYZ | SM | 001 | 1 | DIAG | DIAGNOSIS | 2005-10 |  |  | 
+XYZ | SM | 001 | 2 | HYPO1 | HYPOGLYCEMIC EVENT | 2013-09-01T11:00 |  | 25 | 
+XYZ | SM | 001 | 3 | HYPO2 | HYPOGLYCEMIC EVENT | 2013-09-24T8:48 |  | 50 | 
+XYZ | SM | 002 | 1 | DIAG | DIAGNOSIS | 2010-05-15 |  | -1046 | 
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID type=Char
+col DOMAIN type=Char
+col MIDSTYPE type=Char
+col TMRPT type=Char
+---
+XYZ | TM | DIAGNOSIS | N
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+---

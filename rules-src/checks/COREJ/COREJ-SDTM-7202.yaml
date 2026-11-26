@@ -1,0 +1,90 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7202"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RDOMAIN is 'DM' (or, for an associated person,\
+  \ 'APDM') on a SUPP-- record and both IDVAR and IDVARVAL are populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+    - "SQAP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+    - "IDVAR"
+    - "IDVARVAL"
+Check:
+  expression: >-
+    RDOMAIN in ["DM", "APDM"] and not empty(IDVAR) and not empty(IDVARVAL)
+Outcome:
+  Message: "IDVAR and IDVARVAL are populated on a SUPP-- record of DM (or APDM); for\
+    \ such a record both are left empty, because STUDYID, RDOMAIN and USUBJID (APID)\
+    \ identify the unique parent record in DM (one record per subject) or APDM (one\
+    \ record per associated person)."
+  Output_Variables:
+  - "QNAM"
+Source:
+  Domain: "SUPP--, SQAP--"
+  Variable: "IDVAR, IDVARVAL"
+  Plain_Text: "A SUPP-- record related to a Demographics record (RDOMAIN DM) leaves\
+    \ IDVAR and IDVARVAL empty: STUDYID, RDOMAIN and USUBJID already identify the\
+    \ one DM record of the subject; in AP data the same holds for an SQAP-- record\
+    \ of APDM (RDOMAIN APDM), keyed by APID."
+  Severity: "Warning"
+  Rationale: "The sibling of COREJ-SDTM-2138 (a record of another domain populates\
+    \ IDVAR): DM holds one record per subject, so the key needs no IDVAR / IDVARVAL.\
+    \ A DM record with exactly one of the pair populated is already reported by COREJ-SDTM-2120\
+    \ (IDVARVAL without IDVAR) or COREJ-SDTM-2121 (IDVAR without IDVARVAL), so this\
+    \ entry judges the record those two pass, both populated: one defect, one finding\
+    \ (Q121). Roles: RDOMAIN a TRIGGER read by a positive leaf (2-2, gated; Req);\
+    \ IDVAR, IDVARVAL the SUBJECTs, read by positive leaves (an absent column holds\
+    \ no value, 2-2, gated; Exp)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7202"
+        Version: "1"
+      Version: "1.0"

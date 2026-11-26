@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-7059 expect=violation domain=EX
+# W5-SDTM batch S4 (meta PLAN-corej-cdisc-grounded-ports, block B2, lane B2-S4, 2026-11-22): pin derived from the Check before any run.
+#note "fires (SDTMIG 3.2 leg): rows 1-2 repeat one interval of S1-001 on every key column; row 3 (another dose), row 4 (another end) and row 5 (S1-002) are silent"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EX label="Exposure"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col EXDOSE   type=Num
+col EXDOSU   type=Char
+col EXDOSFRM type=Char
+col EXDOSFRQ type=Char
+col EXROUTE  type=Char
+col EXLOC    type=Char
+col EXLAT    type=Char
+col EXSTDTC  type=Char
+col EXENDTC  type=Char
+col EXDUR    type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | 10 | mg | TABLET | QD | ORAL | ARM | LEFT | 2020-01-01 | 2020-01-14 | 
+S1 | EX | S1-001 | 2 | DRUG A | 10 | mg | TABLET | QD | ORAL | ARM | LEFT | 2020-01-01 | 2020-01-14 | 
+S1 | EX | S1-001 | 3 | DRUG A | 20 | mg | TABLET | QD | ORAL | ARM | LEFT | 2020-01-01 | 2020-01-14 | 
+S1 | EX | S1-001 | 4 | DRUG A | 10 | mg | TABLET | QD | ORAL | ARM | LEFT | 2020-01-01 | 2020-01-07 | 
+S1 | EX | S1-002 | 1 | DRUG A | 10 | mg | TABLET | QD | ORAL | ARM | LEFT | 2020-01-01 | 2020-01-14 | 
+---

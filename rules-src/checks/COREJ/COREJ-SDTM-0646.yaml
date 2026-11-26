@@ -4,36 +4,45 @@ Core:
   Id: "COREJ-SDTM-0646"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VSRFTDTC is populated and VSTPTREF is empty or absent."
+Description: "Raise an error when the VS dataset contains VSRFTDTC and does not contain\
+  \ VSTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "VSRFTDTC"
 Check:
   expression: >-
-    not empty(VSRFTDTC) and empty(VSTPTREF)
+    var_exists("VSRFTDTC") and not var_exists("VSTPTREF")
 Outcome:
-  Message: "VSRFTDTC is populated but VSTPTREF is empty; VSRFTDTC is the date/time\
-    \ of the reference time point that VSTPTREF names, so VSTPTREF must be populated\
-    \ wherever VSRFTDTC is."
-  Message_Folded: "VSTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: VSRFTDTC is populated\
-    \ but VSTPTREF is empty; VSRFTDTC is the date/time of the reference time point\
-    \ that VSTPTREF names, so VSTPTREF must be populated wherever VSRFTDTC is."
+  Message: "The dataset carries VSRFTDTC but not VSTPTREF; VSRFTDTC is the date/time\
+    \ of the fixed reference point defined by VSTPTREF, so a dataset that carries\
+    \ VSRFTDTC must also carry VSTPTREF."
 Source:
   Class: "Findings"
   Domain: "VS"
-  Variable: "VSTPTREF"
-  Plain_Text: "Where VSRFTDTC is populated, VSTPTREF must be populated."
+  Variable: "VSRFTDTC, VSTPTREF"
+  Plain_Text: "A VS dataset that carries VSRFTDTC also carries VSTPTREF, the reference\
+    \ point the date belongs to."
   Severity: "Error"
-  Rationale: "Q80: VSRFTDTC dates the point VSTPTREF names; without the name it dates\
-    \ nothing. VSTPTREF is the SUBJECT, read ungated with Message folded; VSRFTDTC\
-    \ a gated TRIGGER. Not the converse: a named reference with no date is not a defect."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): VSRFTDTC is defined as the Date/time of the reference time\
+    \ point, VSTPTREF (SDTMIG 3.2 prints LBTPTREF): a VS dataset that carries VSRFTDTC\
+    \ and no VSTPTREF column carries a reference date with no named reference point\
+    \ — one finding per dataset, whether VSRFTDTC is populated or not. The record-level\
+    \ co-population is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(VSRFTDTC)\
+    \ and empty(VSTPTREF); RQ-30, 2026-11-23, the owner's amended Q80 method): Q80\
+    \ grounds the presence only; the value check — a populated VSRFTDTC with an empty\
+    \ --TPTREF on its record — is COREJ-SDTM-7243 (every general-observation dataset\
+    \ but PP / APPP, WARNING), on §4.4.10's populate sentence (If the protocol describes\
+    \ the scheduling of a dose using a reference intervention or assessment, then\
+    \ --TPTREF should be populated): a populated --RFTDTC dates the reference time\
+    \ point, so the sentence's condition holds on its record. The same check modulo\
+    \ the domain as COREJ-SDTM-2196 (Interventions, Events and Findings outside EC,\
+    \ EG, EX, LB, PR, VS and PP), which excludes this domain for this entry; copy\
+    \ set F for the round's final merge unit (owner merge doctrine, 2026-11-22; not\
+    \ merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

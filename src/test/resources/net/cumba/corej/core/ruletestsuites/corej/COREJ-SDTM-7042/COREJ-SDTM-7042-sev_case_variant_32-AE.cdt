@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-7042 expect=noViolation domain=AE
+#note "B2-S2 fold 2026-11-22 (RV-B2-S2 MED-1, the SEV example): row 1 AESEV Mild is a member of the Define codelist ignoring case, so 7042 (membership, case-insensitive) leaves it to 7040 -> 0; row 2 exact -> 0; pin derived before the run"
+#library-ref standard=sdtmig version=3-2 ct=sdtmct-2025-09-26
+#define-xml COREJ-SDTM-7042-sev_case_variant_32-define.xml
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESEV type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Mild
+S1 | AE | S1-01 | 2 | NAUSEA | MILD
+---

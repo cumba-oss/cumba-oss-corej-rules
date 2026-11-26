@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-7046 expect=violation domain=DM
+#note "SDTMIG 3.2: subject 001 (row 1) has a dated INFORMED CONSENT OBTAINED record and RFICDTC empty -> fires; 002 has RFICDTC; 003 consent undated; 004 only RANDOMIZED; 005 no DS record; pin derived from the Check and the fixture before any run (lane B2-S3 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SDTM B2 batch S3)"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFICDTC type=Char
+---
+S1 | DM | 001 | 
+S1 | DM | 002 | 2020-01-06
+S1 | DM | 003 | 
+S1 | DM | 004 | 
+S1 | DM | 005 | 
+---
+dataset DS class="EVENTS" label="Disposition"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSCAT type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | 001 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 2020-01-05
+S1 | DS | 002 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 2020-01-06
+S1 | DS | 003 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 
+S1 | DS | 004 | 1 | RANDOMIZED | RANDOMIZED | PROTOCOL MILESTONE | 2020-01-10
+---

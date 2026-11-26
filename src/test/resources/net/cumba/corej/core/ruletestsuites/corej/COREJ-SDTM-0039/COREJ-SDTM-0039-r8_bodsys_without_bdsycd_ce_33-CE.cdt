@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0039 expect=violation domain=CE
+#note "SDTMIG 3.3: CE with sponsor-added CEBDSYCD: CEBODSYS populated, CEBDSYCD empty on row 1 -> 1 (the CE / MH reading kept); pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CE class=EVENTS label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEBODSYS type=Char
+col CEBDSYCD type=Num
+---
+S1 | CE | S1-001 | 1 | HEADACHE | Nervous system disorders | 
+S1 | CE | S1-001 | 2 | NAUSEA | Gastrointestinal disorders | 10017947
+---

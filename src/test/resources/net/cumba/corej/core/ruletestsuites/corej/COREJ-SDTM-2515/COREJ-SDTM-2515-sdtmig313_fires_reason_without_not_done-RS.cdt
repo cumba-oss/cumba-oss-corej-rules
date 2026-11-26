@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2515 expect=violation domain=RS
+# R12 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R12, lane W5YR-R12): SDTMIG 3.1.3 leg of COREJ-SDTM-2515-fires_reason_without_not_done_33-RS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check
+#note "P1 2026-11-03: fires reason without not done (SDTMIG 3.1.3 leg (cloned from the source's 3.2+ case)); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSTESTCD type=Char
+col RSTEST type=Char
+col RSCAT type=Char
+col RSORRES type=Char
+col RSSTAT type=Char
+col RSREASND type=Char
+---
+S1 | RS | S1-01 | 1 | NTRGRESP | Non-target Response | RECIST 1.1 |  | NOT DONE | Subject does not have non-target tumors
+S1 | RS | S1-01 | 2 | TRGRESP | Target Response | RECIST 1.1 |  |  | All target tumors not evaluated
+---

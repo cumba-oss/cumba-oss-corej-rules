@@ -1,10 +1,10 @@
 #!RuleTest
 #test CDISC-AD0178 expect=violation domain=ADLB
-#runLevel Info
-#note "Authority: ADaM Conformance Rules v5.0, CR178 (failure criteria: 'ANLzzFL is not equal to Y or null where zz is a zero-padded two-digit integer [01-99]'); ADaMIG v1.0, Section 3.2.6, Table 3.2.6.1: Codelist/Controlled Terms: Y {Y,NULL} Row 2: ANL01FL=N is not 'Y' (codelist Y, null allowed) -> fires. Row 1 (ANL01FL=Y) and row 3 (ANL01FL null, which the authority allows) stay silent. CRIT1FL=N on every row is not a variable the rule names, so it never fires. Since owner ruling Q25 (d), 2026-10-17, the rule is multi-severity: Y / 1 and null pass, N / 0 is reported at INFO, any other value at ERROR; #runLevel Info evaluates the INFO level and each pin names its level."
-#library standard=adamig version=1-0
+# AR1 2026-11-22 (lane W5AR-AR1, FLAG-N two-rule split of CDISC-AD0178): from CDISC-AD0178-invalid-ADLB.cdt; pins derived from CDISC-AD0178's Check before any run
+#note "Re-pinned for CDISC-AD0178, the codelist side, N / 0 reported at ERROR, ADaMIG 1.0: 1 finding(s). The source file described the old multi-severity ladder of CDISC-AD0178 (Q25 (d)); its note no longer applies."
 #expectViolationCount 1
-#expectViolationAt row=2 USUBJID=01-701-1023 severity=INFO
+#expectViolationAt row=2 variable_name=ANL01FL
+#library standard=adamig version=1-0
 dataset ADLB class=BDS label="Laboratory Analysis Dataset"
 col STUDYID type=Char label="Study Identifier"
 col USUBJID type=Char label="Unique Subject Identifier"

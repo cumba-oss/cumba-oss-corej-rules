@@ -4,41 +4,49 @@ Core:
   Id: "COREJ-SDTM-0731"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when LBTOX is populated and LBTOXGR is empty or absent\
-  \ on an LB record."
+Description: "Raise an error when the LB dataset contains LBTOX and does not contain\
+  \ LBTOXGR."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "LB"
-Requirements:
-  Variables:
-    All:
-    - "LBTOX"
 Check:
   expression: >-
-    not empty(LBTOX) and empty(LBTOXGR)
+    var_exists("LBTOX") and not var_exists("LBTOXGR")
 Outcome:
-  Message: "LBTOX is populated but LBTOXGR is empty; LBTOX is the description of the\
-    \ toxicity quantified by LBTOXGR, so LBTOXGR must be populated wherever LBTOX\
-    \ is."
-  Message_Folded: "LBTOXGR absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: LBTOX is populated but\
-    \ LBTOXGR is empty; LBTOX is the description of the toxicity quantified by LBTOXGR,\
-    \ so LBTOXGR must be populated wherever LBTOX is."
+  Message: "The dataset carries LBTOX but not LBTOXGR; LBTOX is the description of\
+    \ the toxicity quantified by LBTOXGR, so a dataset that carries LBTOX must also\
+    \ carry LBTOXGR."
 Source:
   Class: "Findings"
   Domain: "LB"
-  Variable: "LBTOXGR"
-  Plain_Text: "Where LBTOX is populated, LBTOXGR must be populated."
+  Variable: "LBTOX, LBTOXGR"
+  Plain_Text: "An LB dataset that carries LBTOX also carries LBTOXGR, the grade that\
+    \ LBTOX describes."
   Severity: "Error"
-  Rationale: "Q80: a description quantified by LBTOXGR presupposes the grade. LBTOXGR\
-    \ is the SUBJECT, read ungated with Message folded (2-1), which also reports the\
-    \ counterpart CDISC-CG0084's column-presence form (LBTOX without LBTOXGR). The\
-    \ reverse (a grade requires a description, the candidate WARNING half of R-LB-025)\
-    \ is not stated — the LBTOXGR cell does not define the grade through LBTOX — so\
-    \ it is declined (Q103); FDA-SD1037, which reports it, is stricter than the IG\
-    \ and not ported (Q99)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): a description quantified by LBTOXGR presupposes an LBTOXGR\
+    \ column, so an LB dataset that carries LBTOX and no LBTOXGR column carries a\
+    \ description with no grade to describe — CDISC-CG0084's column-presence form\
+    \ for LB, one finding per dataset, whether LBTOX is populated or not. The record-level\
+    \ co-population is not carried (W4-0731, 2026-11-23: re-shaped from not empty(LBTOX)\
+    \ and empty(LBTOXGR)): Q80 grounds the presence only, and no sentence states that\
+    \ a populated LBTOX needs LBTOXGR on its record. SDTMIG 3.4 LB Assumption 3 (p.\
+    \ 245:47, if toxicity grading is available, values would be represented in the\
+    \ variables LBTOX and LBTOXGR) was read for it: its condition is that a grade\
+    \ is available, so it states the other direction — a grade on a record asks for\
+    \ its description (COREJ-SDTM-7241, the LB twin of VS COREJ-SDTM-0633) — and says\
+    \ nothing of a description recorded without a grade. The reverse (a grade asks\
+    \ for its description, the candidate WARNING half of R-LB-025) was declined on\
+    \ 2026-10-09 as not stated (Q103); corrected 2026-11-23: at SDTMIG 3.4 LB Assumption\
+    \ 3 states it, as VS Assumption 2 does for 0633, so it is authored as 7241; at\
+    \ SDTMIG 3.1.2–3.3 no LB sentence states it and it stays not ported there; FDA-SD1037,\
+    \ which reports it, stays a counterpart only. The class-wide presence form outside\
+    \ LB is COREJ-SDTM-7190 (3.1.2–3.3) / 7191 (3.4), which exclude LB for this entry;\
+    \ the same check modulo the domain, so the round's final merge unit takes the\
+    \ copy set. Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

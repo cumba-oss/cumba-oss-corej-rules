@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-1339 expect=violation domain=DM
+#note "SDTMIG 3.1.3: row 2 carries AGE 45 and AGETXT 40-50 -> fires (the both-populated half at SDTMIG 3.1.3); pin derived from the Check and the fixture before any run (lane B2-S3 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SDTM B2 batch S3)"
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AGE type=Num
+col AGETXT type=Char
+col AGEU type=Char
+---
+S1 | DM | 001 | 57 |  | YEARS
+S1 | DM | 002 | 45 | 40-50 | YEARS
+S1 | DM | 003 |  | 18-65 | YEARS
+---

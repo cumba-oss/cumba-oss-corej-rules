@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in an ADaMIG 1.0 dataset, a variable named from\
+  \ a template with a y position (grouping, category, criterion or range index) writes\
+  \ y as a two-digit number 10–99, where ADaMIG 1.0 replaces y with a single digit\
+  \ 1–9."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) =~
+    /^(A(VALCAT[1-9][0-9]|[1-9][0-9](HI|LO))|BASECAT[1-9][0-9]|C(HGCAT[1-9][0-9]|RIT[1-9][0-9](F(L|N))?)|P(ARCAT[1-9][0-9](N)?|CHGCAT[1-9][0-9])|R(2A[1-9][0-9](HI|LO)|ACEGR[1-9][0-9](N)?)|S(HIFT[1-9][0-9](N)?|ITEGR[1-9][0-9](N)?)|TR(T(AG[1-9][0-9](N)?|PG[1-9][0-9](N)?)|(0[1-9]|[1-9][0-9])(AG[1-9][0-9](N)?|PG[1-9][0-9](N)?)))$/
+    and not upper(varname()) =~
+    /^(A(GEGR[1-9](N)?|NL(0[1-9]|[1-9][0-9])F(L|N)|P(HASE[1-9]|(0[1-9]|[1-9][0-9])(E(DT(F|M)?|TM(F)?)|S(DT(F|M)?|TM(F)?)))|VALCA(T[1-9]|[1-9]N)|[1-9](HI(C)?|IND|LO(C)?))|B(ASECA(T[1-9]|[1-9]N)|CHGCA(T[1-9]|[1-9]N)|[1-9]IND)|C(HGCAT[1-9](N)?|RIT[1-9](F(L|N))?)|D(C(P(0[1-9]|[1-9][0-9])RS(P)?|T(0[1-9]|[1-9][0-9])RS(P)?)|OSE(0[1-9]|[1-9][0-9])(A|P|U)|THCGR[1-9](N)?)|E(NRL[1-9]DT|O(P(0[1-9]|[1-9][0-9])STT|T(0[1-9]|[1-9][0-9])STT))|MCRIT[1-9](M(L|N))?|P(ARCAT[1-9](N)?|BCHGC(A[1-9]|[1-9]N)|CHGCA(T[1-9]|[1-9]N)|H[1-9](E(DT(F|M)?|TM(F)?)|S(DT(F|M)?|TM(F)?))|(0[1-9]|[1-9][0-9])S[1-9](E(D(F|M|T)|T(F|M))|S(D(F|M|T)|T(F|M)))?)|R(2A[1-9](HI|LO)|A(CEGR[1-9](N)?|ND[1-9]DT)|EGION[1-9](N)?|FIC[1-9]DT)|S(HIFT[1-9](N)?|ITEGR[1-9](N)?|TRAT[1-9](D|R(N)?|V(N)?))|T(R(CMPG[1-9](N)?|T(AG[1-9](N)?|PG[1-9](N)?|(0[1-9]|[1-9][0-9])(A(N)?|P(N)?))|(0[1-9]|[1-9][0-9])(AG[1-9](N)?|DUR(D|M|Y)|E(DT(F|M)?|TM(F)?)|PG[1-9](N)?|S(DT(F|M)?|TM(F)?)))|SEQ(AG[1-9](N)?|PG[1-9](N)?)))$/
+Outcome:
+  Message: "The y index in this variable name is a two-digit number; ADaMIG 1.0 replaces\
+    \ the lower-case y of a variable-name template with a single digit 1–9."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every variable named from an ADaMIG 1.0 Section 3 template with\
+    \ a y position (SITEGRy, CRITyFL, AVALCATy, TRxxPGy, …)"
+  Plain_Text: "In a variable named from an ADaMIG 1.0 template with a y position,\
+    \ y is a single digit 1–9; a two-digit y (10–99) is not the ADaMIG 1.0 form."
+  Severity: "Error"
+  Rationale: "ADaMIG 1.1 widened y to 1–99, not zero-padded; a 1.0 submission written\
+    \ with RACEGR10 follows a convention its own guide does not define, and COREJ-ADAM-0068,\
+    \ which reads every version's y as 1–99, accepts it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2043"
+        Version: "1"
+      Version: "1.0"

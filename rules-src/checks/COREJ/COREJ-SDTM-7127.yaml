@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7127"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DOSE, --DOSTXT or --DOSTOT is populated and --DOSU\
+  \ is empty or absent (the AG, EC and PR leg at SDTMIG 3.1.2 / 3.1.3)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+    - "EC"
+    - "PR"
+Requirements:
+  Variables:
+    Any:
+    - "--DOSE"
+    - "--DOSTXT"
+    - "--DOSTOT"
+Check:
+  expression: >-
+    empty(--DOSU) and (not empty(--DOSE) or not empty(--DOSTXT) or not empty(--DOSTOT))
+Outcome:
+  Message: "--DOSE, --DOSTXT or --DOSTOT is populated but --DOSU is empty; --DOSU\
+    \ holds the units for --DOSE, --DOSTOT and --DOSTXT, so a dose amount must carry\
+    \ its unit."
+  Message_Folded: "--DOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --DOSE, --DOSTXT or --DOSTOT\
+    \ is populated but --DOSU is empty; --DOSU holds the units for --DOSE, --DOSTOT\
+    \ and --DOSTXT, so a dose amount must carry its unit."
+Source:
+  Domain: "AG, EC, PR"
+  Variable: "--DOSU"
+  Plain_Text: "An AG, EC or PR record in an SDTMIG 3.1.2 / 3.1.3 study with an amount\
+    \ in --DOSE, --DOSTXT or --DOSTOT carries its unit in --DOSU."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.2 / 3.1.3 leg of COREJ-SDTM-1539 for the three domains\
+    \ its Domains.Exclude names that have no table at these versions. 1539 excludes\
+    \ AG, EC and PR because their per-domain entries state the constraint (COREJ-SDTM-1092\
+    \ AG, 0559 EC, 1014 PR), but those entries bind SDTMIG 3.2 or later, and a Domains.Exclude\
+    \ holds at every version the entry binds: SDTMIG 3.1.2 / 3.1.3 have no AG, EC\
+    \ or PR table, so such a dataset in a 3.1.x study is a sponsor-defined Interventions\
+    \ dataset, which the SDTM 1.2 / 1.3 --DOSU row reaches like any other (the COREJ-SDTM-6211\
+    \ / 7130 reading; review RV-W5YR-R2 MED-1: the exclusion made version-true). AG\
+    \ at SDTMIG 3.2 is COREJ-SDTM-7130's. The rule language has no IG-version predicate,\
+    \ so the reading is its own entry, scoped to the three domains. Roles: as 1539\
+    \ — --DOSU the SUBJECT, 2-1, ungated with Message folded; --DOSE, --DOSTXT, --DOSTOT\
+    \ TRIGGERs under an or (Variables.Any, R-4.29)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7127"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7127"
+        Version: "1"
+      Version: "1.0"

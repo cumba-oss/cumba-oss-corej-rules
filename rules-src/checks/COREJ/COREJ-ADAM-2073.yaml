@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2073"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARELTM is populated on a record on which ATM is\
+  \ empty, in a BDS dataset that contains ARELTM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ARELTM"
+Check:
+  expression: >-
+    not empty(ARELTM) and empty(ATM)
+Outcome:
+  Message: "ARELTM is populated on this record but ATM is empty; ARELTM is the amount\
+    \ of time from an anchor time to ATM, so it cannot be populated where ATM is empty."
+  Message_Folded: "ATM absent or not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: ARELTM is populated on this\
+    \ record but ATM is empty; ARELTM is the amount of time from an anchor time to\
+    \ ATM, so it cannot be populated where ATM is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ARELTM, ATM"
+  Plain_Text: "A populated ARELTM must have a populated ATM on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0399,\
+    \ on the cell's own sentence (owner 2026-11-22 ruling #5; owner 2026-11-23, the\
+    \ amended Q80 method, CLOSE-OUT §D.3). The cell declares ARELTM as an amount of\
+    \ time to the record's ATM; an amount of time to a time the record does not carry\
+    \ is a number no derivation produced. ADaMIG 1.0 defines ARELTM only as \"The\
+    \ time relative to an anchor time\" (p. 25:16), naming no ATM, so the 1.0 leg\
+    \ is not authored (as 0399)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2073"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2073"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2073"
+        Version: "1"
+      Version: "1.0"

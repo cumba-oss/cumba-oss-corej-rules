@@ -1,0 +1,86 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7208"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RDOMAIN on a SUPP-- record names a domain the CDISC\
+  \ Library classifies outside the Events, Interventions, Findings and Findings About\
+  \ classes and other than DM."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+Bindings:
+- name: "$rdomain_class"
+  expression: "referenced_domain_class(RDOMAIN)"
+Check:
+  expression: >-
+    not empty(RDOMAIN) and not empty($rdomain_class) and $rdomain_class not in ["EVENTS",
+    "INTERVENTIONS", "FINDINGS", "FINDINGS ABOUT"] and RDOMAIN != "DM"
+Outcome:
+  Message: "RDOMAIN names a domain that is neither of a general observation class\
+    \ (Events, Findings, Interventions) nor DM; the Supplemental Qualifiers model\
+    \ captures non-standard variables of parent records in general-observation-class\
+    \ datasets and Demographics only."
+  Output_Variables:
+  - "QNAM"
+Source:
+  Domain: "SUPP--"
+  Variable: "RDOMAIN"
+  Plain_Text: "A supplemental qualifier relates a non-standard variable to a parent\
+    \ record in an Events, Findings or Interventions dataset or in Demographics, so\
+    \ its RDOMAIN names a domain of those classes or DM."
+  Severity: "Error"
+  Rationale: "The sentence says what the Supplemental Qualifiers model is for: non-standard\
+    \ variables of general-observation-class records and of DM. The parent's class\
+    \ is the CDISC Library's (referenced_domain_class), so a trial-design, CO, SE,\
+    \ SV, RELREC or other special-purpose or relationship parent is reported, and\
+    \ a sponsor domain the Library cannot classify is not judged (the function answers\
+    \ \"\", and the entry stays silent rather than report it for a class it may have).\
+    \ SDTMIG 3.4 adds Subject Visits to the sentence; up to 3.3 the IG names no SUPPSV,\
+    \ so a SUPPSV record is reported here and not in the 3.4 sibling COREJ-SDTM-7209\
+    \ — the agency carriers exempt SV before 3.4 and not at 3.4, the inverse of the\
+    \ IG, which governs (Q71 (a); the clash is pinned by scenario, the FDA carrier\
+    \ is a filing candidate, FW-Y24-5). Roles: RDOMAIN the SUBJECT, read by positive\
+    \ leaves (2-2, gated; Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7208"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7208"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7208"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7208"
+        Version: "1"
+      Version: "1.0"

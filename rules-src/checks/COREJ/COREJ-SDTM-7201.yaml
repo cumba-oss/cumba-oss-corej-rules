@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7201"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSCAT is empty or absent on a DS record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    empty(DSCAT)
+Outcome:
+  Message: "DSCAT is empty; it is recommended that DSCAT always be populated, even\
+    \ in a study with only disposition events."
+  Message_Folded: "DSCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DSCAT is empty; it is recommended\
+    \ that DSCAT always be populated, even in a study with only disposition events."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSCAT"
+  Plain_Text: "Every DS record carries its category in DSCAT."
+  Severity: "Warning"
+  Rationale: "The DSCAT cell admits an empty DSCAT in a study with only disposition\
+    \ events and then, with however, recommends that DSCAT always be populated: the\
+    \ recommendation reaches every record, whatever events the study holds (so the\
+    \ roster's premise, that a disposition-only study lies beyond the document, is\
+    \ wrong at these versions). R: SDTMIG 3.3 and 3.4 reduce the cell to \"Used to\
+    \ define a category of related records.\" and their Assumption 2a states the purpose\
+    \ only, so no sentence asks for a value on every record there — the 3.3 / 3.4\
+    \ legs are not bound. Roles: DSCAT the SUBJECT, read ungated (2-1) with Message\
+    \ folded: an absent column, or one empty on every record, is reported once per\
+    \ dataset (the COREJ-SDTM-7045 shape). Named pairing: at SDTMIG 3.1.3 and 3.2\
+    \ DSCAT is Core Exp, so an absent DSCAT column is also COREJ-SDTM-0115's dataset-level\
+    \ finding (the expected column); this rule's folded finding states the cell's\
+    \ recommendation on the values — two sentences, two findings on one absent column,\
+    \ named, not subtracted (gating DSCAT would SKIP the rule where the column is\
+    \ absent and leave the 3.1.2 leg without any reporter). COREJ-SDTM-0306 judges\
+    \ DSCAT's value list where it is populated (a different defect). CG-D2: no COREJ\
+    \ rule reports an empty DSCAT (corpus 1b31a371b)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7201"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7201"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7201"
+        Version: "1"
+      Version: "1.0"

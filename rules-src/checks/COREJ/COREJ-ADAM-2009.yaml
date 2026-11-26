@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2009"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains PARCATyN, SHIFTyN or MCRITyMN\
+  \ but not PARCATy, SHIFTy or MCRITyML respectively of the same index."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("PARCATyN") and not var_exists("PARCATy") or var_exists("SHIFTyN") and not
+    var_exists("SHIFTy") or var_exists("MCRITyMN") and not var_exists("MCRITyML") or
+    var_exists("PARCAyN") and not var_exists("PARCATy") and not var_exists("PARCAy") or
+    var_exists("MCRIyMN") and not var_exists("MCRITyML") and not var_exists("MCRIyML")
+Outcome:
+  Message: "A numeric secondary variable (PARCATyN, SHIFTyN or MCRITyMN) is present\
+    \ without its primary variable of the same index (PARCATy, SHIFTy or MCRITyML);\
+    \ a numeric secondary variable can be included only if its primary variable is\
+    \ also present."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "PARCATyN/PARCATy, SHIFTyN/SHIFTy, MCRITyMN/MCRITyML"
+  Plain_Text: "An OCCDS dataset must not contain PARCATyN, SHIFTyN or MCRITyMN unless\
+    \ it contains PARCATy, SHIFTy or MCRITyML respectively, of the same index."
+  Severity: "Error"
+  Rationale: "A numeric secondary is the code of its primary; alone it is a column\
+    \ of codes whose decode is nowhere in the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2009"
+        Version: "1"
+      Version: "1.0"

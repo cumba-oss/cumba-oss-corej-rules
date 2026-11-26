@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7206"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELTYPE is populated on a RELREC record and is neither\
+  \ 'ONE' nor 'MANY'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RELTYPE:C"
+Check:
+  expression: >-
+    not empty(RELTYPE) and RELTYPE not in ["ONE", "MANY"]
+Outcome:
+  Message: "RELTYPE holds a value other than ONE or MANY; RELTYPE identifies the hierarchical\
+    \ level of the records in a dataset relationship, and its values are ONE and MANY."
+  Output_Variables:
+  - "RDOMAIN"
+  - "IDVAR"
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELTYPE"
+  Plain_Text: "A populated RELTYPE holds one of the two values the RELTYPE row prints,\
+    \ ONE or MANY."
+  Severity: "Error"
+  Rationale: "RELTYPE's value list is printed in the IG's RELTYPE row at 3.1.2–3.2,\
+    \ and our metadata store binds RELREC.RELTYPE there by that list only (a valueList,\
+    \ no codelist), so the generic non-extensible codelist rules (COREJ-SDTM-0124\
+    \ at 3.2; 7091 / 7092 at 3.1.x) do not read it. From SDTMIG 3.3 the row names\
+    \ the RELTYPE codelist, which the store binds (C78737), and COREJ-SDTM-0125 /\
+    \ 0126 report it; so this entry binds 3.1.2–3.2 only. The values are compared\
+    \ as printed (upper case). Roles: RELTYPE the SUBJECT, read by a positive leaf\
+    \ (2-2, gated; Exp)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7206"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7206"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7206"
+        Version: "1"
+      Version: "1.0"

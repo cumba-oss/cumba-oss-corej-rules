@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2026 expect=violation domain=ADLB
+# W5-ADAM-R AR2 2026-11-22 hand case (ADaMIG 1.1 leg): AWTARGET absent but ADY populated: the ADY leaf is not decided, so no fold -> each populated AWTDIFF record (rows 1, 2)
+#library-ref standard=adamig version=1-1
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col ADY type=Num
+col AWTDIFF type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 15 | 1
+S1 | S1-001 | ALT | ALT (U/L) | 11 | 29 | 3
+S1 | S1-001 | ALT | ALT (U/L) | 12 | 43 | 
+---

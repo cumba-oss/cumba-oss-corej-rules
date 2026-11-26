@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-7236 expect=violation domain=EX
+#note "SDTMIG 3.4: row 1 the IG invalid value (token, form and own dose: one finding), row 3 the own dose with a unit the list does not name (10 U), row 4 the dose form PATCH as a word, row 5 a token ended by a comma; row 2 the name alone, row 6 B12 then G inside a word (silent); pin derived from the Check and the IG before the run (lane W4-B2a 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit TRT-DOSE)"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 4
+#expectViolationAt row=1
+#expectViolationAt row=3
+#expectViolationAt row=4
+#expectViolationAt row=5
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXDOSE type=Num
+col EXDOSU type=Char
+col EXDOSFRM type=Char
+---
+S1 | EX | S1-01 | 1 | ASPIRIN 100MG TABLET | 100 | mg | TABLET
+S1 | EX | S1-01 | 2 | ASPIRIN | 100 | mg | TABLET
+S1 | EX | S1-02 | 1 | INSULIN GLARGINE 10 U | 10 | U | 
+S1 | EX | S1-02 | 2 | NICOTINE PATCH | 21 | mg | PATCH
+S1 | EX | S1-03 | 1 | DRUG X 81MG, CHEWABLE |  |  | 
+S1 | EX | S1-03 | 2 | VITAMIN B12 GUMMY |  |  | 
+---

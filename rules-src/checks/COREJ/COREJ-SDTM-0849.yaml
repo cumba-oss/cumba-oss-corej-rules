@@ -4,40 +4,52 @@ Core:
   Id: "COREJ-SDTM-0849"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EGSTRESU is populated and EGSTRESC is empty or absent\
-  \ on an EG record."
+Description: "Raise an error when the EG dataset contains EGSTRESU and does not contain\
+  \ EGSTRESC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EG"
-Requirements:
-  Variables:
-    All:
-    - "EGSTRESU"
 Check:
   expression: >-
-    not empty(EGSTRESU) and empty(EGSTRESC)
+    var_exists("EGSTRESU") and not var_exists("EGSTRESC")
 Outcome:
-  Message: "EGSTRESU is populated but EGSTRESC is empty; EGSTRESU is the standardized\
-    \ unit used for EGSTRESC and EGSTRESN, and EGSTRESC holds every standardized result,\
-    \ so EGSTRESC must be populated wherever EGSTRESU is."
-  Message_Folded: "EGSTRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: EGSTRESU is populated\
-    \ but EGSTRESC is empty; EGSTRESU is the standardized unit used for EGSTRESC and\
-    \ EGSTRESN, and EGSTRESC holds every standardized result, so EGSTRESC must be\
-    \ populated wherever EGSTRESU is."
+  Message: "The dataset carries EGSTRESU but not EGSTRESC; EGSTRESU is the standardized\
+    \ unit used for EGSTRESC and EGSTRESN, so a dataset that carries EGSTRESU must\
+    \ also carry EGSTRESC."
 Source:
   Class: "Findings"
   Domain: "EG"
-  Variable: "EGSTRESC"
-  Plain_Text: "Where EGSTRESU is populated, EGSTRESC must be populated."
+  Variable: "EGSTRESU, EGSTRESC"
+  Plain_Text: "An EG dataset that carries EGSTRESU also carries EGSTRESC, the standardized\
+    \ result the unit is defined for."
   Severity: "Error"
-  Rationale: "Q80: a unit defined as the unit used for EGSTRESC presupposes EGSTRESC,\
-    \ the variable that holds all findings; a standard unit with no standard result\
-    \ cannot be reconciled. Roles: EGSTRESC the SUBJECT, read ungated with Message\
-    \ folded (2-1; Core Exp); EGSTRESU a TRIGGER read positively, gated. VS COREJ-SDTM-0619\
-    \ and LB 0775 (LB's cell also reads or) are the same shape."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EGSTRESU is defined as the standardized units used for EGSTRESC\
+    \ and EGSTRESN (3.2 and earlier: unit used for EGSTRESC or EGSTRESN), so it presupposes\
+    \ EGSTRESC, the variable that holds the result of all findings: an EG dataset\
+    \ that carries EGSTRESU and no EGSTRESC column carries a unit with no standardized\
+    \ result to qualify — one finding per dataset, whether EGSTRESU is populated or\
+    \ not. The record-level co-population is its own rule (W4-Q80, 2026-11-23: re-shaped\
+    \ from not empty(EGSTRESU) and empty(EGSTRESC); RQ-30, 2026-11-23, the owner's\
+    \ amended Q80 method): Q80 grounds the presence only; the value check — a populated\
+    \ EGSTRESU with no standardized value it is the unit of on its record — is COREJ-SDTM-7245\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify); it exempts a record that carries a range or a quantitation limit,\
+    \ so COREJ-SDTM-7234 / 7235 (LOQ-UNITS) leave a NOT DONE record with a limit a\
+    \ conforming state (the interim double bind of the old record form is gone). Named\
+    \ double report (Q121 (a), two defects): EGSTRESC is an Exp variable of the EG\
+    \ table, so a dataset that carries EGSTRESU and no EGSTRESC is reported here (the\
+    \ unit's result column is absent) and by the Expected-variable presence rules\
+    \ COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2, WARNING)\
+    \ (an Exp column is absent). The same check modulo the domain as the class form\
+    \ COREJ-SDTM-1534 (Findings minus EG, LB and VS, W4-1534), which excludes this\
+    \ domain for this entry; copy set C for the round's final merge unit (owner merge\
+    \ doctrine, 2026-11-22; not merged here). Roles: the dataset's column list the\
+    \ SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

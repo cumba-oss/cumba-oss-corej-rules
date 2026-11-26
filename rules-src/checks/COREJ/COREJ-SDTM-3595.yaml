@@ -6,7 +6,8 @@ Core:
   Version: "1"
 Description: "Raise an error when a variable of the SE dataset is neither a variable\
   \ of the SE specification table, nor an identifier its assumptions name, nor a Timing\
-  \ variable of the SDTM model of the version."
+  \ variable of the SDTM model of the version that may be used in a human clinical\
+  \ trial (the reference-period days are COREJ-SDTM-7213's)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,33 +17,30 @@ Check:
   expression: >-
     upper(varname()) not in ["STUDYID", "DOMAIN", "USUBJID", "SESEQ", "ETCD", "ELEMENT", "TAETORD",
     "EPOCH", "SESTDTC", "SEENDTC", "SESTDY", "SEENDY", "SEUPDES", "SEGRPID", "SEREFID", "SESPID",
-    "VISITNUM", "VISIT", "VISITDY", "RPHASE", "RPPLDY", "RPPLSTDY", "RPPLENDY", "SEDTC", "SEDY",
-    "SENOMDY", "SENOMLBL", "SERPDY", "SERPSTDY", "SERPENDY", "SEXDY", "SEXSTDY", "SEXENDY",
-    "SECHDY", "SECHSTDY", "SECHENDY", "SEDUR", "SESTRF", "SEENRF", "SEEVLINT", "SEEVINTX",
-    "SESTRTPT", "SESTTPT", "SEENRTPT", "SEENTPT", "MIDS", "RELMIDS", "MIDSDTC", "SESTINT",
-    "SEENINT", "SEDETECT", "SEPTFL", "SEPDUR"] and upper(varname()) not in ["SETPT", "SETPTNUM",
+    "VISITNUM", "VISIT", "VISITDY", "SEDTC", "SEDY", "SERPDY", "SERPSTDY", "SERPENDY", "SEXDY",
+    "SEXSTDY", "SEXENDY", "SECHDY", "SECHSTDY", "SECHENDY", "SEDUR", "SESTRF", "SEENRF", "SEEVLINT",
+    "SEEVINTX", "SESTRTPT", "SESTTPT", "SEENRTPT", "SEENTPT", "MIDS", "RELMIDS", "MIDSDTC",
+    "SESTINT", "SEENINT", "SEPTFL", "SEPDUR"] and upper(varname()) not in ["SETPT", "SETPTNUM",
     "SEELTM", "SETPTREF", "SERFTDTC"]
 Outcome:
   Message: "This variable is not a variable of the SE specification table, an identifier\
     \ the assumptions name, or a Timing variable of the SDTM model (STUDYID, DOMAIN,\
     \ USUBJID, SESEQ, ETCD, ELEMENT, TAETORD, EPOCH, SESTDTC, SEENDTC, SESTDY, SEENDY,\
-    \ SEUPDES, SEGRPID, SEREFID, SESPID, VISITNUM, VISIT, VISITDY, RPHASE, RPPLDY,\
-    \ RPPLSTDY, RPPLENDY, SEDTC, SEDY, SENOMDY, SENOMLBL, SERPDY, SERPSTDY, SERPENDY,\
-    \ SEXDY, SEXSTDY, SEXENDY, SECHDY, SECHSTDY, SECHENDY, SEDUR, SESTRF, SEENRF,\
-    \ SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC,\
-    \ SESTINT, SEENINT, SEDETECT, SEPTFL, SEPDUR); the SDTM does not allow the addition\
-    \ of new variables."
+    \ SEUPDES, SEGRPID, SEREFID, SESPID, VISITNUM, VISIT, VISITDY, SEDTC, SEDY, SERPDY,\
+    \ SERPSTDY, SERPENDY, SEXDY, SEXSTDY, SEXENDY, SECHDY, SECHSTDY, SECHENDY, SEDUR,\
+    \ SESTRF, SEENRF, SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS,\
+    \ RELMIDS, MIDSDTC, SESTINT, SEENINT, SEPTFL, SEPDUR); the SDTM does not allow\
+    \ the addition of new variables."
 Source:
   Class: "Special-Purpose"
   Domain: "SE"
   Variable: "every variable of the dataset"
   Plain_Text: "The SE dataset carries only STUDYID, DOMAIN, USUBJID, SESEQ, ETCD,\
     \ ELEMENT, TAETORD, EPOCH, SESTDTC, SEENDTC, SESTDY, SEENDY, SEUPDES, SEGRPID,\
-    \ SEREFID, SESPID, VISITNUM, VISIT, VISITDY, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY,\
-    \ SEDTC, SEDY, SENOMDY, SENOMLBL, SERPDY, SERPSTDY, SERPENDY, SEXDY, SEXSTDY,\
-    \ SEXENDY, SECHDY, SECHSTDY, SECHENDY, SEDUR, SESTRF, SEENRF, SEEVLINT, SEEVINTX,\
-    \ SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC, SESTINT, SEENINT,\
-    \ SEDETECT, SEPTFL, SEPDUR (the time-point variables are COREJ-SDTM-3553's)."
+    \ SEREFID, SESPID, VISITNUM, VISIT, VISITDY, SEDTC, SEDY, SERPDY, SERPSTDY, SERPENDY,\
+    \ SEXDY, SEXSTDY, SEXENDY, SECHDY, SECHSTDY, SECHENDY, SEDUR, SESTRF, SEENRF,\
+    \ SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC,\
+    \ SESTINT, SEENINT, SEPTFL, SEPDUR (the time-point variables are COREJ-SDTM-3553's)."
   Severity: "Error"
   Rationale: "A special-purpose dataset takes no sponsor variable: the model allows\
     \ no new variable and the sponsor adds no variable beyond the first three bullets,\
@@ -52,17 +50,16 @@ Source:
     \ variables its assumptions name (SEGRPID, SEREFID, SESPID) and every Timing variable\
     \ of the SDTM model (SDTM v2.0 §3.1.5, All Observation Classes—Timing Variables,\
     \ pp. 34–40), prefixed SE where the model writes --: VISITNUM, VISIT, VISITDY,\
-    \ RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SEDTC, SEDY, SENOMDY, SENOMLBL, SERPDY,\
-    \ SERPSTDY, SERPENDY, SEXDY, SEXSTDY, SEXENDY, SECHDY, SECHSTDY, SECHENDY, SEDUR,\
-    \ SESTRF, SEENRF, SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS,\
-    \ RELMIDS, MIDSDTC, SESTINT, SEENINT, SEDETECT, SEPTFL, SEPDUR; the five time-point\
-    \ variables the assumptions rule out (SETPT, SETPTNUM, SEELTM, SETPTREF, SERFTDTC)\
-    \ are COREJ-SDTM-3553's, at its own rung, and are not reported here. The list\
-    \ is the SE table of the SDTM model of the version (SDTM v2.0 §3.2.3.1) together\
-    \ with every Timing variable that model defines. The general COREJ-SDTM-1522 reaches\
-    \ only the three general observation classes. As a literal the list needs no Library\
-    \ roster. One finding per extra variable. Roles: the variable cursor (each column)\
-    \ the SUBJECT."
+    \ SEDTC, SEDY, SERPDY, SERPSTDY, SERPENDY, SEXDY, SEXSTDY, SEXENDY, SECHDY, SECHSTDY,\
+    \ SECHENDY, SEDUR, SESTRF, SEENRF, SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT,\
+    \ SEENTPT, MIDS, RELMIDS, MIDSDTC, SESTINT, SEENINT, SEPTFL, SEPDUR; the five\
+    \ time-point variables the assumptions rule out (SETPT, SETPTNUM, SEELTM, SETPTREF,\
+    \ SERFTDTC) are COREJ-SDTM-3553's, at its own rung, and are not reported here.\
+    \ The list is the SE table of the SDTM model of the version (SDTM v2.0 §3.2.3.1)\
+    \ together with every Timing variable that model defines. The general COREJ-SDTM-1522\
+    \ reaches only the three general observation classes. As a literal the list needs\
+    \ no Library roster. One finding per extra variable. Roles: the variable cursor\
+    \ (each column) the SUBJECT."
 Standards:
 - Organization: "COREJ"
   Standards:

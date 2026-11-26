@@ -5,37 +5,51 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when a SUPP-- record has QNAM 'COMPLT', 'FULLSET', 'ITT',\
-  \ 'PPROT' or 'SAFETY'."
+  \ 'PPROT' or 'SAFETY', or when a SUPP-- record with RDOMAIN 'DM' or 'APDM' has QNAM\
+  \ 'COMPLFL', 'ENRLFL', 'FASFL', 'ITTFL', 'PPROTFL', 'RANDFL' or 'SAFFL'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "SUPP--"
+    - "SQAP--"
 Requirements:
   Variables:
     All:
     - "QNAM:C"
 Check:
   expression: >-
-    QNAM in ["COMPLT", "FULLSET", "ITT", "PPROT", "SAFETY"]
+    QNAM in ["COMPLT", "FULLSET", "ITT", "PPROT", "SAFETY"] or RDOMAIN in ["DM", "APDM"] and QNAM in
+    ["COMPLFL", "ENRLFL", "FASFL", "ITTFL", "PPROTFL", "RANDFL", "SAFFL"]
 Outcome:
-  Message: "QNAM is one of the standard population-flag qualifiers of previous SDTMIG\
-    \ versions (COMPLT, FULLSET, ITT, PPROT, SAFETY); study population flags should\
+  Message: "QNAM is a study population flag (one of the standard population-flag qualifiers\
+    \ of previous SDTMIG versions, COMPLT, FULLSET, ITT, PPROT, SAFETY, or an ADSL\
+    \ population-flag name on a DM or APDM record); study population flags should\
     \ not be included in SDTM data (ADSL carries them)."
   Output_Variables:
   - "USUBJID"
 Source:
-  Domain: "SUPP--"
+  Domain: "SUPP--, SQAP--"
   Variable: "QNAM"
-  Plain_Text: "No supplemental qualifier is named COMPLT, FULLSET, ITT, PPROT or SAFETY:\
-    \ study population flags are not included in SDTM data."
+  Plain_Text: "No supplemental qualifier is named COMPLT, FULLSET, ITT, PPROT or SAFETY,\
+    \ and no qualifier of a DM record (or of its AP twin, an APDM record) carries\
+    \ an ADSL population-flag name (COMPLFL, ENRLFL, FASFL, ITTFL, PPROTFL, RANDFL,\
+    \ SAFFL): study population flags are not included in SDTM data."
   Severity: "Warning"
   Rationale: "The five names were the standard SUPPDM population flags of SDTMIG 3.2\
     \ (COREJ-SDTM-2135); 3.3 and 3.4 drop them from SDTM and leave the populations\
     \ to ADSL. The assumption names them, so any SUPP-- record using one is reported,\
-    \ whichever domain it qualifies (the source checks SUPPDM only). Roles: QNAM the\
-    \ SUBJECT, read by a positive leaf (2-2, gated)."
+    \ whichever domain it qualifies (the source checks SUPPDM only). The assumption's\
+    \ first sentence bans population flags as such, and points to ADSL's standard\
+    \ population-flag names; so a qualifier of a DM record (the subject-level population)\
+    \ named like one — COMPLFL, ENRLFL, FASFL, ITTFL, PPROTFL, RANDFL, SAFFL, the\
+    \ population flags of the ADaMIG ADSL variable table (Table 3.2.3, the list's\
+    \ source; no ADaM sentence is cited as a ground) — is reported too. Their numeric\
+    \ twins (*FN: SAFFN, ITTFN, …) and the agency carriers' ENRFL and EFFFL (no ADSL\
+    \ names) are not tested. Roles: QNAM the SUBJECT, read by positive leaves (2-2,\
+    \ gated); RDOMAIN a TRIGGER read in the second arm only (an absent RDOMAIN reads\
+    \ empty and the arm is false; R-4.29)."
 Standards:
 - Organization: "COREJ"
   Standards:

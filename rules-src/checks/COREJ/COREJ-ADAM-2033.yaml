@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2033"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains CHG, PCHG or R2BASE but not\
+  \ BASE."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "CHG"
+    - "PCHG"
+    - "R2BASE"
+Check:
+  expression: >-
+    not var_exists("BASE")
+Outcome:
+  Message: "BASE is absent although CHG, PCHG or R2BASE is present; BASE is required\
+    \ where the dataset supports functions of the baseline value, and CHG, PCHG and\
+    \ R2BASE are defined as such functions, so BASE must be present wherever any of\
+    \ them is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASE; CHG, PCHG, R2BASE"
+  Plain_Text: "A BDS dataset that contains CHG, PCHG or R2BASE must contain BASE."
+  Severity: "Error"
+  Rationale: "A change from baseline without the baseline it is measured from cannot\
+    \ be re-derived or checked; COREJ-ADAM-0239–0241 test the derivations and are\
+    \ gated on BASE, so they fall silent exactly here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2033"
+        Version: "1"
+      Version: "1.0"

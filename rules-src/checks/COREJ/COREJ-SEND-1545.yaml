@@ -4,35 +4,51 @@ Core:
   Id: "COREJ-SEND-1545"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EGELTM is populated and EGTPTREF is empty or absent."
+Description: "Raise an error when the EG dataset contains EGELTM and does not contain\
+  \ EGTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EG"
-Requirements:
-  Variables:
-    All:
-    - "EGELTM"
 Check:
   expression: >-
-    not empty(EGELTM) and empty(EGTPTREF)
+    var_exists("EGELTM") and not var_exists("EGTPTREF")
 Outcome:
-  Message: "EGELTM is populated but EGTPTREF is empty; EGELTM is the planned elapsed\
-    \ time relative to the reference that EGTPTREF names, so EGTPTREF must be populated\
-    \ wherever EGELTM is."
-  Message_Folded: "EGTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: EGELTM is populated\
-    \ but EGTPTREF is empty; EGELTM is the planned elapsed time relative to the reference\
-    \ that EGTPTREF names, so EGTPTREF must be populated wherever EGELTM is."
+  Message: "The dataset carries EGELTM but not EGTPTREF; EGELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in EGTPTREF, so a dataset that\
+    \ carries EGELTM must also carry EGTPTREF."
 Source:
   Class: "Findings"
   Domain: "EG"
-  Variable: "EGTPTREF"
-  Plain_Text: "Where EGELTM is populated, EGTPTREF must be populated."
+  Variable: "EGELTM, EGTPTREF"
+  Plain_Text: "An EG dataset that carries EGELTM also carries EGTPTREF, the reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "Q80, as CL COREJ-SEND-0949: the EGELTM cell (relative to a fixed time\
-    \ point reference (EGTPTREF)) and the EGTPTREF cell. EGTPTREF the SUBJECT (folded)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EGELTM is defined as the planned elapsed time relative to a\
+    \ fixed time point reference (EGTPTREF), and EGTPTREF as the name of the fixed\
+    \ reference point referred to by EGELTM: an EG dataset that carries EGELTM and\
+    \ no EGTPTREF column carries an elapsed time with no named reference point — one\
+    \ finding per dataset, whether EGELTM is populated or not. The record-level co-population\
+    \ is its own rule (Q-SEND-A2, 2026-11-23: re-shaped from not empty(EGELTM) and\
+    \ empty(EGTPTREF); the owner's amended Q80 method, CLOSE-OUT §D.3: the content\
+    \ sentence searched and found): Q80 grounds the presence only; the value check\
+    \ — a populated EGELTM with an empty EGTPTREF on its record — is the class form\
+    \ COREJ-SEND-3619 (SENDIG 3.1 / 3.1.1, every dataset, WARNING), on SENDIG §4.4.7.2.2's\
+    \ own sentence (If instances of an activity are scheduled at planned time intervals\
+    \ relative to a fixed reference point …, the following timing variables should\
+    \ be used: --TPTREF, the anchor, and --ELTM, the elapsed time from it), whose\
+    \ Domains.Exclude no longer names EG (the same landing unit), so that the class\
+    \ form reaches the EG records this entry no longer reads. No record-level rule\
+    \ at SENDIG 3.0 (a named gap): its §4.4.7 (p. 31:26–31) only enumerates the time\
+    \ point variables (Not all time points will require all of these variables) and\
+    \ its one populate sentence (p. 32:5) is --RFTDTC's. At 3.0 this entry and the\
+    \ presence class form COREJ-SEND-7029 carry the presence only; one presence check\
+    \ modulo the domain, copy set SEND-E for the round's final merge unit (owner merge\
+    \ doctrine, 2026-11-22; not merged here). Roles: the dataset's column list the\
+    \ SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

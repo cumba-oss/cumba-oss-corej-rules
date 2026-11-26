@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-1303 expect=violation domain=DM
+#note "SDTMIG 3.1.3: DM/SE Example 7 shape (Trial 3, multistage, two TABRANCH elements per arm): subject 002 carries the truncated ACTARM A, no TA value -> 1 (row 2); the branch guard is dropped at 3.1.3 / 3.2 (the multistage exception concerns ARMCD only), so this record, silent under the old Check, fires (release batch R1, red-first); pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARM type=Char
+---
+EX3 | DM | 001 | A-Open A
+EX3 | DM | 002 | A
+EX3 | DM | 003 | B-Rescue
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+EX3 | TA | AA | A-Open A | 1 | SCRN | Randomized to Treatment A | SCREENING
+EX3 | TA | AA | A-Open A | 2 | DBA | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | AA | A-Open A | 3 | OA |  | OPEN LABEL TREATMENT
+EX3 | TA | AR | A-Rescue | 1 | SCRN | Randomized to Treatment A | SCREENING
+EX3 | TA | AR | A-Rescue | 2 | DBA | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | AR | A-Rescue | 3 | RSC |  | OPEN LABEL TREATMENT
+EX3 | TA | BA | B-Open A | 1 | SCRN | Randomized to Treatment B | SCREENING
+EX3 | TA | BA | B-Open A | 2 | DBB | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | BA | B-Open A | 3 | OA |  | OPEN LABEL TREATMENT
+EX3 | TA | BR | B-Rescue | 1 | SCRN | Randomized to Treatment B | SCREENING
+EX3 | TA | BR | B-Rescue | 2 | DBB | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | BR | B-Rescue | 3 | RSC |  | OPEN LABEL TREATMENT
+---

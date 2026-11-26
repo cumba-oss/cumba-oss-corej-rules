@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-2013 expect=violation domain=ADAE
+# A2 2026-11-22 hand case (ADaMIG 1.2 leg): SMQ1NAM and SMQ1SC write zz unpadded -> 1 finding per column (2); COREJ-ADAM-0068 is silent on both (no OCCDS template in its patterns)
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#define standard=adamig version=1-2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col SMQ1NAM type=Char
+col SMQ1SC type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Headache | Hepatic disorders | BROAD
+S1 | S1-001 | 2 | HEADACHE | Headache |  | 
+---

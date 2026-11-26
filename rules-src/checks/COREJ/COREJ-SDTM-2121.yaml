@@ -12,6 +12,7 @@ Scope:
     Include:
     - "CO"
     - "SUPP--"
+    - "SQAP--"
 Requirements:
   Variables:
     All:
@@ -21,15 +22,17 @@ Check:
     not empty(IDVAR) and empty(IDVARVAL)
 Outcome:
   Message: "IDVAR is populated but IDVARVAL is empty; the parent record(s) are identified\
-    \ by the key variable name in IDVAR together with its value in IDVARVAL."
+    \ by the key variable name in IDVAR together with its value in IDVARVAL, and a\
+    \ SUPP-- record of DM (an SQAP-- record of APDM) leaves both empty."
   Message_Folded: "IDVARVAL absent or not populated in any record of the dataset,\
     \ and at least one record meets the rest of the condition: IDVAR is populated\
     \ but IDVARVAL is empty; the parent record(s) are identified by the key variable\
-    \ name in IDVAR together with its value in IDVARVAL."
+    \ name in IDVAR together with its value in IDVARVAL, and a SUPP-- record of DM\
+    \ (an SQAP-- record of APDM) leaves both empty."
   Output_Variables:
   - "RDOMAIN"
 Source:
-  Domain: "CO, SUPP--"
+  Domain: "CO, SUPP--, SQAP--"
   Variable: "IDVAR"
   Plain_Text: "A CO or SUPP-- record that populates IDVAR also populates IDVARVAL:\
     \ the variable identifies the parent record(s) only with its value."

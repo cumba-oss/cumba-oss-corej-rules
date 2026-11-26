@@ -27,7 +27,9 @@ Check:
   expression: >-
     upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
     and upper(varname()) not in upper($timing_variables) and upper(varname()) not in
-    upper($identifier_variables) and not upper(varname()) =~ /^COVAL[0-9]+$/
+    upper($identifier_variables) and not upper(varname()) =~ /^COVAL[0-9]+$/ and upper(varname())
+    not in ["COUSCHFL", "CODTHREL", "COEXCLFL", "COREASEX", "COIMPLBL", "FETUSID", "CODETECT",
+    "CONOMDY", "CONOMLBL"]
 Outcome:
   Message: "This variable is not a variable of the SDTM model for CO or of the CO\
     \ specification table, not an identifier or timing variable, and not a COVAL continuation\
@@ -47,21 +49,23 @@ Source:
     \ set is computed: the SDTM model's variables for CO, the IG's variables for CO,\
     \ the model's identifier and timing variables, and the COVAL continuation columns.\
     \ The would-generally-not-be-used qualifiers stay admitted here (their INFO rung\
-    \ is COREJ-SDTM-4001 / 4002). One finding per extra variable. Roles: the variable\
-    \ cursor (each column) the SUBJECT."
+    \ is COREJ-SDTM-4001 / 4002). The §2.7 names are left to COREJ-SDTM-7211 (in-round\
+    \ unit W4-4022, 2026-11-23; review RV-W5YR-R9 MED-2, FW-R9-5): the SEND-only variables\
+    \ SDTMIG 3.3 §2.7 says must NEVER be used (--USCHFL, --DTHREL, --EXCLFL, --REASEX,\
+    \ --IMPLBL, FETUSID, --DETECT, --NOMDY, --NOMLBL) are reported on CO by COREJ-SDTM-7211,\
+    \ whose reach keeps CO, so this entry does not report them too (Q121, one defect\
+    \ one finding) — before W4-4022 a CO carrying COUSCHFL was reported by both. The\
+    \ exempted set is the version's §2.7 list with the CO prefix; the names this entry\
+    \ already admits as model identifier or timing variables are listed too, so the\
+    \ exemption does not depend on the Library's rosters. The SDTMIG 3.4 leg is COREJ-SDTM-7238\
+    \ (the §2.7 list differs by version, and one id never carries a different Check\
+    \ per IG version: owner 2026-11-22, OQ-1). One finding per extra variable. Roles:\
+    \ the variable cursor (each column) the SUBJECT."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.3"
-    References:
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-SDTM-4022"
-        Version: "1"
-      Version: "1.0"
-  - Name: "SDTMIG"
-    Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7014 expect=violation domain=CE
+#note "SDTMIG 3.4: Define-XML declares MedDRA for CEDECOD, dummy MedDRA: row 1 NAUSEA is the PT Nausea in another case -> 1 (row 1); row 2 Diarrhoea in case; pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#define-xml bw-7014-define_meddra_fires_ce_34.xml
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CE class=EVENTS label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+---
+S1 | CE | S1-001 | 1 | NAUSEA | NAUSEA
+S1 | CE | S1-001 | 2 | DIARRHOEA | Diarrhoea
+---

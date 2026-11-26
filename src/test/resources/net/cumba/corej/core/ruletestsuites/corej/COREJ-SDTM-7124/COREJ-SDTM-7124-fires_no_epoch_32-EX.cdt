@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-7124 expect=violation domain=EX
+#note "SDTMIG 3.2: EX without an EPOCH column: the exemption reads empty, so both EX records of the NOTTRT subject S1-001 are judged -> 2 (rows 1, 2); pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-001 | A | NOTTRT
+---
+
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A
+S1 | EX | S1-001 | 2 | DRUG A
+---

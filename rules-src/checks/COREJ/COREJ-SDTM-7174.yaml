@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7174"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --DRVFL is 'Y' and --ORRES is populated on a Findings\
+  \ record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--DRVFL:C"
+    - "--ORRES"
+Check:
+  expression: >-
+    --DRVFL == "Y" and not empty(--ORRES)
+Outcome:
+  Message: "--ORRES is populated on a derived record (--DRVFL = 'Y'); --ORRES should\
+    \ generally not be populated for derived records."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--ORRES"
+  Plain_Text: "--ORRES should generally not be populated on a derived record (--DRVFL\
+    \ = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The sentence is the second exception of §4.1.5.1.1 at SDTMIG 3.1.2–\
+    3.2. The per-domain --DRVFL cells (LB 3.2 p. 183:64 and its siblings) permit an\
+    \ empty --ORRES on a derived record and do not license a populated one, so they\
+    \ do not narrow it. Not at SDTMIG 3.3 / 3.4: the sentence is gone (3.3 makes the\
+    \ derived record an exception to the expectation), and SDTMIG 3.4 §1.5 says the\
+    \ empty --ORRES of a derived record \"is not an explicit requirement currently\
+    \ stated in published CDISC material\" — the carriers' 3.3 / 3.4 legs are DO-NOT-PORT.\
+    \ Roles: --DRVFL the TRIGGER (gated :C), --ORRES the SUBJECT (gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7174"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7174"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7174"
+        Version: "1"
+      Version: "1.0"

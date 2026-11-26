@@ -6,9 +6,8 @@ Core:
   Version: "2"
 Description: "Raise an error when ACTARM is populated, is not 'Screen Failure', 'Not\
   \ Assigned', 'Not Treated' or 'Unplanned Treatment', and is not a ARM value of the\
-  \ Trial Arms (TA) dataset, in a study whose arms each have at most one branch element\
-  \ in TA."
-Executability: "Partially Executable - Possible Underreporting"
+  \ Trial Arms (TA) dataset."
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
@@ -23,15 +22,10 @@ Requirements:
 Bindings:
 - name: "$ta_arm"
   expression: "distinct(ARM, domain=\"TA\")"
-- name: "$ta_branch_rows"
-  expression: "record_count(domain=\"TA\", filter=(not empty(TABRANCH)))"
-- name: "$ta_branch_arms"
-  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH) and not\
-    \ empty(ARMCD)))"
 Check:
   expression: >-
     not empty(ACTARM) and ACTARM not in ["Screen Failure", "Not Assigned", "Not Treated",
-    "Unplanned Treatment"] and $ta_branch_rows <= count($ta_branch_arms) and ACTARM not in $ta_arm
+    "Unplanned Treatment"] and ACTARM not in $ta_arm
 Outcome:
   Message: "ACTARM is neither a ARM value of the Trial Arms (TA) dataset nor one of\
     \ 'Screen Failure', 'Not Assigned', 'Not Treated' or 'Unplanned Treatment'; ACTARM\
@@ -43,8 +37,7 @@ Source:
   Variable: "ACTARM"
   Plain_Text: "A populated ACTARM (the actual arm description) is a ARM value of the\
     \ Trial Arms dataset, or one of the values SDTMIG 3.2 reserves for it (Screen\
-    \ Failure, Not Assigned, Not Treated, Unplanned Treatment); a multistage study\
-    \ is left unchecked."
+    \ Failure, Not Assigned, Not Treated, Unplanned Treatment)."
   Severity: "Error"
   Rationale: "SDTMIG 3.2 restricts ACTARM to the arms TA defines, with fixed values\
     \ for the subjects outside them; any other value names an arm the study does not\

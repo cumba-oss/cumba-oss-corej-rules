@@ -4,42 +4,52 @@ Core:
   Id: "COREJ-SDTM-0775"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when LBSTRESU is populated and LBSTRESC is empty or absent\
-  \ on an LB record."
+Description: "Raise an error when the LB dataset contains LBSTRESU and does not contain\
+  \ LBSTRESC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "LB"
-Requirements:
-  Variables:
-    All:
-    - "LBSTRESU"
 Check:
   expression: >-
-    not empty(LBSTRESU) and empty(LBSTRESC)
+    var_exists("LBSTRESU") and not var_exists("LBSTRESC")
 Outcome:
-  Message: "LBSTRESU is populated but LBSTRESC is empty; LBSTRESU is the standardized\
-    \ unit used for LBSTRESC or LBSTRESN, and LBSTRESC holds every standardized result,\
-    \ so LBSTRESC must be populated wherever LBSTRESU is."
-  Message_Folded: "LBSTRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: LBSTRESU is populated\
-    \ but LBSTRESC is empty; LBSTRESU is the standardized unit used for LBSTRESC or\
-    \ LBSTRESN, and LBSTRESC holds every standardized result, so LBSTRESC must be\
-    \ populated wherever LBSTRESU is."
+  Message: "The dataset carries LBSTRESU but not LBSTRESC; LBSTRESU is the standardized\
+    \ unit used for LBSTRESC or LBSTRESN, so a dataset that carries LBSTRESU must\
+    \ also carry LBSTRESC."
 Source:
   Class: "Findings"
   Domain: "LB"
-  Variable: "LBSTRESC"
-  Plain_Text: "Where LBSTRESU is populated, LBSTRESC must be populated."
+  Variable: "LBSTRESU, LBSTRESC"
+  Plain_Text: "An LB dataset that carries LBSTRESU also carries LBSTRESC, the standardized\
+    \ result the unit is defined for."
   Severity: "Error"
-  Rationale: "Q80: a unit defined as the unit used for LBSTRESC or LBSTRESN presupposes\
-    \ a standardized result, and LB's or still lands on LBSTRESC: LBSTRESN is copied\
-    \ in numeric format from LBSTRESC, so a standardized result is never in LBSTRESN\
-    \ alone (COREJ-SDTM-0714 reports that case too, from the other side). LBSTRESC\
-    \ is the SUBJECT, read ungated with Message folded (2-1); Core Exp. LBSTRESU a\
-    \ TRIGGER read positively, gated. The VS sibling is COREJ-SDTM-0619 (VS's cell\
-    \ reads and)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): LBSTRESU is defined as the standardized unit used for LBSTRESC\
+    \ or LBSTRESN, and LB's or still lands on LBSTRESC: LBSTRESN is copied in numeric\
+    \ format from LBSTRESC, so it presupposes LBSTRESC: an LB dataset that carries\
+    \ LBSTRESU and no LBSTRESC column carries a unit with no standardized result to\
+    \ qualify — one finding per dataset, whether LBSTRESU is populated or not. The\
+    \ record-level co-population is its own rule (W4-Q80, 2026-11-23: re-shaped from\
+    \ not empty(LBSTRESU) and empty(LBSTRESC); RQ-30, 2026-11-23, the owner's amended\
+    \ Q80 method): Q80 grounds the presence only; the value check — a populated LBSTRESU\
+    \ with no standardized value it is the unit of on its record — is COREJ-SDTM-7245\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify); it exempts a record that carries a range or a quantitation limit,\
+    \ so COREJ-SDTM-7234 / 7235 (LOQ-UNITS) leave a NOT DONE record with a limit a\
+    \ conforming state (the interim double bind of the old record form is gone). A\
+    \ standardized result in LBSTRESN alone stays COREJ-SDTM-0714's. Named double\
+    \ report (Q121 (a), two defects): LBSTRESC is an Exp variable of the LB table,\
+    \ so a dataset that carries LBSTRESU and no LBSTRESC is reported here (the unit's\
+    \ result column is absent) and by the Expected-variable presence rules COREJ-SDTM-0115\
+    \ (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2, WARNING) (an Exp\
+    \ column is absent). The same check modulo the domain as the class form COREJ-SDTM-1534\
+    \ (Findings minus EG, LB and VS, W4-1534), which excludes this domain for this\
+    \ entry; copy set C for the round's final merge unit (owner merge doctrine, 2026-11-22;\
+    \ not merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

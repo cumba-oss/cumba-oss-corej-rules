@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-7159 expect=violation domain=LB
+#note "SDTMIG 3.4: a Findings dataset without --STDTC / --ENDTC is judged on LBDTC (the Any group); row 1 later than RFPENDTC; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBDTC type=Char
+---
+S1 | LB | S1-01 | 1 | CREAT | Creatinine | 1.1 | 2020-02-16
+S1 | LB | S1-01 | 2 | CREAT | Creatinine | 1.0 | 2020-02-14
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col RFPENDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-01 | 2020-02-15
+S1 | DM | S1-02 | 2020-01-01 | 
+---

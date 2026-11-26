@@ -4,37 +4,43 @@ Core:
   Id: "COREJ-SEND-1925"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when REENINT is populated and RETPTREF is empty or absent."
+Description: "Raise an error when the RE dataset contains REENINT and does not contain\
+  \ RETPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "RE"
-Requirements:
-  Variables:
-    All:
-    - "REENINT"
 Check:
   expression: >-
-    not empty(REENINT) and empty(RETPTREF)
+    var_exists("REENINT") and not var_exists("RETPTREF")
 Outcome:
-  Message: "REENINT is populated but RETPTREF is empty; REENINT is relative to the\
-    \ reference that RETPTREF names, so RETPTREF must be populated wherever REENINT\
-    \ is."
-  Message_Folded: "RETPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: REENINT is populated\
-    \ but RETPTREF is empty; REENINT is relative to the reference that RETPTREF names,\
-    \ so RETPTREF must be populated wherever REENINT is."
+  Message: "The dataset carries REENINT but not RETPTREF; REENINT is an interval bound\
+    \ relative to the time point reference RETPTREF, so a dataset that carries REENINT\
+    \ must also carry RETPTREF."
 Source:
   Class: "Findings"
   Domain: "RE"
-  Variable: "RETPTREF"
-  Plain_Text: "Where REENINT is populated, RETPTREF must be populated."
+  Variable: "REENINT, RETPTREF"
+  Plain_Text: "An RE dataset that carries REENINT also carries RETPTREF, the reference\
+    \ point the interval is relative to."
   Severity: "Error"
-  Rationale: "Q80: a planned interval bound relative to Time Point Reference (RETPTREF)\
-    \ presupposes the reference (PP COREJ-SEND-1376's shape; RE has no reference date/time\
-    \ alternative in its cell). RETPTREF is the SUBJECT, read ungated with Message\
-    \ folded; REENINT a gated TRIGGER."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): REENINT is defined as the planned end of an assessment interval\
+    \ relative to Time Point Reference (RETPTREF): an RE dataset that carries REENINT\
+    \ and no RETPTREF column carries an interval bound with no named reference point\
+    \ — one finding per dataset, whether REENINT is populated or not. The record-level\
+    \ co-population is its own rule (Q-SEND-B, 2026-11-23: re-shaped from not empty(REENINT)\
+    \ and empty(RETPTREF); the owner's amended Q80 method, CLOSE-OUT §D.3: the content\
+    \ sentence searched and found): Q80 grounds the presence only; the value check\
+    \ — a populated REENINT with an empty RETPTREF on its record — is the class form\
+    \ COREJ-SEND-7025 (Findings, ERROR), on SENDIG §4.4.7.2.3's own sentence (Time\
+    \ points with collections over a duration also typically include the --STINT and\
+    \ --ENINT variables, which specify the start and end of the period over which\
+    \ the assessment was evaluated, based on the --TPTREF anchor), whose Domains.Exclude\
+    \ no longer names RE, so that the class form reaches the RE records this entry\
+    \ no longer reads. Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

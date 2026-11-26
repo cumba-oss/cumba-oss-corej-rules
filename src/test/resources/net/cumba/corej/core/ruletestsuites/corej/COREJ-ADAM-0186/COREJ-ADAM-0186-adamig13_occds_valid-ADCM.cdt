@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-ADAM-0186 expect=noViolation domain=ADCM
+# W5-ADAM A1 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, block B3): ADaMIG 1.3 OCCDS leg of COREJ-ADAM-0186, derived from its BDS case COREJ-ADAM-0186-valid_index_from_any_period-ADEFF.cdt - the BDS indicator columns dropped, CMSEQ, CMTRT, CMDECOD added, rows and pin unchanged (the Check is unchanged); derived before any run. Under the pre-A1 rule this dataset is out of Scope (BDS only): skipped, never reported.
+# Read as written (Inference): ASPER 3 in period 2 is the index of P01S3; P02S3 absent is 0188's business.
+#library-ref standard=adamig version=1-3
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col APERIOD type=Num
+col ASPER type=Num
+---
+S1 | 1001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | 2 | 3
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col P01S1 type=Char
+col P01S2 type=Char
+col P01S3 type=Char
+col P02S1 type=Char
+col P02S2 type=Char
+---
+S1 | 1001 | E | M | D | E | M
+---

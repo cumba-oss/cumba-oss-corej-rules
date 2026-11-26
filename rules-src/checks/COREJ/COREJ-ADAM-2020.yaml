@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when ABLFL, ANLzzFL, ONTRTFL or LVOTFL\
+  \ equals 'N'."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    (upper(varname()) in ["ABLFL", "ONTRTFL", "LVOTFL"] or upper(varname()) =~ /^ANL[0-9]{2}FL$/)
+    and value() == "N"
+Outcome:
+  Message: "This flag (ABLFL, ANLzzFL, ONTRTFL or LVOTFL) holds 'N', which its codelist\
+    \ (Y) does not list, though the general flag conventions let a producer specify\
+    \ a Y/N scheme; leave the flag empty for the records it does not flag."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFL, ANLzzFL, ONTRTFL, LVOTFL"
+  Plain_Text: "N in ABLFL, ANLzzFL, ONTRTFL or LVOTFL is a value the guide's general\
+    \ flag convention allows a producer to specify and the flag's own codelist (Y)\
+    \ does not list; it is reported for information."
+  Severity: "Info"
+  Rationale: "The table binds these flags to Y, and the general convention lets a\
+    \ producer specify a Y / N scheme for a non-population flag; the owner reconciled\
+    \ the two (Q25 (d)): an N is not an error of this rule but is shown, so a reviewer\
+    \ sees where the producer extended the codelist."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2020"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7125"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an EX record whose EPOCH is not 'RUN-IN' belongs\
+  \ to a subject whose ARMNRS in DM is 'ASSIGNED, NOT TREATED'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DM.ARMNRS:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    DM.ARMNRS == "ASSIGNED, NOT TREATED" and EPOCH != "RUN-IN"
+Outcome:
+  Message: "This EX record lies outside the run-in and belongs to a subject whose\
+    \ ARMNRS is 'ASSIGNED, NOT TREATED'; ARMNRS gives the reason the actual arm is\
+    \ empty, and EX holds a subject's exposure to protocol-specified study treatment,\
+    \ so a subject recorded as not treated has no exposure record."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "USUBJID, DM.ARMNRS"
+  Plain_Text: "A subject whose ARMNRS is ASSIGNED, NOT TREATED has no EX record outside\
+    \ the run-in epoch."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.3 / 3.4 form of COREJ-SDTM-7124. From SDTMIG 3.3 a subject\
+    \ without an actual arm has ACTARMCD empty and the reason in ARMNRS (3.4 DM Assumption\
+    \ 4a.ii, p. 65:27–28, a must), and ASSIGNED, NOT TREATED is the reason of a subject\
+    \ assigned to an arm and given no treatment; EX holds exposure to protocol-specified\
+    \ study treatment, so an EX record of that subject contradicts the recorded reason.\
+    \ The trigger term is one of the ARMNRS cell's Examples (SDTMIG 3.3 binds no codelist\
+    \ to ARMNRS, 3.4 binds ARMNULRS), so it is read as a literal, as COREJ-SDTM-1334\
+    \ / 1335 do (Q71: an example value used only as a trigger can under-report — a\
+    \ sponsor term for the same reason is not seen — and never over-report; named).\
+    \ The run-in exemption, the left join (no DM._matched_ guard: the trigger is a\
+    \ positive leaf) and the dropped empty-ACTARMCD trigger as in COREJ-SDTM-7124:\
+    \ an empty ACTARMCD also stands for UNPLANNED TREATMENT, a treated subject (3.4\
+    \ DM Assumption 4a.iv). Roles: DM.ARMNRS a TRIGGER read by a positive leaf (2-2,\
+    \ gated, :C); USUBJID the KEY; EPOCH an EXEMPTION read ungated (verdict 1). Relation\
+    \ to COREJ-SDTM-1335 (ACTARMCD empty where ARMNRS gives the reason, DM only)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7125"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7125"
+        Version: "1"
+      Version: "1.0"

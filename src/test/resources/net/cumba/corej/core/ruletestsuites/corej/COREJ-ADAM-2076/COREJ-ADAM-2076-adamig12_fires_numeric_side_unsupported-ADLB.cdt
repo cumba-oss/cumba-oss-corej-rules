@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-2076 expect=violation domain=ADLB
+# FX-QADAMBDS 2026-11-23 hand case (ADaMIG 1.2 leg): row 1 AVAL+A1LO+A1HI: silent; row 2 AVAL with both limits empty: fires; row 3 AVAL empty: fires (no AVALC, no A1LOC/A1HIC columns: the character side reads empty)
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col A1LO type=Num
+col A1HI type=Num
+col A1IND type=Char
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 5 | 15 | NORMAL
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  |  | HIGH
+S1 | S1-001 | ALT | ALT (U/L) |  | 5 | 15 | LOW
+---

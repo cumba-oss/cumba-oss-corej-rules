@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2034"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains CHG, PCHG, R2BASE, R2AyLO\
+  \ or R2AyHI but not AVAL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    not var_exists("AVAL") and (count(find_vars("CHG")) > 0 or count(find_vars("PCHG")) > 0 or
+    count(find_vars("R2BASE")) > 0 or count(find_vars("R2AyLO")) > 0 or count(find_vars("R2AyHI")) >
+    0)
+Outcome:
+  Message: "AVAL is absent although CHG, PCHG, R2BASE, R2AyLO or R2AyHI is present;\
+    \ each of them is defined as a function of AVAL, so AVAL must be present wherever\
+    \ any of them is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AVAL; CHG, PCHG, R2BASE, R2AyLO, R2AyHI"
+  Plain_Text: "A BDS dataset that contains CHG, PCHG, R2BASE, R2AyLO or R2AyHI must\
+    \ contain AVAL."
+  Severity: "Error"
+  Rationale: "Each of these variables is a function of AVAL; without AVAL none of\
+    \ them can be re-derived or checked, and the derivation rules (COREJ-ADAM-0239–\
+    0243) gate on AVAL and fall silent exactly here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2034"
+        Version: "1"
+      Version: "1.0"

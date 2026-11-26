@@ -6,7 +6,8 @@ Core:
   Version: "1"
 Description: "Raise an error when a variable of the SE dataset is neither a variable\
   \ of the SE specification table, nor an identifier its assumptions name, nor a Timing\
-  \ variable of the SDTM model of the version."
+  \ variable of the SDTM model of the version that may be used in a human clinical\
+  \ trial."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -17,19 +18,17 @@ Check:
     upper(varname()) not in ["STUDYID", "DOMAIN", "USUBJID", "SESEQ", "ETCD", "ELEMENT", "SESTDTC",
     "SEENDTC", "TAETORD", "EPOCH", "SEUPDES", "SEGRPID", "SEREFID", "SESPID", "VISITNUM", "VISIT",
     "VISITDY", "RPHASE", "RPPLDY", "RPPLSTDY", "RPPLENDY", "SEDTC", "SEDY", "SESTDY", "SEENDY",
-    "SENOMDY", "SENOMLBL", "SERPDY", "SERPSTDY", "SERPENDY", "SEDUR", "SESTRF", "SEENRF",
-    "SEEVLINT", "SEEVINTX", "SESTRTPT", "SESTTPT", "SEENRTPT", "SEENTPT", "MIDS", "RELMIDS",
-    "MIDSDTC", "SESTINT", "SEENINT", "SEDETECT"] and upper(varname()) not in ["SETPT", "SETPTNUM",
-    "SEELTM", "SETPTREF", "SERFTDTC"]
+    "SERPDY", "SERPSTDY", "SERPENDY", "SEDUR", "SESTRF", "SEENRF", "SEEVLINT", "SEEVINTX",
+    "SESTRTPT", "SESTTPT", "SEENRTPT", "SEENTPT", "MIDS", "RELMIDS", "MIDSDTC", "SESTINT",
+    "SEENINT"] and upper(varname()) not in ["SETPT", "SETPTNUM", "SEELTM", "SETPTREF", "SERFTDTC"]
 Outcome:
   Message: "This variable is not a variable of the SE specification table, an identifier\
     \ the assumptions name, or a Timing variable of the SDTM model (STUDYID, DOMAIN,\
     \ USUBJID, SESEQ, ETCD, ELEMENT, SESTDTC, SEENDTC, TAETORD, EPOCH, SEUPDES, SEGRPID,\
     \ SEREFID, SESPID, VISITNUM, VISIT, VISITDY, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY,\
-    \ SEDTC, SEDY, SESTDY, SEENDY, SENOMDY, SENOMLBL, SERPDY, SERPSTDY, SERPENDY,\
-    \ SEDUR, SESTRF, SEENRF, SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT,\
-    \ MIDS, RELMIDS, MIDSDTC, SESTINT, SEENINT, SEDETECT); the SDTM does not allow\
-    \ the addition of new variables."
+    \ SEDTC, SEDY, SESTDY, SEENDY, SERPDY, SERPSTDY, SERPENDY, SEDUR, SESTRF, SEENRF,\
+    \ SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC,\
+    \ SESTINT, SEENINT); the SDTM does not allow the addition of new variables."
 Source:
   Class: "Special-Purpose"
   Domain: "SE"
@@ -37,9 +36,9 @@ Source:
   Plain_Text: "The SE dataset carries only STUDYID, DOMAIN, USUBJID, SESEQ, ETCD,\
     \ ELEMENT, SESTDTC, SEENDTC, TAETORD, EPOCH, SEUPDES, SEGRPID, SEREFID, SESPID,\
     \ VISITNUM, VISIT, VISITDY, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SEDTC, SEDY, SESTDY,\
-    \ SEENDY, SENOMDY, SENOMLBL, SERPDY, SERPSTDY, SERPENDY, SEDUR, SESTRF, SEENRF,\
-    \ SEEVLINT, SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC,\
-    \ SESTINT, SEENINT, SEDETECT (the time-point variables are COREJ-SDTM-3553's)."
+    \ SEENDY, SERPDY, SERPSTDY, SERPENDY, SEDUR, SESTRF, SEENRF, SEEVLINT, SEEVINTX,\
+    \ SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC, SESTINT, SEENINT\
+    \ (the time-point variables are COREJ-SDTM-3553's)."
   Severity: "Error"
   Rationale: "A special-purpose dataset takes no sponsor variable: the model allows\
     \ no new variable and the sponsor adds no variable beyond the first three bullets,\
@@ -50,13 +49,13 @@ Source:
     \ of the SDTM model (SDTM v1.4 §2.2.5, pp. 19–21, at 3.2; SDTM v1.7 §2.2.5, Table\
     \ 2.2.5.1, pp. 9–10, at 3.3), prefixed SE where the model writes --: VISITNUM,\
     \ VISIT, VISITDY, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SEDTC, SEDY, SESTDY, SEENDY,\
-    \ SENOMDY, SENOMLBL, SERPDY, SERPSTDY, SERPENDY, SEDUR, SESTRF, SEENRF, SEEVLINT,\
-    \ SEEVINTX, SESTRTPT, SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC, SESTINT,\
-    \ SEENINT, SEDETECT; the five time-point variables the assumptions rule out (SETPT,\
-    \ SETPTNUM, SEELTM, SETPTREF, SERFTDTC) are COREJ-SDTM-3553's, at its own rung,\
-    \ and are not reported here. One list serves both legs: SDTM v1.7's roster contains\
-    \ v1.4's, so the 3.2 leg also admits the twelve names v1.7 added (RPHASE, RPPLDY,\
-    \ RPPLSTDY, RPPLENDY, SENOMDY, SENOMLBL, SERPDY, SERPSTDY, SERPENDY, MIDS, RELMIDS,\
+    \ SERPDY, SERPSTDY, SERPENDY, SEDUR, SESTRF, SEENRF, SEEVLINT, SEEVINTX, SESTRTPT,\
+    \ SESTTPT, SEENRTPT, SEENTPT, MIDS, RELMIDS, MIDSDTC, SESTINT, SEENINT; the five\
+    \ time-point variables the assumptions rule out (SETPT, SETPTNUM, SEELTM, SETPTREF,\
+    \ SERFTDTC) are COREJ-SDTM-3553's, at its own rung, and are not reported here.\
+    \ One list serves both legs: SDTM v1.7's roster contains v1.4's, so the 3.2 leg\
+    \ also admits the ten names v1.7 added that may be used in a human clinical trial\
+    \ (RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SERPDY, SERPSTDY, SERPENDY, MIDS, RELMIDS,\
     \ MIDSDTC), an under-report named under Executability. The list is the SE table\
     \ of the SDTM model of the version (SDTM v1.4 §2.2.8; SDTM v1.7 §2.2.8) together\
     \ with every Timing variable that model defines. The general COREJ-SDTM-1522 reaches\

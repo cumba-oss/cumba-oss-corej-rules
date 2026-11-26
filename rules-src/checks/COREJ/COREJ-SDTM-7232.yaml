@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7232"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a custom domain of a general observation class does\
+  \ not contain STUDYID, DOMAIN or --SEQ, or contains neither USUBJID nor POOLID."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+    - "INTERVENTIONS"
+    - "FINDINGS"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and (not var_exists("STUDYID") or not var_exists("DOMAIN") or not
+    var_exists("--SEQ") or not var_exists("USUBJID") and not var_exists("POOLID"))
+Outcome:
+  Message: "This custom dataset lacks STUDYID, DOMAIN, --SEQ or a subject identifier\
+    \ (USUBJID or POOLID); STUDYID, DOMAIN, USUBJID (or POOLID) and --SEQ are required\
+    \ in all domains based on the general observation classes."
+Source:
+  Class: "EVENTS, INTERVENTIONS, FINDINGS"
+  Domain: "ALL"
+  Variable: "STUDYID, DOMAIN, --SEQ, USUBJID, POOLID"
+  Plain_Text: "A sponsor-defined (custom) dataset of a general observation class includes\
+    \ the identifiers STUDYID, DOMAIN and --SEQ, and identifies its subject by USUBJID\
+    \ (or POOLID)."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.3 leg of COREJ-SDTM-2194, split from the 3.1.2 leg COREJ-SDTM-7225\
+    \ because the subject identifiers differ by version: SDTM 1.3, the model SDTMIG\
+    \ 3.1.3 implements, requires USUBJID (or POOLID) in every general-observation-class\
+    \ domain, and the 3.1.3 §2.7 attachment admits POOLID for human trials; APID and\
+    \ SPDEVID are no 3.1.3 variables (FIX-S31-3a), so they are not accepted. The IG's\
+    \ own §2.5 sentence names USUBJID; the model row names the alternative, so a dataset\
+    \ that identifies its pool by POOLID and carries no USUBJID is not reported. Roles:\
+    \ the dataset's column list the SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7232"
+        Version: "1"
+      Version: "1.0"

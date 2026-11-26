@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --VAMT is populated and --TRTV is empty or absent,\
+  \ in an Interventions dataset other than EX."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "--VAMT"
+Check:
+  expression: >-
+    not empty(--VAMT) and empty(--TRTV)
+Outcome:
+  Message: "--VAMT is populated but --TRTV is empty; --VAMT is the amount of the treatment\
+    \ vehicle, so the vehicle must be named in --TRTV."
+  Message_Folded: "--TRTV absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --VAMT is populated but\
+    \ --TRTV is empty; --VAMT is the amount of the treatment vehicle, so the vehicle\
+    \ must be named in --TRTV."
+Source:
+  Class: "INTERVENTIONS"
+  Domain: "ALL except EX"
+  Variable: "--TRTV"
+  Plain_Text: "Outside EX, where --VAMT is populated, --TRTV must be populated."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.2 / 3.1.3 leg of COREJ-SDTM-7009, split by version for\
+    \ one reason: at these two versions the EX table carries EXVAMT and EXTRTV, and\
+    \ COREJ-SDTM-0025 (arm 1) already reports a populated EXVAMT without EXTRTV on\
+    \ the IG's own EX cell (\"Amount administered of the treatment vehicle indicated\
+    \ by EXTRTV\"), so EX is excluded here — one owner per finding; the rule language\
+    \ has no IG-version predicate, hence two entries (the 2276 / 2296 shape). The\
+    \ model (SDTM 1.2 / 1.3) defines --VAMT as the amount of the treatment vehicle,\
+    \ so a populated --VAMT presupposes a vehicle and --TRTV names it (Q80). Outside\
+    \ EX no SDTMIG 3.1.2 / 3.1.3 Interventions table (CM, SU) lists --VAMT, so the\
+    \ rule judges a --VAMT a sponsor carries from the model's Interventions qualifiers.\
+    \ Roles: --VAMT the TRIGGER (gated); --TRTV the SUBJECT (verdict 2-1, read ungated,\
+    \ Message folded). Examples walked: no SDTMIG 3.1.2 / 3.1.3 example prints --VAMT\
+    \ — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7010"
+        Version: "1"
+      Version: "1.0"

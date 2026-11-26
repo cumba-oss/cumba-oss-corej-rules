@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7113"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is a TA ARMCD value and ARM a TA ARM value\
+  \ and no TA record pairs the two, in a study whose arms each have at most one branch\
+  \ element in TA."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ARM"
+    - "TA.ARMCD"
+    - "TA.ARM"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_arms"
+  expression: "distinct([ARMCD, ARM], domain=\"TA\")"
+- name: "$ta_armcd"
+  expression: "distinct(ARMCD, domain=\"TA\")"
+- name: "$ta_arm"
+  expression: "distinct(ARM, domain=\"TA\")"
+- name: "$ta_branch_rows"
+  expression: "record_count(domain=\"TA\", filter=(not empty(TABRANCH)))"
+- name: "$ta_branch_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH) and not\
+    \ empty(ARMCD)))"
+Check:
+  expression: >-
+    not empty(ARMCD) and not empty(ARM) and $ta_branch_rows <= count($ta_branch_arms) and ARMCD in
+    $ta_armcd and ARM in $ta_arm and tuple(ARMCD, ARM) not in $ta_arms
+Outcome:
+  Message: "ARMCD and ARM are each a value of the Trial Arms (TA) dataset, but no\
+    \ TA arm pairs them; the one-to-one relationship of ARM and ARMCD in TA must be\
+    \ preserved in the values used to populate ARM and ARMCD in DM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMCD, ARM"
+  Plain_Text: "Where ARMCD and ARM are each a value of the Trial Arms dataset, they\
+    \ are the code and the description of one TA arm; a multistage study is left unchecked."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-7112 at SDTMIG 3.3 / 3.4, where the sentence states the\
+    \ pairing outright and no value is reserved (an unassigned subject has both values\
+    \ empty, with ARMNRS). It fires only where both values are TA values: a value\
+    \ outside TA is COREJ-SDTM-1304 / 1305's single finding (Q121). The multistage\
+    \ exception is Assumption 4b's, kept as the 1304 guard. Accepted double, named:\
+    \ TA's own one-to-one rule COREJ-SDTM-4010 on a doubly wrong pair. Without TA\
+    \ the rule is withheld (O-1101's case). The same sentence also binds the actual-arm\
+    \ pair (\"and to populate the values of ACTARM and ACTARMCD in DM\"); this entry\
+    \ carries the planned pair only, as its carrier does; the actual pair within DM\
+    \ is COREJ-SDTM-7114, the actual pair against TA COREJ-SDTM-7226. Roles: ARMCD,\
+    \ ARM the SUBJECTS, gated (2-2); TA.ARMCD, TA.ARM the KEYs of the TA sets."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7113"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7113"
+        Version: "1"
+      Version: "1.0"

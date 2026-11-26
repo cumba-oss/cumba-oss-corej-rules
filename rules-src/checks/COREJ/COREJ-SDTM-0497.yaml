@@ -4,39 +4,44 @@ Core:
   Id: "COREJ-SDTM-0497"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EXELTM is populated and EXTPTREF is empty or absent\
-  \ on an EX record."
+Description: "Raise an error when the EX dataset contains EXELTM and does not contain\
+  \ EXTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EX"
-Requirements:
-  Variables:
-    All:
-    - "EXELTM"
 Check:
   expression: >-
-    not empty(EXELTM) and empty(EXTPTREF)
+    var_exists("EXELTM") and not var_exists("EXTPTREF")
 Outcome:
-  Message: "EXELTM is populated but EXTPTREF is empty; EXELTM is the planned elapsed\
-    \ time relative to the fixed reference that EXTPTREF names, so EXTPTREF must be\
-    \ populated wherever EXELTM is."
-  Message_Folded: "EXTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: EXELTM is populated\
-    \ but EXTPTREF is empty; EXELTM is the planned elapsed time relative to the fixed\
-    \ reference that EXTPTREF names, so EXTPTREF must be populated wherever EXELTM\
-    \ is."
+  Message: "The dataset carries EXELTM but not EXTPTREF; EXELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in EXTPTREF, so a dataset that\
+    \ carries EXELTM must also carry EXTPTREF."
 Source:
   Class: "Interventions"
   Domain: "EX"
-  Variable: "EXTPTREF"
-  Plain_Text: "Where EXELTM is populated, EXTPTREF must be populated."
+  Variable: "EXELTM, EXTPTREF"
+  Plain_Text: "An EX dataset that carries EXELTM also carries EXTPTREF, the reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "Q80: an elapsed time relative to EXTPTREF presupposes it — the direction\
-    \ RM-11 misses. Only EXELTM is authored as a trigger: EXTPT's cell (\"See EXTPTNUM\
-    \ and EXTPTREF\") does not define EXTPT through EXTPTREF, and the IG's own Example\
-    \ 5 carries EXTPT with no EXTPTREF (3.4 p. 115:17–23), which conforms (Q103)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EXELTM is defined as the planned elapsed time relative to the\
+    \ planned fixed reference (EXTPTREF): an EX dataset that carries EXELTM and no\
+    \ EXTPTREF column carries an elapsed time with no named reference point — one\
+    \ finding per dataset, whether EXELTM is populated or not. The record-level co-population\
+    \ is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(EXELTM) and empty(EXTPTREF);\
+    \ RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds the presence\
+    \ only; the value check — a populated EXELTM with an empty --TPTREF on its record\
+    \ — is COREJ-SDTM-7242 (every dataset, WARNING), on §4.4.10's populate sentence\
+    \ (If the protocol describes the scheduling of a dose using a reference intervention\
+    \ or assessment, then --TPTREF should be populated): a populated --ELTM is by\
+    \ its definition scheduled relative to a reference, so the sentence's condition\
+    \ holds on its record. The same check modulo the domain as COREJ-SDTM-2249 (every\
+    \ dataset outside EC, EG, EX, LB, PR and VS), which excludes this domain for this\
+    \ entry; copy set E for the round's final merge unit (owner merge doctrine, 2026-11-22;\
+    \ not merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

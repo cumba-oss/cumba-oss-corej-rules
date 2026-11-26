@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0058 expect=violation domain=AE
+#note "SDTMIG 3.1.3: AECAT Adverse Events restates the domain name (row 1), ADVERSE EVENTS in another case (row 2) -> 2; row 3 a real category; pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEBODSYS type=Char
+col AECAT type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | Nervous system disorders | Adverse Events
+S1 | AE | S1-001 | 2 | NAUSEA | Nausea | Gastrointestinal disorders | ADVERSE EVENTS
+S1 | AE | S1-001 | 3 | RASH | Rash | Skin disorders | INJECTION SITE
+---

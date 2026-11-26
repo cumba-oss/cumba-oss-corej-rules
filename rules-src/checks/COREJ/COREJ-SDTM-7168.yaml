@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7168"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --STRESN is populated and --STRESC holds a value\
+  \ that is not numeric on a Findings record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESN"
+    - "--STRESC"
+Check:
+  expression: >-
+    not empty(--STRESN) and not empty(--STRESC) and not is_numeric(--STRESC)
+Outcome:
+  Message: "--STRESN is populated although --STRESC is not numeric; a value that is\
+    \ not numeric stays in --STRESC and --STRESN should be empty."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STRESN, --STRESC"
+  Plain_Text: "Where --STRESC holds a value that is not numeric, --STRESN should be\
+    \ empty."
+  Severity: "Warning"
+  Rationale: "The SDTM sibling of COREJ-SEND-3906. The sentence's case is a value\
+    \ with a comparison sign (\">10,000, <1\"); its reason — only a value that converts\
+    \ is written to --STRESN (\"These are converted to numeric type and written to\
+    \ --STRESN\") — covers every non-numeric --STRESC. No per-domain entry reports\
+    \ it: 2654 (BS) reports a different number or an empty --STRESC only. Roles: --STRESC\
+    \ the TRIGGER (gated), --STRESN the SUBJECT (gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7168"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7168"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7168"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7168"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7168"
+        Version: "1"
+      Version: "1.0"

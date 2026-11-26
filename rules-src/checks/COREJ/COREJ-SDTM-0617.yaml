@@ -4,37 +4,46 @@ Core:
   Id: "COREJ-SDTM-0617"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VSORRESU is populated and VSORRES is empty or absent."
+Description: "Raise an error when the VS dataset contains VSORRESU and does not contain\
+  \ VSORRES."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "VSORRESU"
 Check:
   expression: >-
-    not empty(VSORRESU) and empty(VSORRES)
+    var_exists("VSORRESU") and not var_exists("VSORRES")
 Outcome:
-  Message: "VSORRESU is populated but VSORRES is empty; VSORRESU is the unit for VSORRES,\
-    \ so VSORRES must be populated wherever VSORRESU is."
-  Message_Folded: "VSORRES absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: VSORRESU is populated but\
-    \ VSORRES is empty; VSORRESU is the unit for VSORRES, so VSORRES must be populated\
-    \ wherever VSORRESU is."
+  Message: "The dataset carries VSORRESU but not VSORRES; VSORRESU is the unit for\
+    \ VSORRES, so a dataset that carries VSORRESU must also carry VSORRES."
 Source:
   Class: "Findings"
   Domain: "VS"
-  Variable: "VSORRES"
-  Plain_Text: "Where VSORRESU is populated, VSORRES must be populated."
+  Variable: "VSORRESU, VSORRES"
+  Plain_Text: "A VS dataset that carries VSORRESU also carries VSORRES, the result\
+    \ the unit is defined for."
   Severity: "Error"
-  Rationale: "Q80: VSORRESU is defined as the unit for VSORRES, so it presupposes\
-    \ VSORRES — a unit qualifying nothing usually means the result was dropped in\
-    \ mapping while its unit survived. A derived record (VSDRVFL \"Y\"), which may\
-    \ leave VSORRES empty, has no original unit either, so it is not exempted. VSORRES\
-    \ is the SUBJECT, read ungated with Message folded (2-1); VSORRESU a gated TRIGGER."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): VSORRESU is defined as the unit for VSORRES, so it presupposes\
+    \ VSORRES: a VS dataset that carries VSORRESU and no VSORRES column carries a\
+    \ unit with no result to qualify — one finding per dataset, whether VSORRESU is\
+    \ populated or not. The record-level co-population is its own rule (W4-Q80, 2026-11-23:\
+    \ re-shaped from not empty(VSORRESU) and empty(VSORRES); RQ-30, 2026-11-23, the\
+    \ owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated VSORRESU with no value it is the unit of on its record — is COREJ-SDTM-7244\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify). Named double report (Q121 (a), two defects): VSORRES is an Exp variable\
+    \ of the VS table, so a dataset that carries VSORRESU and no VSORRES is reported\
+    \ here (the unit's result column is absent) and by the Expected-variable presence\
+    \ rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2,\
+    \ WARNING) (an Exp column is absent). The same check modulo the domain as the\
+    \ class forms COREJ-SDTM-7169 (SDTMIG 3.3 / 3.4) / 7176 (SDTMIG 3.1.2–3.2), which\
+    \ exclude this domain for this entry; copy set D for the round's final merge unit\
+    \ (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

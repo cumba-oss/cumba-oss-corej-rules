@@ -6,38 +6,56 @@ Core:
   Version: "2"
 Description: "Raise an error when, for a MedDRA text/code pair present in the dataset\
   \ (--LLT/--LLTCD, --DECOD/--PTCD, --HLT/--HLTCD, --HLGT/--HLGTCD, --BODSYS/--BDSYCD\
-  \ or --SOC/--SOCCD), exactly one member of the pair is populated on a record."
+  \ or --SOC/--SOCCD), exactly one member of the pair is populated on a record (for\
+  \ --DECOD without --PTCD and --BODSYS without --BDSYCD only in AE, CE, MH, APAE,\
+  \ APCE and APMH), or when --PTCD or --BDSYCD is populated in an Events dataset that\
+  \ carries no --DECOD / --BODSYS."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "AE"
-    - "CE"
-    - "MH"
+    - "EVENTS"
 Check:
   expression: >-
     var_exists("--LLT") and var_exists("--LLTCD") and (empty(--LLT) and not empty(--LLTCD) or not
-    empty(--LLT) and empty(--LLTCD)) or var_exists("--DECOD") and var_exists("--PTCD") and
-    (empty(--DECOD) and not empty(--PTCD) or not empty(--DECOD) and empty(--PTCD)) or
-    var_exists("--HLT") and var_exists("--HLTCD") and (empty(--HLT) and not empty(--HLTCD) or not
-    empty(--HLT) and empty(--HLTCD)) or var_exists("--HLGT") and var_exists("--HLGTCD") and
-    (empty(--HLGT) and not empty(--HLGTCD) or not empty(--HLGT) and empty(--HLGTCD)) or
-    var_exists("--BODSYS") and var_exists("--BDSYCD") and (empty(--BODSYS) and not empty(--BDSYCD)
-    or not empty(--BODSYS) and empty(--BDSYCD)) or var_exists("--SOC") and var_exists("--SOCCD") and
-    (empty(--SOC) and not empty(--SOCCD) or not empty(--SOC) and empty(--SOCCD))
+    empty(--LLT) and empty(--LLTCD)) or var_exists("--PTCD") and not var_exists("--DECOD") and not
+    empty(--PTCD) or var_exists("--DECOD") and var_exists("--PTCD") and (empty(--DECOD) and not
+    empty(--PTCD) or upper(ds_domain()) in ["AE", "CE", "MH", "APAE", "APCE", "APMH"] and not
+    empty(--DECOD) and empty(--PTCD)) or var_exists("--HLT") and var_exists("--HLTCD") and
+    (empty(--HLT) and not empty(--HLTCD) or not empty(--HLT) and empty(--HLTCD)) or
+    var_exists("--HLGT") and var_exists("--HLGTCD") and (empty(--HLGT) and not empty(--HLGTCD) or
+    not empty(--HLGT) and empty(--HLGTCD)) or var_exists("--BDSYCD") and not var_exists("--BODSYS")
+    and not empty(--BDSYCD) or var_exists("--BODSYS") and var_exists("--BDSYCD") and
+    (empty(--BODSYS) and not empty(--BDSYCD) or upper(ds_domain()) in ["AE", "CE", "MH", "APAE",
+    "APCE", "APMH"] and not empty(--BODSYS) and empty(--BDSYCD)) or var_exists("--SOC") and
+    var_exists("--SOCCD") and (empty(--SOC) and not empty(--SOCCD) or not empty(--SOC) and
+    empty(--SOCCD))
 Outcome:
   Message: "A MedDRA text variable and its code variable (--LLT/--LLTCD, --DECOD/--PTCD,\
     \ --HLT/--HLTCD, --HLGT/--HLGTCD, --BODSYS/--BDSYCD or --SOC/--SOCCD) are not\
-    \ populated together on this record; both members of a pair come from one dictionary\
-    \ lookup, so either both are populated or neither is."
+    \ populated together on this record (or --PTCD / --BDSYCD is populated where the\
+    \ dataset carries no --DECOD / --BODSYS); both members of a pair come from one\
+    \ dictionary lookup, so either both are populated or neither is."
+  Message_Folded: "--BDSYCD, --BODSYS, --DECOD, --HLGT, --HLGTCD, --HLT, --HLTCD,\
+    \ --LLT, --LLTCD, --PTCD, --SOC and --SOCCD absent or not populated in any record\
+    \ of the dataset, and at least one record meets the rest of the condition: A MedDRA\
+    \ text variable and its code variable (--LLT/--LLTCD, --DECOD/--PTCD, --HLT/--HLTCD,\
+    \ --HLGT/--HLGTCD, --BODSYS/--BDSYCD or --SOC/--SOCCD) are not populated together\
+    \ on this record (or --PTCD / --BDSYCD is populated where the dataset carries\
+    \ no --DECOD / --BODSYS); both members of a pair come from one dictionary lookup,\
+    \ so either both are populated or neither is."
 Source:
-  Class: "Events"
-  Domain: "AE, CE, MH"
+  Class: "EVENTS"
+  Domain: "ALL"
   Variable: "--LLT, --LLTCD, --DECOD, --PTCD, --HLT, --HLTCD, --HLGT, --HLGTCD, --BODSYS,\
     \ --BDSYCD, --SOC, --SOCCD"
   Plain_Text: "For each MedDRA level pair present in the dataset — (--LLT, --LLTCD),\
     \ (--DECOD, --PTCD), (--HLT, --HLTCD), (--HLGT, --HLGTCD), (--BODSYS, --BDSYCD),\
-    \ (--SOC, --SOCCD) — a record must populate both members or neither."
+    \ (--SOC, --SOCCD) — a record must populate both members or neither; a populated\
+    \ --PTCD or --BDSYCD needs a populated --DECOD / --BODSYS even where the dataset\
+    \ carries no such column; and a --DECOD without --PTCD, or a --BODSYS without\
+    \ --BDSYCD, is judged only in AE, CE, MH and their AP twins, where the pair is\
+    \ defined."
   Severity: "Error"
   Rationale: "Both halves come from the same dictionary lookup; one without the other\
     \ means the lookup was partial. Both directions are violations, so one entry carries\
@@ -46,33 +64,36 @@ Source:
     \ pair on its own; the one flat Any group only skips an AE that carries none of\
     \ the twelve columns —: the nested groups were read by the engine as every group\
     \ present, so one absent pair skipped the rule for all the others, D16); a pair\
-    \ with one column present and the other absent is reported by no record-level\
-    \ rule here (a dataset-level presence defect, the Core Exp reporter's — COREJ-SDTM-0115,\
-    \ and Library-free 0116 — which makes the gate REQ-9's 2-1′). 2-1′ holds for every\
-    \ Exp member — the eleven members other than AEDECOD — only WITH the Library.\
-    \ 0115 reports any absent Exp member; in a Library-free run (Q95) 0116 reports\
-    \ only AEBODSYS (the one member among its six unconditional Exp columns), COREJ-SDTM-0107\
-    \ reports the six intermediate-level columns (AELLT/AELLTCD, AEHLT/AEHLTCD, AEHLGT/AEHLGTCD)\
-    \ only where the Define-XML declares MedDRA, and AEPTCD, AEBDSYCD, AESOC and AESOCCD\
-    \ are reported by nothing — so a Library-free AE with AEDECOD but no AEPTCD (or\
-    \ AEBODSYS without AEBDSYCD, or either half of AESOC/AESOCCD without the other)\
-    \ is silent. Q105 (a), ruled 2026-10-08: COREJ-SDTM-0127 is the Library-free reporter\
-    \ for the three code members and AESOC — it reports AEPTCD, AEBDSYCD, AESOC and\
-    \ AESOCCD absent wherever the Define-XML declares MedDRA for AEDECOD, the gate\
-    \ 0107 uses — and the ruling's stated consequence is that no 2-1 sisters are minted\
-    \ for the three pairs. That is recorded as the ruling's consequence, not as a\
-    \ doctrine claim: the Requirements doctrine moved on 2026-10-07 (guidelines §\
-    4.4 at cumba-corej-rules@3f0f86eb: a 2-1 subject is now read ungated under Outcome.Message_Folded,\
-    \ R-4.11c, a sister only where the fold cannot reach), and this entry's gates\
-    \ are not re-derived under it. What reports an absent member, as a fact: in a\
-    \ Library-free run with a Define-XML declaring MedDRA, 0116 reports AEBODSYS,\
-    \ 0107 the six intermediate levels, 0127 the four code/SOC columns; where no Define-XML\
-    \ is supplied either, the ten MedDRA-conditioned members are reported by nothing\
-    \ (both conditioned reporters skip, and nothing Library-free can know the study\
-    \ was coded in MedDRA). And one member was never covered: AEDECOD is Core Req,\
-    \ not Exp, so neither 0115 nor 0116 reports it absent, 0105 is gated on it, and\
-    \ COREJ-SDTM-0023 (the Req reporter) is blocked — an AE with AEPTCD but no AEDECOD\
-    \ is silent here with or without the Library. That gap is a Req-presence reporter's.\
+    \ with one column present and the other absent was reported by no record-level\
+    \ rule here until 2026-11-22 — since then a populated --PTCD or --BDSYCD with\
+    \ its text column absent is this entry's own disjunct (batch R8); the text column\
+    \ absent beside its code stays a dataset-level presence defect ( the Core Exp\
+    \ reporter's — COREJ-SDTM-0115, and Library-free 0116 — which makes the gate REQ-9's\
+    \ 2-1′). 2-1′ holds for every Exp member — the eleven members other than AEDECOD\
+    \ — only WITH the Library. 0115 reports any absent Exp member; in a Library-free\
+    \ run (Q95) 0116 reports only AEBODSYS (the one member among its six unconditional\
+    \ Exp columns), COREJ-SDTM-0107 reports the six intermediate-level columns (AELLT/AELLTCD,\
+    \ AEHLT/AEHLTCD, AEHLGT/AEHLGTCD) only where the Define-XML declares MedDRA, and\
+    \ AEPTCD, AEBDSYCD, AESOC and AESOCCD are reported by nothing — so a Library-free\
+    \ AE with AEDECOD but no AEPTCD (or AEBODSYS without AEBDSYCD, or either half\
+    \ of AESOC/AESOCCD without the other) is silent. Q105 (a), ruled 2026-10-08: COREJ-SDTM-0127\
+    \ is the Library-free reporter for the three code members and AESOC — it reports\
+    \ AEPTCD, AEBDSYCD, AESOC and AESOCCD absent wherever the Define-XML declares\
+    \ MedDRA for AEDECOD, the gate 0107 uses — and the ruling's stated consequence\
+    \ is that no 2-1 sisters are minted for the three pairs. That is recorded as the\
+    \ ruling's consequence, not as a doctrine claim: the Requirements doctrine moved\
+    \ on 2026-10-07 (guidelines §4.4 at cumba-corej-rules@3f0f86eb: a 2-1 subject\
+    \ is now read ungated under Outcome.Message_Folded, R-4.11c, a sister only where\
+    \ the fold cannot reach), and this entry's gates are not re-derived under it.\
+    \ What reports an absent member, as a fact: in a Library-free run with a Define-XML\
+    \ declaring MedDRA, 0116 reports AEBODSYS, 0107 the six intermediate levels, 0127\
+    \ the four code/SOC columns; where no Define-XML is supplied either, the ten MedDRA-conditioned\
+    \ members are reported by nothing (both conditioned reporters skip, and nothing\
+    \ Library-free can know the study was coded in MedDRA). And one member was never\
+    \ covered: AEDECOD is Core Req, not Exp, so neither 0115 nor 0116 reports it absent,\
+    \ 0105 is gated on it, and COREJ-SDTM-0023 (the Req reporter) is blocked — — since\
+    \ 2026-11-22 (batch R8, the --PTCD-without---DECOD disjunct folded in from COREJ-SDTM-7035)\
+    \ this entry reports it record by record. That gap is a Req-presence reporter's.\
     \ CE and MH (2026-11-07, the owner's O-1045 (a) precedent): the twelve are Events-class\
     \ variables of the SDTM model that a sponsor may add to any Events domain (SDTM\
     \ 2.0 §3.1.2, the Events class table; SDTM 1.4 and 1.7 carry them too); the IG's\
@@ -81,7 +102,47 @@ Source:
     \ guards keep the rule inert on a CE or MH without code columns (the COREJ-SDTM-3950\
     \ / 1210 reading). The absent-member reporters named above (0115, 0116, 0107,\
     \ 0127) are AE's; in CE and MH a sponsor-added member is never expected, so its\
-    \ absence is no defect."
+    \ absence is no defect. The Events class (2026-11-22, batch R8: CDISC-CG0082,\
+    \ FDA-SD1241): the twelve are Events-class model variables, and SDTMIG 3.4 states\
+    \ the coding convention for events (§4.3.5, For events such as adverse events\
+    \ and medical history, COREJ-SDTM-7189's Ground), so the scope is the class: a\
+    \ sponsor-defined Events dataset (and CE, MH, DS, DV, HO, which carry no code\
+    \ column in their tables) is tested pair by pair where the sponsor added both\
+    \ members, and stays silent otherwise (the per-pair guards). A populated --BDSYCD\
+    \ with no --BODSYS column (FDA-SD1241): --BDSYCD is a Variable Qualifier of --BODSYS,\
+    \ the code corresponding to it (SDTM 1.4 §2.2.2), and a variable qualifier is\
+    \ only meaningful in the context of the variable they qualify (§2.1, each model\
+    \ version's Ground item), so a code with no body-system column qualifies nothing\
+    \ — a disjunct of its own, gated on var_exists(\"--BDSYCD\") and the absence of\
+    \ --BODSYS (the two-column arm is unchanged); the text-without-code direction\
+    \ keeps both guards (a populated MHBODSYS with no code column is the IG's own\
+    \ CE / MH shape, CDISC-CG0082's no-column slice, NOT-GROUNDED, S). SDTMIG 3.3\
+    \ implements SDTM 1.7, whose §2.1 sentence is the same (ligature-damaged in the\
+    \ layer); its --BDSYCD row is the 3.3 Ground item. A populated --PTCD with no\
+    \ --DECOD (folded from COREJ-SDTM-7035, review RV-W5YR-R8 HIGH-2): --PTCD is the\
+    \ MedDRA Preferred Term code, a Variable Qualifier of --DECOD at every model version\
+    \ (its Ground items), so it presupposes --DECOD (Q80) — the record arm keeps both\
+    \ guards, and a dataset that carries --PTCD and no --DECOD column is reported\
+    \ by a disjunct of its own, record by record (where 7035 folded it once per dataset).\
+    \ A --DECOD without --PTCD is judged only in AE, CE, MH and their AP twins (the\
+    \ branch reads ds_domain()): --DECOD is dictionary or sponsor-defined text in\
+    \ the model, so outside those domains no sentence makes a --DECOD without a MedDRA\
+    \ code a defect (7035's own reading); in AE the pair rests on the AE table's AEPTCD\
+    \ cell, in CE and MH on the owner's O-1045 (a) precedent, in the AP twins on SDTMIG-AP\
+    \ 1.0 §2.1. A --BODSYS without --BDSYCD is judged in the same domains only (review\
+    \ CL-W5YR-R8 MED-1): the model makes --BODSYS a dictionary-derived body system\
+    \ or organ class that need not be MedDRA's (SDTM 2.0 §3.1.2, the --BODSYS row;\
+    \ SDTM 1.4 e.g., MedDRA), so outside AE, CE, MH and their AP twins no sentence\
+    \ makes a body system without a MedDRA code a defect. The intermediate-level and\
+    \ SOC text-without-code arms reach the whole class: their text variables are MedDRA\
+    \ levels by name (If MedDRA is used to code events …, §4.3.5), so a text without\
+    \ its code is a partial lookup. On AE an absent AEBODSYS (Exp) beside a populated\
+    \ AEBDSYCD is now reported here record by record and by COREJ-SDTM-0115 once for\
+    \ the dataset: two checks (the pair's values, the expected column), named, not\
+    \ a double report of one. AP reach (SPLIT §2): an associated-persons Events dataset\
+    \ takes its parent domain's class and, by SDTMIG-AP 1.0 §2.1 (its Ground item),\
+    \ the general assumptions of the SDTMIG, so its pairs are judged as the subject's\
+    \ are (the 3.2–3.4 legs; SDTMIG-AP binds no 3.1.x)."
 Standards:
 - Organization: "COREJ"
   Standards:

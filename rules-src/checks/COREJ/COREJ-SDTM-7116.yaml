@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7116"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGETXT is populated and is not two numbers joined\
+  \ by a hyphen."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGETXT:C"
+Check:
+  expression: >-
+    not empty(AGETXT) and not AGETXT =~ /^[0-9]+(\\.[0-9]+)?-[0-9]+(\\.[0-9]+)?$/
+Outcome:
+  Message: "AGETXT is not of the form number-number; AGETXT expresses the age of the\
+    \ subject as a range, in the format number-number."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGETXT"
+  Plain_Text: "A populated AGETXT is a range written as two numbers joined by a hyphen."
+  Severity: "Error"
+  Rationale: "AGETXT is no SDTMIG DM-table variable but an SDTM model Demographics\
+    \ variable (each IG version's model: 1.3, 1.4, 1.7, 2.0), so the ground is the\
+    \ model row (Q144, the COREJ-SDTM-1339 form). The model declares the format number-number\
+    \ from SDTM 1.7 on; a decimal bound is a number, so the decimal-accepting form\
+    \ of the SEND twin COREJ-SEND-0615 is the reading, not the carriers' integer-only\
+    \ one. Released under the owner's standing rule as a named Inference (veto-able):\
+    \ the 3.1.3 / 3.2 legs, where the model prints \"expressed as a range\" and no\
+    \ format. An AGETXT column is itself reported by the DM allow-lists COREJ-SDTM-7118–\
+    7120 (Assumption 8 admits no qualifier but DMXFN); this entry judges the content\
+    \ of a column those lists report, a different defect. Roles: AGETXT the SUBJECT,\
+    \ read in a character position, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7116"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7116"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7116"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7116"
+        Version: "1"
+      Version: "1.0"

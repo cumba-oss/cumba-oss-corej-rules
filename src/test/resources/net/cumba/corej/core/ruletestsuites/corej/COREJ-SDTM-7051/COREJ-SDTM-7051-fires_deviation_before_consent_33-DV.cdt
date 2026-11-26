@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-7051 expect=violation domain=DV
+#note "SDTMIG 3.3: row 1 DVSTDTC 2020-01-01 before RFICDTC 2020-01-05 -> fires; row 2 the same day, row 3 a partial month that overlaps, row 4 no RFICDTC, row 5 a subject not in DM; pin derived from the Check and the fixture before any run (lane B2-S3 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SDTM B2 batch S3)"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DV class="EVENTS" label="Protocol Deviations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DVSEQ type=Num
+col DVTERM type=Char
+col DVSTDTC type=Char
+---
+S1 | DV | 001 | 1 | PROCEDURE BEFORE CONSENT | 2020-01-01
+S1 | DV | 001 | 2 | DOSE MISSED | 2020-01-05
+S1 | DV | 002 | 1 | DOSE MISSED | 2020-02
+S1 | DV | 003 | 1 | DOSE MISSED | 2019-12-01
+S1 | DV | 004 | 1 | DOSE MISSED | 2019-12-01
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFICDTC type=Char
+---
+S1 | DM | 001 | 2020-01-05
+S1 | DM | 002 | 2020-02-10
+S1 | DM | 003 | 
+---

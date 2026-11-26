@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7180 expect=noViolation domain=PC
+#note "W5YR-R7 2026-11-22 (B2 release R7): every populated PCLLOQ has PCSTRESU; an empty PCLLOQ with an empty PCSTRESU is not judged; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCORRES type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCLLOQ type=Num
+---
+S1 | PC | S1-01 | 1 | DRUGA | 12 | 12 | 12 | ng/mL | 50
+S1 | PC | S1-01 | 2 | DRUGA | <LLOQ | <LLOQ |  | ng/mL | 0.5
+S1 | PC | S1-01 | 3 | DRUGA |  |  |  |  | 
+---

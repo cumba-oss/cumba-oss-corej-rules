@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in RFN or PFN, and which\
+  \ ADSL does not also carry, is populated with a value other than 1."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "ADAM OTHER"
+Bindings:
+- name: "$adsl_data_type"
+  expression: "cross_dataset_variable_metadata(\"data_type\", domain=\"ADSL\")"
+Check:
+  expression: >-
+    (ends_with(upper(varname()), "RFN") or ends_with(upper(varname()), "PFN")) and
+    empty($adsl_data_type) and not empty(value()) and value() != 1
+Outcome:
+  Message: "This parameter- or record-level numeric population flag (name ending in\
+    \ RFN or PFN) holds a value other than 1; such a flag takes 1 for the included\
+    \ records and is left empty otherwise."
+Source:
+  Class: "BASIC DATA STRUCTURE; ADAM OTHER"
+  Variable_or_Item: "every variable whose name ends in RFN or PFN"
+  Plain_Text: "A populated parameter- or record-level numeric population flag (a name\
+    \ ending in RFN or PFN) must be 1, unless ADSL carries a variable of the same\
+    \ name (a subject-level flag copied from ADSL)."
+  Severity: "Error"
+  Rationale: "The numeric flag is summed and modelled; a 0 where the convention defines\
+    \ only 1 makes the flag two-valued and changes every count built from its non-empty\
+    \ values."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2018"
+        Version: "1"
+      Version: "1.0"

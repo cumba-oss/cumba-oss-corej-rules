@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2027"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains AWU but neither AWLO nor\
+  \ AWHI."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AWU"
+Check:
+  expression: >-
+    not var_exists("AWLO") and not var_exists("AWHI")
+Outcome:
+  Message: "AWU is present but neither AWLO nor AWHI is; AWU is the unit used for\
+    \ AWLO and AWHI and must not be included without at least one of them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AWU, AWLO, AWHI"
+  Plain_Text: "Where a BDS dataset contains AWU, it must contain AWLO or AWHI."
+  Severity: "Error"
+  Rationale: "A unit with nothing to measure is a column describing no other column."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2027"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2027"
+        Version: "1"
+      Version: "1.0"

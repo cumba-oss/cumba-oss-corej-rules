@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7014 expect=violation domain=MH
+#note "SDTMIG 3.2: Define-XML declares MedDRA for MHDECOD, dummy MedDRA: row 1 Headache in case, row 2 CEREBROVASCULAR ACCIDENT is the PT only case-insensitively -> fire, row 3 Headach no PT (0139s) -> 1 (row 2); pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#define-xml bw-7014-define_meddra_fires_32.xml
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MH class=EVENTS label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | MH | S1-001 | 1 | HEADACHE | Headache
+S1 | MH | S1-001 | 2 | STROKE | CEREBROVASCULAR ACCIDENT
+S1 | MH | S1-002 | 1 | HEADACH | Headach
+---

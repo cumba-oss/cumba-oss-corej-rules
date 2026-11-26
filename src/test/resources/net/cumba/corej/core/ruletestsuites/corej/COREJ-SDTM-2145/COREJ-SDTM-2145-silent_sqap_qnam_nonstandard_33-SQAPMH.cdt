@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-2145 expect=noViolation domain=SQAPMH
+#note "W5YR-R10 2026-11-23: QNAM NUMDX is no variable of APMH, of its model or of the IG (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+dataset SQAPMH class="RELATIONSHIP" label="Supplemental Qualifiers for APMH"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col APID type=Char label="Associated Persons Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM type=Char label="Qualifier Variable Name"
+col QLABEL type=Char label="Qualifier Variable Label"
+col QVAL type=Char label="Data Value"
+col QORIG type=Char label="Origin"
+col QEVAL type=Char label="Evaluator"
+---
+S1 | APMH | A1 | MHSEQ | 1 | NUMDX | Number Diagnosed | X | CRF | 
+---
+dataset APMH class="EVENTS" label="Associated Persons Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col APID type=Char label="Associated Persons Identifier"
+col MHSEQ type=Num label="Sequence Number"
+col RSUBJID type=Char label="Related Subject or Pool Identifier"
+col SREL type=Char label="Subject, Device, or Study Relationship"
+col MHTERM type=Char label="Reported Term for the Medical History"
+---
+S1 | APMH | A1 | 1 | 101 | MOTHER, BIOLOGICAL | POMPE DISEASE
+S1 | APMH | A2 | 2 | 101 | FATHER, BIOLOGICAL | POMPE DISEASE
+---

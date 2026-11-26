@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-2070 expect=noViolation domain=ADSL
+# W4-ADAM fold 2026-11-22 (CL-W4-ADAM LOW-D): the `not empty(USUBJID)` guard. An ADSL record with a blank USUBJID is not a
+# subject and is not reported (as COREJ-ADAM-0004's D36 reading); S1-001 has its DM record. Pin derived before the run.
+#library-ref standard=adamig version=1-3
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+---
+S1 | S1-001 | 40
+S1 |  | 50
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+---
+S1 | S1-001 | 40
+---

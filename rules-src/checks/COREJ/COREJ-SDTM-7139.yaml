@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7139"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TATRANS is populated on the TA record whose TAETORD\
+  \ is the highest of its arm (ARMCD)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+    - "TATRANS"
+Check:
+  expression: >-
+    not empty(TATRANS) and is_last_in_group(by=TAETORD, group=[ARMCD])
+Outcome:
+  Message: "TATRANS is populated on the last element of this arm; TATRANS describes\
+    \ a decision that could lead to a shortened path within the arm, and after the\
+    \ arm's last element no element remains to be skipped, so its TATRANS is blank."
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "TATRANS"
+  Plain_Text: "TATRANS is empty on the last element of an arm (the highest TAETORD\
+    \ of its ARMCD): after it no element of the arm remains to be skipped."
+  Severity: "Warning"
+  Rationale: "The assumption states the condition: an element that does not end with\
+    \ a decision that could shorten the path within the arm has a blank TATRANS, and\
+    \ TA holds each arm's complete, longest path (Assumption 6). TAETORD gives the\
+    \ order of the element within the arm (its cell, p. 385:25), so the element with\
+    \ the highest TAETORD is the last, and after it nothing of the arm remains to\
+    \ be skipped. On a TAETORD tie at the top every tied record counts as last (is_last_in_group).\
+    \ The SENDIG twin is COREJ-SEND-7061, the form copied here. Roles: TATRANS the\
+    \ SUBJECT (Perm), gated (an absent TATRANS is the conforming case); ARMCD the\
+    \ group and TAETORD the order, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7139"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7139"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7139"
+        Version: "1"
+      Version: "1.0"

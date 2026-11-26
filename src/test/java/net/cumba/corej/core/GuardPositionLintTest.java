@@ -537,7 +537,32 @@ class GuardPositionLintTest
     // reads of the block's new SEND rules COREJ-SEND-7005 (DM), 7066 (TE) and 7085 (PC); bucket
     // (c);
     // re-derived from the run (generated/derivation/guard-position.tsv rows).
-    private static final int DOMAIN_CALL_ONLY_RULES = 387; // + cat-c +3 // round merge: + cat-a
+    // 387 -> 388 (meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1, landing lane LND-B23b,
+    // 2026-11-22): the domain="TA" read of COREJ-SDTM-7023 ($ta_epoch); bucket (c); re-derived
+    // from the run (generated/derivation/guard-position.tsv row).
+    // 388 -> 389 (meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S3, landing lane LND-B23b,
+    // 2026-11-22): the domain="DS" read of COREJ-SDTM-7046 ($ic_dated_subjects); bucket (c);
+    // re-derived from the run (generated/derivation/guard-position.tsv row).
+    // 389 -> 391 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R3, landing lane LND-B23d,
+    // 2026-11-22): the domain="TA" read of COREJ-SDTM-7140 and the domain="TI" read of
+    // COREJ-SDTM-7141; bucket (c); re-derived from the run
+    // (generated/derivation/guard-position.tsv).
+    // 391 -> 393 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R5, landing lane LND-B23d,
+    // 2026-11-22): the domain="SV" reads of COREJ-SDTM-7160 and the domain="TA" read of
+    // COREJ-SDTM-7163; bucket (c); re-derived from the run.
+    // 393 -> 396 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R4, landing lane LND-B23e,
+    // 2026-11-23): the domain="TV" reads of COREJ-SDTM-7143, 7144 and 7145; bucket (c);
+    // re-derived from the run.
+    // 396 -> 397 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R7, landing lane LND-B23e,
+    // 2026-11-23): the domain="TR" read of COREJ-SDTM-7188 ($tr_lnkids); bucket (c); re-derived
+    // from the run.
+    // 397 -> 401 (meta PLAN-corej-cdisc-grounded-ports B2 release batch R1, landing lane LND-B23e,
+    // 2026-11-23): the domain= reads of COREJ-SDTM-7112, 7113, 7121 and 7226; bucket (c);
+    // re-derived from the run.
+    // 401 -> 403 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
+    // 2026-11-23): the domain= reads (ADSL) of COREJ-ADAM-2017 and 2018; bucket (c); re-derived
+    // from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 403; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

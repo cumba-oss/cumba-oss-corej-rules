@@ -1,0 +1,90 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7067"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCDRVFL is 'Y' and PCSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCDRVFL:C"
+Check:
+  expression: >-
+    PCDRVFL == "Y" and empty(PCSTRESC)
+Outcome:
+  Message: "PCDRVFL is 'Y' but PCSTRESC is empty; a derived record may leave PCORRES\
+    \ empty only with PCSTRESC holding the derived value."
+  Message_Folded: "PCSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PCDRVFL is 'Y' but\
+    \ PCSTRESC is empty; a derived record may leave PCORRES empty only with PCSTRESC\
+    \ holding the derived value."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCSTRESC"
+  Plain_Text: "A derived record (PCDRVFL = \"Y\") carries its derived value in PCSTRESC."
+  Severity: "Error"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0628 and RE COREJ-SDTM-2861: the\
+    \ PCDRVFL cell licenses an empty PCORRES on condition that the derived value is\
+    \ in PCSTRESC, so a derived record with PCSTRESC empty has no result where the\
+    \ cell places it. COREJ-SDTM-2686 exempts a derived record from the empty-PCORRES\
+    \ rule; this entry is the condition that exemption carries. Named double report,\
+    \ not subtracted: the class-generic COREJ-SDTM-1532 (Findings, a populated --ORRES\
+    \ or --STRESN with --STRESC empty) reaches PC, so a derived record with PCORRES\
+    \ or PCSTRESN populated and PCSTRESC empty is reported by both, and where the\
+    \ PCSTRESC column is absent each rule folds once for the dataset (its own Message\
+    \ folded); both reports are kept, each on its own warrant (the --STRESC cell,\
+    \ §4.5.1.1; this cell) — Q121, the house shape of 0628 / 0659, 2861, 2953 and\
+    \ 3013 under Q510. The class-generic rest of FDA-SD0016 (every other Findings\
+    \ dataset) is not ported: no sentence places a derived record's value in --STRESC\
+    \ outside the domains whose own --DRVFL cell says so. Roles: PCSTRESC the SUBJECT,\
+    \ read ungated with Message folded (2-1); PCDRVFL the TRIGGER, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"

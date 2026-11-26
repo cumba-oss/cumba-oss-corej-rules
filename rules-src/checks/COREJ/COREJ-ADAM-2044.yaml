@@ -1,0 +1,92 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2044"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated USUBJID in an ADaM dataset has no record\
+  \ with the same STUDYID and USUBJID in SDTM DM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "USUBJID"
+    - "DM.STUDYID"
+    - "DM.USUBJID"
+    All_Or_None:
+    - - "STUDYID"
+      - "DM.STUDYID"
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "STUDYID"
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(USUBJID) and not DM._matched_
+Outcome:
+  Message: "This USUBJID has no record in SDTM DM for this STUDYID; an ADaM variable\
+    \ named as an SDTM variable is a copy of it, and every subject of an ADaM dataset\
+    \ is a subject of DM."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE;\
+    \ ADAM OTHER; DEVICE LEVEL ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Variable_or_Item: "USUBJID"
+  Plain_Text: "A populated USUBJID in an ADaM dataset is a copy of the SDTM variable,\
+    \ so it must have a record in SDTM DM (of the same STUDYID)."
+  Severity: "Error"
+  Rationale: "A subject analysed under a USUBJID that DM does not hold cannot be traced\
+    \ to its demographics, disposition or any other SDTM record: every merge back\
+    \ to the tabulation data drops it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2044"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2044"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2044"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2044"
+        Version: "1"
+      Version: "1.0"

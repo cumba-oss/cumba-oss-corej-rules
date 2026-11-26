@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7187"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when BSLOBXFL is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BS"
+Requirements:
+  Variables:
+    All:
+    - "BSLOBXFL:C"
+Check:
+  expression: >-
+    not empty(BSLOBXFL) and BSLOBXFL != "Y"
+Outcome:
+  Message: "BSLOBXFL holds a value other than 'Y'; the last observation before exposure\
+    \ flag should be 'Y' or empty."
+Source:
+  Class: "Findings"
+  Domain: "BS"
+  Variable: "BSLOBXFL"
+  Plain_Text: "BSLOBXFL, where a BS dataset carries it and it is populated, should\
+    \ be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The BS specification table (§6.3.5.2) carries no BSLOBXFL row, so a\
+    \ BS dataset that adds the flag takes it from the Findings class: the SDTM 2.0\
+    \ Findings row and the generic specimen-based specification (§6.3.5.1, of which\
+    \ BS is a section, §6.3.5.2) state its value set, \"Y\" or null. COREJ-SDTM-2266\
+    \ states the same value set for the class but excludes BS, owner-agreed (G12.1),\
+    \ because the BS cell of BSBLFL (p. 197:103, \"Indicator used to identify a baseline\
+    \ value.\") names no value set; this entry is about BSLOBXFL, which no BS cell\
+    \ speaks to, so the class row governs. Taken by precedent — 2266's own Inference\
+    \ (a Findings dataset whose own table does not define one of the flags holds it\
+    \ to the same value set, read from the model) — as a separate BS entry, so 2266\
+    \ and its G12.1 BS exclusion stay untouched (a widening of 2266 would reach BSBLFL).\
+    \ Veto-able: the release line names G12.1. BS exists at SDTMIG 3.4 only. The Scope\
+    \ names BS alone, so the AP twin APBS is not reached (the carrier's own exclusion\
+    \ of AP--; 2266 excludes APBS with BS, AP-FIX K2). Roles: BSLOBXFL the SUBJECT,\
+    \ read by positive leaves only, gated (2-2: a BS dataset without the flag states\
+    \ nothing about it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7187"
+        Version: "1"
+      Version: "1.0"

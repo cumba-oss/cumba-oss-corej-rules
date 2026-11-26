@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-ADAM-0146 expect=violation domain=ADCM
+# W5-ADAM A1 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, block B3): ADaMIG 1.1 OCCDS leg of COREJ-ADAM-0146, derived from its BDS case COREJ-ADAM-0146-invalid_trta_not_in_adsl-ADLB.cdt - the BDS indicator columns dropped, CMSEQ, CMTRT, CMDECOD added, rows and pin unchanged (the Check is unchanged); derived before any run. Under the pre-A1 rule this dataset is out of Scope (BDS only): skipped, never reported.
+# Row 2 TRTA Drug Z matches no actual treatment value of S1-001.
+#expectViolationCount 1
+#library-ref standard=adamig version=1-1
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col TRTA type=Char
+---
+S1 | S1-001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | A1
+S1 | S1-001 | 2 | ASPIRIN | ACETYLSALICYLIC ACID | Drug Z
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01A type=Char
+col TRTSEQA type=Char
+col TR01AG1 type=Char
+col TSEQAG1 type=Char
+col ACTARM type=Char
+---
+S1 | S1-001 | A1 | SEQA | AG | SAG | ACT X
+S1 | S1-002 | Drug C | SEQA | AG | SAG | ACT X
+---

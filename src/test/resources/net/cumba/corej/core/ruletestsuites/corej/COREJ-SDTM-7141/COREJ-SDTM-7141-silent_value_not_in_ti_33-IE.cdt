@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-7141 expect=noViolation domain=IE
+#note "W5YR-R3 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R3): an IETEST TI does not give C01 (3571) and an IETESTCD TI lacks (2043): not this entry; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset IE label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IETESTCD type=Char
+col IETEST type=Char
+col IECAT type=Char
+col IEORRES type=Char
+col IESTRESC type=Char
+---
+S1 | IE | S1-01 | 1 | C01 | Some other text | EXCLUSION | N | N
+S1 | IE | S1-02 | 1 | C09 | Disease of mild severity | EXCLUSION | N | N
+---
+dataset TI class="TRIAL DESIGN" label="Trial Inclusion/Exclusion Criteria"
+col STUDYID type=Char
+col DOMAIN type=Char
+col IETESTCD type=Char
+col IETEST type=Char
+col IECAT type=Char
+col TIVERS type=Char
+---
+S1 | TI | C01 | Disease of moderate severity | INCLUSION | 1
+S1 | TI | C01 | Disease of mild severity | EXCLUSION | 2
+S1 | TI | C02 | Age 18 or older | INCLUSION | 1
+S1 | TI | C02 | Age 18 or older | INCLUSION | 2
+---

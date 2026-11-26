@@ -1,0 +1,98 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7017"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in an Events or Interventions dataset, --STDTC\
+  \ and --DTC are both populated and the start date/time is definitely after the date/time\
+  \ of collection, comparing at the precision both share."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+  Domains:
+    Exclude:
+    - "BE"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+    - "--DTC"
+Check:
+  expression: >-
+    not empty(--STDTC) and not empty(--DTC) and date(--STDTC) > date(--DTC)
+Outcome:
+  Message: "--STDTC is after --DTC; an event or intervention cannot start after the\
+    \ date of its collection, so --STDTC must not be later than --DTC."
+Source:
+  Class: "INTERVENTIONS, EVENTS"
+  Domain: "ALL except BE"
+  Variable: "--STDTC, --DTC"
+  Plain_Text: "On an Events or Interventions record with both dates populated, the\
+    \ start date/time --STDTC is not after the date/time of collection --DTC."
+  Severity: "Error"
+  Rationale: "§4.1.4.7 / §4.4.7 rules out AFTER as a start or end value relative to\
+    \ a reference time point that is the date of collection, \"because it would represent\
+    \ an event after the date of collection\": an observation recorded at a collection\
+    \ cannot start after it. The record's own --DTC is that collection date (§4.1.4.8\
+    \ / §4.4.8: \"the date/time of collection … should go into the --DTC field\"),\
+    \ so a --STDTC after it describes an event after its collection. The comparison\
+    \ is at the precision both dates share (date()), so a partial date is reported\
+    \ only where it is definitely later (the COREJ-SDTM-2271 form). BE is excluded\
+    \ on the IG's own text: SDTMIG 3.4 BE assumption b says that, unlike other Events\
+    \ domains, BEDTC holds the date/time of specimen collection, not of data collection\
+    \ (the Ground item above), so the record's --DTC is not the collection this rule\
+    \ reads, and a biospecimen event (an extraction, an aliquot, a shipment) follows\
+    \ the specimen's collection by its nature (the 3.4 BE example's 11 such records\
+    \ are consistent with the text, not its ground). The corpus already asserts the\
+    \ converse there: COREJ-SDTM-3714 reports a BEDTC after BESTDTC, so including\
+    \ BE would force BESTDTC to equal BEDTC. The PMDA twins exclude BE too. Outside\
+    \ BE, no COREJ-SDTM rule compares --STDTC with --DTC (CG-D2 content check, corpus\
+    \ 39ca923b9). Roles: --STDTC, --DTC the OPERANDs, gated (2-2); an absent --STDTC\
+    \ column leaves nothing to compare."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7017"
+        Version: "1"
+      Version: "1.0"

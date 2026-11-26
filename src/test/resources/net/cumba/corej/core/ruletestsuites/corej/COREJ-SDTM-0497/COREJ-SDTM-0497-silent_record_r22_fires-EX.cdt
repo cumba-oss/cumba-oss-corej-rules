@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0497 expect=noViolation domain=EX
+#note "silent: both columns present, so the record-level co-population this pin tested is not carried (Q80 presence only, W4-Q80); formerly: ; pin derived from the Check and the fixture before any run (lane W4-Q80 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit W4-Q80)"
+# P22 PIN (lane P22, written before the run): EXELTM without EXTPTREF (row 2; EXTPTREF populated on row 1) -> 1.
+#expectViolationCount 0
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col EXRFTDTC type=Char
+col EXELTM   type=Char
+col EXTPTREF type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | 2020-01-05T08:00 | -PT30M | MEAL
+S1 | EX | S1-001 | 2 | DRUG A |  | -PT30M | 
+---

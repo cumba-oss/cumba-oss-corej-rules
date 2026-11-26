@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7155"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --TPT is populated and --TPTNUM is empty or absent\
+  \ on the same record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EC"
+    - "EG"
+    - "EX"
+    - "PR"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--TPT"
+Check:
+  expression: >-
+    not empty(--TPT) and empty(--TPTNUM)
+Outcome:
+  Message: "--TPT is populated but --TPTNUM is empty; when time points are used, both\
+    \ the planned time point name --TPT and its number --TPTNUM are to be used."
+  Message_Folded: "--TPTNUM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --TPT is populated\
+    \ but --TPTNUM is empty; when time points are used, both the planned time point\
+    \ name --TPT and its number --TPTNUM are to be used."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except EC, EG, EX, PR, VS"
+  Variable: "--TPTNUM"
+  Plain_Text: "A record that names a planned time point in --TPT also carries its\
+    \ number in --TPTNUM."
+  Severity: "Error"
+  Rationale: "The class-generic sibling of the per-domain pairing rules, which own\
+    \ their domains and are excluded (EX 0510, EC 0573, VS 0648, EG 0867, PR 1026;\
+    \ TH-D5). §4.1.4.10 / §4.4.10 states the pairing for every dataset that uses time\
+    \ points; time points are used is read per record as a populated --TPT. The rung\
+    \ differs by version (\"both --TPT and --TPTNUM must be used\" at 3.4), and the\
+    \ rule language has no IG-version predicate, so the versions split into two ids\
+    \ (COREJ-SDTM-7154 is the other; the COREJ-SDTM-2276 / 2296 shape). FA is reached\
+    \ through the Findings class. AP reach (SPLIT §2, AP-FIX K1): an associated-persons\
+    \ dataset takes its parent domain's class and, by SDTMIG-AP 1.0 §2.1 (its Ground\
+    \ item), the general assumptions of the SDTMIG, so its records are judged as the\
+    \ subject's are (the 3.2–3.4 legs; SDTMIG-AP binds no 3.1.x). The AP twin of an\
+    \ excluded owner (APEX, APVS, …) stays in scope: the owners are plain per-domain\
+    \ duplicates of this test (K1). Every excluded owner binds 3.4. X Walked: the\
+    \ SDTMIG SR examples (3.2 p. 302, 3.3 p. 352, 3.4 p. 380) print SRTPT with no\
+    \ SRTPTNUM column, and the rule fires once on each (Message folded): the example\
+    \ does not relax the rule (Q6·B26 / Q71); it is pinned as a reporter. No class-generic\
+    \ COREJ-SDTM rule tests --TPT ⇒ --TPTNUM (3851 / 3892 / 3893 are the converse;\
+    \ CG-D2, corpus bce5dda3b). Roles: --TPTNUM the SUBJECT (2-1), read ungated with\
+    \ Message folded (R-4.11c); --TPT a TRIGGER read by a positive leaf, gated (2-2).\
+    \ R-4.29 holds (one conjunction)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7155"
+        Version: "1"
+      Version: "1.0"

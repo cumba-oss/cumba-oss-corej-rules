@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2072"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADY is populated on a record on which ADT is empty,\
+  \ in a BDS dataset that contains ADY."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ADY"
+Check:
+  expression: >-
+    not empty(ADY) and empty(ADT)
+Outcome:
+  Message: "ADY is populated on this record but ADT is empty; ADY is the number of\
+    \ days from an anchor date to ADT, so it cannot be populated where ADT is empty."
+  Message_Folded: "ADT absent or not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: ADY is populated on this record\
+    \ but ADT is empty; ADY is the number of days from an anchor date to ADT, so it\
+    \ cannot be populated where ADT is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ADY, ADT"
+  Plain_Text: "A populated ADY must have a populated ADT on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0396,\
+    \ on the cell's own sentence (owner 2026-11-22 ruling #5: value mappings are separate\
+    \ rules on their own sentences; owner 2026-11-23, the amended Q80 method, CLOSE-OUT\
+    \ §D.3). The cell declares ADY as a count of days to the record's ADT; a count\
+    \ of days to a date the record does not carry is a number no derivation produced,\
+    \ whichever anchor date the producer used."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2072"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2072"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2072"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2072"
+        Version: "1"
+      Version: "1.0"

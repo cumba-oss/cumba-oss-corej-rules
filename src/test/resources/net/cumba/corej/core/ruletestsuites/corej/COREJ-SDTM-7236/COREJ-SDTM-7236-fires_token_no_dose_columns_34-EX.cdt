@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-7236 expect=violation domain=EX
+#note "EX without EXDOSE / EXDOSU / EXDOSFRM: the token branch still fires (row 1; R-4.29: the operands are never gated), row 2 silent; pin derived from the Check and the IG before the run (lane W4-B2a 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit TRT-DOSE)"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+---
+S1 | EX | S1-01 | 1 | DRUG Y 5 ML
+S1 | EX | S1-01 | 2 | DRUG Y
+---

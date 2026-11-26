@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7045"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSSTDTC is empty or absent on a DS record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    empty(DSSTDTC)
+Outcome:
+  Message: "DSSTDTC is empty; DSSTDTC is expected and is used for the date/time of\
+    \ the disposition event, so a DS record should carry it."
+  Message_Folded: "DSSTDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DSSTDTC is empty; DSSTDTC\
+    \ is expected and is used for the date/time of the disposition event, so a DS\
+    \ record should carry it."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSSTDTC"
+  Plain_Text: "Every DS record carries the date/time of its event in DSSTDTC."
+  Severity: "Warning"
+  Rationale: "Assumption 4a names DSSTDTC as the variable that dates a disposition\
+    \ event, and 3.4's Assumption 4b extends it to every kind of DS record (milestone,\
+    \ disposition event, other event); a DS event \"occur[s] at a single date/time\"\
+    , so a record without that date leaves its event undated. The test reads the sentence's\
+    \ own variable: the corpus carrier asks only that one of DSSTDTC, DSDTC and DSSTDY\
+    \ be populated, which the IG does not say (re-shaped). Roles: DSSTDTC the SUBJECT,\
+    \ read ungated (2-1) with Message folded: an absent column, or one empty on every\
+    \ record, is reported once per dataset (the COREJ-SDTM-2200 shape). The IG's own\
+    \ examples date every DS record: SDTMIG 3.4 Examples 1–11 (pp. 158–166), 3.3 Examples\
+    \ 1–3 (pp. 147–149) and 3.2 Examples 1–4."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7045"
+        Version: "1"
+      Version: "1.0"

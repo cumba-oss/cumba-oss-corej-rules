@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7019"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENINT is populated and --STINT is empty or absent\
+  \ on the same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--ENINT"
+Check:
+  expression: >-
+    not empty(--ENINT) and empty(--STINT)
+Outcome:
+  Message: "--ENINT is populated but --STINT is empty; --STINT and --ENINT are the\
+    \ start and the end of one planned assessment interval, so the interval needs\
+    \ both."
+  Message_Folded: "--STINT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --ENINT is populated but\
+    \ --STINT is empty; --STINT and --ENINT are the start and the end of one planned\
+    \ assessment interval, so the interval needs both."
+Source:
+  Domain: "ALL"
+  Variable: "--ENINT, --STINT"
+  Plain_Text: "A record with --ENINT populated also populates --STINT."
+  Severity: "Error"
+  Rationale: "The model each version implements (SDTM v1.4 for SDTMIG 3.2, v1.7 for\
+    \ 3.3, v2.0 for 3.4) defines --STINT and --ENINT as the start and the end of one\
+    \ planned assessment interval relative to the time point reference, and the PP\
+    \ cells say the same; a bound alone states no interval (Q80). The SDTM sibling\
+    \ of COREJ-SEND-3624. No COREJ-SDTM rule tests the pair's co-population (CG-D2\
+    \ content check, corpus 39ca923b9: 1196 compares the two durations, 1197 / 1198\
+    \ ask for the anchor, 2268 the format), so the scope excludes nothing. SDTMIG\
+    \ 3.1.2 / 3.1.3 and their models (SDTM v1.2, v1.3) define neither variable, so\
+    \ there is no 3.1.x leg. A dataset with the --ENINT column and no --STINT column\
+    \ is reported once, through the fold. The carriers' column-presence form (FDA-SD1450\
+    \ / SD1451: the --ENINT column present, the --STINT column absent, whatever the\
+    \ records hold) is NOT-GROUNDED where --ENINT is empty on every record — no interval\
+    \ is stated — and is not ported (U1). Roles: --STINT the SUBJECT, read ungated\
+    \ with Message folded (2-1); --ENINT the TRIGGER, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7019"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7019"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7019"
+        Version: "1"
+      Version: "1.0"

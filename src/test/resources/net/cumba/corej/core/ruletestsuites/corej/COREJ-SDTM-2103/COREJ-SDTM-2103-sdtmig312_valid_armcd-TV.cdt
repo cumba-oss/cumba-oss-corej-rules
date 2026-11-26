@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-2103 expect=noViolation domain=TV
+# R12 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R12, lane W5YR-R12): SDTMIG 3.1.2 leg of COREJ-SDTM-2103-valid_armcd_32-TV.cdt; pin = the source's pin, derived before any run: the 3.1.2 Check is the source Check
+#note "valid_armcd (SDTMIG 3.1.2 leg (cloned from the source's 3.2+ case)): TV ARMCD A and B are TA arms; a blank ARMCD (schedule shared) is not judged"
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+dataset TV label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TVSTRL type=Char
+col TVENRL type=Char
+---
+S1 | TV | 1 | SCREEN | A | Drug A | Start of Screen Epoch | 
+S1 | TV | 2 | WEEK 1 | A | Drug A | 1 week after start of Treatment Epoch | 
+S1 | TV | 1 | SCREEN | B | Drug B | Start of Screen Epoch | 
+S1 | TV | 3 | WEEK 2 |  |  | 2 weeks after start of Treatment Epoch | 
+---
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col TABRANCH type=Char
+col TATRANS type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screen | Randomized to A |  | SCREENING
+S1 | TA | A | Drug A | 2 | DRUGA | Drug A |  |  | TREATMENT
+S1 | TA | B | Drug B | 1 | SCRN | Screen | Randomized to B |  | SCREENING
+S1 | TA | B | Drug B | 2 | DRUGB | Drug B |  |  | TREATMENT
+---

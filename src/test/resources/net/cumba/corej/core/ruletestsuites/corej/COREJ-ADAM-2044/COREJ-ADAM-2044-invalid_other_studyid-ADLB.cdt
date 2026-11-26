@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-2044 expect=violation domain=ADLB
+# W5-ADAM AR5 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, lane W5AR-AR5)
+#note "D2: the key is STUDYID + USUBJID - S2 / S1-001 is not a DM subject of study S2 -> 1"
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAM type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+---
+S2 | S1-001 | Alanine Aminotransferase (U/L) | ALT | 10
+S1 | S1-002 | Alanine Aminotransferase (U/L) | ALT | 11
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+---
+S1 | S1-001 | 40
+S1 | S1-002 | 50
+---

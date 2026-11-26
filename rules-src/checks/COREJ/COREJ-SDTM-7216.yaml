@@ -1,0 +1,92 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7216"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated variable whose name ends in CD and its\
+  \ decode variable, the same name without CD, hold terms of two different concepts\
+  \ of their CDISC controlled terminology codelists."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "CD") and not empty(value()) and
+    library_variable_code_pair_matches(varname()) == false
+Outcome:
+  Message: "The value of this code variable and the value of its decode variable (the\
+    \ same name without the CD suffix) are terms of different CDISC controlled terminology\
+    \ concepts; a variable whose name ends in CD is the short version of the variable\
+    \ without the suffix, so both must name the same term."
+Source:
+  Domain: "ALL"
+  Variable: "a variable whose name ends in CD (--TESTCD, --PARMCD, …) and its decode\
+    \ (the same name without CD)"
+  Plain_Text: "Where a populated code variable (a name ending in CD) and its decode\
+    \ variable (the same name without CD) are bound to paired CDISC Controlled Terminology\
+    \ codelists, the two values are terms of the same concept (one NCI C-code) in\
+    \ the Controlled Terminology the run binds."
+  Severity: "Error"
+  Rationale: "The naming convention makes the code variable the short version of its\
+    \ partner, and the Inference reads that as: on one record the code and its decode\
+    \ name one thing. Where both variables are bound to CDISC codelists, that thing\
+    \ is a CT concept, and the CT's own construction rule gives one concept one C-code\
+    \ in every codelist that carries it; so a code and a decode whose terms carry\
+    \ different C-codes name two concepts. This is what the existing checks cannot\
+    \ see: the codelist membership rules (COREJ-SDTM-0112's version ids 0124–0126,\
+    \ 7091, 7092) judge each value against its own codelist, and the per-domain --TESTCD\
+    \ / --TEST one-to-one rules judge the data against itself, so HCT paired with\
+    \ Hemoglobin on every record passes them all. The test reads the CT the run binds\
+    \ and nothing else (bound CT only): with no CT package bound the rule runs and\
+    \ reports nothing, and a value that is not a term of its codelist (an extensible\
+    \ codelist's sponsor term, a decode outside the CT) is no decision. The cursor\
+    \ is restricted to the code side (a name ending in CD), so a broken pair is one\
+    \ finding on the code variable rather than one on each variable (Q121: one defect,\
+    \ one finding). Roles: the code variable the SUBJECT, its decode the partner read\
+    \ through the Library; no column is gated (a variable-cursor rule)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7216"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7216"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7216"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7216"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7216"
+        Version: "1"
+      Version: "1.0"

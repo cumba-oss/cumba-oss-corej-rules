@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7223"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STRTPT is populated with a value other than 'BEFORE',\
+  \ 'COINCIDENT', 'AFTER', 'U' or 'UNKNOWN', or --ENRTPT is populated with a value\
+  \ other than 'BEFORE', 'COINCIDENT', 'AFTER', 'ONGOING', 'U' or 'UNKNOWN'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    Any:
+    - "--STRTPT"
+    - "--ENRTPT"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "STRTPT") and not empty(value()) and value() not in ["BEFORE",
+    "COINCIDENT", "AFTER", "U", "UNKNOWN"] or ends_with(upper(varname()), "ENRTPT") and not
+    empty(value()) and value() not in ["BEFORE", "COINCIDENT", "AFTER", "ONGOING", "U", "UNKNOWN"]
+Outcome:
+  Message: "This point-relative timing variable (--STRTPT or --ENRTPT) holds a value\
+    \ SDTMIG 3.1.2 / 3.1.3 does not allow; --STRTPT may be 'BEFORE', 'COINCIDENT',\
+    \ 'AFTER' or 'U' (for unknown), --ENRTPT additionally 'ONGOING', with 'UNKNOWN'\
+    \ accepted as the current controlled term for 'U' ('DURING' and 'DURING/AFTER'\
+    \ describe an interval, not a point in time)."
+Source:
+  Domain: "ALL"
+  Variable: "--STRTPT, --ENRTPT"
+  Plain_Text: "--STRTPT must carry one of the start values and --ENRTPT one of the\
+    \ end values SDTMIG 3.1.2 / 3.1.3 allows for a timing variable relative to a sponsor-defined\
+    \ time point; \"ONGOING\" is an end value only, and the interval values \"DURING\"\
+    \ and \"DURING/AFTER\" are allowed for neither."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.x leg of COREJ-SDTM-0117, the entry that generates one\
+    \ rule per version (Q102 (c)). The 3.1.x enumeration is 3.2's word for word (SDTMIG\
+    \ 3.1.2 introduced the four variables, §4.1.4.7), so the Check is 0117's 3.2 section:\
+    \ \"UNKNOWN\" accepted beside \"U\" (Q16 (a), the union; \"U\" not reported, Q104\
+    \ (a′)). Minted as one entry for both 3.1.x versions (the 3.1.3 annotations 63–\
+    64 strike within a domain only and change no value), where two Version ids on\
+    \ 0117 would take two ids (the batch's id budget, SPLIT §3 R12). It closes, for\
+    \ --STRTPT / --ENRTPT, the R of COREJ-SDTM-0112's 3.1.x rules 7091 / 7092. Roles:\
+    \ the variable cursor over --STRTPT / --ENRTPT, each the SUBJECT (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7223"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7223"
+        Version: "1"
+      Version: "1.0"

@@ -4,18 +4,18 @@ Core:
   Id: "COREJ-ADAM-0823"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains ACYCLE and ACYCLEC and, among the records on which both are populated,\
-  \ one value of ACYCLE corresponds to more than one value of ACYCLEC or one value\
-  \ of ACYCLEC to more than one value of ACYCLE."
+Description: "Raise an error when a BDS dataset outside the NCA subclass contains\
+  \ ACYCLE and ACYCLEC and, among the records on which both are populated, one value\
+  \ of ACYCLE corresponds to more than one value of ACYCLEC or one value of ACYCLEC\
+  \ to more than one value of ACYCLE."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
   Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
+    Exclude:
+    - "NON-COMPARTMENTAL ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -31,15 +31,16 @@ Outcome:
     \ them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Subclass: "not NON-COMPARTMENTAL ANALYSIS"
   Variable_or_Item: "ACYCLE, ACYCLEC"
-  Plain_Text: "Where a popPK dataset carries ACYCLE and ACYCLEC, each value of either\
-    \ must correspond to exactly one value of the other across the dataset, over the\
-    \ records on which both are populated."
+  Plain_Text: "Where a BDS dataset outside the NCA subclass carries ACYCLE and ACYCLEC,\
+    \ each value of either must correspond to exactly one value of the other across\
+    \ the dataset, over the records on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a cycle has two codes, or one code stands for two of them, the model's numeric\
-    \ reading of a record disagrees with its character one."
+  Rationale: "ACYCLE and ACYCLEC are two representations of one value; an analysis\
+    \ that sorts, models or merges by one member reads it in place of the other, so\
+    \ when a cycle has two codes, or one code stands for two of them, the two readings\
+    \ of a record disagree."
 Standards:
 - Organization: "COREJ"
   Standards:

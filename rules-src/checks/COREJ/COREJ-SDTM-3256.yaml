@@ -4,37 +4,46 @@ Core:
   Id: "COREJ-SDTM-3256"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when TRORRESU is populated and TRORRES is empty or absent."
+Description: "Raise an error when the TR dataset contains TRORRESU and does not contain\
+  \ TRORRES."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "TR"
-Requirements:
-  Variables:
-    All:
-    - "TRORRESU"
 Check:
   expression: >-
-    not empty(TRORRESU) and empty(TRORRES)
+    var_exists("TRORRESU") and not var_exists("TRORRES")
 Outcome:
-  Message: "TRORRES is empty although TRORRESU is populated; TRORRESU is the unit\
-    \ for TRORRES, so a unit needs a result."
-  Message_Folded: "TRORRES absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: TRORRES is empty although\
-    \ TRORRESU is populated; TRORRESU is the unit for TRORRES, so a unit needs a result."
+  Message: "The dataset carries TRORRESU but not TRORRES; TRORRESU is the unit for\
+    \ TRORRES, so a dataset that carries TRORRESU must also carry TRORRES."
 Source:
   Class: "Findings"
   Domain: "TR"
-  Variable: "TRORRES"
-  Plain_Text: "Where TRORRESU is populated, TRORRES is populated: TRORRESU is the\
-    \ unit of TRORRES."
+  Variable: "TRORRESU, TRORRES"
+  Plain_Text: "A TR dataset that carries TRORRESU also carries TRORRES, the result\
+    \ the unit is defined for."
   Severity: "Error"
-  Rationale: "A unit with no result is the unit of nothing. The per-domain shape of\
-    \ the gap's RS COREJ-SDTM-2525; the other arm of the row (a numeric result without\
-    \ its unit) is the general COREJ-SDTM-2292 (Findings, TR not excluded, 3.2–3.4),\
-    \ and TRSTRESU → TRSTRESC is COREJ-SDTM-1534. Roles: TRORRES the SUBJECT, read\
-    \ ungated with Message folded (2-1; Core Exp); TRORRESU the TRIGGER, gated."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): TRORRESU is defined as the unit for TRORRES, so it presupposes\
+    \ TRORRES: a TR dataset that carries TRORRESU and no TRORRES column carries a\
+    \ unit with no result to qualify — one finding per dataset, whether TRORRESU is\
+    \ populated or not. The record-level co-population is its own rule (W4-Q80, 2026-11-23:\
+    \ re-shaped from not empty(TRORRESU) and empty(TRORRES); RQ-30, 2026-11-23, the\
+    \ owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated TRORRESU with no value it is the unit of on its record — is COREJ-SDTM-7244\
+    \ (every Findings dataset, ERROR), on the model's Variable Qualifier sentence\
+    \ (within an observation … only meaningful in the context of the variable they\
+    \ qualify). Named double report (Q121 (a), two defects): TRORRES is an Exp variable\
+    \ of the TR table, so a dataset that carries TRORRESU and no TRORRES is reported\
+    \ here (the unit's result column is absent) and by the Expected-variable presence\
+    \ rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2,\
+    \ WARNING) (an Exp column is absent). The same check modulo the domain as the\
+    \ class forms COREJ-SDTM-7169 (SDTMIG 3.3 / 3.4) / 7176 (SDTMIG 3.1.2–3.2), which\
+    \ exclude this domain for this entry; copy set D for the round's final merge unit\
+    \ (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

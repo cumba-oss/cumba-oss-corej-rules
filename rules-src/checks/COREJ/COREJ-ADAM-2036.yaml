@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2036"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated BDS variable, other than a date or time\
+  \ imputation flag, whose codelist, as the CDISC Library defines it, is non-extensible\
+  \ holds a value that is not a term of that codelist."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Exclude:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Check:
+  expression: >-
+    upper(varname()) !~ /(DTF|TMF)$/ and var_codelist_extensible("LIBRARY") == false and not
+    empty(var_codelist_coded_values("LIBRARY")) and not empty(value()) and value() not in
+    var_codelist_coded_values("LIBRARY")
+Outcome:
+  Message: "The value of this variable is not a term of its non-extensible CDISC codelist;\
+    \ a populated value must be one of that codelist's terms."
+  Output_Variables:
+  - "library_variable_codelist"
+  - "!library_variable_codelist_coded_values"
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "not POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "every BDS variable whose Codelist column names a non-extensible\
+    \ CDISC codelist, the date and time imputation flags (COREJ-ADAM-0164's) excepted\
+    \ — in the store's ADaMIG BDS tables today PARAMTYP (PARAMTYP, ADaMIG 1.0, 1.1;\
+    \ DTYPE is extensible), and an ADSL variable copied onto the dataset (SEX, RACE,\
+    \ AGEU)"
+  Plain_Text: "A populated value of a BDS variable whose Codelist column names a non-extensible\
+    \ CDISC codelist must be a term of that codelist."
+  Severity: "Error"
+  Rationale: "The terms come from the CT release, never from the guide's examples,\
+    \ which is why the check reads the Library's codelist and not a hand-written list;\
+    \ a value outside a closed codelist states nothing a reviewer can read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2036"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-7034 expect=violation domain=XE
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.2 leg, a sponsor-defined Events dataset: Headache carries two codes on rows 1 and 2 -> those two rows; row 3 Nausea with its one code -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset XE class="EVENTS" label="Sponsor Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XESEQ type=Num
+col XETERM type=Char
+col XEDECOD type=Char
+col XEPTCD type=Num
+---
+S1 | XE | S1-01 | 1 | HEADACHE | Headache | 10019211
+S1 | XE | S1-01 | 2 | HEAD ACHE | Headache | 10019212
+S1 | XE | S1-01 | 3 | NAUSEA | Nausea | 10028813
+---

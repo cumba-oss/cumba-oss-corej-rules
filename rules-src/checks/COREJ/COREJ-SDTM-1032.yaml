@@ -4,42 +4,44 @@ Core:
   Id: "COREJ-SDTM-1032"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PRELTM is populated and PRTPTREF is empty or absent\
-  \ on a PR record."
+Description: "Raise an error when the PR dataset contains PRELTM and does not contain\
+  \ PRTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "PR"
-Requirements:
-  Variables:
-    All:
-    - "PRELTM"
 Check:
   expression: >-
-    not empty(PRELTM) and empty(PRTPTREF)
+    var_exists("PRELTM") and not var_exists("PRTPTREF")
 Outcome:
-  Message: "PRELTM is populated but PRTPTREF is empty; PRELTM is the planned elapsed\
-    \ time relative to the fixed reference that PRTPTREF names, so PRTPTREF must be\
-    \ populated wherever PRELTM is."
-  Message_Folded: "PRTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: PRELTM is populated\
-    \ but PRTPTREF is empty; PRELTM is the planned elapsed time relative to the fixed\
-    \ reference that PRTPTREF names, so PRTPTREF must be populated wherever PRELTM\
-    \ is."
+  Message: "The dataset carries PRELTM but not PRTPTREF; PRELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in PRTPTREF, so a dataset that\
+    \ carries PRELTM must also carry PRTPTREF."
 Source:
   Class: "Interventions"
   Domain: "PR"
-  Variable: "PRTPTREF"
-  Plain_Text: "Where PRELTM is populated, PRTPTREF must be populated."
+  Variable: "PRELTM, PRTPTREF"
+  Plain_Text: "A PR dataset that carries PRELTM also carries PRTPTREF, the reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "Q80: an elapsed time relative to PRTPTREF presupposes it — the direction\
-    \ the EX extraction found missing from RM-11 (EX COREJ-SDTM-0497), and the one\
-    \ EC had missed (EC 0600). No PR candidate carries it; PR's own PRELTM cell states\
-    \ it, so it is PR's (Q99). Only PRELTM is authored as a trigger: PRTPT's cell\
-    \ (\"See PRTPTNUM and PRTPTREF\") does not define PRTPT through PRTPTREF, and\
-    \ §4.4.10 says \"Time points may or may not have an associated --TPTREF\". Roles:\
-    \ PRELTM a TRIGGER, gated; PRTPTREF the SUBJECT, ungated with Message folded (2-1)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): PRELTM is defined as the planned elapsed time relative to a\
+    \ planned fixed reference (PRTPTREF): a PR dataset that carries PRELTM and no\
+    \ PRTPTREF column carries an elapsed time with no named reference point — one\
+    \ finding per dataset, whether PRELTM is populated or not. The record-level co-population\
+    \ is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(PRELTM) and empty(PRTPTREF);\
+    \ RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds the presence\
+    \ only; the value check — a populated PRELTM with an empty --TPTREF on its record\
+    \ — is COREJ-SDTM-7242 (every dataset, WARNING), on §4.4.10's populate sentence\
+    \ (If the protocol describes the scheduling of a dose using a reference intervention\
+    \ or assessment, then --TPTREF should be populated): a populated --ELTM is by\
+    \ its definition scheduled relative to a reference, so the sentence's condition\
+    \ holds on its record. The same check modulo the domain as COREJ-SDTM-2249 (every\
+    \ dataset outside EC, EG, EX, LB, PR and VS), which excludes this domain for this\
+    \ entry; copy set E for the round's final merge unit (owner merge doctrine, 2026-11-22;\
+    \ not merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

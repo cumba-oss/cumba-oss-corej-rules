@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-7112 expect=violation domain=DM
+#note "SDTMIG 3.1.3: TA pairs A / Drug A and P / Placebo, one branch element per arm (single-stage): row 2 A with Placebo and row 3 P with Drug A are two TA values of different arms -> 2 (rows 2, 3); row 4 X is no TA code (COREJ-SDTM-1300s single finding), row 6 a reserved pair, rows 1 / 5 TA pairs are silent; pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARM type=Char
+---
+S1 | DM | S1-001 | A | Drug A
+S1 | DM | S1-002 | A | Placebo
+S1 | DM | S1-003 | P | Drug A
+S1 | DM | S1-004 | X | Drug A
+S1 | DM | S1-005 | P | Placebo
+S1 | DM | S1-006 | SCRNFAIL | Screen Failure
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Randomized to Drug A | SCREENING
+S1 | TA | A | Drug A | 2 | DRGA |  | TREATMENT
+S1 | TA | P | Placebo | 1 | SCRN | Randomized to Placebo | SCREENING
+S1 | TA | P | Placebo | 2 | PBO |  | TREATMENT
+---

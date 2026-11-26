@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-7061 expect=violation domain=CO
+# W5-SDTM batch S4 (meta PLAN-corej-cdisc-grounded-ports, block B2, lane B2-S4, 2026-11-22): pin derived from the Check before any run.
+#note "fires (SDTMIG 3.2 leg): row 1 relates to AE record AESEQ 7 and carries VISITNUM; row 2 (unrelated, VISITNUM 4), row 3 (related to PE as a domain only, VISITNUM 7) and row 4 (related, no qualifier) are silent"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CO label="Comments"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col COSEQ    type=Num
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col COVAL    type=Char
+col VISITNUM type=Num
+col COTPT    type=Char
+---
+1234 | CO | AE | AB-99 | 1 | AESEQ | 7 | Comment text | 4 | 
+1234 | CO |  | AB-99 | 2 |  |  | Comment text | 4 | 
+1234 | CO | PE | AB-99 | 3 |  |  | Comment text | 7 | 
+1234 | CO | EX | AB-99 | 4 | EXGRPID | COMBO1 | Comment text |  | 
+---

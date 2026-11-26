@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-ADAM-2042 expect=violation domain=ADOCC
+# AR4 2026-11-22 hand case (ADaMIG 1.3 leg): a stack of AE and CE rows (not SubClass ADVERSE EVENT): the AE row with AESEQ 5 names no AE record; the CE rows carry AESEQ empty -> one finding
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-3
+dataset ADOCC structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col CESEQ type=Num
+col AETERM type=Char
+col CETERM type=Char
+---
+S1 | S1-001 | 1 |  | HEADACHE | 
+S1 | S1-001 | 5 |  | FEVER | 
+S1 | S1-001 |  | 1 |  | FALL
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE
+S1 | AE | S1-001 | 2 | NAUSEA
+S1 | AE | S1-002 | 1 | RASH
+---

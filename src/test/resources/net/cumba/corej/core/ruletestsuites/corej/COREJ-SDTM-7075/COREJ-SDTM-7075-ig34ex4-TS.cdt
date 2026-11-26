@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-7075 expect=noViolation domain=TS
+#note "B2-W2B9 2026-11-22: SDTMIG 3.4 TS Example 4 (pp. 422-423), the rows of the parameters the codetable pairs, as TS-3.4-ex4.body prints them (SDTMIG 3.4 leg); pin derived from the Check and the codetable_terms contract before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=SEXPOP codelist=C66732 terms=BOTH,F,M
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=HLTSUBJI codelist=C66742 terms=N,Y
+#codetable TS edition=2026-03-27 domain=TS key=TSPARMCD value=RANDOM codelist=C66742 terms=N,Y
+#expectViolationCount 0
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+ABC123 | TS | 1 |  | SEXPOP | Sex of Participants | BOTH |  | C49636 | CDISC CT | 2018-12-21
+ABC123 | TS | 1 |  | HLTSUBJI | Healthy Subject Indicator | N |  | C49487 | CDISC CT | 2018-12-21
+ABC123 | TS | 1 | PHASE 1B | RANDOM | Trial is Randomized | N |  | C49487 | CDISC CT | 2018-12-21
+ABC123 | TS | 1 | PHASE 3 | RANDOM | Trial is Randomized | Y |  | C49488 | CDISC CT | 2018-12-21
+---

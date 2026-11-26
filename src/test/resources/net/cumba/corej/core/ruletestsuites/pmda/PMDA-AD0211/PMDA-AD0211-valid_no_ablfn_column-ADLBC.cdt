@@ -1,6 +1,8 @@
 #!RuleTest
 #test PMDA-AD0211 expect=noViolation domain=ADLBC
-#note "ABLFN is not declared at all. The rule still EXECUTES and stays silent because `not empty(ABLFN)` is false over an absent column - the leading negation flips the bare-empty broadcast to false before it can produce a dataset-level violation. Worth knowing: unlike its character sibling PMDA-AD0176, this rule receives NO derived var_exists conjunct from the loader (the numeric-list `not in [1]` shape sits outside the guard-matrix arms), so the shipped form is the authored text verbatim. The behaviour is identical because the leading `not empty` already closes it, and this fixture is the pin that says so."
+# AR1 2026-11-22 (lane W5AR-AR1, FLAG-N two-rule split of PMDA-AD0211): from PMDA-AD0211-valid_no_ablfn_column-ADLBC.cdt; pins derived from PMDA-AD0211's Check before any run
+#note "Re-pinned for PMDA-AD0211, the codelist side, N / 0 accepted, ADaMIG 1.3: no finding. The source file described the old multi-severity ladder of PMDA-AD0211 (Q25 (d)); its note no longer applies."
+#expectViolationCount 0
 #library standard=adamig version=1-3
 dataset ADLBC structure=BDS
 col STUDYID type=Char

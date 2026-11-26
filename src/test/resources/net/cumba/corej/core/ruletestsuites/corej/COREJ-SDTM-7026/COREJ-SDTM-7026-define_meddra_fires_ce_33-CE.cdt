@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7026 expect=violation domain=CE
+#note "SDTMIG 3.3: Define-XML declares MedDRA for CEDECOD, dummy MedDRA: CEBODSYS gastrointestinal disorders is the SOC in another case -> 1 (row 1); pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#define-xml bw-7026-define_meddra_fires_ce_33.xml
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CE class=EVENTS label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CEBODSYS type=Char
+---
+S1 | CE | S1-001 | 1 | NAUSEA | Nausea | gastrointestinal disorders
+S1 | CE | S1-001 | 2 | HEADACHE | Headache | Nervous system disorders
+---

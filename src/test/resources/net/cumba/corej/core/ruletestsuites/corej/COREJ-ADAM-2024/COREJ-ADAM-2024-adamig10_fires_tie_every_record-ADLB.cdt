@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-2024 expect=violation domain=ADLB
+# W5-ADAM-R AR2 2026-11-22 hand case (ADaMIG 1.0 leg): RAT: one DERIVED and one empty PARAMTYP, a tie -> both records (rows 1, 2)
+#library-ref standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col PARAMTYP type=Char
+---
+S1 | S1-001 | RAT | ALT/AST ratio | 1 | DERIVED
+S1 | S1-002 | RAT | ALT/AST ratio | 2 | 
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 
+---

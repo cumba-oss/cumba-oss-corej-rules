@@ -1,0 +1,88 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7211"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset outside the general observation classes\
+  \ and outside the datasets with their own allow-lists contains one of --DTHREL,\
+  \ --EXCLFL, --IMPLBL, --REASEX, --USCHFL, FETUSID, --DETECT, --NOMDY, --NOMLBL,\
+  \ variables that SDTMIG §2.7 defines for nonclinical studies and that must never\
+  \ be used for human clinical trials."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Exclude:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "DM"
+    - "OI"
+    - "POOLDEF"
+    - "RELREC"
+    - "RELSUB"
+    - "SE"
+    - "SM"
+    - "SQAP--"
+    - "SUPP--"
+    - "SV"
+    - "TA"
+    - "TD"
+    - "TE"
+    - "TI"
+    - "TM"
+    - "TS"
+    - "TV"
+Check:
+  expression: >-
+    var_exists("--DTHREL") or var_exists("--EXCLFL") or var_exists("--IMPLBL") or
+    var_exists("--REASEX") or var_exists("--USCHFL") or var_exists("FETUSID") or
+    var_exists("--DETECT") or var_exists("--NOMDY") or var_exists("--NOMLBL")
+Outcome:
+  Message: "The dataset contains one of --DTHREL, --EXCLFL, --IMPLBL, --REASEX, --USCHFL,\
+    \ FETUSID, --DETECT, --NOMDY, --NOMLBL; these SDTM variables are defined for nonclinical\
+    \ (SEND) studies and must never be used in the submission of SDTM-based data for\
+    \ human clinical trials, so the column must be removed."
+Source:
+  Domain: "ALL except DM, OI, POOLDEF, RELREC, RELSUB, SE, SM, SQAP--, SUPP--, SV,\
+    \ TA, TD, TE, TI, TM, TS, TV"
+  Variable: "--DTHREL, --EXCLFL, --IMPLBL, --REASEX, --USCHFL, FETUSID, --DETECT,\
+    \ --NOMDY, --NOMLBL"
+  Plain_Text: "A dataset outside the Interventions, Events and Findings classes that\
+    \ no allow-list of its own reaches carries none of --DTHREL, --EXCLFL, --IMPLBL,\
+    \ --REASEX, --USCHFL, FETUSID, --DETECT, --NOMDY, --NOMLBL, which SDTMIG §2.7\
+    \ reserves for nonclinical (SEND) studies."
+  Severity: "Error"
+  Rationale: "The prohibition is submission-wide (\"must NEVER be used in the submission\"\
+    ): the class in parentheses says where the SDTM model defines a variable, not\
+    \ where the ban stops. In the three general observation classes the shipped class\
+    \ entries report the list (COREJ-SDTM-1513 / 1515 / 1517 and their per-domain\
+    \ members), so they are excluded by class. Every other dataset whose allow-list\
+    \ binds at SDTMIG 3.3 and admits none of the nine names reports them as unlisted\
+    \ variables already, so it is excluded too (one owner per column): TA 4009, TE\
+    \ 4014, TS 4018, TM 7070, TV 3598, TD 3599, TI 3600, SM 3724, OI 3725, RELREC\
+    \ 4004, RELSUB 3737, POOLDEF 7072, SUPP-- 7074, SE 3594, SV 3596 and DM 7119.\
+    \ What this entry reaches is the rest: CO (its 3.3 allow-list COREJ-SDTM-4022\
+    \ leaves every name of this list to this entry: the in-round unit W4-4022, 2026-11-23,\
+    \ added them to its exemptions, so a CO name of the list is reported once), the\
+    \ associated-persons datasets 5619 leaves out or admits by prefix (APDM, APCO,\
+    \ APRELSUB and any AP-- dataset of no general-observation class), and a dataset\
+    \ whose class the engine cannot determine (a sponsor dataset with no declared\
+    \ class, which the class entries do not reach). The SQAP-- datasets are excluded\
+    \ here: their allow-list is COREJ-SDTM-7074, which reaches them since batch R10\
+    \ and reports any name it does not admit. One finding per dataset. Roles: each\
+    \ listed column a SUBJECT whose presence is the violation, read by var_exists\
+    \ (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7211"
+        Version: "1"
+      Version: "1.0"

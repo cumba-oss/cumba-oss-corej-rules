@@ -4,18 +4,14 @@ Core:
   Id: "COREJ-ADAM-0825"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains SEX and SEXN and, among the records on which both are populated, one\
-  \ value of SEX corresponds to more than one value of SEXN or one value of SEXN to\
-  \ more than one value of SEX."
+Description: "Raise an error when a BDS dataset contains SEX and SEXN and, among the\
+  \ records on which both are populated, one value of SEX corresponds to more than\
+  \ one value of SEXN or one value of SEXN to more than one value of SEX."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-  Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -30,15 +26,15 @@ Outcome:
     \ where both are populated there must be a one-to-one mapping between them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
   Variable_or_Item: "SEX, SEXN"
-  Plain_Text: "Where a popPK dataset carries SEX and SEXN, each value of either must\
+  Plain_Text: "Where a BDS dataset carries SEX and SEXN, each value of either must\
     \ correspond to exactly one value of the other across the dataset, over the records\
     \ on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a sex has two codes, or one code stands for two of them, the model's numeric\
-    \ reading of a record disagrees with its character one."
+  Rationale: "SEXN is the numeric representation of SEX; an analysis that sorts, models\
+    \ or merges by the numeric member reads it in place of the character one, so when\
+    \ a sex has two codes, or one code stands for two of them, its numeric reading\
+    \ of a record disagrees with its character one."
 Standards:
 - Organization: "COREJ"
   Standards:

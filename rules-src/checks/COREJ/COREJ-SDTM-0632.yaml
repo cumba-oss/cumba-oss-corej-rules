@@ -4,37 +4,43 @@ Core:
   Id: "COREJ-SDTM-0632"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when VSTOX is populated and VSTOXGR is empty or absent."
+Description: "Raise an error when the VS dataset contains VSTOX and does not contain\
+  \ VSTOXGR."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "VSTOX"
 Check:
   expression: >-
-    not empty(VSTOX) and empty(VSTOXGR)
+    var_exists("VSTOX") and not var_exists("VSTOXGR")
 Outcome:
-  Message: "VSTOX is populated but VSTOXGR is empty; VSTOX is the description of toxicity\
-    \ quantified by VSTOXGR, so VSTOXGR must be populated wherever VSTOX is."
-  Message_Folded: "VSTOXGR absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: VSTOX is populated but\
-    \ VSTOXGR is empty; VSTOX is the description of toxicity quantified by VSTOXGR,\
-    \ so VSTOXGR must be populated wherever VSTOX is."
+  Message: "The dataset carries VSTOX but not VSTOXGR; VSTOX is the description of\
+    \ toxicity quantified by VSTOXGR, so a dataset that carries VSTOX must also carry\
+    \ VSTOXGR."
 Source:
   Class: "Findings"
   Domain: "VS"
-  Variable: "VSTOXGR"
-  Plain_Text: "Where VSTOX is populated, VSTOXGR must be populated."
+  Variable: "VSTOX, VSTOXGR"
+  Plain_Text: "A VS dataset that carries VSTOX also carries VSTOXGR, the grade that\
+    \ VSTOX describes."
   Severity: "Error"
-  Rationale: "Q80: VSTOX is defined by reference to the grade that quantifies it.\
-    \ 3.4 only: 3.2 and 3.3 carry no VSTOX/VSTOXGR in the VS table and list both among\
-    \ the qualifiers that would not generally be used (COREJ-SDTM-0609). VSTOXGR is\
-    \ the SUBJECT, read ungated with Message folded (2-1), which also reports CDISC-CG0084's\
-    \ column-presence form; VSTOX a gated TRIGGER."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): VSTOX is defined by reference to the grade that quantifies\
+    \ it, so a VS dataset that carries VSTOX and no VSTOXGR column carries a description\
+    \ with no grade to describe — CDISC-CG0084's column-presence form for VS, one\
+    \ finding per dataset. The record-level co-population is not carried (W4-0731,\
+    \ 2026-11-23: re-shaped from not empty(VSTOX) and empty(VSTOXGR)): Q80 grounds\
+    \ the presence only, and Assumption 2's condition is that a grade is available,\
+    \ so it states the other direction (a grade asks for its description, COREJ-SDTM-0633)\
+    \ and says nothing of a description recorded without a grade. 3.4 only: 3.2 and\
+    \ 3.3 carry no VSTOX/VSTOXGR in the VS table and list both among the qualifiers\
+    \ that would not generally be used (COREJ-SDTM-0609); there COREJ-SDTM-7190 judges\
+    \ VS. The class-wide presence form at SDTMIG 3.4 outside LB and VS is COREJ-SDTM-7191,\
+    \ which excludes VS for this entry; the same check modulo the domain, so the round's\
+    \ final merge unit takes the copy set. Roles: the dataset's column list the SUBJECT,\
+    \ read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

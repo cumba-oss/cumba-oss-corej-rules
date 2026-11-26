@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7114 expect=violation domain=DM
+#note "SDTMIG 3.4: ACTARMCD A carries Drug A (3 records) and Drug B (row 4, the minority); ACTARM Placebo carries P (2) and Q (row 7, the minority) -> 2 (rows 4, 7); pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=4
+#expectViolationAt row=7
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARMCD type=Char
+col ACTARM type=Char
+---
+S1 | DM | S1-001 | A | Drug A
+S1 | DM | S1-002 | A | Drug A
+S1 | DM | S1-003 | A | Drug A
+S1 | DM | S1-004 | A | Drug B
+S1 | DM | S1-005 | P | Placebo
+S1 | DM | S1-006 | P | Placebo
+S1 | DM | S1-007 | Q | Placebo
+---

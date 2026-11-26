@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-ADAM-0209 expect=violation domain=ADCM
+# W5-ADAM A1 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, block B3): ADaMIG 1.3 OCCDS leg of COREJ-ADAM-0209, derived from its BDS case COREJ-ADAM-0209-invalid_differs_from_adsl-ADLB.cdt - the BDS indicator columns dropped, CMSEQ, CMTRT, CMDECOD added, rows and pin unchanged (the Check is unchanged); derived before any run. Under the pre-A1 rule this dataset is out of Scope (BDS only): skipped, never reported.
+# O-467 (meta rule round 2026-11-02 item 10): re-keyed on APHASE through the ADSL.APHASEw template - the ADLB record carries APHASE (no APHASEN) and ADSL its APHASEw; the APHASEN-keyed rule skipped this fixture.
+# Row 2: PHEDT 2020-01-11 but ADSL PH2EDT is 2020-02-10.
+#expectViolationCount 1
+#library-ref standard=adamig version=1-3
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col APHASE type=Char
+col PHEDT type=Date
+---
+S1 | S1-001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | SCREENING | 2020-01-10
+S1 | S1-001 | 2 | ASPIRIN | ACETYLSALICYLIC ACID | TREATMENT | 2020-01-11
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
+col PH1EDT type=Date
+col PH2EDT type=Date
+---
+S1 | S1-001 | SCREENING | TREATMENT | 2020-01-10 | 2020-02-10
+---

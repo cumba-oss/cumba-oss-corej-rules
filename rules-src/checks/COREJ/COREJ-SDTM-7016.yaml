@@ -1,0 +1,87 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7016"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in a Findings dataset, --DY and --ENDY are both\
+  \ populated and --DY is greater than --ENDY on the same record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--DY:N"
+    - "--ENDY:N"
+Check:
+  expression: >-
+    not empty(--DY) and not empty(--ENDY) and --DY > --ENDY
+Outcome:
+  Message: "--DY is greater than --ENDY; in a Findings dataset --DTC holds the start\
+    \ and --ENDTC the end of a timed collection, so the study day of the start cannot\
+    \ follow the study day of the end."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--DY, --ENDY"
+  Plain_Text: "In a Findings dataset, where --DY and --ENDY are both populated, the\
+    \ study day of the start of the collection is not greater than the study day of\
+    \ its end."
+  Severity: "Error"
+  Rationale: "The SDTMIG sibling of COREJ-SEND-3614. In the Findings class --DTC is\
+    \ the start and --ENDTC the end of an interval collection (§4.1.4.8 / §4.4.8,\
+    \ stated for LB and made the rule \"consistently across all datasets for the Findings\
+    \ general observation class\"), and the study days are determined from those date\
+    \ portions (§4.1.4.4 / §4.4.4), so --DY and --ENDY are the days of the start and\
+    \ the end of one collection. No COREJ-SDTM rule compares the two study days (CG-D2\
+    \ content check, corpus 39ca923b9), so the class scope excludes nothing. Named\
+    \ double report: a record whose --DTC is after its --ENDTC is reported by the\
+    \ date form COREJ-SDTM-2272 as well (LB by its own date rule); the variables differ.\
+    \ FINDINGS ABOUT is reached by the class scope. Roles: --DY, --ENDY the OPERANDs,\
+    \ gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7016"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7048"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFICDTC and RFXSTDTC are both populated and RFICDTC\
+  \ is definitely after RFXSTDTC, comparing at the precision both share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFICDTC"
+    - "RFXSTDTC"
+Check:
+  expression: >-
+    not empty(RFICDTC) and not empty(RFXSTDTC) and date(RFICDTC) > date(RFXSTDTC)
+Outcome:
+  Message: "RFICDTC is after RFXSTDTC; RFICDTC and RFPENDTC represent the entire period\
+    \ of a subject's involvement in the study, from providing informed consent, so\
+    \ the first study exposure cannot precede the informed consent."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFICDTC, RFXSTDTC"
+  Plain_Text: "Where both are populated, RFICDTC must not be later than RFXSTDTC:\
+    \ the subject's first study exposure lies within the involvement that begins at\
+    \ informed consent."
+  Severity: "Error"
+  Rationale: "RFXSTDTC is always the first study exposure (Assumption 10b), and a\
+    \ study exposure is an event of the subject's involvement, which begins at informed\
+    \ consent (Assumption 10d / 10c); so the first exposure cannot precede the consent.\
+    \ The same day passes; the engine's date() comparison fires only when the order\
+    \ is definite (the COREJ-SDTM-2304 form). SDTMIG 3.2 and earlier state no involvement\
+    \ period and are not bound. Roles: RFICDTC and RFXSTDTC OPERANDs (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7048"
+        Version: "1"
+      Version: "1.0"

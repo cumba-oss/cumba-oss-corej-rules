@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2084"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of a BDS dataset, any of PHSDT, PHSTM,\
+  \ PHSDTM, PHEDT, PHETM or PHEDTM is populated and APHASE is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    empty(APHASE) and (not empty(PHSDT) or not empty(PHSTM) or not empty(PHSDTM) or not empty(PHEDT)
+    or not empty(PHETM) or not empty(PHEDTM))
+Outcome:
+  Message: "A phase timing variable (PHSDT, PHSTM, PHSDTM, PHEDT, PHETM or PHEDTM)\
+    \ is populated on this record but APHASE is empty; each is a date or time of the\
+    \ phase defined by APHASE on the same record, so it cannot be populated where\
+    \ APHASE is empty."
+  Message_Folded: "APHASE absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A phase timing variable\
+    \ (PHSDT, PHSTM, PHSDTM, PHEDT, PHETM or PHEDTM) is populated on this record but\
+    \ APHASE is empty; each is a date or time of the phase defined by APHASE on the\
+    \ same record, so it cannot be populated where APHASE is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APHASE; PHSDT, PHSTM, PHSDTM, PHEDT, PHETM, PHEDTM"
+  Plain_Text: "Where any of the phase timing variables PHSDT, PHSTM, PHSDTM, PHEDT,\
+    \ PHETM, PHEDTM is populated, APHASE must be populated on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0177\
+    \ (owner 2026-11-23, the amended Q80 method, CLOSE-OUT §D.3; the owner's OQ-2\
+    \ (a) ruling of the same day, CG-Q9, authored a cell-worded relationship as a\
+    \ record-level rule). A start or end of a phase on a record that names no phase\
+    \ cannot be compared with anything, and an analysis by phase loses it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2084"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2084"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2084"
+        Version: "1"
+      Version: "1.0"

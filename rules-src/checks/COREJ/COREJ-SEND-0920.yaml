@@ -4,38 +4,48 @@ Core:
   Id: "COREJ-SEND-0920"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when BGELTM is populated and BGTPTREF is empty or absent\
-  \ on a BG record."
+Description: "Raise an error when the BG dataset contains BGELTM and does not contain\
+  \ BGTPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "BG"
-Requirements:
-  Variables:
-    All:
-    - "BGELTM"
 Check:
   expression: >-
-    not empty(BGELTM) and empty(BGTPTREF)
+    var_exists("BGELTM") and not var_exists("BGTPTREF")
 Outcome:
-  Message: "BGELTM is populated but BGTPTREF is empty; BGELTM is the planned elapsed\
-    \ time relative to the fixed reference that BGTPTREF names, so BGTPTREF must be\
-    \ populated wherever BGELTM is."
-  Message_Folded: "BGTPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: BGELTM is populated\
-    \ but BGTPTREF is empty; BGELTM is the planned elapsed time relative to the fixed\
-    \ reference that BGTPTREF names, so BGTPTREF must be populated wherever BGELTM\
-    \ is."
+  Message: "The dataset carries BGELTM but not BGTPTREF; BGELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in BGTPTREF, so a dataset that\
+    \ carries BGELTM must also carry BGTPTREF."
 Source:
   Class: "Findings"
   Domain: "BG"
-  Variable: "BGTPTREF"
-  Plain_Text: "Where BGELTM is populated, BGTPTREF must be populated."
+  Variable: "BGELTM, BGTPTREF"
+  Plain_Text: "A BG dataset that carries BGELTM also carries BGTPTREF, the reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "Q80: an elapsed time relative to BGTPTREF presupposes it. BGTPTREF is\
-    \ the SUBJECT (2-1), read ungated with Message folded; BGELTM a gated TRIGGER.\
-    \ SDTM COREJ-SDTM-0864 is the same shape."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): BGELTM is defined as the planned elapsed time relative to a\
+    \ planned fixed reference (BGTPTREF), and BGTPTREF as the name of the fixed reference\
+    \ point referred to by BGELTM: a BG dataset that carries BGELTM and no BGTPTREF\
+    \ column carries an elapsed time with no named reference point — one finding per\
+    \ dataset, whether BGELTM is populated or not. SDTM COREJ-SDTM-0864 is the same\
+    \ shape. The record-level co-population is not carried (Q-SEND-A2, 2026-11-23:\
+    \ re-shaped from not empty(BGELTM) and empty(BGTPTREF); the owner's amended Q80\
+    \ method, CLOSE-OUT §D.3): Q80 grounds the presence only, and no sentence of SENDIG\
+    \ 3.0 / 3.1 / 3.1.1 or of the SDTM model they implement states that a populated\
+    \ BGELTM needs BGTPTREF on its record — searched twice: SENDIG 3.0 §4.4.7 (pp.\
+    \ 31–32: Not all time points will require all of these variables; its one populate\
+    \ sentence, p. 32:5, is --RFTDTC's), the BG cells, every 3.0 ELTM / TPTREF cell,\
+    \ the SDTM 1.2 --ELTM / --TPTREF rows. The record-level sentence of SENDIG 3.1\
+    \ / 3.1.1 (§4.4.7.2.2, the class form COREJ-SEND-3619) does not reach BG: SENDIG\
+    \ 3.1 removed BGELTM from the BG table (3.1 change log p. 252:21). A named gap\
+    \ at SENDIG 3.0; with COREJ-SEND-7029 (the presence class form at 3.0) one presence\
+    \ check modulo the domain, copy set SEND-E for the round's final merge unit (owner\
+    \ merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column list\
+    \ the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

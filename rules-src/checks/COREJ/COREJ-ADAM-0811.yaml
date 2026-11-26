@@ -4,18 +4,14 @@ Core:
   Id: "COREJ-ADAM-0811"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
-  \ contains PROJID and PROJIDN and, among the records on which both are populated,\
-  \ one value of PROJID corresponds to more than one value of PROJIDN or one value\
-  \ of PROJIDN to more than one value of PROJID."
+Description: "Raise an error when a BDS dataset contains PROJID and PROJIDN and, among\
+  \ the records on which both are populated, one value of PROJID corresponds to more\
+  \ than one value of PROJIDN or one value of PROJIDN to more than one value of PROJID."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-  Subclasses:
-    Include:
-    - "POPULATION PHARMACOKINETIC ANALYSIS"
 Requirements:
   Variables:
     All:
@@ -31,15 +27,15 @@ Outcome:
     \ them."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
   Variable_or_Item: "PROJID, PROJIDN"
-  Plain_Text: "Where a popPK dataset carries PROJID and PROJIDN, each value of either\
+  Plain_Text: "Where a BDS dataset carries PROJID and PROJIDN, each value of either\
     \ must correspond to exactly one value of the other across the dataset, over the\
     \ records on which both are populated."
   Severity: "Error"
-  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
-    \ a project has two codes, or one code stands for two of them, the model's numeric\
-    \ reading of a record disagrees with its character one."
+  Rationale: "PROJID and PROJIDN are two representations of one value; an analysis\
+    \ that sorts, models or merges by one member reads it in place of the other, so\
+    \ when a project has two codes, or one code stands for two of them, the two readings\
+    \ of a record disagree."
 Standards:
 - Organization: "COREJ"
   Standards:

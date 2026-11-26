@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-2240 expect=violation domain=DM
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.4 leg (widened 2026-11-22, Define-XML items): the Define states ARMCD Timing, the Library Identifier -> 1; USUBJID agrees -> silent; silent under the old rule (it bound 3.1.2-3.2 only); pin derived from the Check before the run"
+#library standard=sdtmig version=3-4
+#library variable-metadata DM ARMCD name=ARMCD role=Identifier
+#library variable-metadata DM USUBJID name=USUBJID role=Identifier
+#define-xml COREJ-SDTM-2240-role-mismatch-define.xml
+#expectViolationCount 1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+---
+S1 | DM | S1-01 | A
+---

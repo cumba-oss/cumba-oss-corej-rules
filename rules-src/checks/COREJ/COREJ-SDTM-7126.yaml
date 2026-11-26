@@ -1,0 +1,104 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7126"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the date portion of EXSTDTC or of EXENDTC is after\
+  \ the date portion of the subject's RFXENDTC in DM, both date portions complete."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DM.RFXENDTC"
+    Any:
+    - "EXSTDTC"
+    - "EXENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    is_complete_date_part(DM.RFXENDTC) and (is_complete_date_part(EXSTDTC) and
+    date_diff_days(EXSTDTC, DM.RFXENDTC) > 0 or is_complete_date_part(EXENDTC) and
+    date_diff_days(EXENDTC, DM.RFXENDTC) > 0)
+Outcome:
+  Message: "This EX record starts or ends after the subject's RFXENDTC; RFXENDTC is\
+    \ the last date of exposure to any protocol-specified treatment, so no exposure\
+    \ record lies after it."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXSTDTC, EXENDTC, DM.RFXENDTC"
+  Plain_Text: "No exposure record of a subject starts or ends on a date after the\
+    \ subject's last date of exposure, RFXENDTC."
+  Severity: "Error"
+  Rationale: "The cell's first clause is unconditional: RFXENDTC is the last date\
+    \ of exposure to any protocol-specified treatment, so an exposure that starts\
+    \ or ends on a later date is an exposure after the last one, whichever maximum\
+    \ the cell's fallback picks. This covers the case COREJ-SDTM-1324 leaves open\
+    \ — it accepts RFXENDTC equal to either the latest EXENDTC or the latest EXSTDTC\
+    \ (the IG does not say whether missing is judged per record or per subject) and\
+    \ stays silent when RFXENDTC equals the latest EXENDTC while another record starts\
+    \ after it, or equals the latest EXSTDTC while an EXENDTC is later; this rule\
+    \ reports only the record that lies after RFXENDTC, which no reading of last date\
+    \ of exposure admits. The two arms are one condition on one record (one finding\
+    \ even where both dates are after), so one entry with an Any group (R-4.29). Only\
+    \ date portions are compared and only complete ones (is_complete_date_part, and\
+    \ date_diff_days, which counts calendar days between the two date portions and\
+    \ ignores any time): a partial date or a later time on the same day is not judged\
+    \ (an under-report, named; a plain date() comparison would read the times too,\
+    \ measured on silent_partial_and_time_34). The DM record is read through a left\
+    \ join; an EX record whose subject has no DM record reads an empty RFXENDTC and\
+    \ is not judged. Roles: DM.RFXENDTC an OPERAND read by a positive top-level leaf\
+    \ (2-2, gated); EXSTDTC, EXENDTC OPERANDs read under an or (one Any group, R-4.29);\
+    \ USUBJID the KEY. Relation to COREJ-SDTM-1324: a subject with a record after\
+    \ RFXENDTC can also draw 1324's DM finding — another dataset, another finding\
+    \ (named, not subtracted)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7126"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7126"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7126"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7126"
+        Version: "1"
+      Version: "1.0"

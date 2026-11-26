@@ -7,8 +7,9 @@ Core:
 Description: "Raise an error when an Analyzed Record Flag zz Numeric (ANLzzFN) variable\
   \ has a populated value other than 1. For these parameter-level / record-level numeric\
   \ population flags, 1 indicates the record is included; a missing value is allowed.\
-  \ Multi-severity since owner ruling Q25 (d), 2026-10-17: 1 and null pass, 0 is reported\
-  \ at INFO, any other value at the rule's own severity (Error)."
+  \ At ADaMIG 1.2 and 1.3 an 0 is accepted here (the guide lets the codelist be changed\
+  \ to Y, N); the discouraged 0 is reported by PMDA-AD0212-A at INFO, and ADaMIG 1.0\
+  \ / 1.1 are PMDA-AD0212-B (owner FLAG-N ruling, 2026-11-22)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -20,18 +21,11 @@ Scope:
     - "OCCURRENCE DATA STRUCTURE"
     - "DEVICE LEVEL ANALYSIS DATASET"
 Check:
-  ERROR:
-    expression: >-
-      upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FN$/ and not empty(value()) and value() not in [1,
-      0]
-  INFO:
-    expression: >-
-      upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FN$/ and not empty(value()) and value() == 0
-    Message: "ANLzzFN equals 0. Reported for information, not as an error (owner ruling\
-      \ Q25 (d)): 0 belongs to the Y/N/null flag scheme ADaMIG allows a producer to specify."
+  expression: >-
+    upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FN$/ and not empty(value()) and value() not in [1,
+    0]
 Outcome:
-  Message: "ANLzzFN is populated with a value other than 1 (or 0, which is reported\
-    \ at INFO)."
+  Message: "ANLzzFN is populated with a value other than 1 or 0."
 Source:
   Message: "ANLzzFN value is not 1 or null"
   Description: "ANLzzFN (Analyzed Record Flag zz Numeric) must be 1 or null. For Parameter-Level\
@@ -52,22 +46,6 @@ Standards:
       Version: "6.0"
   - Name: "ADaMIG"
     Version: "1.2"
-    References:
-    - Origin: "PMDA Validation Rules"
-      Rule_Identifier:
-        Id: "AD0212"
-        Version: "1"
-      Version: "6.0"
-  - Name: "ADaMIG"
-    Version: "1.1"
-    References:
-    - Origin: "PMDA Validation Rules"
-      Rule_Identifier:
-        Id: "AD0212"
-        Version: "1"
-      Version: "6.0"
-  - Name: "ADaMIG"
-    Version: "1.0"
     References:
     - Origin: "PMDA Validation Rules"
       Rule_Identifier:

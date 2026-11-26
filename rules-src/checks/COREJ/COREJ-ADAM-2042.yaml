@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2042"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on an OCCDS record, AESEQ is populated but the\
+  \ SDTM AE dataset supplied as reference data has no record with the same STUDYID,\
+  \ USUBJID and AESEQ."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "USUBJID"
+    - "AESEQ"
+    - "AE.STUDYID"
+    - "AE.USUBJID"
+    - "AE.AESEQ"
+    All_Or_None:
+    - - "STUDYID"
+      - "AE.STUDYID"
+    - - "USUBJID"
+      - "AE.USUBJID"
+    - - "AESEQ"
+      - "AE.AESEQ"
+  Datasets:
+  - "AE"
+Match_Datasets:
+- Name: "AE"
+  Keys:
+  - "STUDYID"
+  - "USUBJID"
+  - "AESEQ"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(AESEQ) and not AE._matched_
+Outcome:
+  Message: "AESEQ is populated on this record but no SDTM AE record has this STUDYID,\
+    \ USUBJID and AESEQ; AESEQ is copied from SDTM AE.AESEQ and identifies the AE\
+    \ record that is the source for this row."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AESEQ, AE.AESEQ"
+  Plain_Text: "On a record of an OCCDS dataset, a populated AESEQ must identify a\
+    \ record of the SDTM AE domain: the AE record with that STUDYID, USUBJID and AESEQ\
+    \ exists."
+  Severity: "Error"
+  Rationale: "AESEQ is the row's traceability back to the AE record it came from;\
+    \ a value that names no AE record of the subject asserts a source the tabulation\
+    \ does not hold."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2042"
+        Version: "1"
+      Version: "1.0"

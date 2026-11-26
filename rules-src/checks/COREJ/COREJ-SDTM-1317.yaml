@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-1317"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED' and\
-  \ RFENDTC is populated."
+Description: "Raise an error when ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED', or\
+  \ is 'SCREENING NOT COMPLETED' and the bound CT's ARMNRS codelist carries that term,\
+  \ and RFENDTC is populated."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,22 +17,36 @@ Requirements:
     All:
     - "ARMNRS:C"
     - "RFENDTC"
+Bindings:
+- name: "$armnrs_terms"
+  expression: "var_codelist_coded_values(\"ARMNRS\", \"LIBRARY\")"
 Check:
   expression: >-
-    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED"] and not empty(RFENDTC)
+    (ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED"] or ARMNRS == "SCREENING NOT COMPLETED" and ARMNRS
+    in $armnrs_terms) and not empty(RFENDTC)
 Outcome:
-  Message: "RFENDTC is populated for a subject whose ARMNRS is 'SCREEN FAILURE' or\
-    \ 'NOT ASSIGNED'; RFENDTC should be empty for screen failures and subjects not\
-    \ assigned to an arm."
+  Message: "RFENDTC is populated for a subject whose ARMNRS gives a not-assigned reason\
+    \ ('SCREEN FAILURE', 'NOT ASSIGNED' or 'SCREENING NOT COMPLETED'); RFENDTC should\
+    \ be empty for screen failures and subjects not assigned to an arm."
+  Output_Variables:
+  - "!$armnrs_terms"
 Source:
   Class: "Special-Purpose"
   Domain: "DM"
   Variable: "RFENDTC"
-  Plain_Text: "Where ARMNRS is SCREEN FAILURE or NOT ASSIGNED, RFENDTC is empty."
+  Plain_Text: "Where ARMNRS is SCREEN FAILURE or NOT ASSIGNED — or SCREENING NOT COMPLETED,\
+    \ where the bound CT carries that term — RFENDTC is empty."
   Severity: "Error"
   Rationale: "COREJ-SDTM-1316 in the 3.3/3.4 vocabulary: those subjects have empty\
-    \ arm codes and the reason in ARMNRS (the ARMNRS cell's examples). Roles: ARMNRS\
-    \ a TRIGGER, RFENDTC the SUBJECT, both read by positive leaves (2-2, gated)."
+    \ arm codes and the reason in ARMNRS (the ARMNRS cell's examples). SCREENING NOT\
+    \ COMPLETED is no IG value; it is a term of the CT codelist SDTMIG 3.4's ARMNRS\
+    \ row binds (ARMNULRS, C142179; the 3.3 row names no codelist, so at 3.3 the term\
+    \ is never read), defined as \"An indication that the subject did not complete\
+    \ the screening process\", which the entry reads as an unassigned subject — only\
+    \ where the run's bound CT carries the term ($armnrs_terms, the variable's Library\
+    \ codelist from our metadata store); without it the arm is inert, as COREJ-SDTM-1334\
+    \ reads the same term. Roles: ARMNRS a TRIGGER, RFENDTC the SUBJECT, both read\
+    \ by positive leaves (2-2, gated)."
 Standards:
 - Organization: "COREJ"
   Standards:

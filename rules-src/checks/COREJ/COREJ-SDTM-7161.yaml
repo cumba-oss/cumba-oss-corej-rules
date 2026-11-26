@@ -1,0 +1,101 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7161"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENRF is populated and the subject's RFSTDTC in\
+  \ DM is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "MH"
+    - "AP--"
+Requirements:
+  Variables:
+    All:
+    - "--ENRF"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(--ENRF) and empty(DM.RFSTDTC)
+Outcome:
+  Message: "--ENRF is populated but the subject's RFSTDTC in DM is empty; --ENRF identifies\
+    \ the end relative to the study reference period, which starts at RFSTDTC, so\
+    \ it cannot be populated for a subject without one."
+Source:
+  Domain: "ALL except MH, AP--"
+  Variable: "--ENRF"
+  Plain_Text: "--ENRF places the end of an observation relative to the subject's study\
+    \ reference period, so it is populated only for a subject whose RFSTDTC in DM\
+    \ is populated."
+  Severity: "Error"
+  Rationale: "The --ENRF sibling of COREJ-SDTM-2251 (--STRF). The reference period\
+    \ is defined by RFSTDTC and RFENDTC of each subject in DM; a subject without RFSTDTC\
+    \ has no period for --ENRF to be relative to. P (re-shaped): the carriers test\
+    \ an empty RFENDTC, which the catalog refutes (COREJ-SDTM-0162: RFENDTC is legitimately\
+    \ empty for a subject still in the study; an ongoing subject in an interim cut\
+    \ has RFENDTC empty and --ENRF = \"DURING\" in any domain) — that predicate is\
+    \ not ported. Excluded: MH (0162 owns MHENRF, the same test) and AP-- excluded\
+    \ (SPLIT §2, AP-FIX K2 reading): SDTMIG-AP 1.0 §2.1 (its Ground item, the AP exclusion)\
+    \ keeps the variables only applicable to study subjects (such as the identifiers\
+    \ USUBJID and SPDEVID) out of AP data — the reference period is the study subject's\
+    \ DM record, joined on USUBJID, so an AP record would join no DM row. DM is joined\
+    \ on USUBJID as in 2251, and 2251's notes on a subject DM does not hold (COREJ-SDTM-2245's\
+    \ finding) and on a pooled record apply unchanged. Roles: --ENRF a TRIGGER read\
+    \ by a positive leaf, gated (2-2); DM.RFSTDTC a TRIGGER, gated (2-2, the 2251\
+    \ / 0084 precedent: its absence is DM's finding, COREJ-SDTM-0115); USUBJID a KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7161"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7161"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7161"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7161"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7161"
+        Version: "1"
+      Version: "1.0"

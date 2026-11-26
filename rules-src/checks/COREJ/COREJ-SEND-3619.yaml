@@ -4,17 +4,14 @@ Core:
   Id: "COREJ-SEND-3619"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --ELTM is populated and --TPTREF is empty on the\
+Description: "Raise a warning when --ELTM is populated and --TPTREF is empty on the\
   \ same record."
+Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Exclude:
-    - "CL"
-    - "EG"
-    - "EX"
-    - "LB"
-    - "VS"
+    Include:
+    - "ALL"
 Requirements:
   Variables:
     All:
@@ -24,30 +21,33 @@ Check:
     not empty(--ELTM) and empty(--TPTREF)
 Outcome:
   Message: "--ELTM is populated but --TPTREF is empty; --ELTM is the planned elapsed\
-    \ time relative to the fixed reference point that --TPTREF names, so a record\
-    \ with --ELTM carries --TPTREF."
+    \ time from the fixed reference point that --TPTREF names, so --TPTREF should\
+    \ be provided on a record with --ELTM."
   Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
     \ and at least one record meets the rest of the condition: --ELTM is populated\
-    \ but --TPTREF is empty; --ELTM is the planned elapsed time relative to the fixed\
-    \ reference point that --TPTREF names, so a record with --ELTM carries --TPTREF."
+    \ but --TPTREF is empty; --ELTM is the planned elapsed time from the fixed reference\
+    \ point that --TPTREF names, so --TPTREF should be provided on a record with --ELTM."
 Source:
-  Domain: "ALL except CL, EG, EX, LB, VS"
+  Domain: "ALL"
   Variable: "--TPTREF, --ELTM"
   Plain_Text: "A record with --ELTM populated also populates --TPTREF, the reference\
     \ point the elapsed time runs from."
-  Severity: "Error"
-  Rationale: "The MISS row FDA-SD1246 (D2): found — §4.4.7.2.2 lists --TPTREF and\
-    \ --ELTM as the variables that should be used for time points relative to a fixed\
-    \ reference, --ELTM being measured from that point. No 3.0 leg: 3.0 §4.4.7 only\
-    \ enumerates the time point variables (p. 31:27–28), with no such sentence. CL,\
-    \ EG, EX, LB and VS carry their own instance (0949, 1545, 0723, 2158, 1832); excluded.\
-    \ BG is not excluded (its instance 0920 binds SENDIG 3.0 only), but SENDIG 3.1\
-    \ removed BGELTM from the BG table (3.1 change log p. 252:21), so BG carries no\
-    \ --ELTM at 3.1 / 3.1.1. What remains: CV, PC, RE, and a sponsor-defined dataset\
-    \ that carries --ELTM. Each of the three defines its --ELTM relative to its --TPTREF\
-    \ in its own cell (CVELTM 3.1.1 p. 170:12, PCELTM p. 125:15, REELTM p. 175:91;\
-    \ 3.1 p. 164:56–57, p. 122:84–85, p. 170:19–20), the Q80 definition on which the\
-    \ per-domain instances are ERROR (Q78.1)."
+  Severity: "Warning"
+  Rationale: "The MISS row FDA-SD1246 (D2): found — the content sentence is §4.4.7.2.2's\
+    \ own: where an activity is scheduled relative to a fixed reference point, the\
+    \ following timing variables should be used, --TPTREF (the description of the\
+    \ fixed reference point event) and --ELTM (the planned elapsed time from the fixed\
+    \ reference point event), so a record whose --ELTM is populated carries the --TPTREF\
+    \ it is measured from. No 3.0 leg: 3.0 §4.4.7 only enumerates the time point variables\
+    \ (p. 31:27–28), with no such sentence — a named gap; COREJ-SEND-7029 carries\
+    \ the 3.0 presence form. Nothing is excluded: the CL, EG, EX, LB and VS instances\
+    \ (0949, 1545, 0723, 2158, 1832) read the presence of --TPTREF only since their\
+    \ Q80 re-shape, so the entry reaches CL, CV, EG, EX, LB, PC, RE, VS and a sponsor-defined\
+    \ dataset that carries --ELTM. BG carries no --ELTM at 3.1 / 3.1.1 (SENDIG 3.1\
+    \ removed BGELTM from the BG table, 3.1 change log p. 252:21). The CV, PC and\
+    \ RE --ELTM cells define the elapsed time relative to its --TPTREF (CVELTM 3.1.1\
+    \ p. 170:12, PCELTM p. 125:15, REELTM p. 175:91; 3.1 p. 164:56–57, p. 122:84–\
+    85, p. 170:19–20); a definition grounds the presence (Q80), not the record."
 Standards:
 - Organization: "COREJ"
   Standards:

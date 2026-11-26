@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7068"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPDRVFL is 'Y' and CPSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPDRVFL:C"
+Check:
+  expression: >-
+    CPDRVFL == "Y" and empty(CPSTRESC)
+Outcome:
+  Message: "CPDRVFL is 'Y' but CPSTRESC is empty; a derived record may leave CPORRES\
+    \ empty only with CPSTRESC holding the derived value."
+  Message_Folded: "CPSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CPDRVFL is 'Y' but\
+    \ CPSTRESC is empty; a derived record may leave CPORRES empty only with CPSTRESC\
+    \ holding the derived value."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPSTRESC"
+  Plain_Text: "A derived record (CPDRVFL = \"Y\") carries its derived value in CPSTRESC."
+  Severity: "Error"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0628 and RE COREJ-SDTM-2861: the\
+    \ CPDRVFL cell licenses an empty CPORRES on condition that the derived value is\
+    \ in CPSTRESC, so a derived record with CPSTRESC empty has no result where the\
+    \ cell places it. COREJ-SDTM-3275 exempts a derived record from the empty-CPORRES\
+    \ rule; this entry is the condition that exemption carries. CP is an SDTMIG 3.4\
+    \ domain. CP Assumption 3 (\"A value which is calculated and reported by a lab\
+    \ according to its procedures is considered collected rather than derived; the\
+    \ Derived Flag (CPDRVFL) should be null for these results.\", p. 205:14–15) narrows\
+    \ which records are derived; it does not touch where a derived record's value\
+    \ goes. Named double report, not subtracted: the class-generic COREJ-SDTM-1532\
+    \ (Findings, a populated --ORRES or --STRESN with --STRESC empty) reaches CP,\
+    \ so a derived record with CPORRES or CPSTRESN populated and CPSTRESC empty is\
+    \ reported by both, and where the CPSTRESC column is absent each rule folds once\
+    \ for the dataset (its own Message folded); both reports are kept, each on its\
+    \ own warrant (the --STRESC cell, §4.5.1.1; this cell) — Q121, the house shape\
+    \ of 0628 / 0659, 2861, 2953 and 3013 under Q510. The class-generic rest of FDA-SD0016\
+    \ (every other Findings dataset) is not ported: no sentence places a derived record's\
+    \ value in --STRESC outside the domains whose own --DRVFL cell says so. Roles:\
+    \ CPSTRESC the SUBJECT, read ungated with Message folded (2-1); CPDRVFL the TRIGGER,\
+    \ gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7068"
+        Version: "1"
+      Version: "1.0"

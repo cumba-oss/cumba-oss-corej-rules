@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7115"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DMDY is populated and DMDTC or RFSTDTC is empty,\
+  \ absent or not a complete date."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "DMDY"
+Check:
+  expression: >-
+    not empty(DMDY) and (not is_complete_date_part(DMDTC) or not is_complete_date_part(RFSTDTC))
+Outcome:
+  Message: "DMDY is populated although DMDTC or RFSTDTC is not a complete date; the\
+    \ study day is determined by comparing the date portion of DMDTC to the date portion\
+    \ of RFSTDTC, so it cannot be populated when either date is incomplete."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "DMDY, DMDTC, RFSTDTC"
+  Plain_Text: "DMDY is populated only where both DMDTC and RFSTDTC carry a complete\
+    \ date, the dates it is determined from."
+  Severity: "Error"
+  Rationale: "The DM sibling of COREJ-SDTM-3852, which excludes DM because DM's reference\
+    \ date sits on its own record; COREJ-SDTM-1338 checks the DMDY value only where\
+    \ both dates are complete, so a DMDY beside an incomplete date was reported by\
+    \ nothing. DMDTC and RFSTDTC are read ungated, as 3852 reads --DTC: an absent\
+    \ column has no complete date, so a populated DMDY beside it is reported (a DM\
+    \ without RFSTDTC is outside S1's COREJ-SDTM-7020, which excludes DM). Roles:\
+    \ DMDY the SUBJECT, gated (2-2); DMDTC, RFSTDTC OPERANDs read ungated (absent\
+    \ ⇒ not a complete date)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7115"
+        Version: "1"
+      Version: "1.0"

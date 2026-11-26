@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7052"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSSTDTC and the subject's RFICDTC in DM are both\
+  \ populated and DSSTDTC is definitely before RFICDTC, comparing at the precision\
+  \ both share."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSSTDTC"
+    - "USUBJID"
+    - "DM.RFICDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(DSSTDTC) and not empty(DM.RFICDTC) and date(DSSTDTC) < date(DM.RFICDTC)
+Outcome:
+  Message: "DSSTDTC is before the subject's informed consent (RFICDTC in DM); RFICDTC\
+    \ and RFPENDTC represent the entire period of a subject's involvement in the study,\
+    \ from providing informed consent, so a disposition record cannot precede it."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSSTDTC"
+  Plain_Text: "A DS record's DSSTDTC lies within the subject's involvement in the\
+    \ study, which begins at informed consent (DM.RFICDTC): it is not before RFICDTC."
+  Severity: "Error"
+  Rationale: "DM Assumption 10 opens the subject's involvement at informed consent;\
+    \ a disposition record is an event of that involvement (a milestone, the disposition\
+    \ of an epoch or of a treatment, another event of the trial), so its date/time\
+    \ cannot precede the consent. The engine's date() comparison reads a partial date\
+    \ as a range and fires only when the order is definite (the COREJ-SDTM-2304 form);\
+    \ the same day passes. X An IG-example clash, pinned as a reporter (Q6·B26 / Q71:\
+    \ an example never relaxes a rule): DS Example 1 of SDTMIG 3.4 (p. 159:40–57)\
+    \ and 3.3 (p. 148:44–65) dates subject 123102's consent 2003-11-21 and the screen-failure\
+    \ disposition SUBJECT DENIED MRI PROCEDURE DSSTDTC 2003-11-20, a day before it;\
+    \ with RFICDTC the consent date (its cell), the entry reports that record (scenarios\
+    \ reporter_igex1_screen_failure{,_33}). RFICDTC is the first consent (DM Assumption\
+    \ 10d), so the informed-consent records themselves are not excluded: a consent\
+    \ record dated before RFICDTC is also COREJ-SDTM-2199's finding (RFICDTC differs\
+    \ from the earliest consent in DS), a named double report on that record. SDTMIG\
+    \ 3.2 and earlier state no involvement period (3.2 Assumption 13 ties RFICDTC\
+    \ to the DS milestone only) and are not bound. Roles: DSSTDTC and DM.RFICDTC OPERANDs,\
+    \ both gated (2-2, R-7.8); keyed to DM on USUBJID (REQ-4). A subject without DM\
+    \ or an empty RFICDTC is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7052"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7052"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2012"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRCDOM is populated in an OCCDS dataset outside\
+  \ SubClass ADVERSE EVENT with a value that is neither a domain code nor a dataset\
+  \ name of the study, the study's SDTM DM dataset being part of the run."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Exclude:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "SRCDOM"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$study_domains"
+  expression: "study_domains()"
+- name: "$dataset_names"
+  expression: "dataset_names()"
+Check:
+  expression: >-
+    not empty(SRCDOM) and upper(SRCDOM) not in upper($study_domains) and upper(SRCDOM) not in
+    upper($dataset_names)
+Outcome:
+  Message: "SRCDOM names neither an SDTM domain nor an ADaM dataset of this study;\
+    \ SRCDOM identifies the name of the domain or dataset that is the source for this\
+    \ row."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "not ADVERSE EVENT"
+  Variable_or_Item: "SRCDOM"
+  Plain_Text: "In an OCCDS dataset outside SubClass ADVERSE EVENT, a populated SRCDOM\
+    \ must be the name of an SDTM domain or ADaM dataset of the study."
+  Severity: "Error"
+  Rationale: "SRCDOM is the half of the row identifier that names where an OCCDS row\
+    \ came from; a name that resolves to nothing asserts a provenance the submission\
+    \ cannot support."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2012"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2012"
+        Version: "1"
+      Version: "1.0"

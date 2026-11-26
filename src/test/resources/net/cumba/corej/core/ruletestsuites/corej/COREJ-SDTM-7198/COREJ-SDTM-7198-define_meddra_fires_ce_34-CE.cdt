@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7198 expect=violation domain=CE
+#note "SDTMIG 3.4: CE, Define-XML declares MedDRA for CEDECOD: row 1 HEADACHES -> 1; pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#dictionaries dummy
+#define-xml r8-7198-define_meddra_fires_ce_34.xml
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CE class=EVENTS label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CEHLGT type=Char
+---
+S1 | CE | S1-001 | 1 | X | Headache | HEADACHES
+S1 | CE | S1-001 | 2 | X | Headache | Headaches
+---

@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2064"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when ANLzzFL of an occurrence dataset equals\
+  \ 'N'."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) =~ /^ANL[0-9]{2}FL$/ and value() == "N"
+Outcome:
+  Message: "ANLzzFL holds 'N', which its codelist (Y) does not list, though the general\
+    \ flag conventions let a producer specify a Y/N scheme; leave ANLzzFL empty for\
+    \ the records it does not flag."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ANLzzFL"
+  Plain_Text: "N in an occurrence dataset's ANLzzFL is a value ADaMIG's general flag\
+    \ convention allows a producer to specify and the flag's codelist (Y) does not\
+    \ list; it is reported for information."
+  Severity: "Info"
+  Rationale: "As COREJ-ADAM-2020 for BDS: the codelist binds ANLzzFL to Y and the\
+    \ general convention lets a producer specify a Y / N scheme; the owner reconciled\
+    \ the two (Q25 (d)) — an N is shown, not an error of this rule."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2064"
+        Version: "1"
+      Version: "1.0"

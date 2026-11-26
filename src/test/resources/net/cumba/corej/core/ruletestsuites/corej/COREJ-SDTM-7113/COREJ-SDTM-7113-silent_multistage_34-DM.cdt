@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-7113 expect=noViolation domain=DM
+#note "SDTMIG 3.4: TA with two branch elements per arm (a multistage study): the guard leaves the study unchecked, so the crossed pair of row 1 is silent (Assumption 4 exception, the 1300 / 1304 reading); pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARM type=Char
+---
+S1 | DM | S1-001 | AA | A-Rescue
+S1 | DM | S1-002 | AA | A-Open A
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+S1 | TA | AA | A-Open A | 1 | SCRN | Randomized to A | SCREENING
+S1 | TA | AA | A-Open A | 2 | DBA | Assigned to Open A on response | BLINDED TREATMENT
+S1 | TA | AA | A-Open A | 3 | OA |  | OPEN LABEL TREATMENT
+S1 | TA | AR | A-Rescue | 1 | SCRN | Randomized to A | SCREENING
+S1 | TA | AR | A-Rescue | 2 | DBA | Assigned to Rescue on response | BLINDED TREATMENT
+S1 | TA | AR | A-Rescue | 3 | RSC |  | OPEN LABEL TREATMENT
+---

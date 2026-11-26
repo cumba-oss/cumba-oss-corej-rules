@@ -1,0 +1,94 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7024"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset contains exactly one of the variables\
+  \ --ENRTPT and --ENTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "MH"
+    - "PR"
+    - "SU"
+Check:
+  expression: >-
+    var_exists("--ENRTPT") and not var_exists("--ENTPT") or var_exists("--ENTPT") and not
+    var_exists("--ENRTPT")
+Outcome:
+  Message: "The dataset carries one of --ENRTPT and --ENTPT without the other; --ENRTPT\
+    \ identifies the end of the observation relative to the reference time point named\
+    \ in --ENTPT, and --ENTPT is the reference point referred to by --ENRTPT, so a\
+    \ dataset with one must also have the other."
+Source:
+  Domain: "ALL except AE, AG, CE, CM, MH, PR, SU"
+  Variable: "--ENRTPT, --ENTPT"
+  Plain_Text: "A dataset that carries --ENRTPT also carries --ENTPT, and a dataset\
+    \ that carries --ENTPT also carries --ENRTPT: each is defined through the other."
+  Severity: "Error"
+  Rationale: "The generic presence sibling of the per-domain end-pair rules (0091\
+    \ AE, 0161 MH, 0261 CE, 0409 CM, 0933 SU, 1036 PR, 1104 AG), which own their domains\
+    \ and are excluded (TH-D5), and the SDTM twin of COREJ-SEND-7008. §4.1.4.7 / §\
+    4.4.7 places the anchor of --ENRTPT in --ENTPT (its may governs the kind of anchor,\
+    \ not whether one is named — COREJ-SDTM-1507's Severity), and the model row defines\
+    \ --ENRTPT through --ENTPT. One finding per dataset. AG and PR are excluded at\
+    \ every version though their own entries bind SDTMIG 3.3+ / 3.2+ (no standard\
+    \ AG / PR dataset before those versions; the COREJ-SDTM-3894 precedent): a sponsor\
+    \ dataset of that code at an earlier version is not judged. Both directions (batch\
+    \ R5, CDISC-CG0057): the --ENTPT model row defines it through --ENRTPT (its Ground\
+    \ items), so a dataset with --ENTPT and no --ENRTPT carries a timing variable\
+    \ nothing anchors or refers to; the Check takes the per-domain owners' or-form\
+    \ (COREJ-SDTM-0091), and every excluded owner tests both directions, so nothing\
+    \ is reported twice. The version-blind exclusions above carry over to the converse\
+    \ direction (AG at 3.1.2–3.2 and PR at 3.1.2 / 3.1.3): named, harmless (no standard\
+    \ dataset of those codes at those versions). Roles: each column read only by var_exists,\
+    \ no record leaf. The record-level pair is COREJ-SDTM-1507 / 3894's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7024"
+        Version: "1"
+      Version: "1.0"

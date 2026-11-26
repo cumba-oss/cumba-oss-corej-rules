@@ -1,0 +1,101 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7145"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITDY is populated on an SV record whose VISITNUM\
+  \ is populated and is not a VISITNUM value of the Trial Visits (TV) dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+    - "VISITDY"
+    - "TV.VISITNUM"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+Check:
+  expression: >-
+    not empty(VISITDY) and not empty(VISITNUM) and VISITNUM not in $tv_visitnum
+Outcome:
+  Message: "VISITDY is populated on a visit whose VISITNUM is not in the Trial Visits\
+    \ (TV) dataset, which marks an unplanned visit; VISITDY is the planned study day\
+    \ of a visit and should not be populated for an unplanned one."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "VISITDY"
+  Plain_Text: "On an SV record whose VISITNUM is populated and is not a VISITNUM of\
+    \ the Trial Visits dataset, VISITDY is not populated."
+  Severity: "Warning"
+  Rationale: "TV Assumption 6 identifies an unplanned visit by a VISITNUM the Trial\
+    \ Visits dataset does not hold, and names SV outright (3.1.2–3.3: \"This applies,\
+    \ in particular, to the subject-level Subject Visits (SV) dataset\"; 3.4 keeps\
+    \ the first sentence), and the SV assumption keeps VISITDY off an unplanned visit.\
+    \ COREJ-SDTM-3582 states the general sentence for the other subject-level datasets\
+    \ and excludes SV, whose own entries find the unplanned visit by another sign\
+    \ — COREJ-SDTM-2028 (SVUPDES populated, SDTMIG 3.1.2–3.4) and COREJ-SDTM-2036\
+    \ (SVPRESP empty, 3.4) — so an SV record with a VISITNUM outside TV and VISITDY\
+    \ populated but neither sign was reported by nothing. The rung follows the SV\
+    \ assumption, the more specific statement (Q20 (b)), as 2028 / 2036; 3582 keeps\
+    \ the general must not outside SV. Named double reports (Q121 (a): the same finding\
+    \ for a different reason): an SV record carrying two or three signs at once is\
+    \ reported by 2028 (SVUPDES populated) and 2036 (SVPRESP empty) as well, all at\
+    \ WARNING; a record whose VISITNUM is outside TV with SVUPDES empty (3.1.2–3.3)\
+    \ or SVPRESP Y (3.4) also draws COREJ-SDTM-2025 / 2033 on VISITNUM — another variable.\
+    \ A record with VISITNUM empty is not judged: TV Assumption 6 identifies an unplanned\
+    \ visit by a VISITNUM value TV lacks, and no sentence ties VISITDY to VISITNUM's\
+    \ presence (NOT-GROUNDED in the yield). Roles: VISITDY the SUBJECT and VISITNUM\
+    \ the KEY, both read by positive leaves and gated (2-2); TV.VISITNUM the OPERAND."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7145"
+        Version: "1"
+      Version: "1.0"

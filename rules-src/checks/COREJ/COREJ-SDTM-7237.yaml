@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7237"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --TRT contains a dose amount with its unit (a number\
+  \ followed by a unit such as 'MG', 'ML', 'IU', 'PUFF' or '%'), contains the record's\
+  \ own --DOSE followed by its --DOSU (with or without a space, without regard to\
+  \ case), or contains, as a separate word, the dose form recorded in --DOSFRM."
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "--TRT"
+Check:
+  expression: >-
+    not empty(--TRT) and (upper(--TRT) =~
+    /[0-9]\\s*(MG|MCG|UG|G|KG|ML|L|IU|MEQ|MMOL|PUFF|PUFFS|%)(?![A-Z])/ or not empty(--DOSFRM) and
+    contains(concat(" ", upper(--TRT), " "), concat(" ", upper(--DOSFRM), " ")) or not empty(--DOSE)
+    and not empty(--DOSU) and (contains(--TRT, concat(str(--DOSE), --DOSU), case_sensitive=false) or
+    contains(--TRT, concat(str(--DOSE), " ", --DOSU), case_sensitive=false)))
+Outcome:
+  Message: "--TRT carries dosage or formulation information (a dose amount with its\
+    \ unit, the record's own dose and unit, or the dose form held in --DOSFRM); --TRT\
+    \ includes only the treatment name, and the dose, its unit and the dose form are\
+    \ represented in --DOSE, --DOSU and --DOSFRM."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "--TRT, --DOSFRM, --DOSE, --DOSU"
+  Plain_Text: "--TRT must hold only the treatment name: no dosage, unit or formulation\
+    \ — those belong in --DOSE, --DOSU and --DOSFRM."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-7236, at the versions before AG: the same Check (one id\
+    \ never carries a different Check per IG version, owner OQ-1 = no; here the Check\
+    \ is the same and only the domain list differs), the same token list and the same\
+    \ roles. Named interim double report: COREJ-SDTM-0469 (EX, SDTMIG 3.2) and COREJ-SDTM-7220\
+    \ (EX, SDTMIG 3.1.2 / 3.1.3) stay shipped until the round's final merge unit retires\
+    \ them into this entry; until then a dose token in EXTRT draws both rules (one\
+    \ ground, one reason), kept out of every release only because the merge unit lands\
+    \ before the round's bring-back, which waits for it (or holds this entry). 7220\
+    \ carries the same ERROR rung (raised from WARNING on 2026-11-23: the SDTMIG 3.1.x\
+    \ assumption also states \"… is not a valid value for EXTRT\" with no modal, and\
+    \ the stronger rung governs, Q134, as COREJ-SDTM-0380 on the same CM wording)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7237"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7237"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7237"
+        Version: "1"
+      Version: "1.0"

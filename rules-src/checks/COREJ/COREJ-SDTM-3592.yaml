@@ -5,41 +5,55 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when TIVERS is empty on a TI record and another TI record\
-  \ has TIVERS populated."
+  \ has TIVERS populated or some IETESTCD occurs on more than one TI record."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "TI"
-Requirements:
-  Variables:
-    All:
-    - "TIVERS"
 Bindings:
 - name: "$n_tivers"
   expression: "record_count(filter=(not empty(TIVERS)))"
+- name: "$n_ietestcd"
+  expression: "record_count(filter=(not empty(IETESTCD)))"
+- name: "$ietestcd_values"
+  expression: "distinct(IETESTCD, filter=(not empty(IETESTCD)))"
 Check:
   expression: >-
-    empty(TIVERS) and $n_tivers > 0
+    empty(TIVERS) and ($n_tivers > 0 or count($ietestcd_values) < $n_ietestcd)
 Outcome:
-  Message: "TIVERS is empty on this TI record although other TI records carry a criteria\
-    \ version; with amended criteria each complete set is in TI and TIVERS distinguishes\
-    \ the versions."
+  Message: "TIVERS is empty on this TI record although TI holds more than one version\
+    \ of the criteria (other records carry a criteria version, or an IETESTCD repeats);\
+    \ with amended criteria each complete set is in TI and TIVERS distinguishes the\
+    \ versions."
   Message_Folded: "TIVERS not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: TIVERS is empty on this TI record\
-    \ although other TI records carry a criteria version; with amended criteria each\
-    \ complete set is in TI and TIVERS distinguishes the versions."
+    \ although TI holds more than one version of the criteria (other records carry\
+    \ a criteria version, or an IETESTCD repeats); with amended criteria each complete\
+    \ set is in TI and TIVERS distinguishes the versions."
 Source:
   Class: "Trial Design"
   Domain: "TI"
   Variable: "TIVERS"
-  Plain_Text: "Where any TI record carries TIVERS, every TI record does."
+  Plain_Text: "Where any TI record carries TIVERS, or some IETESTCD occurs on more\
+    \ than one TI record (more than one set of criteria), every TI record carries\
+    \ TIVERS."
   Severity: "Error"
   Rationale: "With more than one version every record belongs to a complete set, and\
     \ TIVERS is what distinguishes the sets; a record without TIVERS in a versioned\
-    \ TI belongs to no set. With one version TIVERS may be omitted for all records\
-    \ (the TIVERS cell). Roles: TIVERS the SUBJECT, gated (an absent TIVERS is the\
-    \ one-version structure); the record count of populated TIVERS the condition."
+    \ TI belongs to no set. TI holds more than one version where some record carries\
+    \ TIVERS, and also where some IETESTCD occurs on more than one record (an IETESTCD\
+    \ appears once per complete set); a record without TIVERS then belongs to no version\
+    \ whether or not its own IETESTCD repeats (a criterion of one set only still belongs\
+    \ to that set). With one version TIVERS may be omitted for all records (the TIVERS\
+    \ cell), and a TI whose IETESTCD values are each used once is not judged. An absent\
+    \ or wholly blank TIVERS where some IETESTCD repeats is reported once per dataset\
+    \ (Message folded). On a repeated IETESTCD with TIVERS empty, COREJ-SDTM-2110\
+    \ (TIVERS and IETESTCD unique) reports the duplicate key as well: two different\
+    \ defects (a duplicated criterion key, and a record of no version). Roles: TIVERS\
+    \ the SUBJECT, read ungated (its absence is the defect where more than one version\
+    \ is shown); the record count of populated TIVERS and the repeated IETESTCD the\
+    \ condition."
 Standards:
 - Organization: "COREJ"
   Standards:

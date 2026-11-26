@@ -172,10 +172,10 @@ class CrossCorpusDerivationTest
             // 1190-1192, twins of CDISC-CG9686-9688; and the dataset-level reads of the rest, each
             // argued in
             // its catalog entry.
-            "COREJ-ADAM-0162", "COREJ-ADAM-0237", "COREJ-ADAM-0275", "COREJ-ADAM-0326",
-            "COREJ-ADAM-0505", "COREJ-SDTM-0030", "COREJ-SDTM-0079", "COREJ-SDTM-0143",
-            "COREJ-SDTM-0236", "COREJ-SDTM-1122", "COREJ-SDTM-1190", "COREJ-SDTM-1191",
-            "COREJ-SDTM-1192", "COREJ-SDTM-1544", "COREJ-SDTM-1545",
+            "COREJ-ADAM-0162", "COREJ-ADAM-0237", "COREJ-ADAM-0326", "COREJ-ADAM-0505",
+            "COREJ-SDTM-0030", "COREJ-SDTM-0079", "COREJ-SDTM-0143", "COREJ-SDTM-0236",
+            "COREJ-SDTM-1122", "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192",
+            "COREJ-SDTM-1544", "COREJ-SDTM-1545",
             // PLAN-corej-coverage-four-families U6-RES (2026-11-12): the guarded sisters of 1041 /
             // 1043
             // (R-4.11b (e), owner N1).
@@ -211,6 +211,16 @@ class CrossCorpusDerivationTest
             // study - the 0625 shape: var_is_single_value is a whole-column verdict, the
             // derivation reads Record from the not empty(SITEID) leaf); Dataset is authored.
             "COREJ-SEND-7054",
+            // meta PLAN-corej-cdisc-grounded-ports B2 batch R3 (lane W5YR-R3, landing 2026-11-22):
+            // COREJ-SDTM-7140 (TV leaves an arm without visits - one finding per TV dataset, the
+            // CDISC-CG0295 / CG0296 form; the engine derives Record for the per-row Check);
+            // Dataset is authored.
+            "COREJ-SDTM-7140",
+            // meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 (lane B2-S1, 2026-11-22):
+            // COREJ-SDTM-7020 (a study day populated while DM carries no RFSTDTC column - one
+            // fact about DM; the derivation reads Record from the not empty(--DY) leaves); Dataset
+            // is authored.
+            "COREJ-SDTM-7020",
             // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): the MDBDS
             // counterparts of the listed COREJ-ADAM-0237 / 0162 (catalog adam/MD.md: "owed the
             // same SENSITIVITY_OVERRIDES row at landing") - 0647, BASETYPE absent although a
@@ -219,6 +229,11 @@ class CrossCorpusDerivationTest
             // subject, device and parameter repeats (one dataset fact; the derivation reads Record
             // from is_unique_set over the key columns).
             "COREJ-ADAM-0647", "COREJ-ADAM-0655",
+            // meta PLAN-corej-cdisc-grounded-ports B3 W5-ADAM AR8 (lane W5AR-AR8, 2026-11-22):
+            // COREJ-ADAM-2054 / 2055 (a crossover period lacks its TRxxSDT / TRxxSDTM or TRxxEDT /
+            // TRxxEDTM variable - a dataset-level presence fact; the per-record reading multiplies
+            // it by the crossover subjects); Dataset is authored.
+            "COREJ-ADAM-2054", "COREJ-ADAM-2055",
             // ⚑ PLAN-corej-coverage-four-families U8 unit SDTM (2026-11-13, catalog Q127 (a)): the
             // guarded --REASND / --STAT sisters COREJ-SDTM-0244 / 0622 / 0852 / 2806 / 2817 / 2828
             // / 2839 / 2857 / 3109 / 3120 / 3142 are withdrawn - their parents carry the folded
@@ -365,7 +380,21 @@ class CrossCorpusDerivationTest
             "rules-cdisc-sdtmig-3-3.json CDISC-CG0557", "rules-cdisc-sdtmig-3-4.json CDISC-CG0557",
             "rules-cdisc-sdtmig-3-3.json CDISC-CG0558", "rules-cdisc-sdtmig-3-4.json CDISC-CG0558",
             "rules-cdisc-sdtmig-3-3.json CDISC-CG0559", "rules-cdisc-sdtmig-3-4.json CDISC-CG0559",
-            "rules-cdisc-sdtmig-3-3.json CDISC-CG0560", "rules-cdisc-sdtmig-3-4.json CDISC-CG0560");
+            "rules-cdisc-sdtmig-3-3.json CDISC-CG0560", "rules-cdisc-sdtmig-3-4.json CDISC-CG0560",
+            // meta PLAN-corej-cdisc-grounded-ports B2 release R7 (landing lane LND-B23e,
+            // 2026-11-23): the COREJ twins of CG0555-CG0560, pk_normalization(PPTESTCD), per record
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-7181",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-7181",
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-7182",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-7182",
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-7183",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-7183",
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-7184",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-7184",
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-7185",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-7185",
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-7186",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-7186");
 
     /**
      * &sect;6 acceptance, in its post-{@code rules-legacy} form: every entry of every shipped

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-2076 expect=violation domain=ADLB
+# FX-QADAMBDS 2026-11-23 hand case (ADaMIG 1.3 leg): template probe: A1IND with AVAL+A1LO (y=1 silent) and A2IND with no A2LO/A2HI/A2LOC/A2HIC column (y=2: every limit reads empty) -> one finding, row 1, for y=2
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col A1LO type=Num
+col A1IND type=Char
+col A2IND type=Char
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 5 | NORMAL | HIGH
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-7012 expect=violation domain=AE
+#note "SDTMIG 3.4: dummy MedDRA: row 1 Headache is the PT in its case; row 2 HEADACHE and row 3 nausea are PTs only case-insensitively -> fire; row 4 Headach is no PT (0038s), row 5 TENSION HEADACHE is an LLT only (no PT in any case), row 6 empty -> 2 (rows 2, 3); pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#dictionaries dummy
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache
+S1 | AE | S1-001 | 2 | HEADACHE | HEADACHE
+S1 | AE | S1-001 | 3 | NAUSEA | nausea
+S1 | AE | S1-002 | 1 | HEADACH | Headach
+S1 | AE | S1-002 | 2 | TENSION HEADACHE | TENSION HEADACHE
+S1 | AE | S1-002 | 3 | RASH | 
+---

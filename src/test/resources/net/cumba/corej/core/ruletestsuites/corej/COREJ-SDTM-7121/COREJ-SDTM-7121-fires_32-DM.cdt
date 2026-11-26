@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-SDTM-7121 expect=violation domain=DM
+#note "SDTMIG 3.2: SUPPDM: subjects 001 and 006 have two distinct races and RACE names none (empty / NOT REPORTED) -> 2 (rows 1, 6); 002 MULTIPLE, 003 a primary race (WHITE), 004 one race beside RACEOTH, 005 one distinct race twice are silent; pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=6
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RACE type=Char
+---
+S1 | DM | S1-001 | 
+S1 | DM | S1-002 | MULTIPLE
+S1 | DM | S1-003 | WHITE
+S1 | DM | S1-004 | UNKNOWN
+S1 | DM | S1-005 | NOT REPORTED
+S1 | DM | S1-006 | NOT REPORTED
+---
+
+dataset SUPPDM label="Supplemental Qualifiers for DM"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | DM | S1-001 |  |  | RACE1 | Race 1 | WHITE | CRF | 
+S1 | DM | S1-001 |  |  | RACE2 | Race 2 | ASIAN | CRF | 
+S1 | DM | S1-002 |  |  | RACE1 | Race 1 | WHITE | CRF | 
+S1 | DM | S1-002 |  |  | RACE2 | Race 2 | ASIAN | CRF | 
+S1 | DM | S1-003 |  |  | RACE1 | Race 1 | WHITE | CRF | 
+S1 | DM | S1-003 |  |  | RACE2 | Race 2 | ASIAN | CRF | 
+S1 | DM | S1-004 |  |  | RACE1 | Race 1 | WHITE | CRF | 
+S1 | DM | S1-004 |  |  | RACEOTH | Race H | MAORI | CRF | 
+S1 | DM | S1-005 |  |  | RACE1 | Race 1 | ASIAN | CRF | 
+S1 | DM | S1-005 |  |  | RACE2 | Race 2 | ASIAN | CRF | 
+S1 | DM | S1-006 |  |  | RACE1 | Race 1 | BLACK OR AFRICAN AMERICAN | CRF | 
+S1 | DM | S1-006 |  |  | RACE2 | Race 2 | WHITE | CRF | 
+---

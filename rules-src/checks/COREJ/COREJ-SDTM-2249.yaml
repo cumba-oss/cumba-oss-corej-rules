@@ -4,7 +4,8 @@ Core:
   Id: "COREJ-SDTM-2249"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when --ELTM is populated and --TPTREF is empty or absent."
+Description: "Raise an error when a dataset other than EC, EG, EX, LB, PR and VS contains\
+  \ --ELTM and does not contain --TPTREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,36 +16,38 @@ Scope:
     - "LB"
     - "PR"
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "--ELTM"
 Check:
   expression: >-
-    not empty(--ELTM) and empty(--TPTREF)
+    var_exists("--ELTM") and not var_exists("--TPTREF")
 Outcome:
-  Message: "--ELTM is populated but --TPTREF is empty; --ELTM is the planned elapsed\
-    \ time relative to the fixed reference that --TPTREF names, so --TPTREF must be\
-    \ populated wherever --ELTM is."
-  Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: --ELTM is populated\
-    \ but --TPTREF is empty; --ELTM is the planned elapsed time relative to the fixed\
-    \ reference that --TPTREF names, so --TPTREF must be populated wherever --ELTM\
-    \ is."
+  Message: "The dataset carries --ELTM but not --TPTREF; --ELTM is the planned elapsed\
+    \ time relative to the fixed reference point named in --TPTREF, so a dataset that\
+    \ carries --ELTM must also carry --TPTREF."
 Source:
   Domain: "ALL except EC, EG, EX, LB, PR, VS"
-  Variable: "--TPTREF"
-  Plain_Text: "A record with a planned elapsed time --ELTM names, in --TPTREF, the\
-    \ fixed reference the elapsed time is measured from."
+  Variable: "--ELTM, --TPTREF"
+  Plain_Text: "A dataset that carries --ELTM also carries --TPTREF, the fixed reference\
+    \ point the elapsed time is relative to."
   Severity: "Error"
-  Rationale: "An elapsed time relative to a fixed reference presupposes the reference\
-    \ (Q80); §4.4.10 drops --TPTREF and --ELTM together (\"--TPTREF and --ELTM would\
-    \ not be included\"). The source tests the column's presence; the record form\
-    \ reports the same absence once per dataset through Message folded and also an\
-    \ empty --TPTREF beside a populated --ELTM. The per-domain instances COREJ-SDTM-0497\
-    \ (EX) and those of EC, EG, LB, PR, VS keep their own rules; their domains are\
-    \ excluded. Roles: --TPTREF the SUBJECT, 2-1, ungated with Message folded; --ELTM\
-    \ a TRIGGER (2-2)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): an elapsed time relative to a fixed reference presupposes the\
+    \ reference, and §4.4.10 includes or drops the two variables together (--TPTREF\
+    \ and --ELTM would not be included) — a dataset that carries --ELTM and no --TPTREF\
+    \ column carries an elapsed time with no named reference point, one finding per\
+    \ dataset, whether --ELTM is populated or not; the form of CDISC-CG0092. The record-level\
+    \ co-population is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(--ELTM)\
+    \ and empty(--TPTREF); RQ-30, 2026-11-23, the owner's amended Q80 method): Q80\
+    \ grounds the presence only; the value check — a populated --ELTM with an empty\
+    \ --TPTREF on its record — is COREJ-SDTM-7242 (every dataset, WARNING), on §4.4.10's\
+    \ populate sentence (If the protocol describes the scheduling of a dose using\
+    \ a reference intervention or assessment, then --TPTREF should be populated):\
+    \ a populated --ELTM is by its definition scheduled relative to a reference, so\
+    \ the sentence's condition holds on its record. The per-domain entries COREJ-SDTM-0497\
+    \ (EX), 0600 (EC), 0645 (VS), 0750 (LB), 0864 (EG), 1032 (PR) carry the same check\
+    \ and keep their domains excluded here; copy set E for the round's final merge\
+    \ unit (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

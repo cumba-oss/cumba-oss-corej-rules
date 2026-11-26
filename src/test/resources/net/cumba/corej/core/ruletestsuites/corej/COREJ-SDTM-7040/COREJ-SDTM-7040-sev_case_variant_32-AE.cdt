@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-7040 expect=violation domain=AE
+#note "B2-S2 fold 2026-11-22 (RV-B2-S2 MED-1, the SEV example): row 1 AESEV Mild matches the Define codelist term MILD only ignoring case -> 7040 reports 1; row 2 exact -> silent; pin derived before the run"
+#library-ref standard=sdtmig version=3-2 ct=sdtmct-2025-09-26
+#define-xml COREJ-SDTM-7040-sev_case_variant_32-define.xml
+#expectViolationCount 1
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESEV type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Mild
+S1 | AE | S1-01 | 2 | NAUSEA | MILD
+---

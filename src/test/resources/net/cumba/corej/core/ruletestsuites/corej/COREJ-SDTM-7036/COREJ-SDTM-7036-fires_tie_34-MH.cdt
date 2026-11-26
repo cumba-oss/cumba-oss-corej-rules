@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-7036 expect=violation domain=MH
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.4: two records with the preferred term Headache, one Headaches NEC and one Migraine headaches -> a tie, both reported (2); pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHHLT type=Char
+---
+S1 | MH | S1-01 | 1 | HEADACHE | Headache | Headaches NEC
+S1 | MH | S1-02 | 2 | HEADACHE | Headache | Migraine headaches
+---

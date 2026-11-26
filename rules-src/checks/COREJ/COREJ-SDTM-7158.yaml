@@ -1,0 +1,91 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7158"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a --DUR variable (one finding per record and variable)\
+  \ is populated and the Define-XML declares its origin, at the variable or the value\
+  \ level, as Derived."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+    - "INTERVENTIONS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "AG"
+    - "BE"
+    - "CM"
+    - "EC"
+    - "EX"
+    - "HO"
+    - "PR"
+    - "SU"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "DUR") and upper(varname()) != "LBPDUR" and not empty(value()) and
+    (upper(var_origin_type("DEFINE")) == "DERIVED" or upper(vlm_origin_type(varname())) ==
+    "DERIVED")
+Outcome:
+  Message: "This duration variable (--DUR) is populated but the Define-XML declares\
+    \ its origin Derived; --DUR is used only if collected on the CRF and not derived,\
+    \ so a derived duration is not submitted in --DUR."
+Source:
+  Class: "EVENTS, INTERVENTIONS, FINDINGS"
+  Domain: "ALL except AE, AG, BE, CM, EC, EX, HO, PR, SU"
+  Variable: "--DUR"
+  Plain_Text: "--DUR is used only if collected on the CRF and not derived: a populated\
+    \ --DUR whose origin the Define-XML declares Derived, at the variable or the value\
+    \ level, is not submitted."
+  Severity: "Error"
+  Rationale: "The model row states it for --DUR itself (SDTM 1.4 / 1.7 / 2.0: \"Used\
+    \ only if collected on the CRF and not derived\"), and the SDTMIG 3.4 MLDUR cell\
+    \ repeats it. The nine per-domain entries keep theirs and are excluded (TH-D5):\
+    \ AE 0087, CM 0405, EX 0490, EC 0570, SU 0929, PR 1023, HO 3718, AG 1100, BE 3705.\
+    \ The owner's ruling of 2026-11-13 on 0087 (\"a is agreed, it matches the IG.\
+    \ severity ERROR and only on Derived is agreed as well\") sets the trigger (a\
+    \ Derived origin only) and the rung, held unchanged; without a Define-XML the\
+    \ origin cannot be read and the rule SKIPS, as 0087 does. LBPDUR (LB 3.4, a planned\
+    \ duration, 0745) is excluded by name; the TD intervals are outside the class\
+    \ scope. Version-blind exclusions, named: AG (1100, 3.3+) and BE (3705, 3.4) are\
+    \ excluded at 3.2, and BE at 3.3, with no owner — neither is a standard domain\
+    \ at those versions. AP reach (SPLIT §2, AP-FIX K1): an associated-persons dataset\
+    \ takes its parent domain's class and, by SDTMIG-AP 1.0 §2.1 (its Ground item),\
+    \ the general assumptions of the SDTMIG, so its records are judged as the subject's\
+    \ are (the 3.2–3.4 legs; SDTMIG-AP binds no 3.1.x). The AP twins of the excluded\
+    \ owners stay in scope: the owners are plain per-domain duplicates of this test\
+    \ (K1). Not 2.1 (the origin type is Define-XML 2.0 and 2.1). One finding per record\
+    \ and variable. Roles: the variable under the cursor is the SUBJECT, read through\
+    \ value(); its origin read through var_origin_type / vlm_origin_type (the 0087\
+    \ shape)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7158"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7158"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7158"
+        Version: "1"
+      Version: "1.0"

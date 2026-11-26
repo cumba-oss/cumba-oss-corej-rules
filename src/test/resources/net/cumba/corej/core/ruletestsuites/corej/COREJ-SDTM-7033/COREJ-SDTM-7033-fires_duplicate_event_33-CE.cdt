@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7033 expect=violation domain=CE
+#note "B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.3 leg: rows 1 and 2 the same subject, term, coding, severity and start -> both reported (2); row 3 another start, row 4 another subject -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 2
+dataset CE class="EVENTS" label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CESEV type=Char
+col CESTDTC type=Char
+---
+S1 | CE | S1-01 | 1 | HEADACHE | Headache | MILD | 2020-01-02
+S1 | CE | S1-01 | 2 | HEADACHE | Headache | MILD | 2020-01-02
+S1 | CE | S1-01 | 3 | HEADACHE | Headache | MILD | 2020-02-10
+S1 | CE | S1-02 | 4 | HEADACHE | Headache | MILD | 2020-01-02
+---

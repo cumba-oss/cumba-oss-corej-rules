@@ -4,9 +4,9 @@ Core:
   Id: "COREJ-SDTM-0774"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when LBSTRESN is populated and LBSTRESU is empty although\
-  \ LBORRESU is populated on the record or another LB record of the same LBTESTCD\
-  \ carries LBSTRESU."
+Description: "Raise a warning when LBSTRESN is populated (or LBSTRESC holds a numeric\
+  \ value and LBORRESU is populated) and LBSTRESU is empty although LBORRESU is populated\
+  \ on the record or another LB record of the same LBTESTCD carries LBSTRESU."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
@@ -16,7 +16,6 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "LBSTRESN"
     - "LBSTRESU"
     - "LBTESTCD"
 Bindings:
@@ -24,22 +23,25 @@ Bindings:
   expression: "record_count(group=[LBTESTCD], filter=(not empty(LBSTRESU)))"
 Check:
   expression: >-
-    not empty(LBSTRESN) and empty(LBSTRESU) and (not empty(LBORRESU) or $std_units_for_test >= 1)
+    (not empty(LBSTRESN) or is_numeric(LBSTRESC) and not empty(LBORRESU)) and empty(LBSTRESU) and
+    (not empty(LBORRESU) or $std_units_for_test >= 1)
 Outcome:
-  Message: "LBSTRESU is empty although LBSTRESN is populated and the test has a unit\
-    \ (LBORRESU on this record, or LBSTRESU on another record of the same LBTESTCD);\
-    \ a populated LBSTRESN should carry its unit in LBSTRESU."
+  Message: "LBSTRESU is empty although LBSTRESN is populated (or LBSTRESC holds a\
+    \ number) and the test has a unit (LBORRESU on this record, or LBSTRESU on another\
+    \ record of the same LBTESTCD); a populated LBSTRESN should carry its unit in\
+    \ LBSTRESU."
   Message_Folded: "LBSTRESU not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: LBSTRESU is empty although LBSTRESN\
-    \ is populated and the test has a unit (LBORRESU on this record, or LBSTRESU on\
-    \ another record of the same LBTESTCD); a populated LBSTRESN should carry its\
-    \ unit in LBSTRESU."
+    \ is populated (or LBSTRESC holds a number) and the test has a unit (LBORRESU\
+    \ on this record, or LBSTRESU on another record of the same LBTESTCD); a populated\
+    \ LBSTRESN should carry its unit in LBSTRESU."
 Source:
   Class: "Findings"
   Domain: "LB"
   Variable: "LBSTRESU, LBSTRESN"
-  Plain_Text: "Where LBSTRESN is populated and the same test carries a standard unit\
-    \ on another record, LBSTRESU should be populated."
+  Plain_Text: "Where LBSTRESN is populated (or LBSTRESC holds a number and LBORRESU\
+    \ is populated) and the same test carries a standard unit on another record, LBSTRESU\
+    \ should be populated."
   Severity: "Warning"
   Rationale: "A standardized result without a unit cannot be pooled across sites that\
     \ collected in different units — the purpose of the standard columns. As VS COREJ-SDTM-0618\

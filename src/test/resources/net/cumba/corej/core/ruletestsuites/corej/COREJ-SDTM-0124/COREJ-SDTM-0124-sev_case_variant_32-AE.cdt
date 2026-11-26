@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0124 expect=violation domain=AE
+#note "B2-S2 fold 2026-11-22 (RV-B2-S2 MED-1, the SEV example): row 1 AESEV Mild is not a term of the non-extensible Library codelist AESEV (CDISC term MILD) -> 0124 reports 1 (the Library-CT reason, a second source beside 7040's Define-CT reason, the Q121 shape); row 2 exact -> silent; pin derived before the run"
+#library-ref standard=sdtmig version=3-2 ct=sdtmct-2025-09-26
+#define-xml COREJ-SDTM-0124-sev_case_variant_32-define.xml
+#expectViolationCount 1
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESEV type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Mild
+S1 | AE | S1-01 | 2 | NAUSEA | MILD
+---

@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-7123 expect=violation domain=DM
+#note "SDTMIG 3.2: row 2 SETCD LONGSET01 has 9 characters -> 1 (row 2); row 1 four characters, row 3 empty; pin derived from the Check and the fixture before any run (lane W5YR-R1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release batch R1)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SETCD type=Char
+---
+S1 | DM | S1-001 | SET1
+S1 | DM | S1-002 | LONGSET01
+S1 | DM | S1-003 | 
+---

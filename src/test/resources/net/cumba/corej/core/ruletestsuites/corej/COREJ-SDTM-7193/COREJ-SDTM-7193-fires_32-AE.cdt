@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7193 expect=violation domain=AE
+#note "SDTMIG 3.2: dummy MedDRA: row 1 Tension headache in case; rows 2 TENSION HEADACHE and 3 nausea are LLTs only case-insensitively -> fire; row 4 Tension headach no LLT (the lookup rule's); row 5 empty -> 2 (rows 2, 3); pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#dictionaries dummy
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AELLT type=Char
+---
+S1 | AE | S1-001 | 1 | X | Tension headache
+S1 | AE | S1-001 | 2 | X | TENSION HEADACHE
+S1 | AE | S1-001 | 3 | X | nausea
+S1 | AE | S1-002 | 4 | X | Tension headach
+S1 | AE | S1-002 | 5 | X | 
+---

@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SDTM-7022 expect=violation domain=CM
+#note "SDTMIG 3.3: the Interventions class is reached (row 1 CMSTDTC inside the SCREENING element, EPOCH empty); pin derived from the Check and the fixture before any run (lane B2-S1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 U3)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CM class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col CMSTDTC type=Char
+col EPOCH type=Char
+---
+S1 | CM | S1-01 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | 2020-01-05 | 
+S1 | CM | S1-01 | 2 | IBUPROFEN | IBUPROFEN | 2020-01-12 | TREATMENT
+---
+
+dataset SE class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01-01 | 2020-01-10 | SCREENING
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-10 | 2020-02-10 | TREATMENT
+---

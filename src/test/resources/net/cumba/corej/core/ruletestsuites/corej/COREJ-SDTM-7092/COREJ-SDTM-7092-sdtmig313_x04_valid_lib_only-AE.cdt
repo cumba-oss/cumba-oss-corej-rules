@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-7092 expect=noViolation domain=AE
+# W3-b 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 W3-b, lane B2-W3b): SDTMIG 3.1.3 leg of COREJ-SDTM-0124-x04_valid_lib_only-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check (the 3.2 rule's; the 3.1.x views bind AESEV / AESER / AEACN / AEOUT / AEENRF and CMOCCUR / CMSTRF / CMENRF to the same non-extensible codelists, store `14517e59…`; AE defines no AESTRF / AESTRTPT / AEENRTPT and CM no CMSTRTPT / CMENRTPT at 3.1.x, which leaves those columns unbound: silent either way)
+#note "Silent pair of r13from12_lib_only (lane X04-SDTM-GEN), SDTMIG 3.2: AESEV, AESER, AEACN and AEOUT each hold a term of their non-extensible CDISC codelist (SEV, NY, ACN, OUT) -> no finding."
+#library-ref standard=sdtmig version=3-1-3 ct=sdtmct-2025-09-26
+dataset AE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEDECOD  type=Char
+col AEBODSYS type=Char
+col AESEV    type=Char
+col AESER    type=Char
+col AEACN    type=Char
+col AEOUT    type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | Nervous system disorders   | SEVERE   | N | DOSE NOT CHANGED | RECOVERED/RESOLVED
+S1 | AE | S1-001 | 2 | NAUSEA   | Nausea   | Gastrointestinal disorders | MILD     | Y | DRUG WITHDRAWN   | RECOVERED/RESOLVED
+S1 | AE | S1-002 | 1 | RASH     | Rash     | Skin and subcutaneous tissue disorders | MODERATE | N | NOT APPLICABLE | NOT RECOVERED/NOT RESOLVED
+---

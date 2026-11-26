@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-7186 expect=violation domain=PP
+#note "W5YR-R7 2026-11-22 (B2 release R7), from the carrier CDISC-CG0560's P8 U4 scenario: a weight-class parameter (CLOW) whose PPSTRESU is a term of the none class's PK unit codelist only; row 1 carries its own class's unit (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#expectViolationCount 1
+#expectViolationAt row=2
+#library standard=sdtmig version=3-3
+#library codelist-terms PKPARMCD CMAX AUCIFOD CLOW AUCIFOS
+#library codelist-term-ccodes PKPARMCD CMAX=C70918 AUCIFOD=C96695 CLOW=C92406 AUCIFOS=C92317
+#library codelist-terms PKPARM "Max Conc" "AUC Infinity Obs Norm by Dose" "Total CL Obs Norm by WT" "AUC Infinity Obs Norm by SA"
+#library codelist-term-ccodes PKPARM "Max Conc=C70918" "AUC Infinity Obs Norm by Dose=C96695" "Total CL Obs Norm by WT=C92406" "AUC Infinity Obs Norm by SA=C92317"
+#library codelist-terms PKUNIT ng/mL h*ng/mL L/h h*ng/mL/mg
+#library codelist-meta PKUNIT ccode=C85494 pref="CDISC SDTM Pharmacokinetic Parameter Unit of Measure Terminology"
+#library codelist-terms PKUDMG h*ng/mL/mg (mL/h)/mg
+#library codelist-meta PKUDMG ccode=C128685 pref="CDISC SDTM PK Unit of Measure Milligram Dose Terminology"
+#library codelist-terms PKUDUG (mL/day)/(ug/kg)
+#library codelist-meta PKUDUG ccode=C128686 pref="CDISC SDTM PK Unit of Measure Microgram Dose Terminology"
+#library codelist-terms PKUWG (mL/h)/g
+#library codelist-meta PKUWG ccode=C128684 pref="CDISC SDTM PK Unit of Measure Gram Weight Terminology"
+#library codelist-terms PKUWKG g/mL/kg
+#library codelist-meta PKUWKG ccode=C128683 pref="CDISC SDTM PK Unit of Measure Kilogram Weight Terminology"
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPORRES type=Char
+col PPORRESU type=Char
+col PPSTRESC type=Char
+col PPSTRESU type=Char
+---
+S1 | PP | S1-01 | 1 | CLOW | Total CL Obs Norm by WT | DRUG A | 1.5 |  | 1.5 | g/mL/kg
+S1 | PP | S1-01 | 2 | CLOW | Total CL Obs Norm by WT | DRUG A | 1.5 |  | 1.5 | ng/mL
+---

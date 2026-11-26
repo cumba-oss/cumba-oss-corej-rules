@@ -1,0 +1,84 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7124"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an EX record whose EPOCH is not 'RUN-IN' belongs\
+  \ to a subject whose ACTARMCD in DM is 'NOTTRT'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DM.ACTARMCD:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    DM.ACTARMCD == "NOTTRT" and EPOCH != "RUN-IN"
+Outcome:
+  Message: "This EX record lies outside the run-in and belongs to a subject whose\
+    \ ACTARMCD is 'NOTTRT'; NOTTRT is given to randomized subjects who were not treated,\
+    \ and EX holds a subject's exposure to protocol-specified study treatment, so\
+    \ such a subject has no exposure record."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "USUBJID, DM.ACTARMCD"
+  Plain_Text: "A subject whose actual arm code ACTARMCD is NOTTRT (randomized, not\
+    \ treated) has no EX record outside the run-in epoch."
+  Severity: "Warning"
+  Rationale: "NOTTRT is the code of a randomized subject who was not treated (the\
+    \ ACTARMCD cell), and EX holds a subject's exposure to protocol-specified study\
+    \ treatment (EX Assumption 1a), so an EX record of that subject contradicts the\
+    \ code; one finding per such EX record. The carrier's exemption of run-in records\
+    \ (EPOCH = \"RUN-IN\") is kept as stated and named: a run-in treatment given before\
+    \ randomization is not the randomized treatment NOTTRT denies, and the exemption\
+    \ can only under-report; it is the carrier's, not a ground. The carrier's second\
+    \ trigger, an empty ACTARMCD, is not ported: at SDTMIG 3.1.3 / 3.2 the not-treated\
+    \ state has its own code, and at 3.3 / 3.4 an empty ACTARMCD stands for every\
+    \ reason ARMNRS gives, UNPLANNED TREATMENT included — a treated subject (SDTMIG\
+    \ 3.4 DM Assumption 4a.iv) — so the empty-ACTARMCD slice would report treated\
+    \ subjects. The SDTMIG 3.3 / 3.4 form, where the not-treated subject has ACTARMCD\
+    \ empty and ARMNRS ASSIGNED, NOT TREATED, is COREJ-SDTM-7125; the rule language\
+    \ has no IG-version predicate, hence two entries. The subject's DM record is read\
+    \ through a left join (Join_Type: left): an EX record whose subject has no DM\
+    \ record stays in the view, reads an empty DM.ACTARMCD and is not judged here\
+    \ — the trigger is a positive leaf, so no DM._matched_ guard is needed (as COREJ-SDTM-7126).\
+    \ Roles: DM.ACTARMCD a TRIGGER read by a positive leaf (2-2, gated, :C); USUBJID\
+    \ the KEY; EPOCH an EXEMPTION read ungated (verdict 1: an EX without EPOCH is\
+    \ judged on every record). Relation to COREJ-SDTM-1321 (RFSTDTC empty for a NOTTRT\
+    \ subject, DM only): another dataset, another obligation."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7124"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7124"
+        Version: "1"
+      Version: "1.0"

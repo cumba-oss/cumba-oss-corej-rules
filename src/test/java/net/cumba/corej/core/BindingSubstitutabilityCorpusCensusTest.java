@@ -116,7 +116,10 @@ class BindingSubstitutabilityCorpusCensusTest
             "CDISC-AD0199 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0590 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             // COREJ landing: the same C15 cursor binding as CDISC-AD0002
-            "COREJ-ADAM-0006 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor"));
+            "COREJ-ADAM-0006 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
+            // B3 release batch AR1 (landing lane LND-B23h, 2026-11-23): the same cursor binding
+            "COREJ-ADAM-2017 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
+            "COREJ-ADAM-2018 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor"));
 
     @Test
     void everyShippedRuleLoadsAlikeWithItsBindingsInlined() throws Exception

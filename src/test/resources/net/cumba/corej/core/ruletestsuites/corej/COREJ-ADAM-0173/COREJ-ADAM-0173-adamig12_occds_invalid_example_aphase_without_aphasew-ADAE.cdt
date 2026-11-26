@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0173 expect=violation domain=ADAE
+# W5-ADAM release AR3 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports, block B3, lane W5AR-AR3): flag X - the OCCDS 1.1 adverse-event example (Table 4.2 metadata, p. 28:62-68) derives APHASE from ASTDT and ADSL.TRTSDT / TRTEDT (PRE-TREATMENT / TREATMENT / FOLLOW-UP) and its ADSL carries no APHASEw: every record with APHASE matches no APHASEw and is reported - pinned as a reporter, never a relaxation (Q6-B26 / Q71). Derived before any run.
+#expectViolationCount 3
+#library-ref standard=adamig version=1-2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col ASTDT type=Date
+col APHASE type=Char
+---
+XYZ | XYZ-001-001 | 1 | HEADACHE | Headache | 2006-01-01 | PRE-TREATMENT
+XYZ | XYZ-001-001 | 2 | NAUSEA | Nausea | 2006-01-20 | TREATMENT
+XYZ | XYZ-001-001 | 3 | RASH | Rash | 2006-03-30 | FOLLOW-UP
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTSDT type=Date
+col TRTEDT type=Date
+---
+XYZ | XYZ-001-001 | 2006-01-10 | 2006-03-01
+---

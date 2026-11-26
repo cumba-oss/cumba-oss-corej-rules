@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-7047 expect=violation domain=DM
+#note "SDTMIG 3.3: row 1 RFICDTC 2020-01-10 after RFSTDTC 2020-01-05 -> fires; row 2 the same day, row 3 a partial date that overlaps, row 4 no RFICDTC, row 5 in order; pin derived from the Check and the fixture before any run (lane B2-S3 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SDTM B2 batch S3)"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFICDTC type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | 001 | 2020-01-10 | 2020-01-05
+S1 | DM | 002 | 2020-01-05 | 2020-01-05
+S1 | DM | 003 | 2020-01 | 2020-01-15
+S1 | DM | 004 |  | 2020-01-15
+S1 | DM | 005 | 2020-01-03 | 2020-01-15
+---

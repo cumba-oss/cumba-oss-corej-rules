@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-3580 expect=violation domain=TV
+# R12 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R12, lane W5YR-R12): SDTMIG 3.1.3 leg of COREJ-SDTM-3580-fires_arm_not_ta_name_32-TV.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check
+#note "T-TDM 2026-11-03: fires arm not ta name (SDTMIG 3.1.3 leg (cloned from the source's 3.2+ case)); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+#expectViolationAt row=4
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col ARMCD type=Char
+col ARM type=Char
+---
+S1 | TV | 1 | SCREENING | -14 | A | Drug A
+S1 | TV | 1 | SCREENING | -14 | B | Drug B
+S1 | TV | 2 | DAY 1 | 1 | A | Drug A
+S1 | TV | 2 | DAY 1 | 1 | B | Drug A
+---
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screen | SCREENING
+S1 | TA | A | Drug A | 2 | TRTA | Treatment A | TREATMENT
+S1 | TA | B | Drug B | 1 | SCRN | Screen | SCREENING
+S1 | TA | B | Drug B | 2 | TRTB | Treatment B | TREATMENT
+---

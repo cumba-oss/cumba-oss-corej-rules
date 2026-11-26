@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-7196 expect=violation domain=MH
+#note "SDTMIG 3.3: Define-XML declares MedDRA for MHDECOD, dummy MedDRA: rows 2 HEADACHES NEC and 3 nausea and vomiting symptoms are HLTs only case-insensitively -> 2 (rows 2, 3); pin derived from the Check and the fixture before any run (lane W5YR-R8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R8)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#dictionaries dummy
+#define-xml r8-7196-define_meddra_fires_33.xml
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset MH class=EVENTS label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHHLT type=Char
+---
+S1 | MH | S1-001 | 1 | X | Headache | Headaches NEC
+S1 | MH | S1-001 | 2 | X | Headache | HEADACHES NEC
+S1 | MH | S1-001 | 3 | X | Headache | nausea and vomiting symptoms
+S1 | MH | S1-002 | 4 | X | Headache | Headache NEC
+S1 | MH | S1-002 | 5 | X | Headache | 
+---

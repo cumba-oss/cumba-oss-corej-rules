@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7134"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TS has a TDIGRP record and a healthy subject indicator\
+  \ record (TSPARMCD equal to 'HLTSUBJI') whose TSVAL is 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL:C"
+Bindings:
+- name: "$hltsubji_y"
+  expression: "record_count(filter=(TSPARMCD == \"HLTSUBJI\" and TSVAL == \"Y\"))"
+Check:
+  expression: >-
+    TSPARMCD == "TDIGRP" and $hltsubji_y > 0
+Outcome:
+  Message: "TS carries a TDIGRP record although HLTSUBJI is Y; when the study population\
+    \ is healthy subjects, the diagnosis group parameter TDIGRP is not expected."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "Where the healthy subject indicator (HLTSUBJI) is \"Y\", TS carries\
+    \ no TDIGRP record."
+  Severity: "Warning"
+  Rationale: "The row states the condition: with healthy subjects (the healthy subjects\
+    \ flag, the HLTSUBJI parameter, is Y) the TDIGRP parameter is not expected. The\
+    \ row speaks of the parameter, so any TDIGRP record is reported — one with a populated\
+    \ TSVAL and one that carries a TSVALNF code alike — on the TDIGRP record itself,\
+    \ once per such record. The N direction (HLTSUBJI = N ⇒ a valued TDIGRP) is COREJ-SDTM-1428's.\
+    \ SDTMIG 3.4 has no Trial Summary Codes appendix and leaves which parameters to\
+    \ include to the recipients (TS Assumption 2, p. 418:52–54), so the entry binds\
+    \ 3.1.3–3.3. Roles: TSPARMCD the SUBJECT and the trigger, TSVAL the trigger of\
+    \ the HLTSUBJI count; both gated (positive tests)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7134"
+        Version: "1"
+      Version: "1.0"

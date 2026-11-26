@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7173"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --LOBXFL is 'Y' on more than one record of a subject\
+  \ (USUBJID) with the same --LNKID, --TESTCD, --TSTDTL, --CAT, --SCAT, --POS, --METHOD,\
+  \ --SPEC, --LOC and --LAT, a variable absent from the dataset being left out of\
+  \ the combination."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "VS"
+    - "APEG"
+    - "APLB"
+Requirements:
+  Variables:
+    All:
+    - "--LOBXFL:C"
+    - "USUBJID"
+    - "--TESTCD"
+Check:
+  expression: >-
+    --LOBXFL == "Y" and not is_unique_set([--LOBXFL, USUBJID, --LNKID, --TESTCD, --TSTDTL, --CAT,
+    --SCAT, --POS, --METHOD, --SPEC, --LOC, --LAT])
+Outcome:
+  Message: "More than one record for this subject and assessment (--LNKID, --TESTCD,\
+    \ --TSTDTL, --CAT, --SCAT, --POS, --METHOD, --SPEC, --LOC, --LAT) carries --LOBXFL\
+    \ = 'Y'; --LOBXFL identifies the last non-missing value prior to RFXSTDTC, so\
+    \ only one record of an assessment should be flagged."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, LB, VS, APEG, APLB"
+  Variable: "--LOBXFL"
+  Plain_Text: "Within a subject, no more than one record of one assessment — the same\
+    \ linked object (--LNKID, e.g. one tumor), test, test detail, category, subcategory,\
+    \ position, method, specimen, location and laterality — should carry --LOBXFL\
+    \ = \"Y\"."
+  Severity: "Error"
+  Rationale: "The class form of COREJ-SDTM-0629 (VS): \"the last\" is a definite article\
+    \ over an ordered series, one record per series. --LOBXFL itself is a key member\
+    \ so only flagged records group together; an absent member is dropped and the\
+    \ key regroups on the rest. --TSTDTL joins the key (the PMDA carrier's member;\
+    \ the IG tells measures of one --TESTCD apart by it, COREJ-SDTM-1195), and --LNKID\
+    \ too: in TR one test is measured on several tumors, each its own series told\
+    \ apart only by TRLNKID (the link to the tumor's TU record) — SDTMIG 3.3 / 3.4\
+    \ TR Example 1 flags the screening DIAMETER of tumors T01 and T02 (same subject,\
+    \ test and method) with TRLOBXFL = \"Y\", conformant; without --LNKID the IG's\
+    \ own example was reported, so the key reads it. Roles: --LOBXFL the SUBJECT and\
+    \ TRIGGER (gated :C); USUBJID, --TESTCD KEYS (gated); the other key members read\
+    \ ungated (an absent one is left out)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7173"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7173"
+        Version: "1"
+      Version: "1.0"

@@ -4,35 +4,44 @@ Core:
   Id: "COREJ-SEND-1834"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when VSSCAT is populated and VSCAT is empty or absent."
+Description: "Raise an error when the VS dataset contains VSSCAT and does not contain\
+  \ VSCAT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "VSSCAT"
 Check:
   expression: >-
-    not empty(VSSCAT) and empty(VSCAT)
+    var_exists("VSSCAT") and not var_exists("VSCAT")
 Outcome:
-  Message: "VSSCAT is populated but VSCAT is empty; VSSCAT is a further categorization\
-    \ below VSCAT, so VSCAT must be populated wherever VSSCAT is."
-  Message_Folded: "VSCAT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: VSSCAT is populated but\
-    \ VSCAT is empty; VSSCAT is a further categorization below VSCAT, so VSCAT must\
-    \ be populated wherever VSSCAT is."
+  Message: "The dataset carries VSSCAT but not VSCAT; VSSCAT is a further categorization\
+    \ of the category in VSCAT, so a dataset that carries VSSCAT must also carry VSCAT."
 Source:
   Class: "Findings"
   Domain: "VS"
-  Variable: "VSCAT"
-  Plain_Text: "Where VSSCAT is populated, VSCAT must be populated."
+  Variable: "VSSCAT, VSCAT"
+  Plain_Text: "A VS dataset that carries VSSCAT also carries VSCAT, the category it\
+    \ further categorizes."
   Severity: "Error"
-  Rationale: "A further categorization subdivides a category; §4.2.6 (Grouping Variables\
-    \ and Categorization) places --SCAT under --CAT in its hierarchy in every version.\
-    \ VSCAT is the SUBJECT, ungated with Message folded; VSSCAT a gated TRIGGER (Q80)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): VSSCAT is defined as a further categorization of the measurement\
+    \ that VSCAT categorizes, and §4.2.6 places --SCAT under --CAT in its hierarchy\
+    \ of grouping variables: a VS dataset that carries VSSCAT and no VSCAT column\
+    \ carries a subcategory with no category — one finding per dataset, whether VSSCAT\
+    \ is populated or not. The record-level co-population is not carried (Q-SEND-B,\
+    \ 2026-11-23: re-shaped from not empty(VSSCAT) and empty(VSCAT); the owner's amended\
+    \ Q80 method, CLOSE-OUT §D.3): Q80 grounds the presence only, and no sentence\
+    \ of SENDIG 3.0 / 3.1 / 3.1.1 or of the SDTM model they implement states that\
+    \ a populated VSSCAT needs VSCAT on its record — searched twice: §4.2.6 (Grouping\
+    \ Variables and Categorization) and its hierarchy of grouping variables, the VSCAT\
+    \ / VSSCAT cells, the model's --SCAT rows (Used to define a further categorization\
+    \ of --CAT values); each speaks of the variables, none of a record's values. The\
+    \ class form COREJ-SEND-7047 is a presence rule as well; this entry and it are\
+    \ one presence check modulo the domain, a copy set for the round's final merge\
+    \ unit (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

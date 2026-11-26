@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7062"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSTERM is 'MULTIPLE' (any letter case)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSTERM"
+Check:
+  expression: >-
+    upper(DSTERM) == "MULTIPLE"
+Outcome:
+  Message: "DSTERM is 'MULTIPLE'; if multiple reasons are reported, the sponsor should\
+    \ identify a primary reason and use that to populate DSTERM and DSDECOD, and submit\
+    \ the additional reasons in SUPPDS."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSTERM"
+  Plain_Text: "Where several reasons are reported for a disposition event, the sponsor\
+    \ names a primary reason in DSTERM (and DSDECOD) and submits the others in SUPPDS,\
+    \ so DSTERM never reads \"MULTIPLE\"."
+  Severity: "Warning"
+  Rationale: "DS is the IG's exception to splitting multiple topic values into records\
+    \ (§4.2.8.1, the reason COREJ-SDTM-2192 excludes DS); Assumption 5 states DS's\
+    \ own way instead: one primary reason in DSTERM and DSDECOD, the others in SUPPDS.\
+    \ A DSTERM of \"MULTIPLE\" is the one observable trace of several reasons kept\
+    \ in the record without a primary one; which reason is primary stays unobservable\
+    \ (COREJ-SDTM-0316, catalogued). The word is compared in any letter case, as 2192\
+    \ compares it. Every DS record is read: the assumption is about disposition events,\
+    \ and a milestone or other event whose DSTERM reads \"MULTIPLE\" names no event\
+    \ either. Roles: DSTERM the SUBJECT, read by a positive leaf and gated (2-2; its\
+    \ absence is COREJ-SDTM-2200's / 0023's finding)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7062"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7062"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7062"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7062"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7062"
+        Version: "1"
+      Version: "1.0"

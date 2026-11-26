@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7137"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an INDIC or TDIGRP record carries a SNOMED CT term\
+  \ in TSVAL and a SNOMED CT concept identifier in TSVALCD that do not belong to the\
+  \ same concept."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+    - "TSVALCD"
+Bindings:
+- name: "$snomed_term_valid"
+  expression: "valid_external_dictionary_value(TSVAL, external_dictionary_type=\"\
+    snomed\", dictionary_term_type=\"SNOMED\", case_sensitive=false)"
+- name: "$snomed_code_valid"
+  expression: "valid_external_dictionary_code(TSVALCD, external_dictionary_type=\"\
+    snomed\", dictionary_term_type=\"SNOMEDCD\")"
+- name: "$snomed_pair_valid"
+  expression: "valid_external_dictionary_code_term_pair(TSVALCD, TSVAL, external_dictionary_type=\"\
+    snomed\", case_sensitive=false)"
+Check:
+  expression: >-
+    TSPARMCD in ["INDIC", "TDIGRP"] and not empty(TSVAL) and not empty(TSVALCD) and
+    $snomed_term_valid == true and $snomed_code_valid == true and $snomed_pair_valid == false
+Outcome:
+  Message: "TSVALCD of this INDIC or TDIGRP record is a SNOMED CT concept identifier,\
+    \ and TSVAL a SNOMED CT term, but they are not the code and the term of the same\
+    \ concept; TSVALCD is the code of the term in TSVAL."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL, TSVALCD"
+  Plain_Text: "Where TSPARMCD is INDIC or TDIGRP and TSVAL and TSVALCD are each valid\
+    \ on their own, TSVALCD is the SNOMED CT concept identifier of the term TSVAL\
+    \ names."
+  Severity: "Error"
+  Rationale: "TSVALCD is the code of the term in TSVAL and the rows name SNOMED CT,\
+    \ so a valid term and a valid concept identifier on one record are the term and\
+    \ the identifier of one SNOMED CT concept (COREJ-SDTM-1424's reading of the same\
+    \ two cells). The pair is looked up in the SNOMED CT dictionary with case folded,\
+    \ as COREJ-SDTM-1423 reads the term (the examples write the terms in their own\
+    \ capitalisation). One defect, one finding (Q121), as COREJ-SDTM-7136: a term\
+    \ that is no SNOMED CT term is 1423's and an identifier that is none is 1424's,\
+    \ so this entry judges only a record where both are valid on their own and they\
+    \ belong to two concepts. A blank TSVAL (a TSVALNF record; SDTMIG 3.3 Assumption\
+    \ 13's PK-only INDIC) or TSVALCD is not judged. Runs only where the dictionary\
+    \ is loaded: without it the rule is SKIPPED (never a pass). Roles: TSVAL, TSVALCD\
+    \ the SUBJECTS and operands of the pair, TSPARMCD the trigger; all gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7137"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7142"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TDANCVAR is populated and names no variable of the\
+  \ ADSL dataset supplied with the run."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Requirements:
+  Variables:
+    All:
+    - "TDANCVAR"
+  Datasets:
+  - "ADSL"
+Check:
+  expression: >-
+    not empty(TDANCVAR) and not var_exists(concat("ADSL.", TDANCVAR))
+Outcome:
+  Message: "TDANCVAR names a variable that does not exist in ADSL; each anchor variable\
+    \ of a pattern of disease assessments must exist in ADSL."
+Source:
+  Class: "Trial Design"
+  Domain: "TD"
+  Variable: "TDANCVAR"
+  Plain_Text: "A populated TDANCVAR names a variable that exists in the study's ADaM\
+    \ subject-level dataset (ADSL)."
+  Severity: "Error"
+  Rationale: "The assumption states the condition unhedged: each anchor variable must\
+    \ exist in ADSL; the TDANCVAR cell says the same (\"This must be a referenced\
+    \ from the ADaM ADSL dataset\", SDTMIG 3.4 p. 411:18–19). An SDTM run reads ADSL\
+    \ where it is bound as reference data (meta PLAN-feature-sdtm-run-reads-adam-adsl);\
+    \ without it the rule is SKIPPED (Requirements.Datasets: [ADSL]), never passed.\
+    \ The variable name is matched as a column of ADSL, so letter case does not decide\
+    \ it. The naming convention of TDANCVAR is COREJ-SDTM-3588's. The feature plan's\
+    \ decision C1 (no new rule and no 3588 arm, because CDISC-CG0375 ships) was a\
+    \ plan decision, not an owner ruling; this COREJ port is PLAN-corej-cdisc-grounded-ports'\
+    \ (CG-D2), and its release names C1 so that both are seen. Roles: TDANCVAR the\
+    \ SUBJECT, gated (an absent TDANCVAR names nothing); ADSL the dataset read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7142"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7142"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7142"
+        Version: "1"
+      Version: "1.0"

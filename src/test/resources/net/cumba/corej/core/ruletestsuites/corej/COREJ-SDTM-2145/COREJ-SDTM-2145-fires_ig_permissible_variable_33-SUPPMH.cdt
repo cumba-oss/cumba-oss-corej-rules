@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-2145 expect=violation domain=SUPPMH
+#note "W5YR-R9 2026-11-23: QNAM MHEVDTYP is a Permissible variable of the 3.3 MH table that the parent omits and the SDTM v1.7 model walk lacks: reported by the IG-table arm (silent before the widening) (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SUPPMH class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | MH | 101 | MHSEQ | 1 | MHEVDTYP | Medical History Event Date Type | DIAGNOSIS | CRF | 
+---
+
+dataset MH label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | MH | 101 | 1 | ASTHMA | Asthma
+---

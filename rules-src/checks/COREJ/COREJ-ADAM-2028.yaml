@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2028"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when BASETYPE is empty on a record while BASETYPE is\
+  \ populated on another record of the same dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASETYPE"
+Bindings:
+- name: "$basetype_mixed"
+  expression: "has_mixed_emptiness_within_group(BASETYPE)"
+Check:
+  expression: >-
+    $basetype_mixed == true and empty(BASETYPE)
+Outcome:
+  Message: "BASETYPE is empty on this record although other records of this dataset\
+    \ carry BASETYPE; once BASETYPE is used for any parameter it should be populated\
+    \ on every record of the dataset."
+  Message_Folded: "BASETYPE not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: BASETYPE is empty on this record\
+    \ although other records of this dataset carry BASETYPE; once BASETYPE is used\
+    \ for any parameter it should be populated on every record of the dataset."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASETYPE"
+  Plain_Text: "If BASETYPE is populated on any record of a BDS dataset, it should\
+    \ be populated on every record of that dataset."
+  Severity: "Warning"
+  Rationale: "At ADaMIG 1.1 BASETYPE, once used, is an attribute of every record of\
+    \ the dataset: a record without it belongs to no baseline definition and cannot\
+    \ be attributed to either analysis."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2028"
+        Version: "1"
+      Version: "1.0"

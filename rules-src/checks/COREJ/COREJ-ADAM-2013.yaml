@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2013"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of an OCCDS dataset has the shape of\
+  \ an OCCDS zz template (AOCCzzFL, SMQzzNAM, SMQzzCD, SMQzzSC, SMQzzSCN, CQzzNAM)\
+  \ but writes its index zz in a form other than a zero-padded two-digit integer 01–\
+  99."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) =~ /^(AOCC[0-9]+FL|CQ[0-9]+NAM|SMQ[0-9]+(CD|NAM|SC(N)?))$/ and not
+    upper(varname()) =~
+    /^(AOCC(0[1-9]|[1-9][0-9])FL|CQ(0[1-9]|[1-9][0-9])NAM|SMQ(0[1-9]|[1-9][0-9])(CD|NAM|SC(N)?))$/
+Outcome:
+  Message: "The zz index in this variable name is not a zero-padded two-digit integer\
+    \ 01–99; zz in AOCCzzFL, SMQzzNAM, SMQzzCD, SMQzzSC, SMQzzSCN and CQzzNAM is replaced\
+    \ with a zero-padded 2-digit integer."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AOCCzzFL, SMQzzNAM, SMQzzCD, SMQzzSC, SMQzzSCN, CQzzNAM"
+  Plain_Text: "In an OCCDS variable named from one of the OCCDS zz templates (AOCCzzFL,\
+    \ SMQzzNAM, SMQzzCD, SMQzzSC, SMQzzSCN, CQzzNAM), the index zz is a zero-padded\
+    \ two-digit integer 01–99."
+  Severity: "Error"
+  Rationale: "A flag written AOCC1FL or a query written SMQ1NAM is not AOCC01FL /\
+    \ SMQ01NAM: every rule keyed on the template (COREJ-ADAM-0675, 0678–0684, 0709)\
+    \ and every table that orders the flags or queries by their index misses it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2013"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2013"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2013"
+        Version: "1"
+      Version: "1.0"

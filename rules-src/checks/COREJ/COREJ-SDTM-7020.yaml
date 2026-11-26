@@ -1,0 +1,101 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DM dataset has no RFSTDTC column and the dataset\
+  \ populates --DY, --STDY or --ENDY on at least one record."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+Requirements:
+  Variables:
+    Any:
+    - "--DY"
+    - "--STDY"
+    - "--ENDY"
+    None:
+    - "DM.RFSTDTC"
+  Datasets:
+  - "DM"
+Check:
+  expression: >-
+    not empty(--DY) or not empty(--STDY) or not empty(--ENDY)
+Outcome:
+  Message: "--DY, --STDY or --ENDY is populated but the DM dataset has no RFSTDTC\
+    \ column; a study day is determined by comparing the date portion of the record's\
+    \ date with the date portion of RFSTDTC from DM, so it cannot be determined without\
+    \ RFSTDTC."
+Source:
+  Domain: "ALL except DM"
+  Variable: "--DY, --STDY, --ENDY"
+  Plain_Text: "A dataset populates a study-day variable (--DY, --STDY, --ENDY) only\
+    \ where the Demographics dataset carries the subject reference start date RFSTDTC\
+    \ the study day is determined from."
+  Severity: "Error"
+  Rationale: "Item (c) of FDA-SD2271 / FDA-SD2272 (and the --DY member of the family,\
+    \ FDA-SD2270): every version determines the study days from RFSTDTC from the Demographics\
+    \ domain, so a populated study day beside a DM without that column has no reference\
+    \ date. The union members (COREJ-SDTM-1505, 1506, 3852 and the per-domain study-day\
+    \ rules) all put DM.RFSTDTC in Requirements and SKIP there, and 1190–1192 test\
+    \ the record's own date column, so no rule reports this case (U1 §\"The study-day\
+    \ union\"); this entry adds no double report. DM is excluded: its own study day\
+    \ (DMDY) and its reference date are on one record, and an absent RFSTDTC there\
+    \ is the DM presence rules'. A study without DM SKIPS (Datasets). One finding\
+    \ per dataset (Sensitivity: Dataset): the missing reference date is one fact about\
+    \ DM, and every populated study day of the dataset is its evidence. The carriers'\
+    \ column-presence form (a study-day column with no populated value, the date column\
+    \ absent) is NOT-GROUNDED — nothing is determined (U1, FDA-SD2270 / 2271 / 2272).\
+    \ Roles: --DY, --STDY, --ENDY the SUBJECTs, read by positive leaves (an Any group:\
+    \ a dataset carries one, two or all three, R-4.29); DM.RFSTDTC the column whose\
+    \ absence is the finding, stated in Requirements as Variables.None, so the rule\
+    \ runs only where DM lacks it (a joined column is read through Requirements, never\
+    \ by a Check-side var_exists, R-7.8); with RFSTDTC in DM the rule SKIPS, and 1505\
+    \ / 1506 / 3852 judge the study days."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7020"
+        Version: "1"
+      Version: "1.0"

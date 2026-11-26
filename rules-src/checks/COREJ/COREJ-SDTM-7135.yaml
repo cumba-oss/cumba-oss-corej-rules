@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7135"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the planned country parameter (TSPARMCD equal to\
+  \ 'FCNTRY') has a populated TSVAL that is not a term of the COUNTRY codelist (ISO\
+  \ 3166-1 alpha-3)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Bindings:
+- name: "$country_terms"
+  expression: "codelist_terms(codelists=[\"COUNTRY\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    TSPARMCD == "FCNTRY" and not empty(TSVAL) and TSVAL not in $country_terms
+Outcome:
+  Message: "TSVAL of this FCNTRY record is not an ISO 3166-1 alpha-3 country code\
+    \ (a term of the COUNTRY codelist); the Trial Summary Codes appendix (Appendix\
+    \ C1, Appendix C3 at SDTMIG 3.1.3) takes the value of this parameter from ISO\
+    \ 3166-1 alpha-3."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is FCNTRY, a populated TSVAL is a term of the COUNTRY\
+    \ codelist (ISO 3166-1 alpha-3)."
+  Severity: "Error"
+  Rationale: "The appendix column is the TSVAL codelist name or format, so the row\
+    \ states the value set of FCNTRY's TSVAL: ISO 3166-1 alpha-3. At SDTMIG 3.1.3\
+    \ and 3.2 the IG binds that value set to the CDISC COUNTRY codelist (the Inference),\
+    \ so the terms are read from the COUNTRY codelist of the run's bound SDTM CT,\
+    \ through our metadata store (codelist_terms), never a hand list; where the bound\
+    \ CT holds no COUNTRY codelist the rule is SKIPPED (library returned no data for\
+    \ codelist_terms), never passed. A record whose TSVAL is empty (TSVALNF populated\
+    \ instead) is not judged; values compare exactly, as submission values. TSVCDREF\
+    \ naming ISO 3166 is COREJ-SDTM-1420's. Not bound here: SDTMIG 3.3 — its FCNTRY\
+    \ row and its DM COUNTRY cell (p. 65:75) name the external standard ISO 3166-1\
+    \ Alpha-3 only, no CDISC codelist, so a CT read there would be a stand-in for\
+    \ an external dictionary (CG-D16); that leg is COREJ-SDTM-7230's (TSVALCD against\
+    \ the ISO 3166-1 alpha-3 reference list of our metadata store), the DM COUNTRY\
+    \ cell COREJ-SDTM-7231's; SDTMIG 3.4 has no Trial Summary Codes appendix and the\
+    \ TS codetable pairs no codelist with FCNTRY (COREJ-SDTM-7075 does not reach it);\
+    \ SDTMIG 3.1.2 has no FCNTRY parameter. Roles: TSVAL the SUBJECT, TSPARMCD the\
+    \ trigger; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7135"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7135"
+        Version: "1"
+      Version: "1.0"

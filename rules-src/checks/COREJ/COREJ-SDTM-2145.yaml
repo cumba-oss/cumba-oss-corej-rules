@@ -12,6 +12,7 @@ Scope:
   Domains:
     Include:
     - "SUPP--"
+    - "SQAP--"
 Requirements:
   Variables:
     All:
@@ -24,10 +25,12 @@ Bindings:
   expression: "get_parent_model_column_order(RDOMAIN)"
 - name: "$parent_model_upper"
   expression: "upper($parent_model_variables)"
+- name: "$parent_ig_upper"
+  expression: "upper(referenced_library_variables(RDOMAIN))"
 Check:
   expression: >-
     not empty(QNAM) and (upper(QNAM) in upper($rdomain_variables_upper) or upper(QNAM) in
-    upper($parent_model_upper))
+    upper($parent_model_upper) or upper(QNAM) in upper($parent_ig_upper))
 Outcome:
   Message: "QNAM is the name of a variable of the parent dataset (RDOMAIN) or of its\
     \ SDTM model; a supplemental qualifier holds a non-standard variable, and a value\
@@ -35,7 +38,7 @@ Outcome:
   Output_Variables:
   - "USUBJID"
 Source:
-  Domain: "SUPP--"
+  Domain: "SUPP--, SQAP--"
   Variable: "QNAM"
   Plain_Text: "A supplemental qualifier is a non-standard variable, so its name (QNAM)\
     \ is neither the name of a variable the parent dataset has nor the name of a variable\
@@ -58,8 +61,18 @@ Source:
     \ and 3.3 (the 3.3 SUPPEG, SUPPLB and SUPPOE examples are walked); SDTMIG 3.4\
     \ \"Promoted the concept --CLSIG to an SDTM variable\" (3.4 p. 454:27, v2.0 carries\
     \ it), so there it is a standard variable and the qualifier fires. The former\
-    \ 3.2-only sister COREJ-SDTM-2139 is folded in. Roles: QNAM the SUBJECT and RDOMAIN\
-    \ an OPERAND, both read by positive leaves (2-2, gated)."
+    \ 3.2-only sister COREJ-SDTM-2139 is folded in. The IG table too (batch R9, 2026-11-23):\
+    \ the model walk never merges the IG's own variables, and SDTMIG 3.3 tables carry\
+    \ four Permissible variables that the SDTM v1.7 walk lacks (MHEVDTYP, EGBEATNO,\
+    \ MSCONC, MSCONCU, present in the metadata store's 3.3 tables; meta PLAN-model-vs-ig-column-order\
+    \ measured none at the other versions), so a QNAM naming one of them beside a\
+    \ parent that omits it was reported by nothing. The third arm reads the IG's variable\
+    \ list of the dataset RDOMAIN names (referenced_library_variables), at every version;\
+    \ it reports nothing the walk already holds, and since no SDTMIG 3.2 or 3.3 table\
+    \ carries a --CLSIG variable the --CLSIG reading above is unchanged. The SDTMIG\
+    \ 3.3 / 3.4 §2.5 sentence says such a data item goes in its Permissible variable.\
+    \ Roles: QNAM the SUBJECT and RDOMAIN an OPERAND, both read by positive leaves\
+    \ (2-2, gated)."
 Standards:
 - Organization: "COREJ"
   Standards:

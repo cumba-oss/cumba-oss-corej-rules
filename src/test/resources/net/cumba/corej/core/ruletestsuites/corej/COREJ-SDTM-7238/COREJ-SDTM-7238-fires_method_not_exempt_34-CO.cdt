@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7238 expect=violation domain=CO
+#note "SDTMIG 3.4: COMETHOD is on the 2.7 list but COREJ-SDTM-7212 does not test --METHOD (FW-R9-6), so it stays this entrys unlisted variable; pin derived from the Check and the fixture before any run (lane W4-B2b 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit W4-4022)"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#library model-column-order CO STUDYID DOMAIN RDOMAIN USUBJID COSEQ IDVAR IDVARVAL COREF COVAL COEVAL CODTC
+#library model-class-variables FINDINGS STUDYID:Identifier DOMAIN:Identifier USUBJID:Identifier --SEQ:Identifier --GRPID:Identifier --REFID:Identifier --SPID:Identifier --LNKID:Identifier --TESTCD:Topic VISITNUM:Timing VISIT:Timing VISITDY:Timing TAETORD:Timing EPOCH:Timing --DTC:Timing --STDTC:Timing --ENDTC:Timing --DY:Timing --STDY:Timing --ENDY:Timing --DUR:Timing --TPT:Timing --TPTNUM:Timing --ELTM:Timing --TPTREF:Timing --RFTDTC:Timing
+#library domain-variables CO STUDYID:Identifier DOMAIN:Identifier RDOMAIN:Identifier USUBJID:Identifier COSEQ:Identifier IDVAR:Identifier IDVARVAL:Identifier "COREF:Record Qualifier" COVAL:Topic "COEVAL:Record Qualifier" CODTC:Timing
+#expectViolationCount 1
+#expectViolationAt variable_name=COMETHOD
+dataset CO
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+col COMETHOD type=Char
+---
+S1 | CO | 001 | 1 | Comment | X
+---

@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2052"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose eight-character name ends in DF,\
+  \ and whose six-character root is also the root of a date (*DT) or abbreviated datetime\
+  \ (*DM) variable of the dataset, is populated with a value other than 'Y', 'M' or\
+  \ 'D'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    len(upper(varname())) == 8 and upper(varname()) =~ /DF$/ and
+    (var_exists(concat(prefix(upper(varname()), 6), "DT")) or
+    var_exists(concat(prefix(upper(varname()), 6), "DM"))) and not empty(value()) and value() not in
+    ["Y", "M", "D"]
+Outcome:
+  Message: "This abbreviated date imputation flag (*DF) holds a value other than 'Y',\
+    \ 'M' or 'D'; it must be 'Y' (year imputed), 'M' (month imputed) or 'D' (day imputed),\
+    \ or empty when nothing was imputed."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*DF — an eight-character name ending in DF whose six-character\
+    \ root is also the root of a *DT or of the abbreviated datetime *DM of the dataset"
+  Plain_Text: "A populated abbreviated date imputation flag (*DF, the short form of\
+    \ *DTF where *DTF would exceed 8 characters) must be Y, M or D."
+  Severity: "Error"
+  Rationale: "The abbreviation changes the flag's name, not its values; COREJ-ADAM-0096's\
+    \ suffix test (DTF) does not reach the short form, so an abbreviated flag holding\
+    \ any other value is reported by no rule."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2052"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2052"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2052"
+        Version: "1"
+      Version: "1.0"
