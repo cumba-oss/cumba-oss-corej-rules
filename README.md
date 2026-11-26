@@ -151,8 +151,9 @@ root pom, and its upstreams: on `main` a `-SNAPSHOT` from the Central snapshot r
 
 ### ⛔⛔ Five of this repo's gates CANNOT FAIL — they are structurally inert
 
-> ⭐ **Since 2026-09-24 PMD is no longer one of them**, so four remain. PMD now analyses the test
-> sources (see its row). The heading keeps its wording because other documents cite it by name.
+> ⭐ **Since 2026-09-24 PMD is no longer one of them, and since 2026-11-26 SpotBugs is not either**, so
+> three remain (JaCoCo, Pitest, Error Prone / NullAway). PMD and SpotBugs now analyse the test sources /
+> classes (see their rows). The heading keeps its wording because other documents cite it by name.
 
 **Recorded 2026-09-19. A statement of fact about the ladder above, not a proposal
 to change it.** The gate command runs the same tool set every repo in the stack
@@ -164,7 +165,7 @@ holds **0 `.class` files** and `target/pmd.xml` lists **0 `<file>` elements**.
 | tool | configured gate | what actually happens |
 |---|---|---|
 | **PMD** | `-Dpmd.failOnViolation=true` in the gate command and in CI | ~~analyses 0 source files~~ ⭐ **No longer inert since 2026-09-24:** the PMD profile sets `includeTests=true` (databrowser-meta `PLAN-pmd-test-sources`), so PMD analyses `src/test/java` with the 118-rule set and can red this repo. |
-| **SpotBugs** | `-Dspotbugs.failOnError=true` | **0 classes** to analyse. |
+| **SpotBugs** | `-Dspotbugs.failOnError=true` | ~~**0 classes** to analyse~~ ⭐ **No longer inert since 2026-11-26** (owner ruling): the plugin sets `includeTests=true`, so SpotBugs analyses the test classes; `spotbugs_ignore.xml` excludes only `EI_EXPOSE_REP` / `EI_EXPOSE_REP2` (no API boundary in test code), and a genuine false positive is suppressed per method or field with `@SuppressFBWarnings` (`net.cumba.corej.core.SuppressFBWarnings`, a justification required). The `spotbugs-population` execution (`SpotBugsPopulationGate`) fails an armed build whose `target/spotbugsXml.xml` is missing or lists 0 analysed classes, so the gate cannot pass vacuously again. |
 | **JaCoCo** | `<jacoco.line.coverage>0.80</jacoco.line.coverage>` | ⚠⚠ **The 0.80 line gate cannot fail, and it says the opposite.** The report goal logs *"Analyzed bundle 'Cumba OSS CDISC Rules' with 0 classes"* and `jacoco:check` then passes — a positive verdict over an empty measurement. The agent still attaches and a `jacoco.exec` is still written, so the build looks instrumented. |
 | **Pitest** | `<pitest.mutation.target>55</pitest.mutation.target>`, `<pitest.coverage.target>80</pitest.coverage.target>` | ⚠⚠ Not invoked by `install`/`verify` at all — it is a separate opt-in CI job (`mvn -B -P Pitest verify`) — and when it is, there is nothing to mutate. `<failWhenNoMutations>false</failWhenNoMutations>` turns that into a pass. **Those 55/80 thresholds have never been evaluated, not once.** |
 | **Error Prone / NullAway** | the `ErrPrn` profile | ⚠⚠ **Never activated.** `<activeByDefault>false</activeByDefault>`, and no workflow passes `-P ErrPrn`, so the canonical command runs without it. NullAway is an Error Prone plugin, so it is inert for the same reason — and both would have nothing to compile here regardless. ⛔ Do NOT arm it from this note: arming is `PLAN-arm-error-prone`'s scope, and arming a gate can red a repo that has zero findings. |
@@ -177,8 +178,8 @@ the corpus lints, the ratchets, the `.cdt` scenario suites and the `rulespec`
 drift guards. Those are the real protection here.
 
 ⇒ The point of this section is only that a green gate run in this repo carries
-**no** static-analysis, coverage or mutation signal, so *"the gates are green"*
-must never be read as *"the code was analysed"*. ⚑ The internal twin carries the
+**no** coverage or mutation signal (PMD and SpotBugs, since they analyse the test code, do
+carry one), so *"the gates are green"* must never be read as *"the code was covered"*. ⚑ The internal twin carries the
 same record for the same reason (it has a `src/main/`, but only `resources/` and
 `dist/` in it), where it names four rather than five — this repo additionally has
 `ErrPrn` unarmed.

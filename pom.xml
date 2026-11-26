@@ -231,6 +231,10 @@
              `-DskipSpotbugs`. -->
         <spotbugs.failOnError>false</spotbugs.failOnError>
 
+        <!-- The SpotBugs plugin's own skip property, declared so the `spotbugs-population`
+             execution of the SpotBugs profile can follow it (`-Dspotbugs.skip=true` skips both). -->
+        <spotbugs.skip>false</spotbugs.skip>
+
         <!--
             Spotless mode. Default: apply (formats sources in place on
             every build). CI gates flip with `-Dspotless.check=true` —
@@ -651,9 +655,77 @@
             </activation>
             <build>
                 <plugins>
+                    <!--
+                        Drop the previous run's report first, so the population check
+                        below can never read a STALE report: when SpotBugs finds no class
+                        it skips its report goal and writes nothing, and a report left over
+                        from an earlier build would then vouch for an analysis that did not
+                        happen (the static pass runs without `clean`).
+                    -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>spotbugs-drop-stale-report</id>
+                                <phase>initialize</phase>
+                                <goals><goal>clean</goal></goals>
+                                <configuration>
+                                    <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                                    <filesets>
+                                        <fileset>
+                                            <directory>${project.build.directory}</directory>
+                                            <includes>
+                                                <include>spotbugsXml.xml</include>
+                                            </includes>
+                                        </fileset>
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!--
+                        ⚠ ORDER MATTERS: SpotBugs is listed BEFORE exec-maven-plugin. exec is
+                        also a plugin of the main build (the generators), so Maven keeps it at
+                        its main-build position and places a profile-only plugin listed ahead
+                        of it immediately before it; that is what runs `spotbugs:check` ahead
+                        of `spotbugs-population` within `verify`. Swapped, the population check
+                        would run first and (the report having been dropped above) go red.
+                    -->
                     <plugin>
                         <groupId>com.github.spotbugs</groupId>
                         <artifactId>spotbugs-maven-plugin</artifactId>
+                    </plugin>
+                    <!--
+                        An armed SpotBugs gate must have analysed something. SpotBugs itself
+                        "passes" a check over an empty population: with no class to analyse it
+                        skips its report goal, writes no report, and `check` finds nothing to
+                        fail on. SpotBugsPopulationGate reads target/spotbugsXml.xml and fails
+                        the build when the report is missing or lists 0 analysed classes, when
+                        `spotbugs.failOnError` is true (unarmed it only warns). It follows the
+                        SpotBugs skips: off under -DskipSpotbugs (this profile is inactive) and
+                        under -Dspotbugs.skip=true.
+                    -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>spotbugs-population</id>
+                                <phase>verify</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <skip>${spotbugs.skip}</skip>
+                                    <arguments>
+                                        <argument>-classpath</argument>
+                                        <argument>${project.build.testOutputDirectory}</argument>
+                                        <argument>net.cumba.corej.core.SpotBugsPopulationGate</argument>
+                                        <argument>${project.build.directory}/spotbugsXml.xml</argument>
+                                        <argument>${spotbugs.failOnError}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
                     </plugin>
                 </plugins>
             </build>
@@ -1948,6 +2020,15 @@
                         <threshold>Low</threshold>
                         <xmlOutput>true</xmlOutput>
                         <xmlOutputDirectory>target/site</xmlOutputDirectory>
+                        <!-- Analyse the TEST classes too (owner ruling 2026-11-26). This repo has no
+                             production Java: every class is a test, a fixture or a test-scope
+                             generator, so without this the analysed population is EMPTY, SpotBugs
+                             skips its report goal and the check "passes" having looked at nothing.
+                             Test code is held to every pattern production code is, except the two
+                             the module filter spotbugs_ignore.xml excludes (EI_EXPOSE_REP /
+                             EI_EXPOSE_REP2); the `spotbugs-population` execution of the SpotBugs
+                             profile fails an armed build whose report analysed no class. -->
+                        <includeTests>true</includeTests>
                         <!-- Project-wide filter applied to every module. The
                              per-module spotbugs_ignore.xml is layered on top
                              by the spotbugs-module-ignore profile (comma-

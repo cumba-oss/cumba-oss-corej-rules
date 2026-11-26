@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    This module's SpotBugs exclude filter, layered on top of spotbugs_project_filter.xml by the
+    `spotbugs-module-ignore` profile of the pom (it activates because this file exists).
+
+    Policy (owner ruling 2026-11-26): this repository has no production Java - every class is
+    test code (tests, fixtures, test-scope generators) - so SpotBugs analyses the TEST classes
+    (`includeTests` in the pom). Exactly two patterns are excluded, because they do not matter in
+    test code: exposing or storing a mutable object by reference (EI_EXPOSE_REP / EI_EXPOSE_REP2)
+    guards an API boundary against its callers, and test code has no such boundary.
+
+    Everything else is fixed in the code. A genuine false positive gets a narrowly scoped
+    @SuppressFBWarnings (method or field) with a justification - never a pattern added here.
+-->
+<FindBugsFilter>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP" />
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2" />
+    </Match>
+
+</FindBugsFilter>
