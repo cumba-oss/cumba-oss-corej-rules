@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-0015 expect=violation domain=ADAE
+# R1 2026-11-26 hand case (lane R1; pin derived before the run): row 2: ASTDTF 'X' (DATEFL), AESER 'X' (--SER, NY) and AETRTEM 'X' (NY) are no terms of their non-extensible codelists; row 1 conforms -> 3
+#expectViolationCount 3
+#expectViolationAt variable_name=ASTDTF variable_value=X
+#expectViolationAt variable_name=AESER variable_value=X
+#expectViolationAt variable_name=AETRTEM variable_value=X
+#library-ref standard=adamig version=1-3 ct=adamct-2025-09-26 ct=sdtmct-2025-09-26
+dataset ADAE structure=OCCDS subclass=AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AESER type=Char
+col ASTDT type=Num
+col ASTDTF type=Char
+col AETRTEM type=Char
+---
+S1 | S1-001 | HEADACHE | N | 21000 | D | Y
+S1 | S1-002 | NAUSEA | X | 21000 | X | X
+---
