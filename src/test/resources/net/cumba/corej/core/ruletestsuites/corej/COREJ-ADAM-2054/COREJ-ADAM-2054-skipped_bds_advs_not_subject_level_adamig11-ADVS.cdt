@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-ADAM-2054 expect=skipped domain=ADVS
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): the rule's Scope.Data_Structures includes only SUBJECT LEVEL ANALYSIS DATASET; the primary is a real BDS vital-signs dataset ADVS (PARAMCD / AVAL, two subjects x two parameters x two visits) carrying TRT01P / TRT02P / TR01SDT / TR02SDT copied from ADSL - the scope gate withholds the rule because ADVS is a BASIC DATA STRUCTURE. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "data structure BASIC DATA STRUCTURE not in Scope.Data_Structures.Include"
+#library-ref standard=adamig version=1-1
+#runLevel Info
+dataset ADVS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM   type=Char
+col AVISIT  type=Char
+col AVISITN type=Num
+col AVAL    type=Num
+col ADT     type=Date
+col TRT01P  type=Char
+col TRT02P  type=Char
+col TR01SDT type=Date
+col TR02SDT type=Date
+---
+XYZ-301 | XYZ-301-0101 | SYSBP | Systolic Blood Pressure (mmHg) | Baseline | 0 | 128 | 2021-03-01 | Drug A | Placebo | 2021-03-01 | 2021-04-12
+XYZ-301 | XYZ-301-0101 | SYSBP | Systolic Blood Pressure (mmHg) | Week 4 | 4 | 122 | 2021-03-29 | Drug A | Placebo | 2021-03-01 | 2021-04-12
+XYZ-301 | XYZ-301-0101 | DIABP | Diastolic Blood Pressure (mmHg) | Baseline | 0 | 82 | 2021-03-01 | Drug A | Placebo | 2021-03-01 | 2021-04-12
+XYZ-301 | XYZ-301-0101 | DIABP | Diastolic Blood Pressure (mmHg) | Week 4 | 4 | 79 | 2021-03-29 | Drug A | Placebo | 2021-03-01 | 2021-04-12
+XYZ-301 | XYZ-301-0102 | SYSBP | Systolic Blood Pressure (mmHg) | Baseline | 0 | 135 | 2021-03-04 | Placebo | Drug A | 2021-03-04 | 2021-04-15
+XYZ-301 | XYZ-301-0102 | SYSBP | Systolic Blood Pressure (mmHg) | Week 4 | 4 | 131 | 2021-04-01 | Placebo | Drug A | 2021-03-04 | 2021-04-15
+XYZ-301 | XYZ-301-0102 | DIABP | Diastolic Blood Pressure (mmHg) | Baseline | 0 | 88 | 2021-03-04 | Placebo | Drug A | 2021-03-04 | 2021-04-15
+XYZ-301 | XYZ-301-0102 | DIABP | Diastolic Blood Pressure (mmHg) | Week 4 | 4 | 85 | 2021-04-01 | Placebo | Drug A | 2021-03-04 | 2021-04-15
+---

@@ -1,0 +1,35 @@
+#!RuleTest
+#test FDA-SE2234 expect=skipped domain=BG
+#note "A5-2 scenario sufficiency (round 2026-11-CG, plan 8.5 S): the rule's Scope leaves BG out at SENDIG 3.1.1; FX-C 2026-11-26: a real BG at SENDIG 3.1.1 (variables the metadata store lists for BG at that version) that the scope gate withholds before the Check runs; the SUPPPC sidecar kept from FDA-SE2234-invalid-PC.cdt"
+#expect-skip-reason "not in Scope.Domains.Include"
+#library standard=sendig version=3-1-1
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGTEST   type=Char
+col BGORRES  type=Char
+col BGORRESU type=Char
+col BGSTRESC type=Char
+col BGSTRESN type=Num
+col BGSTRESU type=Char
+col BGDTC    type=Char
+col BGENDTC  type=Char
+---
+S1 | BG | 001 | 1 | BWGAIN | Body Weight Gain | 58.3 | g | 58.3 | 58.3 | g | 2020-01-01 | 2020-01-08
+S1 | BG | 002 | 1 | BWGAIN | Body Weight Gain | 43.0 | g | 43.0 | 43.0 | g | 2020-01-01 | 2020-01-08
+---
+
+dataset SUPPPC label="Supplemental Qualifiers for PC"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+---
+S1 | PC | 001 | PCSEQ | 1 | PCCALCN | Numeric Interpretation | 0.05

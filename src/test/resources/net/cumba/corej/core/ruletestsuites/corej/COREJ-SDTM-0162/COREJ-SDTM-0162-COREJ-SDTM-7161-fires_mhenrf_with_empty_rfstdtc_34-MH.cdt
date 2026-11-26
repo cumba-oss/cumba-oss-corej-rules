@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0162 expect=violation domain=MH
+#note "FX-B 2026-11-26 (RV-R-2 MED-1): COREJ-SDTM-0162 (the survivor of the merge of COREJ-SDTM-7161) runs on MH at SDTMIG 3.4: MH is in its Scope at that version, so this former scope-boundary case of COREJ-SDTM-7161 is a firing case. MHENRF BEFORE, subject S1-02 RFSTDTC empty -> 1 (rows 1); count and rows derived from the Check and the fixture before the run, then confirmed against the L1 outcome dump (lane FX-B runs/dump0.tsv). Renamed from COREJ-SDTM-0162-COREJ-SDTM-7161-skip_mh_excluded_34-MH.cdt, whose name and note claimed a skip the merged Scope no longer makes"
+#expectViolationCount 1
+#expectViolationAt row=1
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset MH class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHENRF type=Char
+---
+S1 | MH | S1-02 | 1 | ASTHMA | BEFORE
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-01
+S1 | DM | S1-02 | 
+---

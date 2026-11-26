@@ -1,0 +1,20 @@
+#!RuleTest
+#test FDA-SE2253 expect=skipped domain=TP
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Include names TT only; the primary is a real Trial Paths dataset TP (RSTGCD / RSTAGE per path stage; no TTENRL / TTDUR) - the scope gate withholds the rule because TP is not in its Include list. The Check is executable (A5-2 listed the rule as text-only; verified: the Check runs on in-scope data, see the rule's own V / N files). Hand-written; the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain TP not in Scope.Domains.Include"
+#library standard=sendig version=dart-1-1
+#runLevel Info
+dataset TP
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col RPATHCD  type=Char
+col RPATH    type=Char
+col TPSTGORD type=Num
+col RSTGCD   type=Char
+col RSTAGE   type=Char
+col RPHASE   type=Char
+col RPRFDY   type=Num
+---
+S1 | TP | PATH1 | Main Path | 1 | PREMATE | Premating | PREMATING | 1
+S1 | TP | PATH1 | Main Path | 2 | GESTATE | Gestation | GESTATION | 0
+---

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-7125 expect=noViolation domain=EX
+#note "SDTMIG 3.4: the conformant twin of fires_34 (A5-2 sensitivity arm, round 2026-11-CG plan 8.5 S): S1-001 (ARMNRS ASSIGNED, NOT TREATED) has only RUN-IN exposure (row 1 EPOCH TREATMENT -> RUN-IN), S1-002 / S1-003 are treated subjects -> 0; pin derived from the Check and the fixture before any run"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+col ARMNRS type=Char
+---
+S1 | DM | S1-001 | A |  | ASSIGNED, NOT TREATED
+S1 | DM | S1-002 | A |  | UNPLANNED TREATMENT
+S1 | DM | S1-003 | A | A | 
+---
+
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EPOCH type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | RUN-IN
+S1 | EX | S1-001 | 2 | PLACEBO | RUN-IN
+S1 | EX | S1-002 | 1 | DRUG B | TREATMENT
+S1 | EX | S1-003 | 1 | DRUG A | TREATMENT
+---

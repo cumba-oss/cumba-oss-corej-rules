@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0740 expect=violation domain=LB
+#note "FX-B 2026-11-26 (RV-R-2 MED-1): COREJ-SDTM-0740 (the survivor of the merge of COREJ-SDTM-2272) runs on LB at SDTMIG 3.4: LB is in its Scope at that version, so this former scope-boundary case of COREJ-SDTM-2272 is a firing case. 01-02T08:00 > 01-01T20:00 -> 1 (rows 1); count and rows derived from the Check and the fixture before the run, then confirmed against the L1 outcome dump (lane FX-B runs/dump0.tsv). Renamed from COREJ-SDTM-0740-COREJ-SDTM-2272-skipped_lb_out_of_scope-LB.cdt, whose name and note claimed a skip the merged Scope no longer makes"
+#expectViolationCount 1
+#expectViolationAt row=1
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+dataset LB class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBDTC type=Char
+col LBENDTC type=Char
+---
+S1 | LB | S1-01 | 1 | CREAT | 2004-01-02T08:00 | 2004-01-01T20:00
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-2506 expect=skipped domain=DM
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S@SDTMIG 3.2): the SDTMIG 3.2 leg Scope is Classes INTERVENTIONS / EVENTS / FINDINGS with no domain exclusion (MB / MI / MS are in at 3.2 and out at 3.3 / 3.4, the opposite direction); the primary is a real Demographics dataset DM (Special Purpose class) - the leg's Classes.Include withholds the rule at the 3.2 package. No domain that is in scope at another leg is out at 3.2 (A5-2's boundary came from domains the 3.2 class table does not know), so this pins the 3.2 leg's class gate. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "class Special-Purpose not in Scope.Classes.Include"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUBJID  type=Char
+col RFSTDTC type=Char
+col RFENDTC type=Char
+col SITEID  type=Char
+col AGE     type=Num
+col AGEU    type=Char
+col SEX     type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col COUNTRY type=Char
+---
+ABC-123 | DM | ABC-123-0101 | 0101 | 2014-05-10 | 2014-08-02 | 01 | 47 | YEARS | F | A | Drug A | USA
+ABC-123 | DM | ABC-123-0102 | 0102 | 2014-05-12 | 2014-08-05 | 01 | 52 | YEARS | M | P | Placebo | USA
+---

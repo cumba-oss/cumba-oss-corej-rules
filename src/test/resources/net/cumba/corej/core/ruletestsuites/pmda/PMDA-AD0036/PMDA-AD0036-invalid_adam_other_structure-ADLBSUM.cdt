@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-AD0036 expect=violation domain=ADLBSUM
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): an ADaM OTHER dataset ADLBSUM, one record per subject and laboratory parameter (summary), that follows neither ADSL, BDS (no AVAL / AVALC) nor OCCDS, carrying the rows and the values of every variable the rule reads; the Scope reaches ADaM OTHER, so the rule runs and the pins hold as derived from the Check (it reads none of the changed columns); until FX-C the file carried a BDS ADLBC (PARAMCD / AVAL) declared OTHER"
+#library standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=SAFPFN USUBJID=01-701-1023
+dataset ADLBSUM structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col NREC    type=Num
+col SAFPFN  type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALB | 2 | 1
+CDISCPILOT01 | 01-701-1023 | ALB | 3 | 0
+---

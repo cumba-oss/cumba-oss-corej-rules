@@ -1,15 +1,25 @@
 #!RuleTest
 #test PMDA-AD0289-A expect=skipped domain=ADSL
-#note "EG-SCOPE-01 (meta PLAN-corej-engine-pack-l-gaps P7, Scope.Subclasses.Within): same firing data as PMDA-AD0289-A-invalid_inconsistent_pair_10-ADAE.cdt, as ADSL (SUBJECT LEVEL ANALYSIS DATASET). The row (Domains: ADAE, ADAMOTHER) does not name it, so Scope.Data_Structures.Exclude takes it out of scope."
-#expect-skip-reason "Scope.Data_Structures.Exclude"
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): a real subject-level ADSL at ADaMIG 1.0 (variables the metadata store lists for ADSL there) is outside the Scope, whose Data_Structures.Exclude names SUBJECT LEVEL ANALYSIS DATASET, so the gate alone decides it; until FX-C the file carried adverse-event columns (AESEQ AREL ARELN) under the name ADSL, a shape no study has"
+#expect-skip-reason "SUBJECT LEVEL ANALYSIS DATASET matches Scope.Data_Structures.Exclude"
 #library standard=adamig version=1-0
-dataset ADSL
+dataset ADSL structure=ADSL
 col STUDYID type=Char
 col USUBJID type=Char
-col AESEQ   type=Num
-col AREL    type=Char
-col ARELN   type=Num
+col SUBJID  type=Char
+col SITEID  type=Char
+col AGE     type=Num
+col AGEU    type=Char
+col SEX     type=Char
+col RACE    type=Char
+col SAFFL   type=Char
+col ITTFL   type=Char
+col ARM     type=Char
+col TRT01P  type=Char
+col TRT01A  type=Char
+col TRTSDT  type=Num
+col TRTEDT  type=Num
 ---
-CDISCPILOT01 | 01-701-1015 | 1 | RELATED | 1
-CDISCPILOT01 | 01-701-1023 | 1 | UNLIKELY | 1
-CDISCPILOT01 | 01-701-1034 | 2 | RELATED | 2
+CDISCPILOT01 | 01-701-1015 | 1015 | 701 | 63 | YEARS | F | WHITE | Y | Y | Placebo | Placebo | Placebo | 19363 | 19544
+CDISCPILOT01 | 01-701-1023 | 1023 | 701 | 64 | YEARS | M | WHITE | Y | Y | Xanomeline High Dose | Xanomeline High Dose | Xanomeline High Dose | 19358 | 19387
+---

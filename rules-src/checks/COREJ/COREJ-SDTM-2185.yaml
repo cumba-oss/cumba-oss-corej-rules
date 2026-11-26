@@ -4,9 +4,8 @@ Core:
   Id: "COREJ-SDTM-2185"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when the dataset contains --STREFC, --ORREF is populated\
+Description: "Raise an error when the dataset contains --STREFC, --ORREF is populated\
   \ and --STREFC is empty."
-Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -22,19 +21,19 @@ Check:
     not empty(--ORREF) and empty(--STREFC)
 Outcome:
   Message: "--ORREF is populated but --STREFC is empty; --STREFC is the reference\
-    \ value copied or derived from --ORREF in a standard format, so it is expected\
+    \ value copied or derived from --ORREF in a standard format, so it must be populated\
     \ wherever --ORREF is."
   Message_Folded: "--STREFC not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: --ORREF is populated but --STREFC\
     \ is empty; --STREFC is the reference value copied or derived from --ORREF in\
-    \ a standard format, so it is expected wherever --ORREF is."
+    \ a standard format, so it must be populated wherever --ORREF is."
 Source:
   Class: "FINDINGS"
   Domain: "ALL"
   Variable: "--STREFC"
   Plain_Text: "In a dataset that carries --STREFC, a record with a reference result\
     \ in original units --ORREF carries it in standard format in --STREFC."
-  Severity: "Warning"
+  Severity: "Error"
   Rationale: "The reference pair mirrors the result pair: --STREFC is copied or derived\
     \ from --ORREF as --STRESC is from --ORRES (COREJ-SDTM-0659, \"--STRESC must also\
     \ be populated\"). GF's and LB's cells say the same for their prefix. The source's\

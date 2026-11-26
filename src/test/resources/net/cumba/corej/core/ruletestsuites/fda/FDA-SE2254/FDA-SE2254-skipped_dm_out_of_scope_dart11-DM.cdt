@@ -1,0 +1,21 @@
+#!RuleTest
+#test FDA-SE2254 expect=skipped domain=DM
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Include names SJ, TP and TT only; the primary is a real Demographics dataset DM of the DART study (no repro-stage variables) - the scope gate withholds the rule because DM is not in its Include list. The Check is executable (A5-2 listed the rule as text-only; verified: the Check runs on in-scope data, see the rule's own V / N files). Hand-written; the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain DM not in Scope.Domains.Include"
+#library standard=sendig version=dart-1-1
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUBJID  type=Char
+col RFSTDTC type=Char
+col SPECIES type=Char
+col SEX     type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col SETCD   type=Char
+---
+S1 | DM | S1-001 | 001 | 2020-01-06 | RAT | F | 1 | Control | 1
+S1 | DM | S1-002 | 002 | 2020-01-06 | RAT | F | 2 | Low dose | 2
+---

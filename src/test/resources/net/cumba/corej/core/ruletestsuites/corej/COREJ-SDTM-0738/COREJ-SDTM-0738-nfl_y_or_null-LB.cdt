@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-0738 expect=noViolation domain=LB
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit N): hand-written conformant case; the three flags LBLOBXFL / LBBLFL / LBDRVFL hold Y (row 2 last-observation-before-exposure and baseline, row 4 derived) or are null, so the Check (populated and not Y) is evaluated on every flag cell and is false. Its V twin COREJ-SDTM-0738-fires_blfl_n-LB.cdt differs only in row 2 LBBLFL"
+#expectViolationCount 0
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBTEST   type=Char
+col LBORRES  type=Char
+col LBORRESU type=Char
+col LBLOBXFL type=Char
+col LBBLFL   type=Char
+col LBDRVFL  type=Char
+col VISIT    type=Char
+col LBDTC    type=Char
+---
+ABC-123 | LB | ABC-123-0101 | 1 | ALT | Alanine Aminotransferase | 28 | U/L |  |  |  | SCREENING | 2023-03-01
+ABC-123 | LB | ABC-123-0101 | 2 | ALT | Alanine Aminotransferase | 31 | U/L | Y | Y |  | DAY 1 | 2023-03-08
+ABC-123 | LB | ABC-123-0101 | 3 | ALT | Alanine Aminotransferase | 35 | U/L |  |  |  | WEEK 4 | 2023-04-05
+ABC-123 | LB | ABC-123-0101 | 4 | LDLC | LDL Cholesterol Calculated | 2.9 | mmol/L |  |  | Y | DAY 1 | 2023-03-08
+---

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-2302 expect=noViolation domain=DM
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit N@SDTMIG 3.2): hand-written conformant case; SDTMIG 3.2 DM; RFXSTDTC / RFXENDTC: row 1 start before end, row 2 the same day, row 3 a partial start (2015-03) that is not definitely after the end, row 4 no end (ongoing) - the Check (both populated and RFXSTDTC definitely after RFXENDTC) is evaluated on rows 1-3 and is false. Its V twin COREJ-SDTM-2302-fires_end_before_start_twin_sdtmig32-DM.cdt differs only in row 1 RFXENDTC"
+#expectViolationCount 0
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUBJID   type=Char
+col RFSTDTC  type=Char
+col RFENDTC  type=Char
+col RFXSTDTC type=Char
+col RFXENDTC type=Char
+col RFICDTC  type=Char
+col SITEID   type=Char
+col AGE      type=Num
+col AGEU     type=Char
+col SEX      type=Char
+col ARMCD    type=Char
+col ARM      type=Char
+col ACTARMCD type=Char
+col ACTARM   type=Char
+col COUNTRY  type=Char
+---
+ABC-123 | DM | ABC-123-0101 | 0101 | 2015-03-02 | 2015-06-01 | 2015-03-02 | 2015-05-28 | 2015-02-20 | 01 | 47 | YEARS | F | A | Drug A | A | Drug A | USA
+ABC-123 | DM | ABC-123-0102 | 0102 | 2015-03-05 | 2015-03-05 | 2015-03-05 | 2015-03-05 | 2015-02-25 | 01 | 52 | YEARS | M | P | Placebo | P | Placebo | USA
+ABC-123 | DM | ABC-123-0103 | 0103 | 2015-03 | 2015-03-20 | 2015-03 | 2015-03-20 | 2015-02-27 | 02 | 60 | YEARS | F | A | Drug A | A | Drug A | USA
+ABC-123 | DM | ABC-123-0104 | 0104 | 2015-03-09 |  | 2015-03-09 |  | 2015-03-01 | 02 | 39 | YEARS | M | P | Placebo | P | Placebo | USA
+---

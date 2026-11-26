@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2129 expect=skipped domain=AE
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Include names CO, RELREC, SUPP-- and SQAP-- only; the primary is a real adverse-event dataset AE (an Events parent, no RDOMAIN / IDVAR) - the scope gate withholds the rule because AE is not in its Include list. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain AE not in Scope.Domains.Include"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset AE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AESPID  type=Char
+col AETERM  type=Char
+col AEDECOD type=Char
+col AESEV   type=Char
+col AESER   type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+ABC-123 | AE | ABC-123-0101 | 1 | 1 | HEADACHE | Headache | MILD | N | 2019-05-10 | 2019-05-11
+ABC-123 | AE | ABC-123-0101 | 2 | 2 | NAUSEA | Nausea | MODERATE | N | 2019-05-14 | 2019-05-15
+---

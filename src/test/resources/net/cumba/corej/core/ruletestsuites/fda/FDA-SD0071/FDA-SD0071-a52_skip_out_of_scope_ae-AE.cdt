@@ -1,0 +1,36 @@
+#!RuleTest
+#test FDA-SD0071 expect=skipped domain=AE
+#note "A5-2 scenario sufficiency (round 2026-11-CG, plan 8.5 S): the rule's Scope leaves AE out at SDTMIG 3.4; FX-C 2026-11-26: a real AE at SDTMIG 3.4 (variables the metadata store lists for AE at that version) that the scope gate withholds before the Check runs; the TA sidecar kept from FDA-SD0071-invalid-DM.cdt"
+#expect-skip-reason "not in Scope.Domains.Include"
+#library standard=sdtmig version=3-4
+dataset AE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEDECOD  type=Char
+col AEBODSYS type=Char
+col AESEV    type=Char
+col AESER    type=Char
+col AEACN    type=Char
+col AEREL    type=Char
+col AEOUT    type=Char
+col AESTDTC  type=Char
+col AEENDTC  type=Char
+---
+CDISCPILOT01 | AE | CDISCPILOT01-001 | 1 | HEADACHE | Headache | Nervous system disorders | MILD | N | DOSE NOT CHANGED | NOT RELATED | RECOVERED/RESOLVED | 2020-01-05 | 2020-01-06
+CDISCPILOT01 | AE | CDISCPILOT01-002 | 1 | NAUSEA | Nausea | Gastrointestinal disorders | MODERATE | N | DOSE NOT CHANGED | POSSIBLY RELATED | RECOVERED/RESOLVED | 2020-01-07 | 2020-01-09
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+---
+CDISCPILOT01 | TA | A1 | Placebo   | 1 | SCRN | Screening
+CDISCPILOT01 | TA | A2 | Drug 10mg | 1 | SCRN | Screening

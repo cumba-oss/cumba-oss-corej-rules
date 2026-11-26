@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-0093 expect=skipped domain=AG
+#note "A5-2 scenario sufficiency (round 2026-11-CG, plan 8.5 S): the rule's Scope leaves AG out at SDTMIG 3.4; FX-C 2026-11-26: a real AG at SDTMIG 3.4 (variables the metadata store lists for AG at that version) that the scope gate withholds before the Check runs; the SE sidecar kept from COREJ-SDTM-0093-fires_populated_se_taetord_differs-AE.cdt"
+#expect-skip-reason "not in Scope.Domains.Include"
+#library-ref standard=sdtmig version=3-4
+dataset AG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AGSEQ    type=Num
+col AGTRT    type=Char
+col AGPRESP  type=Char
+col AGOCCUR  type=Char
+col AGDOSE   type=Num
+col AGDOSU   type=Char
+col AGROUTE  type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col AGSTDTC  type=Char
+---
+S1 | AG | S1-01 | 1 | SALINE | Y | Y | 0 | SQ-u/mL | RESPIRATORY (INHALATION) | 1 | SCREENING | 2020-01-05T10:56
+S1 | AG | S1-01 | 2 | GRASS | Y | Y | 250 | SQ-u/mL | RESPIRATORY (INHALATION) | 1 | SCREENING | 2020-01-05T11:19
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2024-01-01 | 2024-01-10 | SCREENING | 1
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2024-01-10 | 2024-01-30 | TREATMENT | 2
+---

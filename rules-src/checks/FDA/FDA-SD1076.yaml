@@ -15,7 +15,7 @@ Scope:
 Bindings:
 - name: "$model_order"
   expression: "get_model_column_order()"
-- name: "$ig_req"
+- name: "$ig_required"
   expression: "upper(get_dataset_filtered_variables(key_name=\"core\", key_value=\"\
     Req\"))"
 - name: "$ig_exp"
@@ -26,12 +26,12 @@ Bindings:
     Perm\"))"
 Check:
   expression: >-
-    upper(varname()) in upper($model_order) and upper(varname()) not in upper($ig_req) and
+    upper(varname()) in upper($model_order) and upper(varname()) not in upper($ig_required) and
     upper(varname()) not in upper($ig_exp) and upper(varname()) not in upper($ig_perm)
 Outcome:
   Message: "A Model permissible variable has been added into a standard domain."
   Output_Variables:
-  - "!$ig_req"
+  - "!$ig_required"
   - "!$ig_exp"
   - "!$ig_perm"
 Source:

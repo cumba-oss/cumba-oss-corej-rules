@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0395 expect=violation domain=CM
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0395-r22_clean-CM.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# P22 PIN (lane P22, written before the run): -> clean (CMDOSTXT alone does not need the unit here).
+# FX-A 2026-11-26 (close-review fold RV-R-1 M-3): the --DOSTXT arm is carried on CM (CMDOSU cell: Units for CMDOSE, CMDOSTOT, or CMDOSTXT); row 2 CMDOSTXT 5-10 with CMDOSU empty -> 1 (row 2); was a clean pin of the reversed reading, renamed from COREJ-SDTM-0395-sdtmig313_r22_clean-CM.cdt; pin derived from the Check and the fixture before any run
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMDOSE   type=Num
+col CMDOSTXT type=Char
+col CMDOSU   type=Char
+col CMDOSTOT type=Num
+---
+S1 | CM | S1-001 | 1 | A | 100 |  | mg | 
+S1 | CM | S1-001 | 2 | B |  | 5-10 |  | 
+---

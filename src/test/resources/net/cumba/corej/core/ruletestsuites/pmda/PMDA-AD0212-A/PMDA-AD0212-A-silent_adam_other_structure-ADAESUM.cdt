@@ -1,0 +1,17 @@
+#!RuleTest
+#test PMDA-AD0212-A expect=noViolation domain=ADAESUM
+#note "FX-B 2026-11-26 (RV-R-2 LOW-3): an ADaM OTHER dataset (a per-subject adverse-event summary that follows neither BDS nor OCCDS) is in the Scope, which excludes only ADSL, OCCDS and DLAD: the rule runs (a skip would fail expect=noViolation) and ANL01FN holds 1 and missing, never 0 -> no finding. Replaces PMDA-AD0212-A-silent_adam_other_structure-ADLBC.cdt, a lab dataset declared OTHER (a shape no study carries)"
+#runLevel Info
+#expectViolationCount 0
+#library standard=adamig version=1-3
+dataset ADAESUM structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col AEDECOD type=Char
+col AENUM type=Num
+col ANL01FL type=Char
+col ANL01FN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | Headache | 2 | Y | 1
+CDISCPILOT01 | 01-701-1023 | Nausea | 1 | | 
+---

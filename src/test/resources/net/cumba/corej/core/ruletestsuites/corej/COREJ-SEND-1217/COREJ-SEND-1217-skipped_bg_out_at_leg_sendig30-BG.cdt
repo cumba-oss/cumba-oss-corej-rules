@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-1217 expect=skipped domain=BG
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S@SENDIG 3.0): the SENDIG 3.0 leg Scope includes PC only, while at SENDIG 3.1 / 3.1.1 the rule-level Scope (Findings minus BW, CL, ... VS; BG not excluded) takes BG in; the primary is a real Body Weight Gain dataset BG carrying BGEXCLFL (one interval excluded, BGREASEX given) - the 3.0 leg's Domains.Include withholds the rule: the per-version boundary. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain BG not in Scope.Domains.Include"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGTEST   type=Char
+col BGORRES  type=Char
+col BGORRESU type=Char
+col BGSTRESC type=Char
+col BGSTRESN type=Num
+col BGSTRESU type=Char
+col BGEXCLFL type=Char
+col BGREASEX type=Char
+col BGDTC    type=Char
+col BGENDTC  type=Char
+---
+ABC | BG | ABC-001-001 | 1 | BWGAIN | Body Weight Gain | 58.3 | g | 58.3 | 58.3 | g |  |  | 2008-04-27 | 2008-05-04
+ABC | BG | ABC-001-001 | 2 | BWGAIN | Body Weight Gain | 15.1 | g | 15.1 | 15.1 | g | Y | SCALE MALFUNCTION | 2008-05-04 | 2008-05-11
+ABC | BG | ABC-001-001 | 3 | BWGAIN | Body Weight Gain | 44.4 | g | 44.4 | 44.4 | g |  |  | 2008-05-11 | 2008-05-18
+---

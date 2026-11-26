@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-2246 expect=skipped domain=SV
+#note "A5-2 scenario sufficiency (round 2026-11-CG, plan 8.5 S): the rule's Scope leaves SV out at SDTMIG 3.4; FX-C 2026-11-26: a real SV at SDTMIG 3.4 (variables the metadata store lists for SV at that version) that the scope gate withholds before the Check runs; the TV sidecar kept from COREJ-SDTM-2246-fires_visit_not_tv_name-VS.cdt"
+#expect-skip-reason "matches Scope.Domains.Exclude entry"
+#library-ref standard=sdtmig version=3-4
+dataset SV
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col SVSTDTC  type=Char
+col SVENDTC  type=Char
+---
+S1 | SV | S1-001 | 1 | SCREENING | -7 | 2019-12-29 | 2019-12-29
+S1 | SV | S1-001 | 2 | DAY 1 | 1 | 2020-01-05 | 2020-01-05
+---
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col ARMCD type=Char
+---
+S1 | TV | 1 | SCREENING | A
+S1 | TV | 2 | WEEK 2 | A
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-1055 expect=violation domain=MI
+#note "FX-B 2026-11-26 (RV-R-2 MED-1): COREJ-SEND-1055 (the survivor of the merge of COREJ-SEND-7046) runs on MI at SENDIG 3.1.1: MI is in its Scope at that version, so this former scope-boundary case of COREJ-SEND-7046 is a firing case. one MITEST, two MITESTCD: both records -> 2 (rows 1,2); count and rows derived from the Check and the fixture before the run, then confirmed against the L1 outcome dump (lane FX-B runs/dump0.tsv). Renamed from COREJ-SEND-1055-COREJ-SEND-7046-skip_excluded_mi_311-MI.cdt, whose name and note claimed a skip the merged Scope no longer makes"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset MI class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MITEST type=Char
+col MIORRES type=Char
+---
+S1 | MI | S1-1 | 1 | MIEXAM | Microscopic Examination | Normal
+S1 | MI | S1-1 | 2 | MIEX | Microscopic Examination | Normal
+---

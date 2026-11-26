@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-AD0269-A expect=violation domain=ADAESUM
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): an ADaM OTHER dataset (one record per subject, preferred term, a summary that follows neither BDS nor OCCDS; TRTEMFL / PREFL say whether the summarised events are treatment-emergent or pre-treatment) is in the Scope, which excludes only ADSL and DLAD; the discouraged 'N' fires on row 1 PREFL and row 2 TRTEMFL -> 2 findings (derived from the Check before the run); until FX-C the file carried an OCCDS ADAE declared OTHER"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1 variable_name=PREFL
+#expectViolationAt row=2 variable_name=TRTEMFL
+#library standard=adamig version=1-3
+dataset ADAESUM structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col AEDECOD type=Char
+col AENUM   type=Num
+col TRTEMFL type=Char
+col PREFL   type=Char
+---
+CDISCPILOT01 | 01-701-1015 | Headache | 2 | Y | N
+CDISCPILOT01 | 01-701-1015 | Nausea | 1 | N | Y
+---

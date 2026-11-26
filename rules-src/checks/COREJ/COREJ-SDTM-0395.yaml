@@ -4,9 +4,8 @@ Core:
   Id: "COREJ-SDTM-0395"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when --DOSE or --DOSTOT is populated and --DOSU is empty\
-  \ or absent on a record."
-Severity: "Warning"
+Description: "Raise an error when --DOSE or --DOSTOT is populated, or --DOSTXT on\
+  \ a record of a dataset other than EX, and --DOSU is empty or absent on a record."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -20,52 +19,69 @@ Requirements:
     - "--DOSTOT"
 Check:
   expression: >-
-    empty(--DOSU) and (not empty(--DOSE) or not empty(--DOSTOT))
+    empty(--DOSU) and (not empty(--DOSE) or not empty(--DOSTOT) or not empty(--DOSTXT) and
+    upper(prefix(ds_name(), 2)) != "EX")
 Outcome:
-  Message: "--DOSE or --DOSTOT is populated but --DOSU is empty; --DOSU holds the\
-    \ units for --DOSE and --DOSTOT, and the total daily dose is expressed in the\
-    \ units in --DOSU, so a dose amount must carry its unit."
+  Message: "--DOSE, --DOSTOT or --DOSTXT is populated but --DOSU is empty; --DOSU\
+    \ holds the units for the dose amounts, and the total daily dose is expressed\
+    \ in the units in --DOSU, so a dose amount must carry its unit."
   Message_Folded: "--DOSU absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: --DOSE or --DOSTOT is populated\
-    \ but --DOSU is empty; --DOSU holds the units for --DOSE and --DOSTOT, and the\
-    \ total daily dose is expressed in the units in --DOSU, so a dose amount must\
-    \ carry its unit."
+    \ at least one record meets the rest of the condition: --DOSE, --DOSTOT or --DOSTXT\
+    \ is populated but --DOSU is empty; --DOSU holds the units for the dose amounts,\
+    \ and the total daily dose is expressed in the units in --DOSU, so a dose amount\
+    \ must carry its unit."
+  Output_Variables:
+  - "!dataset_name"
 Source:
   Class: "Interventions"
   Domain: "AG, CM, EX"
-  Variable: "--DOSU, --DOSE, --DOSTOT"
-  Plain_Text: "Where --DOSE or --DOSTOT is populated, --DOSU must be populated."
-  Severity: "Warning"
+  Variable: "--DOSU, --DOSE, --DOSTOT, --DOSTXT"
+  Plain_Text: "Where --DOSE or --DOSTOT is populated, or --DOSTXT on a CM or AG record,\
+    \ --DOSU must be populated."
+  Severity: "Error"
   Rationale: "--DOSTOT's cell names --DOSU as the place of its unit (a definition;\
     \ see the re-grounding below), and --DOSU's cell names --DOSE's unit there too;\
-    \ an amount with no unit cannot be summed or compared. --DOSTXT is not carried.\
-    \ Its own cell says \"Units may be stored in --DOSU\" (CM, AG) - a permission\
-    \ (dose text such as \"200-400 mg\" may carry its unit) - so the counterpart's\
-    \ --DOSTXT arm reports a text dose the IG licenses. On AG the --DOSTOT arm is\
-    \ read through the model's --DOSU row (\"Units for --DOSE, --DOSTOT, or --DOSTXT\"\
-    , SDTM 1.4 and 1.7): the AG table has no AGDOSTOT and Assumption 5b says --DOSTOT\
-    \ would generally not be used, so the arm reaches only a sponsor-added AGDOSTOT,\
-    \ the class reading COREJ-SDTM-0479 takes for the other Interventions datasets.\
-    \ Roles: --DOSE/--DOSTOT are TRIGGERs, each read by a positive leaf in one branch,\
-    \ so they form one Any group (R-4.29); --DOSU is the SUBJECT, verdict 2-1 (Q91\
-    \ D1), its leaf empty(--DOSU) a live fold trigger - read ungated, Message folded\
-    \ reports its absence once per dataset (R-4.11c). The two branches stay one rule\
-    \ (R-5.25 reason 1) - a record with both amounts and no unit is one defect - and\
-    \ the CM, EX and AG instances are one rule (R-4.33). Re-grounded 2026-11-23 on\
-    \ the owner's amended Q80 method: the cells define --DOSU as the unit of --DOSE,\
-    \ --DOSTOT and --DOSTXT and --DOSTOT through the units in --DOSU - definitions,\
-    \ which Q80 confines to presence (owner 2026-11-22 ruling #5) - and no sentence\
-    \ of SDTMIG 3.1.2-3.4 or of the SDTM model 1.2-2.0 states that a populated amount\
-    \ needs its unit on its record: searched twice (the CM and AG cells and assumptions,\
-    \ the general assumptions of §4, the model's --DOSU / --DOSTOT rows and §2.1).\
-    \ The model's Variable Qualifier sentence (--DOSU, which is a Variable Qualifier\
-    \ of --DOSE) grounds the converse - a unit needs the amount it qualifies, the\
-    \ Interventions class rule beside this one (the CG-Q5 shape). The record rule\
-    \ is therefore kept on Q148 by analogy (a populated result needs its unit where\
-    \ no sentence states the dependency: COREJ-SDTM-1195), at that ruling's rung -\
-    \ the SEND EX COREJ-SEND-0711 / 0712 precedent (FX-QSEND). The Message folded\
-    \ report of an absent --DOSU column stays (the presence + folded-value double\
-    \ report of the 7242 / 7245 precedent)."
+    \ an amount with no unit cannot be summed or compared. --DOSTXT is carried on\
+    \ CM and AG, whose --DOSU cells name it as the third amount whose unit --DOSU\
+    \ holds (CM \"Units for CMDOSE, CMDOSTOT, or CMDOSTXT\", AG \"Units for AGDOSE\
+    \ and AGDOSTXT\"), the reading the class form COREJ-SDTM-1539 and the per-domain\
+    \ rules 0479 / 0920 / 1014 already take; the --DOSTXT cell's own \"Units may be\
+    \ stored in --DOSU\" says where the unit of a text dose goes, and the --DOSU cell\
+    \ is the definition of that place (until 2026-11-26 this rule read the permission\
+    \ as licensing a text dose with no unit and carried no --DOSTXT arm, which left\
+    \ an AGDOSTXT / CMDOSTXT dose with no unit unreported by every rule). The --DOSTXT\
+    \ arm is not read on EX: EX is in scope only at SDTMIG 3.1.2 / 3.1.3 (the legs\
+    \ of the merged member COREJ-SDTM-7128), whose EXDOSU cell names \"Units for EXDOSE\
+    \ and EXDOSTOT\" only, so the arm is keyed on the dataset (ds_name() not EX) -\
+    \ one Check serves every leg; the dataset name the key reads is excluded from\
+    \ the finding (Output variables !dataset_name): it is a leg switch, not a reported\
+    \ column. The Any group stays --DOSE / --DOSTOT: --DOSTXT is read ungated (an\
+    \ absent --DOSTXT is no text dose), so a CM or AG dataset carrying neither amount\
+    \ column is not judged, and the EX text-only skip of SDTMIG 3.1.x is kept. On\
+    \ AG the --DOSTOT arm is read through the model's --DOSU row (\"Units for --DOSE,\
+    \ --DOSTOT, or --DOSTXT\", SDTM 1.4 and 1.7): the AG table has no AGDOSTOT and\
+    \ Assumption 5b says --DOSTOT would generally not be used, so the arm reaches\
+    \ only a sponsor-added AGDOSTOT, the class reading COREJ-SDTM-0479 takes for the\
+    \ other Interventions datasets. Roles: --DOSE/--DOSTOT are TRIGGERs, each read\
+    \ by a positive leaf in one branch, so they form one Any group (R-4.29); --DOSU\
+    \ is the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(--DOSU) a live fold trigger\
+    \ - read ungated, Message folded reports its absence once per dataset (R-4.11c).\
+    \ The two branches stay one rule (R-5.25 reason 1) - a record with both amounts\
+    \ and no unit is one defect - and the CM, EX and AG instances are one rule (R-4.33).\
+    \ Re-grounded 2026-11-23 on the owner's amended Q80 method: the cells define --DOSU\
+    \ as the unit of --DOSE, --DOSTOT and --DOSTXT and --DOSTOT through the units\
+    \ in --DOSU - definitions, which Q80 confines to presence (owner 2026-11-22 ruling\
+    \ #5) - and no sentence of SDTMIG 3.1.2-3.4 or of the SDTM model 1.2-2.0 states\
+    \ that a populated amount needs its unit on its record: searched twice (the CM\
+    \ and AG cells and assumptions, the general assumptions of §4, the model's --DOSU\
+    \ / --DOSTOT rows and §2.1). The model's Variable Qualifier sentence (--DOSU,\
+    \ which is a Variable Qualifier of --DOSE) grounds the converse - a unit needs\
+    \ the amount it qualifies, the Interventions class rule beside this one (the CG-Q5\
+    \ shape). The record rule is therefore kept on Q148 by analogy (a populated result\
+    \ needs its unit where no sentence states the dependency: COREJ-SDTM-1195), at\
+    \ that ruling's rung - the SEND EX COREJ-SEND-0711 / 0712 precedent (FX-QSEND).\
+    \ The Message folded report of an absent --DOSU column stays (the presence + folded-value\
+    \ double report of the 7242 / 7245 precedent)."
 Standards:
 - Organization: "COREJ"
   Standards:

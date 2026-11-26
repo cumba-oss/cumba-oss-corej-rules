@@ -4,9 +4,8 @@ Core:
   Id: "COREJ-SDTM-0479"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when --DOSE, --DOSTXT or --DOSTOT is populated and --DOSU\
+Description: "Raise an error when --DOSE, --DOSTXT or --DOSTOT is populated and --DOSU\
   \ is empty or absent."
-Severity: "Warning"
 Executability: "Partially Executable - Possible Overreporting"
 Scope:
   Classes:
@@ -27,19 +26,19 @@ Check:
     empty(--DOSU) and (not empty(--DOSE) or not empty(--DOSTXT) or not empty(--DOSTOT))
 Outcome:
   Message: "--DOSE, --DOSTXT or --DOSTOT is populated but --DOSU is empty; --DOSU\
-    \ holds the units for --DOSE, --DOSTOT and --DOSTXT, so a dose amount should carry\
+    \ holds the units for --DOSE, --DOSTOT and --DOSTXT, so a dose amount must carry\
     \ its unit."
   Message_Folded: "--DOSU absent or not populated in any record of the dataset, and\
     \ at least one record meets the rest of the condition: --DOSE, --DOSTXT or --DOSTOT\
     \ is populated but --DOSU is empty; --DOSU holds the units for --DOSE, --DOSTOT\
-    \ and --DOSTXT, so a dose amount should carry its unit."
+    \ and --DOSTXT, so a dose amount must carry its unit."
 Source:
   Class: "Interventions"
   Domain: "ALL except CM"
   Variable: "--DOSU"
   Plain_Text: "An Interventions record with an amount in --DOSE, --DOSTXT or --DOSTOT\
     \ carries its unit in --DOSU."
-  Severity: "Warning"
+  Severity: "Error"
   Rationale: "The cell names --DOSU as the unit of --DOSE, --DOSTOT and --DOSTXT;\
     \ an amount with no unit cannot be summed or compared. That definition grounds\
     \ the converse (Q80, the owner's 2026-11-22 ruling #5: --DOSU presupposes its\

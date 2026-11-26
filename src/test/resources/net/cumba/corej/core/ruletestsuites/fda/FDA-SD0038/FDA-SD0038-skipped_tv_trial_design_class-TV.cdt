@@ -1,0 +1,20 @@
+#!RuleTest
+#test FDA-SD0038 expect=skipped domain=TV
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Classes.Include names INTERVENTIONS, EVENTS, FINDINGS, FINDINGS ABOUT and SPECIAL PURPOSE; the primary is a real Trial Visits dataset TV (Trial Design class) whose planned study day VISITDY is a *DY variable - the scope gate withholds the rule because TRIAL DESIGN is not included. The Check is executable (A5-2 listed the rule as text-only; verified: the Check runs on in-scope data, see the rule's own V / N files). Hand-written; the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "class TRIAL DESIGN not in Scope.Classes.Include"
+#library standard=sdtmig version=3-4
+#runLevel Info
+dataset TV
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col ARMCD    type=Char
+col TVSTRL   type=Char
+col TVENRL   type=Char
+---
+CDISCPILOT01 | TV | 1 | SCREENING | -7 |  | Start of screening | Randomization
+CDISCPILOT01 | TV | 2 | BASELINE | 1 |  | First dose | End of day 1
+CDISCPILOT01 | TV | 3 | WEEK 2 | 14 |  | 14 days after first dose | End of visit
+---

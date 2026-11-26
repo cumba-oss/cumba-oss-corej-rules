@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-7174 expect=skipped domain=AE
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S (replaces the refused clone COREJ-SDTM-7174-a52_skip_out_of_scope_ae-AE.cdt)): Scope.Classes.Include names FINDINGS only; the primary is a real adverse-event dataset AE at SDTMIG 3.2 (Events class) - the scope gate withholds the rule. The refused clone was the SDTMIG 3.2 MI example stamp renamed to AE (findings columns such as AETESTCD / AEORRES in an AE dataset). Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "class Events not in Scope.Classes.Include"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset AE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEDECOD  type=Char
+col AEBODSYS type=Char
+col AESEV    type=Char
+col AESER    type=Char
+col AEREL    type=Char
+col AESTDTC  type=Char
+col AEENDTC  type=Char
+---
+ABC-123 | AE | ABC-123-0001 | 1 | HEADACHE | Headache | Nervous system disorders | MILD | N | POSSIBLE | 2001-02-03 | 2001-02-04
+ABC-123 | AE | ABC-123-0001 | 2 | VOMITING | Vomiting | Gastrointestinal disorders | MODERATE | N | PROBABLE | 2001-02-11 | 2001-02-11
+---

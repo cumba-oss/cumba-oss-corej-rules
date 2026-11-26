@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-7043 expect=noViolation domain=LB
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit N): hand-written conformant case; SENDIG 3.1.1 LB: the numeric standardized results with an original unit (rows 1, 4) carry LBSTRESU; row 2 is a character result and row 3 a dimensionless numeric result with no original unit - the Check is evaluated on every row and is false. Its V twin COREJ-SEND-7043-fires_stresu_dropped_twin_311-LB.cdt differs only in row 4 LBSTRESU"
+#expectViolationCount 0
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBTEST   type=Char
+col LBCAT    type=Char
+col LBORRES  type=Char
+col LBORRESU type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBSPEC   type=Char
+col LBDTC    type=Char
+---
+ABC | LB | ABC-001-001 | 1 | ALB | Albumin | CLINICAL CHEMISTRY | 3.5 | g/dL | 35 | 35 | g/L | SERUM | 2015-05-11
+ABC | LB | ABC-001-001 | 2 | UROBIL | Urobilinogen | URINALYSIS | NEGATIVE |  | NEGATIVE |  |  | URINE | 2015-05-11
+ABC | LB | ABC-001-001 | 3 | SPGRAV | Specific Gravity | URINALYSIS | 1.025 |  | 1.025 | 1.025 |  | URINE | 2015-05-11
+ABC | LB | ABC-001-001 | 4 | GLUC | Glucose | CLINICAL CHEMISTRY | 112 | mg/dL | 6.2 | 6.2 | mmol/L | SERUM | 2015-05-11
+---

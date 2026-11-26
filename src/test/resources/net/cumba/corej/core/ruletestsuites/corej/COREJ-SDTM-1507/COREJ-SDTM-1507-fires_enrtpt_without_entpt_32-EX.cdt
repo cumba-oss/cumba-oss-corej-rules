@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-1507 expect=violation domain=EX
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit N@SDTMIG 3.2): V twin of COREJ-SDTM-1507-silent_end_pair_together_32-EX.cdt, the one decisive cell changed (row 3 EXENTPT 'END OF STUDY' -> ''); row 3 EXENRTPT BEFORE with EXENTPT null: one finding (row 3); pins derived from the Check and the fixture before any run"
+#expectViolationCount 1
+#expectViolationAt row=3
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col EXDOSE   type=Num
+col EXDOSU   type=Char
+col EXSTDTC  type=Char
+col EXENDTC  type=Char
+col EXENRTPT type=Char
+col EXENTPT  type=Char
+---
+ABC-123 | EX | ABC-123-0101 | 1 | DRUG A | 10 | mg | 2015-03-02 | 2015-03-29 |  |
+ABC-123 | EX | ABC-123-0101 | 2 | DRUG A | 10 | mg | 2015-03-30 |  | ONGOING | END OF STUDY
+ABC-123 | EX | ABC-123-0102 | 1 | DRUG A | 10 | mg | 2015-03-05 |  | BEFORE |
+---

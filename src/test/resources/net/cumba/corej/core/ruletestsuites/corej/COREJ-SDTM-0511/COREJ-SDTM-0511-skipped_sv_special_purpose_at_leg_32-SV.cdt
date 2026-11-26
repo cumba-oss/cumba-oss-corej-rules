@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0511 expect=skipped domain=SV
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S@SDTMIG 3.2): the SDTMIG 3.2 leg Scope is Classes INTERVENTIONS / EVENTS / FINDINGS with no domain exclusion; the primary is a real Subject Visits dataset SV (Special Purpose class) - the leg's Classes.Include withholds the rule at the 3.2 package. No domain that is in scope at another leg is out at 3.2 (A5-2's boundary came from domains the 3.2 class table does not know), so this pins the 3.2 leg's class gate. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "class Special-Purpose not in Scope.Classes.Include"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset SV
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col SVSTDTC  type=Char
+col SVENDTC  type=Char
+---
+ABC-123 | SV | ABC-123-0101 | 1 | SCREENING | -7 | 2019-05-03 | 2019-05-03
+ABC-123 | SV | ABC-123-0101 | 2 | DAY 1 | 1 | 2019-05-10 | 2019-05-10
+---

@@ -1,0 +1,18 @@
+#!RuleTest
+#test FDA-SD0075 expect=skipped domain=AE
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Include names CO, RELREC, SUPP-- and SQ-- only; the primary is a real adverse-event dataset AE (an Events parent: no RDOMAIN / IDVAR) - the scope gate withholds the rule because AE is not in its Include list. The Check is executable (A5-2 listed the rule as text-only; verified: the Check runs on in-scope data, see the rule's own V / N files). Hand-written; the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain AE not in Scope.Domains.Include"
+#library standard=sdtmig version=3-4
+#runLevel Info
+dataset AE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEDECOD type=Char
+col AESTDTC type=Char
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | APPLICATION SITE ERYTHEMA | Application site erythema | 2014-01-03
+CDISCPILOT01 | AE | 01-701-1015 | 2 | DIARRHOEA | Diarrhoea | 2014-01-09
+---

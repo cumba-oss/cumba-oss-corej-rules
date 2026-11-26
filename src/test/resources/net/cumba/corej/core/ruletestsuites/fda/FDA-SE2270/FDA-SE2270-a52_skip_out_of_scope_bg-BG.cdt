@@ -1,0 +1,35 @@
+#!RuleTest
+#test FDA-SE2270 expect=skipped domain=BG
+#note "A5-2 scenario sufficiency (round 2026-11-CG, plan 8.5 S): the rule's Scope leaves BG out at SENDIG 3.1.1; FX-C 2026-11-26: a real BG at SENDIG 3.1.1 (variables the metadata store lists for BG at that version) that the scope gate withholds before the Check runs; the DS sidecar kept from FDA-SE2270-invalid-DD.cdt"
+#expect-skip-reason "not in Scope.Domains.Include"
+#library standard=sendig version=3-1-1
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGTEST   type=Char
+col BGORRES  type=Char
+col BGORRESU type=Char
+col BGSTRESC type=Char
+col BGSTRESN type=Num
+col BGSTRESU type=Char
+col BGDTC    type=Char
+col BGENDTC  type=Char
+---
+S1 | BG | 001 | 1 | BWGAIN | Body Weight Gain | 58.3 | g | 58.3 | 58.3 | g | 2020-01-01 | 2020-01-08
+S1 | BG | 002 | 1 | BWGAIN | Body Weight Gain | 43.0 | g | 43.0 | 43.0 | g | 2020-01-01 | 2020-01-08
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+col DSSTDY  type=Num  label="Study Day of Start of Disposition Event"
+---
+S1 | DS | 001 | 1 | FOUND DEAD | DEAD | 2020-01-20 | 20

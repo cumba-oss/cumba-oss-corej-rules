@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0715 expect=violation domain=EX
+#note "FX-B 2026-11-26 (RV-R-2 MED-1): COREJ-SEND-0715 (the survivor of the merge of COREJ-SEND-7038) runs on EX at SENDIG 3.1: EX is in its Scope at that version, so this former scope-boundary case of COREJ-SEND-7038 is a firing case. day 8, EXSTDY 7 -> 1 (rows 1); count and rows derived from the Check and the fixture before the run, then confirmed against the L1 outcome dump (lane FX-B runs/dump0.tsv). Renamed from COREJ-SEND-0715-COREJ-SEND-7038-skip_excluded_ex_31-EX.cdt, whose name and note claimed a skip the merged Scope no longer makes"
+#expectViolationCount 1
+#expectViolationAt row=1
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXSTDTC type=Char
+col EXSTDY type=Num
+---
+S1 | EX | S1-1 | 1 | 2020-01-17 | 7
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+S1 | DM | S1-2 | 2020-01
+---

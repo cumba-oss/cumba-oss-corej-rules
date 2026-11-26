@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-2121 expect=skipped domain=RELREC
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Include names CO, SUPP-- and SQAP-- only; the primary is a real RELREC holding one dataset-to-dataset relationship (SDTMIG 8.3: USUBJID and IDVARVAL null, IDVAR AESPID / CMSPID, RELTYPE ONE / MANY) - IDVAR populated with IDVARVAL null is how RELREC states a dataset relationship, and the scope gate withholds the rule because RELREC is not in its Include list. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain RELREC not in Scope.Domains.Include"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+ABC-123 | AE |  | AESPID |  | ONE | 1
+ABC-123 | CM |  | CMSPID |  | MANY | 1
+---

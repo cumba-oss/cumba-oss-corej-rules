@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-CDASH-4401 expect=skipped domain=CP
+#note "A5-2 scenario sufficiency (round 2026-11-CG, P51 7.2 arm 3 / plan 8.5 S): CP is outside the CDASHIG 2.2 leg Scope of the merged survivor and inside the CDASHIG 2.3 leg; cloned from COREJ-CDASH-4401-igexC23-CP.cdt (violation there) - only the per-version scope boundary separates the two"
+#expect-skip-reason "not in Scope.Domains.Include"
+# override (scenarios/cdash-bases/CP-CDASHIG-2.3.overrides.tsv): FIX-R5: one-domain base, not the study's collection: the DM dataset is absent, one dataset-level finding (DEFECTS A22)
+# CDASHIG 2.3 §8.3.2 pp. 240-247 (CP - Cell Phenotype Findings), built by lane A-08 2026-11-03: the HR fields of CP at 2.3 (STUDYID, SITEID, SUBJID) plus every CP field the lane's rules read, in the IG order. the CP example CRF (Example 1) prints CRF metadata only, so every value is synthetic (Q119 (a)) after its pre-populated value (CPTPT PRE-DOSE); CPCAT / CPSCAT are sponsor-defined, so their values are ours: subject 001 has a collected specimen with a subcategory, subject 002 a specimen not collected.
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset CP
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col CPCAT type=Char
+col CPSCAT type=Char
+col CPPERF type=Char
+col CPREFID type=Char
+col CPTPT type=Char
+col CPDAT type=Char
+col CPTIM type=Char
+---
+CDASH01 | 01 | 001 | Day 1 | IMMUNOPHENOTYPING | T LYMPHOCYTES | Y | A0001 | PRE-DOSE | 15-JAN-2020 | 08:00
+CDASH01 | 01 | 002 | Day 1 | IMMUNOPHENOTYPING |  | N |  | PRE-DOSE |  | 
+---

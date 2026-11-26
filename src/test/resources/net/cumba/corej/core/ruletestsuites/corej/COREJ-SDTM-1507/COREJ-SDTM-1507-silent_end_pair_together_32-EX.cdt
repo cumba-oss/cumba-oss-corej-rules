@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-1507 expect=noViolation domain=EX
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit N@SDTMIG 3.2): hand-written conformant case; at SDTMIG 3.2 (the leg new in the round) EX carries both EXENRTPT and EXENTPT and every record holds both or neither (row 1 neither, rows 2-3 both), so neither one-without-the-other arm is true; EX is in scope (Exclude CE / CM / PR / SU) and outside the AE / MH end-pair exemption. Its V twin COREJ-SDTM-1507-fires_enrtpt_without_entpt_32-EX.cdt differs only in row 3 EXENTPT"
+#expectViolationCount 0
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col EXDOSE   type=Num
+col EXDOSU   type=Char
+col EXSTDTC  type=Char
+col EXENDTC  type=Char
+col EXENRTPT type=Char
+col EXENTPT  type=Char
+---
+ABC-123 | EX | ABC-123-0101 | 1 | DRUG A | 10 | mg | 2015-03-02 | 2015-03-29 |  |
+ABC-123 | EX | ABC-123-0101 | 2 | DRUG A | 10 | mg | 2015-03-30 |  | ONGOING | END OF STUDY
+ABC-123 | EX | ABC-123-0102 | 1 | DRUG A | 10 | mg | 2015-03-05 |  | BEFORE | END OF STUDY
+---

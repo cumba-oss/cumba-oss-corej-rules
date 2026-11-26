@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SDTM-0092 expect=skipped domain=AE
+#note "A5-2 scenario sufficiency (round 2026-11-CG, plan 8.5 S): the rule's Scope leaves AE out at SDTMIG 3.4; FX-C 2026-11-26: a real AE at SDTMIG 3.4 (variables the metadata store lists for AE at that version) that the scope gate withholds before the Check runs; the SE sidecar kept from COREJ-SDTM-0092-COREJ-SDTM-0500-fires_populated_se_epoch_differs-EX.cdt"
+#expect-skip-reason "not in Scope.Domains.Include"
+#library-ref standard=sdtmig version=3-4
+dataset AE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEDECOD  type=Char
+col AEBODSYS type=Char
+col AESEV    type=Char
+col AESER    type=Char
+col AEACN    type=Char
+col AEREL    type=Char
+col AEOUT    type=Char
+col AESTDTC  type=Char
+col AEENDTC  type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Headache | Nervous system disorders | MILD | N | DOSE NOT CHANGED | NOT RELATED | RECOVERED/RESOLVED | 2020-01-05 | 2020-01-06
+S1 | AE | S1-02 | 1 | NAUSEA | Nausea | Gastrointestinal disorders | MODERATE | N | DOSE NOT CHANGED | POSSIBLY RELATED | RECOVERED/RESOLVED | 2020-01-07 | 2020-01-09
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2024-01-01 | 2024-01-10 | SCREENING | 1
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2024-01-10 | 2024-01-30 | TREATMENT | 2
+---

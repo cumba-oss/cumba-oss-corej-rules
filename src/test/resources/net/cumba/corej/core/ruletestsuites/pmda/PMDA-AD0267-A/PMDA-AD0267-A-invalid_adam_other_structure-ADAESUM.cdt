@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-AD0267-A expect=violation domain=ADAESUM
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): an ADaM OTHER dataset ADAESUM, one record per subject and preferred term (summary), that follows neither ADSL, BDS (no AVAL / AVALC) nor OCCDS, carrying the rows and the values of every variable the rule reads; the Scope reaches ADaM OTHER, so the rule runs and the pins hold as derived from the Check (it reads none of the changed columns); until FX-C the file carried an OCCDS ADAE declared OTHER"
+#library standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=01-701-1015 ADURN=5
+dataset ADAESUM structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col AEDECOD type=Char
+col AENUM   type=Num
+col ADURN   type=Num
+col ADURU   type=Char
+---
+CDISCPILOT01 | 01-701-1015 | HEADACHE | 1 | 5 |
+CDISCPILOT01 | 01-701-1023 | NAUSEA | 2 |  | DAYS
+CDISCPILOT01 | 01-701-1034 | RASH | 3 | 3 | DAYS
+CDISCPILOT01 | 01-701-1045 | FEVER | 1 |  |
+---

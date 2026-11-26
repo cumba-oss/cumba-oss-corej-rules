@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0479 expect=skipped domain=AG
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S@SDTMIG 3.3): the SDTMIG 3.3 leg Scope is Classes INTERVENTIONS minus AG and CM (the 3.2 leg excludes only CM, the rule-level Scope CM and EX); the primary is a real Procedure Agents dataset AG (oxygen given during a bronchoscopy, AGDOSE / AGDOSU populated) - the leg's Domains.Exclude withholds the rule. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain AG matches Scope.Domains.Exclude entry AG"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset AG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AGSEQ   type=Num
+col AGLNKID type=Char
+col AGTRT   type=Char
+col AGCAT   type=Char
+col AGDOSE  type=Num
+col AGDOSU  type=Char
+col AGROUTE type=Char
+col AGSTDTC type=Char
+col AGENDTC type=Char
+---
+ABC-123 | AG | ABC-123-0101 | 1 | PR01 | OXYGEN | PROCEDURE AGENT | 2 | L/min | RESPIRATORY (INHALATION) | 2019-05-10T09:15 | 2019-05-10T09:50
+ABC-123 | AG | ABC-123-0101 | 2 | PR01 | LIDOCAINE | PROCEDURE AGENT | 4 | mL | TOPICAL | 2019-05-10T09:10 | 2019-05-10T09:10
+---

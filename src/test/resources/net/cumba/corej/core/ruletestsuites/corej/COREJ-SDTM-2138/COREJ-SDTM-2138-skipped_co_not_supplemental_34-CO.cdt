@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2138 expect=skipped domain=CO
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Include names SUPP-- and SQAP-- only; the primary is a real Comments dataset CO at SDTMIG 3.4 (a record comment, a comment on a whole parent domain, a subject-level comment) - row 2 is the SDTMIG CO case of a comment on a whole parent domain (RDOMAIN PE, IDVAR / IDVARVAL null), which would meet the Check if CO were a SUPP-- dataset; the scope gate withholds the rule because CO is not a supplemental-qualifier dataset. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain CO not in Scope.Domains.Include"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset CO
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col COSEQ    type=Num
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col COREF    type=Char
+col COVAL    type=Char
+col COEVAL   type=Char
+col CODTC    type=Char
+---
+ABC-123 | CO | AE | ABC-123-0101 | 1 | AESEQ | 2 |  | Nausea resolved after dose reduction | INVESTIGATOR | 2019-05-16
+ABC-123 | CO | PE | ABC-123-0101 | 2 |  |  |  | Physical examination page completed at the unscheduled visit | INVESTIGATOR | 2019-06-02
+ABC-123 | CO |  | ABC-123-0102 | 3 |  |  |  | Subject relocated; follow-up by telephone | INVESTIGATOR | 2019-07-01
+---

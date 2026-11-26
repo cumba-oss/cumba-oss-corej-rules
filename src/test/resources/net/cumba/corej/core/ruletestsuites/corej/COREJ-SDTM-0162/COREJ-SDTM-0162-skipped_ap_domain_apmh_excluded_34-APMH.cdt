@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-0162 expect=skipped domain=APMH
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Exclude names AP--; the primary is a real associated-persons medical history dataset APMH (SDTMIG-AP: APID / RSUBJID / SREL identify the associated person, no USUBJID) carrying MHENRF - the scope gate withholds the rule because APMH matches the AP-- exclusion; the related study subject's DM record is the sidecar. Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain APMH matches Scope.Domains.Exclude entry AP--"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset APMH
+col STUDYID type=Char
+col DOMAIN  type=Char
+col APID    type=Char
+col RSUBJID type=Char
+col SREL    type=Char
+col MHSEQ   type=Num
+col MHTERM  type=Char
+col MHDECOD type=Char
+col MHCAT   type=Char
+col MHSTDTC type=Char
+col MHENRF  type=Char
+---
+ABC-123 | APMH | ABC-123-AP01 | ABC-123-0105 | MOTHER, BIOLOGICAL | 1 | TYPE 2 DIABETES | Type 2 diabetes mellitus | FAMILY HISTORY | 1998 | ONGOING
+ABC-123 | APMH | ABC-123-AP01 | ABC-123-0105 | MOTHER, BIOLOGICAL | 2 | HYPERTENSION | Hypertension | FAMILY HISTORY | 2004 | ONGOING
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUBJID  type=Char
+col RFSTDTC type=Char
+col RFENDTC type=Char
+---
+ABC-123 | DM | ABC-123-0105 | 0105 | 2019-05-02 | 2019-11-20
+---

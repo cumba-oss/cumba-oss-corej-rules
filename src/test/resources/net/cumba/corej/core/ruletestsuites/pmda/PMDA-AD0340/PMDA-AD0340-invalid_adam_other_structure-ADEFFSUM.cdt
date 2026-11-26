@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-AD0340 expect=violation domain=ADEFFSUM
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): an ADaM OTHER dataset ADEFFSUM, one record per subject and efficacy parameter (summary), that follows neither ADSL, BDS (no AVAL / AVALC) nor OCCDS, carrying the rows and the values of every variable the rule reads; the Scope reaches ADaM OTHER, so the rule runs and the pins hold as derived from the Check (it reads none of the changed columns); until FX-C the file carried a BDS ADEFF (PARAMCD / AVAL) declared OTHER"
+#library standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=3 PARAMCD=RESP MCRIT1ML=PR MCRIT1MN=1
+dataset ADEFFSUM structure=OTHER
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col NREC     type=Num
+col MCRIT1ML type=Char
+col MCRIT1MN type=Num
+---
+S1 | 001 | RESP | 2 | CR | 1
+S1 | 002 | RESP | 3 | CR | 1
+S1 | 003 | RESP | 4 | PR | 1
+S1 | 004 | RESP | 2 | PR | 2
+---

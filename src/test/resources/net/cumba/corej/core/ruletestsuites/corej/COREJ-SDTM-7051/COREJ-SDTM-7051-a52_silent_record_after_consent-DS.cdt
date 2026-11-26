@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-7051 expect=noViolation domain=DS
+#note "SDTMIG 3.4: the conformant twin of fires_record_before_consent (A5-2 sensitivity arm, round 2026-11-CG plan 8.5 S): row 2 (RANDOMIZED) moved to 2020-01-06, after RFICDTC 2020-01-05; row 1 the consent itself, row 4 a partial month that overlaps, row 5 no RFICDTC -> 0; pin derived from the Check and the fixture before any run"
+#library-ref standard=sdtmig version=3-4
+dataset DS class="EVENTS" label="Disposition"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSCAT type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | 001 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 2020-01-05
+S1 | DS | 001 | 2 | RANDOMIZED | RANDOMIZED | PROTOCOL MILESTONE | 2020-01-06
+S1 | DS | 001 | 3 | COMPLETED | COMPLETED | DISPOSITION EVENT | 2020-03-01
+S1 | DS | 002 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 2020-02
+S1 | DS | 003 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT | 2019-12-01
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFICDTC type=Char
+---
+S1 | DM | 001 | 2020-01-05
+S1 | DM | 002 | 2020-02-10
+S1 | DM | 003 | 
+---

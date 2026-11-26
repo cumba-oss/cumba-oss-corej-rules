@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0081 expect=violation domain=HO
+#note "FX-B 2026-11-26 (RV-R-2 MED-1): COREJ-SDTM-0081 (the survivor of the merge of COREJ-SDTM-6219) runs on HO at SDTMIG 3.2: HO is in its Scope at that version, so this former scope-boundary case of COREJ-SDTM-6219 is a firing case. row 2 03-10 > 03-05; row 1 ordered; row 3 2004-03 vs 2004-03-15 shares its precision -> silent -> 1 (rows 2); count and rows derived from the Check and the fixture before the run, then confirmed against the L1 outcome dump (lane FX-B runs/dump0.tsv). Renamed from COREJ-SDTM-0081-COREJ-SDTM-6219-skipped_other_domain_32-HO.cdt, whose name and note claimed a skip the merged Scope no longer makes"
+#expectViolationCount 1
+#expectViolationAt row=2
+#library-ref standard=sdtmig version=3-2
+dataset HO class="EVENTS" label="Healthcare Encounters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col HOSEQ type=Num
+col HOTERM type=Char
+col HOSTDTC type=Char
+col HOENDTC type=Char
+---
+S1 | HO | S1-01 | 1 | HOSPITAL | 2004-01-02 | 2004-01-09
+S1 | HO | S1-01 | 2 | HOSPITAL | 2004-03-10 | 2004-03-05
+S1 | HO | S1-01 | 3 | HOSPITAL | 2004-03 | 2004-03-15
+---

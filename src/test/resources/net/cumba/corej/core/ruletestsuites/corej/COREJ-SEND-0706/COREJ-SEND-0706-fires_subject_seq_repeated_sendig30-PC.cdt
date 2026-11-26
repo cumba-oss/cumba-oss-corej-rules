@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0706 expect=violation domain=PC
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit N@SENDIG 3.0): V twin of COREJ-SEND-0706-silent_unique_seq_subject_and_pool_sendig30-PC.cdt, the one decisive cell changed (row 2 PCSEQ 2 -> 1); row 2 PCSEQ 1 repeats row 1's PCSEQ for animal ABC-001-001: the duplicated set (USUBJID ABC-001-001, POOLID null, PCSEQ 1) is reported on both of its records: two findings (rows 1, 2); pins derived from the Check and the fixture before any run"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col PCSEQ    type=Num
+col PCTESTCD type=Char
+col PCTEST   type=Char
+col PCORRES  type=Char
+col PCORRESU type=Char
+col PCSPEC   type=Char
+col PCDTC    type=Char
+---
+ABC | PC | ABC-001-001 |  | 1 | DRGX | Drug X | 12.4 | ng/mL | PLASMA | 2008-05-04T09:00
+ABC | PC | ABC-001-001 |  | 1 | DRGX | Drug X | 8.1 | ng/mL | PLASMA | 2008-05-04T13:00
+ABC | PC | ABC-001-002 |  | 1 | DRGX | Drug X | 11.9 | ng/mL | PLASMA | 2008-05-04T09:00
+ABC | PC |  | P01 | 1 | DRGX | Drug X | 10.2 | ng/mL | PLASMA | 2008-05-04T09:00
+ABC | PC |  | P01 | 2 | DRGX | Drug X | 7.7 | ng/mL | PLASMA | 2008-05-04T13:00
+---

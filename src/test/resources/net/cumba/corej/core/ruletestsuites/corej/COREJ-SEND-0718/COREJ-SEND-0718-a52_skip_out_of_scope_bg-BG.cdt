@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SEND-0718 expect=skipped domain=BG
+#note "A5-2 scenario sufficiency (round 2026-11-CG, plan 8.5 S): the rule's Scope leaves BG out at SENDIG 3.1.1; FX-C 2026-11-26: a real BG at SENDIG 3.1.1 (variables the metadata store lists for BG at that version) that the scope gate withholds before the Check runs; the POOLDEF / DM sidecars kept from COREJ-SEND-0718-COREJ-SEND-0963-pool_endy_wrong-CL.cdt"
+#expect-skip-reason "not in Scope.Domains.Include"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGTEST   type=Char
+col BGORRES  type=Char
+col BGORRESU type=Char
+col BGSTRESC type=Char
+col BGSTRESN type=Num
+col BGSTRESU type=Char
+col BGDTC    type=Char
+col BGENDTC  type=Char
+---
+ABC1 | BG | ABC1-1001 | 1 | BWGAIN | Body Weight Gain | 58.3 | g | 58.3 | 58.3 | g | 2020-01-01 | 2020-01-08
+ABC1 | BG | ABC1-1002 | 1 | BWGAIN | Body Weight Gain | 43.0 | g | 43.0 | 43.0 | g | 2020-01-01 | 2020-01-08
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC1 | CAGE1 | ABC1-1001
+ABC1 | CAGE1 | ABC1-1002
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC1 | DM | ABC1-1001 | 2003-01-14
+ABC1 | DM | ABC1-1002 | 2003-01-14
+---

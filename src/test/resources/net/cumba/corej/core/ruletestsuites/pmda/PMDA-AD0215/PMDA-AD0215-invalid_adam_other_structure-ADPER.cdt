@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-AD0215 expect=violation domain=ADPER
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): an ADaM OTHER dataset ADPER, one record per subject and analysis period, that follows neither ADSL, BDS (no AVAL / AVALC) nor OCCDS, carrying the rows and the values of every variable the rule reads; the Scope reaches ADaM OTHER, so the rule runs and the pins hold as derived from the Check (it reads none of the changed columns); until FX-C the file carried a subject-level ADSL declared OTHER"
+#library standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt variable_name=RACEGR0
+dataset ADPER structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col APERIOD type=Num
+col RACEGR0 type=Char
+col RACEGR1 type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | WHITE | WHITE
+---

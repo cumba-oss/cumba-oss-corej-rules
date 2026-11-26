@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-2123 expect=skipped domain=BG
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S (replaces the refused clone COREJ-SEND-2123-a52_skip_out_of_scope_bg-BG.cdt)): Scope.Domains.Include names FW only; the primary is a real Body Weight Gain dataset BG at SENDIG 3.1 (per-animal intervals with BGDY, the animals' DM records as sidecar) - the scope gate withholds the rule because BG is not FW. The refused clone was the SENDIG 3.1 FW Example 1 stamp renamed to BG (food / water consumption tests and POOLID in a BG dataset). Hand-written (no IG-example base); the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain BG not in Scope.Domains.Include"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGTEST   type=Char
+col BGORRES  type=Char
+col BGORRESU type=Char
+col BGSTRESC type=Char
+col BGSTRESN type=Num
+col BGSTRESU type=Char
+col BGDTC    type=Char
+col BGENDTC  type=Char
+col BGDY     type=Num
+col BGENDY   type=Num
+---
+13456 | BG | ABC1-101 | 1 | BWGAIN | Body Weight Gain | 21.4 | g | 21.4 | 21.4 | g | 2003-01-21 | 2003-01-28 | 1 | 8
+13456 | BG | ABC1-102 | 1 | BWGAIN | Body Weight Gain | 19.8 | g | 19.8 | 19.8 | g | 2003-01-21 | 2003-01-28 | 1 | 8
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+13456 | DM | ABC1-101 | 2003-01-21
+13456 | DM | ABC1-102 | 2003-01-21
+---

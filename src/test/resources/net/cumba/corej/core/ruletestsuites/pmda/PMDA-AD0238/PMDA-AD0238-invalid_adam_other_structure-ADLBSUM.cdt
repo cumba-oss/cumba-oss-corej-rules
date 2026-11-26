@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-AD0238 expect=violation domain=ADLBSUM
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): an ADaM OTHER dataset ADLBSUM, one record per subject and laboratory parameter (summary), that follows neither ADSL, BDS (no AVAL / AVALC) nor OCCDS, carrying the rows and the values of every variable the rule reads; the Scope reaches ADaM OTHER, so the rule runs and the pins hold as derived from the Check (it reads none of the changed columns); until FX-C the file carried a BDS ADLBC (PARAMCD / AVAL) declared OTHER"
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 TRTPG1=POOLA TRTPG1N=1
+#expectViolationAt row=2 USUBJID=01-701-1023 TRTPG1=POOLA TRTPG1N=2
+dataset ADLBSUM structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col NREC    type=Num
+col TRTPG1  type=Char
+col TRTPG1N type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALB | 2 | POOLA | 1
+CDISCPILOT01 | 01-701-1023 | ALB | 3 | POOLA | 2
+CDISCPILOT01 | 01-701-1034 | ALB | 4 | POOLB | 3
+---

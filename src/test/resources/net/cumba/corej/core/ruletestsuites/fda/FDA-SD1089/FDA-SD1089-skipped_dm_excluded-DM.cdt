@@ -1,0 +1,22 @@
+#!RuleTest
+#test FDA-SD1089 expect=skipped domain=DM
+#note "FX-B7 (rule round 2026-11-CG close-review fix pass, lane FX-B; A5-2 owed unit S): Scope.Domains.Exclude names DM; the primary is a real Demographics dataset DM (RFSTDTC complete on one subject, partial on the other; DMDY populated) - the scope gate withholds the rule because DM matches the exclusion; --STDY rules judge DM only as the reference of other domains. The Check is executable (A5-2 listed the rule as text-only; verified: the Check runs on in-scope data, see the rule's own V / N files). Hand-written; the skip reason is pinned from the run's outcome dump"
+#expect-skip-reason "domain DM matches Scope.Domains.Exclude entry DM"
+#library standard=sdtmig version=3-4
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUBJID  type=Char
+col RFSTDTC type=Char
+col RFENDTC type=Char
+col DMDTC   type=Char
+col DMDY    type=Num
+col SEX     type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+---
+CDISCPILOT01 | DM | 01-701-1015 | 1015 | 2014-01-02 | 2014-07-02 | 2013-12-26 | -7 | F | Pbo | Placebo
+CDISCPILOT01 | DM | 01-701-1023 | 1023 | 2012-08 | 2012-09-01 | 2012-07-31 |  | M | Xan_Hi | Xanomeline High Dose
+---

@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-AD0272 expect=noViolation domain=ADAESUM
+#note "FX-C 2026-11-26 (RV-R-2 LOW-3 class): an ADaM OTHER dataset (one record per subject, preferred term and period, a summary that follows neither BDS nor OCCDS; AOCCPFL marks the first period in which the subject had the preferred term) is in the Scope, which excludes only ADSL, BDS and DLAD; AOCCPFL holds Y or N, which this codelist side accepts at ADaMIG 1.3 -> no finding; until FX-C the file carried an OCCDS ADAE declared OTHER"
+#expectViolationCount 0
+#library standard=adamig version=1-3
+dataset ADAESUM structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col AEDECOD type=Char
+col APERIOD type=Num
+col AENUM   type=Num
+col AOCCPFL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | Headache | 1 | 2 | Y
+CDISCPILOT01 | 01-701-1015 | Headache | 2 | 1 | N
+---
