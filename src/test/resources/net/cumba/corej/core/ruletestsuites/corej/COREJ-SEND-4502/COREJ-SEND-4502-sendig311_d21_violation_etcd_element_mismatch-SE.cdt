@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-4502 expect=violation domain=SE
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: ETCD where DOMAIN EQ SE is bound to a value-level codelist SCRN = Screening, TRT = Treatment, UNPLAN = Unplanned Element. ETCD is paired with ELEMENT (ETCD (the companion to ELEMENT)), a pair no suffix tells, by the closed list. Row 2 pairs TRT with ELEMENT Screening -> 1 finding on ETCD. Row 1 pairs correctly; pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, meta PLAN-engine-gap-vlm-decode-partner-pairs, PACK P P41, EDP-D8)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4502-sendig311-d21-se-etcd.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=ETCD variable_value=TRT
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col ELEMENT type=Char
+---
+S1 | SE | S1-001 | 1 | SCRN | Screening
+S1 | SE | S1-001 | 2 | TRT | Screening
+---

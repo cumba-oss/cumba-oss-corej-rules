@@ -8,14 +8,14 @@ Description: "Raise an error when a populated value is not a whole number althou
   \ the value-level Define-XML definition whose condition the record meets declares\
   \ the data type integer, or is not a number although that definition declares the\
   \ data type float."
-Executability: "Partially Executable - Possible Underreporting"
+Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "ALL"
 Check:
   expression: >-
-    not empty(value()) and vlm_data_type(varname()) in ["integer", "float"] and
+    not empty(value()) and lower(trim(vlm_data_type(varname()))) in ["integer", "float"] and
     vlm_type_conforms(varname()) == false
 Outcome:
   Message: "The value does not conform to the data type (integer or float) that the\
@@ -32,27 +32,36 @@ Source:
   Rationale: "DA-R1. The specification reads its own value-level example as a constraint\
     \ on the data: the values of the condition must be integers. Narrower than the\
     \ agency carrier on purpose: it also judges the data types date and datetime,\
-    \ which this rule leaves out — Define-XML 2.0 says of them (§4.2.1, p. 21:34–\
-    35: The date and time data types represent the planned specificity of the collected\
-    \ data, and not an interpretation of the actual collected values.), so a less\
-    \ specific value is no violation there, while 2.1 says (§4.3.1, p. 30:24–25: a\
-    \ variable defined with the Data Type Date may not be a partialDate); the two\
-    \ versions disagree and a Check cannot tell which one a define is written in,\
-    \ so the date and time types are not judged (never a finding the 2.0 text does\
-    \ not fund). An integer is an optionally signed run of digits; a float is any\
-    \ value that reads as a number. In an ADaM dataset the tested variable is as a\
-    \ rule numeric (AVAL under a parameter declared integer): a number with a fractional\
-    \ part is the finding there, and every number conforms to float; in a character\
-    \ variable (AVALC) the text is read. The data type is compared as the Define-XML\
-    \ schema writes it (lower case). A record that meets the condition of no value-level\
-    \ definition is not tested; where several definitions match, the first by OrderNumber\
-    \ decides. Bound to every dataset of the run (Data_Structures: [ALL], the carrier's\
-    \ scope): the Define-XML sentence speaks of every variable definition, whatever\
-    \ the class of its dataset, so a dataset of class ADAM OTHER is tested like any\
-    \ other; a dataset the Define-XML does not describe (an SDTM dataset loaded beside\
-    \ the analysis datasets) has no such definition and is never reported. Reads the\
-    \ DEFINE provider only; SKIPS where no Define-XML is supplied (no define_available()\
-    \ arm, DA-D6, Q117)."
+    \ which this rule leaves out at every Define-XML version — Define-XML 2.0 says\
+    \ of them (§4.2.1, p. 21:34–35: The date and time data types represent the planned\
+    \ specificity of the collected data, and not an interpretation of the actual collected\
+    \ values.), so a less specific value is no violation there, and the Define-XML\
+    \ 2.1 Note that forbids a partial date under a date definition speaks of SDTM\
+    \ and SEND only (§4.3.1, p. 30:23: For SDTM and SEND, the date and time data types\
+    \ represent the planned specificity of the collected data.), and its data type\
+    \ table scopes the date row the same way (p. 29:52: Use if values for SDTM or\
+    \ SEND variable represent); so no version funds a date finding in an analysis\
+    \ dataset, and the SDTMIG and SENDIG siblings' Define-XML 2.1 date leg is not\
+    \ carried here. An integer is an optionally signed run of digits; a float is a\
+    \ decimal number (xs:decimal, ODM 1.3.2 §2.13): an optional sign, digits with\
+    \ at most one point, no exponent, nothing around them. In an ADaM dataset the\
+    \ tested variable is as a rule numeric (AVAL under a parameter declared integer):\
+    \ a number with a fractional part is the finding there, and every number conforms\
+    \ to float; in a character variable (AVALC) the text is read. The data type is\
+    \ compared as the Define-XML schema writes it (lower case). A record that meets\
+    \ the condition of no value-level definition is not tested; where several definitions\
+    \ match, the first by OrderNumber decides. Bound to every dataset of the run (Data_Structures:\
+    \ [ALL], the carrier's scope): the Define-XML sentence speaks of every variable\
+    \ definition, whatever the class of its dataset, so a dataset of class ADAM OTHER\
+    \ is tested like any other; a dataset the Define-XML does not describe (an SDTM\
+    \ dataset loaded beside the analysis datasets) has no such definition and is never\
+    \ reported. Reads the DEFINE provider only; SKIPS where no Define-XML is supplied\
+    \ (no define_available() arm, DA-D6, Q117). The declared data type is read ignoring\
+    \ letter case and surrounding space, as the engine reads it when it judges the\
+    \ value (vlm_type_conforms) and measures its length: a definition written Integer\
+    \ is judged as integer here, so the value it does not fit is reported (the length\
+    \ rule does not measure it); that the define spells the enumeration wrongly is\
+    \ the Define-XML conformance rules' finding."
 Standards:
 - Organization: "COREJ"
   Standards:

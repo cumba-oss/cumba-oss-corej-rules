@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=noViolation domain=BW
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: BWORRES where BWTESTCD EQ BW is declared integer, Length 4. Row 2 carries 250.5, which is no whole number: it has no length in the Define-XML sense and is not measured (G-605); the data type rule (COREJ-SEND-4504) reports it, so the one defect is reported once; measured as text it was 5 > 4. Row 1 (250) fits; row 3 (TERMBW) meets no value-level condition -> silent; pin derived from the Check and the fixture before any run (lane EG-P42 2026-11-22, meta PLAN-engine-gap-vlm-value-length-nonconforming P2)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4505-sendig311-d21-silent.xml
+#expectViolationCount 0
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+---
+S1 | BW | S1-001 | 1 | BW | Body Weight | 250
+S1 | BW | S1-001 | 2 | BW | Body Weight | 250.5
+S1 | BW | S1-001 | 3 | TERMBW | Terminal Body Weight | 12500
+---

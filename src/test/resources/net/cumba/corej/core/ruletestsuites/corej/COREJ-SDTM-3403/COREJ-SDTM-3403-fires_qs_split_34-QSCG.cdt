@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-3403 expect=violation domain=QSCG
+#note "P57 2026-11-23 (PLAN-engine-gap-split-domain-family-seq SDF-D13): the split QS of section 4.1.7.1: QSCG row 2 shares S1-01 / QSSEQ 2 with QSHE row 1, both DOMAIN QS, so --SEQ is QSSEQ (rule 2). SDTMIG 3.4 section 4.1.7 Splitting Domains rule 3: --SEQ must be unique within USUBJID for all records across all the split datasets; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset QSCG class="FINDINGS" label="Questionnaires"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+col QSTEST type=Char
+---
+S1 | QS | S1-01 | 1 | CGI01 | Severity
+S1 | QS | S1-01 | 2 | CGI02 | Improvement
+---
+dataset QSHE class="FINDINGS" label="Questionnaires"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+col QSTEST type=Char
+---
+S1 | QS | S1-01 | 2 | HE01 | Health
+---

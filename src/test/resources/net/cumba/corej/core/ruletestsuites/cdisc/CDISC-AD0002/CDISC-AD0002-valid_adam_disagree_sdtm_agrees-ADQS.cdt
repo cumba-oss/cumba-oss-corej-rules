@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-AD0002 expect=noViolation domain=ADQS
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard EGA-D1: ADQS copies QSORRES from the split QSCG with its label; ADCM (same name length, sorts before QSCG) carries QSORRES with another label. Only QSCG is an SDTM original -> no finding. RED before: ADCM won the shortest-then-alphabetical order -> 1 violation."
+dataset ADQS
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col QSORRES type=Char label="Finding in Original Units"
+---
+CDISCPILOT01 | 01-701-1015 | 3
+---
+
+dataset ADCM
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col QSORRES type=Char label="Some Other Label"
+---
+CDISCPILOT01 | 01-701-1015 | x
+---
+
+dataset QSCG label="Questionnaires"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col QSORRES type=Char label="Finding in Original Units"
+---
+CDISCPILOT01 | 01-701-1015 | 3
+---

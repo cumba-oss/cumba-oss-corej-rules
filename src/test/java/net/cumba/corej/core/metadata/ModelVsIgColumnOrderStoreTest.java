@@ -111,7 +111,7 @@ class ModelVsIgColumnOrderStoreTest
                                 "OMSPCUFL")),
                 Map.entry("PC", Set.of("PCEXCLFL", "PCREASEX", "POOLID")),
                 Map.entry("PP", Set.of("POOLID", "PPENINT", "PPSTINT")),
-                Map.entry("RELREC", Set.of("POOLID")),
+                Map.entry("RELREC", Set.of("POOLID")), Map.entry("SUPPQUAL", Set.of("POOLID")),
                 Map.entry("TF", Set.of("TFANTREG", "TFDETECT", "TFDIR", "TFLAT")),
                 Map.entry("VS", Set.of("VSCSTATE", "VSEXCLFL", "VSREASEX"))));
         skew.put("sendig 3-1", Map.of("CO", Set.of("CODY")));
@@ -153,9 +153,12 @@ class ModelVsIgColumnOrderStoreTest
 
 
     /**
-     * The skew of one package: per non-SUPP dataset, the names {@code getColumnOrder} (the
-     * IG-resolved list, algorithm B) returns that {@code getStandardModelVariables} (the model
-     * walk, algorithm A) does not.
+     * The skew of one package: per dataset (SUPPQUAL included, no SQ-- / SUPP-- member name), the
+     * names {@code getColumnOrder} (the IG-resolved list, algorithm B) returns that
+     * {@code getStandardModelVariables} (the model walk, algorithm A) does not. Since
+     * {@code PLAN-engine-gap-model-column-order-supp-relrec} the model walk of SUPPQUAL is the
+     * linked model's own SUPPQUAL dataset, so SENDIG 3.0's POOLID (SDTM 1.2 has none) is a skew
+     * like its POOLID in RELREC; every other IG's SUPPQUAL is a subset of its model's.
      */
     private static Map<String, Set<String>> skewOf(MetadataProvider aProvider)
     {
@@ -165,7 +168,7 @@ class ModelVsIgColumnOrderStoreTest
         Map<String, Set<String>> out = new TreeMap<>();
         for (String name : datasets)
         {
-            if (name.startsWith("SUPP") || name.startsWith("SQ"))
+            if (!"SUPPQUAL".equals(name) && (name.startsWith("SUPP") || name.startsWith("SQ")))
             {
                 continue;
             }

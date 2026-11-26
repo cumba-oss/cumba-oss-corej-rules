@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-AD0002 expect=violation domain=ADSL
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard control (EGA-D4): the ADSL copy of IETESTCD carries a label neither IE nor TI has -> one violation before and after, reporting both carriers' labels."
+#expectViolationCount 1
+#expectViolationAt variable_name=IETESTCD variable_label="Criterion Code" "$sdtm_labels"="[Inclusion/Exclusion Criterion Short Name, Incl/Excl Criterion Short Name]"
+dataset ADSL
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IETESTCD type=Char label="Criterion Code"
+---
+CDISCPILOT01 | 01-701-1015 | IN01
+---
+
+dataset IE label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+---
+CDISCPILOT01 | 01-701-1015 | IN01
+---
+
+dataset TI label="Trial Inclusion/Exclusion Criteria"
+col STUDYID type=Char label="Study Identifier"
+col IETESTCD type=Char label="Incl/Excl Criterion Short Name"
+---
+CDISCPILOT01 | IN01
+---

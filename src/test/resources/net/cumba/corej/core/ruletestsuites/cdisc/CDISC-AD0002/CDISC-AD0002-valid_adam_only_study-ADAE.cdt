@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0002 expect=noViolation domain=ADAE
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard EGA-D1 (EG-CG-AR8-1): an ADaM-only study - ADAE and ADCM carry ASTDT with different labels and no SDTM dataset carries it. The '*' carriers are the SDTM datasets only (an AD... / AX... member is an analysis dataset, ADaM Model 2.1 4.1, ADaMIG 1.3 p. 8), so nothing is compared. RED before: ADCM was read as the SDTM original -> 1 violation."
+dataset ADAE
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ASTDT type=Num label="Analysis Start Date"
+---
+CDISCPILOT01 | 01-701-1015 | 1
+---
+
+dataset ADCM
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ASTDT type=Num label="Analysis Start Date (CM)"
+---
+CDISCPILOT01 | 01-701-1015 | 2
+---

@@ -5,7 +5,8 @@
      values "inner" / "left"), MergedEvaluation.java (the one merged evaluation table per rule —
      PLAN-merged-evaluation-table), ChildEntries.java (Child:true — RDOMAIN/IDVAR/IDVARVAL parent
      resolution into a part qualified with the parent's domain), RelrecEntries.java (forward
-     RELREC — one part per related domain, the cross product per relationship), KeyGates +
+     RELREC — one part per related domain, the cross product per relationship; under SENDIG 3.0
+     two subject rows relate only within one USUBJID, EG-CG-W5R-1), KeyGates +
      RulePackageLoader.checkQualifiedKeys / qualifiedSourceError (a qualified key,
      PLAN-rprfdy-offset-tp-join C1; its one-side drop, REG-Q3, KeyGates + MergedEvaluation.keyedSpecs
      + KeyDropWarning), RulePackageLoader.checkCardinality /
@@ -644,7 +645,11 @@ A keyless `RELREC` entry merges **every domain the study's RELREC relates to the
 domain**, each as its own set of columns qualified with that domain (`PC.PCRFTDTC`). The key is
 the IG's, not authored: a relationship is the RELREC rows sharing `STUDYID`, `USUBJID` and `RELID`
 under SDTM, and `STUDYID` and `RELID` under SEND, where each row names its record by `USUBJID` or
-by `POOLID`. Record-level links match `IDVAR` = `IDVARVAL` as text, a numeric column canonicalised.
+by `POOLID`. Under SENDIG 3.0, whose `RELID` is unique within `USUBJID`, two rows naming a subject
+relate only when they name the same `USUBJID`, two pool rows only when they name the same `POOLID`,
+and a pool's row relates to every subject's row of its relationship; a merged row then never holds
+two animals' records, nor two pools'. Record-level links match `IDVAR` = `IDVARVAL` as text, a
+numeric column canonicalised.
 
 - **The rows are the cross product per relationship.** A primary record related (one `RELID`) to
   one CM record and three LB records becomes three rows, the CM record beside each LB record; two

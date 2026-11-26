@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-4802 expect=violation domain=SUPPAE
+#note "SDTMIG 3.4 leg: Define-XML 2.1: QNAM where RDOMAIN EQ AE is bound to a value-level codelist AESOSP = Other Medically Important SAE, AETRTEM = Treatment Emergent Flag. QNAM is paired with QLABEL (This is the long name or label associated with QNAM), a pair no suffix tells, by the closed list. Row 2 pairs AETRTEM with QLABEL Treatment Emergent -> 1 finding on QNAM. Row 1 pairs correctly; pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, meta PLAN-engine-gap-vlm-decode-partner-pairs, PACK P P41, EDP-D8)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4802-sdtmig34-d21-suppae-qnam.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=QNAM variable_value=AETRTEM
+dataset SUPPAE
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 | AESOSP | Other Medically Important SAE | Hospitalisation
+S1 | AE | S1-001 | AESEQ | 1 | AETRTEM | Treatment Emergent | Y
+---

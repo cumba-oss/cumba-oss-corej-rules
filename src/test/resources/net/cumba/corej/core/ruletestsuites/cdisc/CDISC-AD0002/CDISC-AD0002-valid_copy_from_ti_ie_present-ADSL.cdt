@@ -1,0 +1,25 @@
+#!RuleTest
+#test CDISC-AD0002 expect=noViolation domain=ADSL
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard EGA-D3 / D4: IE and TI both carry IETESTCD with different labels; the ADSL copy keeps TI's (ADaM Model 2.1 p. 10:12, a copy keeps its source's attributes). The list form compares against every SDTM carrier, so a copy matching any of them conforms. RED before: IE won by name order -> 1 violation."
+dataset ADSL
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IETESTCD type=Char label="Incl/Excl Criterion Short Name"
+---
+CDISCPILOT01 | 01-701-1015 | IN01
+---
+
+dataset IE label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+---
+CDISCPILOT01 | 01-701-1015 | IN01
+---
+
+dataset TI label="Trial Inclusion/Exclusion Criteria"
+col STUDYID type=Char label="Study Identifier"
+col IETESTCD type=Char label="Incl/Excl Criterion Short Name"
+---
+CDISCPILOT01 | IN01
+---

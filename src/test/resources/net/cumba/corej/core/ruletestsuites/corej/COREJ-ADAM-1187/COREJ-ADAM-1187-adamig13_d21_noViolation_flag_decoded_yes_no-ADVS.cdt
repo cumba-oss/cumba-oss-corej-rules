@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-1187 expect=noViolation domain=ADVS
+#note "ADaMIG 1.3 leg: Define-XML 2.1: CRIT1FN where PARAMCD EQ SYSBP is bound to a value-level codelist 0 = No, 1 = Yes, while CRIT1FL holds Y / N, as ADaMIG 3.1.1 item 8 fixes it (Y or N), so the flags are conforming. The numeric flag xFN is NOT paired with xFL by name (RV-EG7 HIGH-1: pairing it would report every row) -> silent. This scenario pins that the pair stays unjudged; pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, meta PLAN-engine-gap-vlm-decode-partner-pairs, PACK P P41, EDP-D3 / D8)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1187-d21-flag-yes-no.xml
+#expectViolationCount 0
+dataset ADVS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM   type=Char
+col AVAL    type=Num
+col CRIT1   type=Char
+col CRIT1FL type=Char
+col CRIT1FN type=Num
+---
+S1 | S1-001 | SYSBP | Systolic Blood Pressure (mmHg) | 150 | SYSBP > 140 | Y | 1
+S1 | S1-002 | SYSBP | Systolic Blood Pressure (mmHg) | 120 | SYSBP > 140 | N | 0
+---

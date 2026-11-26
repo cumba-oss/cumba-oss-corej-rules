@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-SD1231-A expect=noViolation domain=ADQS
+#note "Under PARAMCD=SCORE the value-level definition is integer, Length 2. Row 2 submits 1.5, which is no whole number: it has no length in the Define-XML sense and is not measured (G-605; PMDA-SD1230-A reports it); measured as text it was 3 > 2. Row 1 (12) fits, row 3 fits SEV's length 8 -> silent; pin derived from the Check and the fixture before any run (lane EG-P42 2026-11-22, meta PLAN-engine-gap-vlm-value-length-nonconforming P2)"
+#library standard=adamig version=1-3
+#define-xml PMDA-SD1231-A-define.xml
+#expectViolationCount 0
+dataset ADQS label="Questionnaire Analysis Dataset"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVALC   type=Char label="Analysis Value (C)"
+---
+001 | SCORE | Total score | 12
+001 | SCORE | Total score | 1.5
+001 | SEV | Severity | MODERATE

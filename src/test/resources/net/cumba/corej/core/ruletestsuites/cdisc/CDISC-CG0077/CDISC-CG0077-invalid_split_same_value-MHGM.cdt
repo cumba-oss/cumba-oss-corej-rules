@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-CG0077 expect=violation domain=MHGM
+#note "P69 2026-11-23 (PLAN-bugfix-sd0006-split-domain-baseline SDB-T6): MHGM and MHAL both hold only MEDICAL HISTORY: one value over the whole MH domain -> the one dataset-level finding on MHGM, as invalid_same_value. SDTMIG 3.4 section 4.1.7 Splitting Domains: a domain may be split by --CAT; MHGM and MHAL are one MH domain (DOMAIN = MH in both), so the categories of both count (MHCAT read over the own family, domain=\"--\"); pin derived before the run"
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset MHGM class=EVENTS label="Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ   type=Num  label="Sequence Number"
+col MHTERM  type=Char label="Reported Term for the Medical History"
+col MHCAT   type=Char label="Category for Medical History"
+---
+S1 | MH | S1-001 | 1 | TERM1 | MEDICAL HISTORY
+S1 | MH | S1-002 | 2 | TERM2 | MEDICAL HISTORY
+---
+dataset MHAL class=EVENTS label="Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ   type=Num  label="Sequence Number"
+col MHTERM  type=Char label="Reported Term for the Medical History"
+col MHCAT   type=Char label="Category for Medical History"
+---
+S1 | MH | S1-001 | 3 | TERM3 | MEDICAL HISTORY
+S1 | MH | S1-002 | 4 | TERM4 | MEDICAL HISTORY
+---

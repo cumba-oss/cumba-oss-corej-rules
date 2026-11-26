@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4804 expect=violation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ LMPDT is declared DataType date. Row 1 carries a date with a time part (2020-01-15T10:00) and row 2 free text (UNKNOWN): neither is a complete date (YYYY-MM-DD), the full match the engine tests -> 2 findings; row 3 (2020-01-15) conforms; pin derived from the Check and the fixture before any run (lane EG-P38 2026-11-22, meta PLAN-engine-gap-define-version-accessor P2)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4804-d21-date.xml
+#expectViolationCount 2
+#expectViolationAt row=1 VSTESTCD=LMPDT variable_name=VSORRES variable_value=2020-01-15T10:00
+#expectViolationAt row=2 VSTESTCD=LMPDT variable_name=VSORRES variable_value=UNKNOWN
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | LMPDT | Last Menstrual Period Start Date | 2020-01-15T10:00 | 
+S1 | VS | S1-001 | 2 | LMPDT | Last Menstrual Period Start Date | UNKNOWN | 
+S1 | VS | S1-001 | 3 | LMPDT | Last Menstrual Period Start Date | 2020-01-15 | 
+---

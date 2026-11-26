@@ -1,0 +1,37 @@
+#!RuleTest
+#test FDA-SD0006 expect=violation domain=LBCH
+#note "P69 2026-11-23 (PLAN-bugfix-sd0006-split-domain-baseline SDB-T4): LBCH holds 001 with LBBLFL blank / N; LBHE carries no LBBLFL column (SDTMIG 3.4 section 4.1.7: a permissible variable need not be in every split dataset). In the union LBHE's rows read the absent default \"\", never Y -> the rule executes and reports 001 once; pin derived before the run"
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset LBCH class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test Short Name"
+col LBBLFL   type=Char label="Baseline Flag"
+---
+S1 | LB | 001 | 1 | ALB | 
+S1 | LB | 001 | 2 | BILI | N
+---
+
+dataset LBHE class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test Short Name"
+---
+S1 | LB | 001 | 3 | HGB
+---
+
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col ACTARMCD type=Char label="Actual Arm Code"
+---
+S1 | DM | 001 | ARM1 | Arm 1 | ARM1
+---

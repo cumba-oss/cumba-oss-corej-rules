@@ -379,7 +379,9 @@ HEADACHE
 `#define-xml <file.xml>`
 
 Runs the scenario against a **real** Define-XML file beside it; it serves the `define_*` and the
-value-level `define_vlm_*` functions. Once.
+value-level `define_vlm_*` functions. Once. A dataset the file assigns to a domain
+(`ItemGroupDef Domain=`) is scoped and run under that domain, as in a study run. A file that
+cannot be read fails the scenario (`SIDECAR`), whatever its `expect=`.
 
 **Constraints** Exactly one file name. Not together with `#define` / `#define-include`.
 

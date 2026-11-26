@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-ADAM-1193 expect=noViolation domain=ADSL
+#note "ADaMIG 1.3 leg: Define-XML 2.1: the data of the silent case plus BRTHDTC, a character date copied from SDTM DM (ISO 8601 interval and partial date), which the twin of the silent fixture declares DataType intervalDatetime, mapped to Char by the Define-XML 2.1 data type table (4.3.1, p. 30:19-22) -> silent (engine gap G-606 reported 1 finding on BRTHDTC here); pin derived from the Check and the fixture before any run (lane EG-P43 2026-11-22, meta PLAN-engine-gap-define-interval-datetime P2, control C-EG10 of fix pass FIX-R kept)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1193-adamig13-d21-interval.xml
+#expectViolationCount 0
+dataset ADSL
+col STUDYID  type=Char
+col USUBJID  type=Char
+col AGE      type=Num
+col SEX      type=Char
+col TRTSDT   type=Num
+col BRTHDTC  type=Char
+---
+S1 | S1-001 | 54 | F | 21915 | 1966-01-01/1966-06-30
+S1 | S1-002 | 61 | M | 21920 | 1959
+---

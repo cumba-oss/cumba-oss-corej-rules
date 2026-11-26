@@ -636,8 +636,10 @@ block, or on its own `#`-leading line.
 **Pick the addressing by rule class:**
 
 - **Record-level (value-based) rules** — address by `row=` (optionally with
-  identity pins like `USUBJID=…` / `<DOMAIN>SEQ=…`). The engine reports a real
-  data row for these, and its raw columns carry their values.
+  identity pins like `USUBJID=…` / `--SEQ=…` under the column the run reads its
+  sequence from: `AESEQ=` on `AE`, `QSSEQ=` on a split `QSCG`, `MHSEQ=` on `APMH`,
+  `ASEQ=` on ADaM). The engine reports a real data row for these, and its raw
+  columns carry their values.
 - **Variable-metadata / dataset-level (per-domain) rules** — the engine's row is
   a column index or `0`, so **do not** use `row=`. Pin by the projected output
   variable instead, e.g. `#expectViolationAt variable_name=AEFOO`; a raw column such a
@@ -752,6 +754,13 @@ production Define-XML path. Mutually exclusive with `#define` /
 freely with any library channel. The sidecar is not a scenario (no shebang),
 so the factories never pick it up directly. See
 `fda/FDA-SD1229/FDA-SD1229-define.xml` for a minimal ValueListDef fixture.
+
+The sidecar's `ItemGroupDef Domain=` declarations reach the scope gate as well as
+the run (`PLAN-bugfix-split-member-row-identity` SRI-D5 / D6): a `DOMAIN`-less
+member the sidecar declares (`FACE` with `Domain="FA"`) is scoped, classed and
+run under the declared domain, as a study run's Define places it. The sidecar
+is read **before** the scope gate, so one that cannot be read fails the scenario
+(`SIDECAR`) whatever its `expect=`, an out-of-scope `expect=skipped` included.
 
 Note for the synthetic channel: `define_variable_name` (the usual "variable is
 declared in the define" guard) reads the `name` key, so declare it explicitly:

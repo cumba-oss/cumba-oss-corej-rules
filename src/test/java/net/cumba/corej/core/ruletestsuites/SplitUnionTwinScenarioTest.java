@@ -19,6 +19,7 @@ import net.cumba.corej.core.exec.Violation;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.datatable.view.OverlayDataTable;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -129,8 +130,10 @@ class SplitUnionTwinScenarioTest
         // the first out-of-scope scenario in a twin directory (CDISC-CG0371-skipped_sqap-SQAPAE,
         // `SQ--` is SQ + a two-character domain) EXECUTED here, 0 violations, and reddened its
         // expect=skipped for all three twins although every production path refuses it.
-        String twinScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(twinRule, primary);
-        String baseScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(baseRule, primary);
+        String twinScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(twinRule, s, primary,
+                aFile);
+        String baseScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(baseRule, s, primary,
+                aFile);
         assertEquals(baseScope == null, twinScope == null,
                 aTwinId + " and " + aBaseId + " must agree on the scope verdict for " + aFile
                         + " (base: " + baseScope + ", twin: " + twinScope + ")");
@@ -198,8 +201,10 @@ class SplitUnionTwinScenarioTest
     private static RuleExecutionResult execute(Rule aRule, OverlayDataTable aPrimary,
             RuleTestScenario aScenario)
     {
-        return RuleRunnerCalls.execute(aRule, aPrimary, aScenario.resolver(), aScenario.getDomain(),
-                null, null, null, Integer.MAX_VALUE, null, null, null);
+        // SDF-D2: the harness's domain code (the product's cdiscDomainOf), never the file name
+        return RuleRunnerCalls.execute(aRule, aPrimary, aScenario.resolver(),
+                ScenarioRunner.engineDomainOf(aScenario), null, null, null, Integer.MAX_VALUE, null,
+                null, null);
     }
 
 

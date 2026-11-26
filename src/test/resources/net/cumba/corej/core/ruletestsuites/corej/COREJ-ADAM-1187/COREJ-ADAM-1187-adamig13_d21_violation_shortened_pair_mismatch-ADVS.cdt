@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-1187 expect=violation domain=ADVS
+#note "ADaMIG 1.3 leg: Define-XML 2.1: AVALCA1N where PARAMCD EQ SYSBP is bound to a value-level codelist 1 = <140, 2 = >=140. AVALCA1N is the numeric name of AVALCAT1 shortened to eight characters (ADaMIG 3.1.1 item 7; BASECAyN row: Numeric representation of BASECATy), so the pair is told by the closed list, the index carried. Row 2 pairs 2 with AVALCAT1 <140 -> 1 finding on AVALCA1N. Row 1 pairs correctly; row 3 (DIABP) meets no value-level condition; pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, meta PLAN-engine-gap-vlm-decode-partner-pairs, PACK P P41, EDP-D8)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1187-d21-shortened-pair.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=AVALCA1N variable_value=2
+dataset ADVS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col AVALCAT1 type=Char
+col AVALCA1N type=Num
+---
+S1 | S1-001 | SYSBP | Systolic Blood Pressure (mmHg) | 120 | <140 | 1
+S1 | S1-001 | SYSBP | Systolic Blood Pressure (mmHg) | 150 | <140 | 2
+S1 | S1-001 | DIABP | Diastolic Blood Pressure (mmHg) | 95 | <140 | 2
+---

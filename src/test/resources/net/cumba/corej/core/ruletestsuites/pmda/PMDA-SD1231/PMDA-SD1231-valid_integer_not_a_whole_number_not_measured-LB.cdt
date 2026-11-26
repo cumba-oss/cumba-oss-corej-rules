@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-SD1231 expect=noViolation domain=LB
+#note "The GLUC value-level condition declares LBSTRESC integer, Length=3 (this define is the suite's own with that one definition re-typed integer). Row 1 carries 72.5, which is no whole number: it has no length in the Define-XML sense and is not measured (G-605; PMDA-SD1230 reports it); measured as text it was 4 > 3. Row 2 (120) fits; row 3 matches the PH/URINE condition whose Length=7 -> silent; pin derived from the Check and the fixture before any run (lane EG-P42 2026-11-22, meta PLAN-engine-gap-vlm-value-length-nonconforming P2)"
+#library standard=sdtmig version=3-4
+#define-xml PMDA-SD1231-define-integer.xml
+#expectViolationCount 0
+dataset LB
+col USUBJID  type=Char
+col LBTESTCD type=Char
+col LBSPEC   type=Char
+col LBSTRESC type=Char
+---
+001 | GLUC | SERUM | 72.5
+001 | GLUC | SERUM | 120
+001 | PH   | URINE | ACIDIC

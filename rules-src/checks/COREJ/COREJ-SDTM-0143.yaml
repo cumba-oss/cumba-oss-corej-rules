@@ -5,9 +5,9 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise a warning when MHCAT holds one and the same value on every record\
-  \ of the MH dataset and that value is a generic medical-history label ('MEDICAL\
-  \ HISTORY', 'PAST MEDICAL HISTORY', 'HISTORY', 'GENERAL' or 'MH', in any letter\
-  \ case)."
+  \ of the MH domain (all its datasets) and that value is a generic medical-history\
+  \ label ('MEDICAL HISTORY', 'PAST MEDICAL HISTORY', 'HISTORY', 'GENERAL' or 'MH',\
+  \ in any letter case)."
 Severity: "Warning"
 Sensitivity: "Dataset"
 Executability: "Partially Executable - Possible Underreporting"
@@ -19,9 +19,12 @@ Requirements:
   Variables:
     All:
     - "MHCAT"
+Bindings:
+- name: "$mhcat_all"
+  expression: "distinct(MHCAT, domain=\"--\")"
 Check:
   expression: >-
-    not empty(MHCAT) and has_same_values(MHCAT) and upper(MHCAT) in ["MEDICAL HISTORY",
+    not empty(MHCAT) and count($mhcat_all) == 1 and upper(MHCAT) in ["MEDICAL HISTORY",
     "PAST MEDICAL HISTORY", "HISTORY", "GENERAL", "MH"]
 Outcome:
   Message: "MHCAT holds the same generic medical-history label on every MH record;\
@@ -48,11 +51,11 @@ Source:
     \ deliberately not in the list: COREJ-SDTM-0144 reports that value whenever MH\
     \ has no other populated MHCAT value, which includes every record carrying it,\
     \ so listing it here would report one defect twice. A dataset-level verdict (Sensitivity:\
-    \ Dataset, as the source declares). An empty MHCAT is a value to has_same_values\
-    \ — a stored empty string and a missing value each count (pinned at the corpus\
-    \ by CG0077-valid_blank_breaks_uniformity-MH) — so one record with an empty MHCAT\
-    \ breaks the uniformity and the rule is silent; a dataset whose populated records\
-    \ share a generic value beside empty ones is not reported."
+    \ Dataset, as the source declares). An empty MHCAT is a value to the count of\
+    \ distinct MHCAT values — a stored empty string and a missing value each count\
+    \ (pinned at the corpus by CG0077-valid_blank_breaks_uniformity-MH) — so one record\
+    \ with an empty MHCAT breaks the uniformity and the rule is silent; a domain whose\
+    \ populated records share a generic value beside empty ones is not reported."
 Standards:
 - Organization: "COREJ"
   Standards:

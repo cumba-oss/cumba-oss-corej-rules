@@ -1973,8 +1973,8 @@ what it is for — `X not in $set`, `X in $set`, `tuple(A, B) not in $pairs`, `c
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | column, a value expression, or a **list of columns** | yes | The positional target. A column (`USUBJID`, `--BLFL`, `upper(ARM)`) collects its distinct **values**; a list (`[VISIT, VISITNUM]`) collects the distinct **row tuples** in that order — see [The target of `distinct`](#the-target-of-distinct-one-column-or-a-list-of-columns). A quoted name is a string literal and fails to load. A `$`-binding — bare, or inside a computed target — is one of the rule's own **dataset-level** values, pre-resolved as a `$` inside `filter=` is (`$x: upper("a"); distinct($x)` answers as `distinct(upper("a"))`); a per-row binding there is a load error, and a binding holding a quoted name keeps the literal refusal (the target is not a name slot) |
-| `domain` | dataset reference | no | The dataset to read: `TA` or `"TA"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do |
-| `filter` | boolean over the target dataset's columns | no | Which rows are read, in parentheses: `filter=(DSDECOD == "DEATH")`, `filter=(DSDECOD in ["TERMINAL SACRIFICE", "INTERIM SACRIFICE"])`, `filter=(RDOMAIN == "AE" and IDVAR == "AESEQ" and QNAM == "AESOSP")`. Only bare columns of the target dataset — a dotted or `--` reference (under `domain`) is a load error. A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired map spelling `filter=filter(K="v")` fails to load, naming this one |
+| `domain` | dataset reference | no | The dataset to read: `TA` or `"TA"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do. **`domain="--"` alone is the dataset under evaluation's own domain family**: every dataset of the study whose domain (the `DOMAIN` value, else the run's Define) is the evaluated dataset's — `LBCH` and `LBHE` on `LBCH`, and an exactly named `LB` beside them too (while `domain="LB"` reads `LB` alone when the study ships it); on a `SUPP` / `SQ` dataset its supplemental family. It is the one `domain` under which `--` columns are allowed — in the target, in `group=` and in `filter=`: they resolve as without `domain`, since every member of a split domain carries the same prefix (`record_count(domain="--", group=[USUBJID, --SEQ])`). A family whose members clash in a column's type, or that does not contain the evaluated dataset, is an execution error |
+| `filter` | boolean over the target dataset's columns | no | Which rows are read, in parentheses: `filter=(DSDECOD == "DEATH")`, `filter=(DSDECOD in ["TERMINAL SACRIFICE", "INTERIM SACRIFICE"])`, `filter=(RDOMAIN == "AE" and IDVAR == "AESEQ" and QNAM == "AESOSP")`. Only bare columns of the target dataset — a dotted or `--` reference under a literal `domain` is a load error (under `domain="--"` a `--` column is the evaluated dataset's own, as in the target). A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired map spelling `filter=filter(K="v")` fails to load, naming this one |
 | `group` | list of columns | no | Columns whose combined value defines a group — on the target dataset; the list is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). **A column target only**: `group=` beside a list target is a load error (the retired operation ignored it silently). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group). Requires `group=` |
 
@@ -2156,8 +2156,8 @@ function on the grouped cross-dataset plan that `record_count` and `distinct` sh
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | column of the target dataset, or any value expression over it | yes | The column to aggregate — bare, never quoted (`max("AyIND", …)` fails to load: a quoted name is a string). An expression is allowed: `max(num(ATOXGR), …)` ranks a character grade numerically. A dataset-level `$`-binding is admitted as on [`distinct`](#distinct): pre-resolved against the rule's dataset; a per-row one is a load error; a binding holding a quoted name keeps the literal refusal |
-| `domain` | dataset reference | no | The dataset to read from: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do |
-| `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference (under `domain`) is a load error. A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
+| `domain` | dataset reference | no | The dataset to read from: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do. **`domain="--"` alone is the dataset under evaluation's own domain family**: every dataset of the study whose domain (the `DOMAIN` value, else the run's Define) is the evaluated dataset's — `LBCH` and `LBHE` on `LBCH`, and an exactly named `LB` beside them too (while `domain="LB"` reads `LB` alone when the study ships it); on a `SUPP` / `SQ` dataset its supplemental family. It is the one `domain` under which `--` columns are allowed — in the target, in `group=` and in `filter=`: they resolve as without `domain`, since every member of a split domain carries the same prefix (`record_count(domain="--", group=[USUBJID, --SEQ])`). A family whose members clash in a column's type, or that does not contain the evaluated dataset, is an execution error |
+| `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference under a literal `domain` is a load error (under `domain="--"` a `--` column is the evaluated dataset's own, as in the target). A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
 | `group` | list of columns | **yes** | Columns whose combined value defines a group — on the target dataset; the value is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
 
@@ -2218,8 +2218,8 @@ cannot be positioned yields no value. A registry function; the parameters are
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | column of the target dataset, or any value expression over it | yes | The column to aggregate — bare, never quoted (`max("AyIND", …)` fails to load: a quoted name is a string). An expression is allowed: `max(num(ATOXGR), …)` ranks a character grade numerically. A dataset-level `$`-binding is admitted as on [`distinct`](#distinct): pre-resolved against the rule's dataset; a per-row one is a load error; a binding holding a quoted name keeps the literal refusal |
-| `domain` | dataset reference | no | The dataset to read from: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do |
-| `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference (under `domain`) is a load error. A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
+| `domain` | dataset reference | no | The dataset to read from: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do. **`domain="--"` alone is the dataset under evaluation's own domain family**: every dataset of the study whose domain (the `DOMAIN` value, else the run's Define) is the evaluated dataset's — `LBCH` and `LBHE` on `LBCH`, and an exactly named `LB` beside them too (while `domain="LB"` reads `LB` alone when the study ships it); on a `SUPP` / `SQ` dataset its supplemental family. It is the one `domain` under which `--` columns are allowed — in the target, in `group=` and in `filter=`: they resolve as without `domain`, since every member of a split domain carries the same prefix (`record_count(domain="--", group=[USUBJID, --SEQ])`). A family whose members clash in a column's type, or that does not contain the evaluated dataset, is an execution error |
+| `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference under a literal `domain` is a load error (under `domain="--"` a `--` column is the evaluated dataset's own, as in the target). A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
 | `group` | list of columns | **yes** | Columns whose combined value defines a group — on the target dataset; the value is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
 | `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable (EC-51). `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
@@ -2299,8 +2299,8 @@ keyword spelling.
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | column of the target dataset, or any value expression over it | yes | The column to aggregate — bare, never quoted (`max("AyIND", …)` fails to load: a quoted name is a string). An expression is allowed: `max(num(ATOXGR), …)` ranks a character grade numerically. A dataset-level `$`-binding is admitted as on [`distinct`](#distinct): pre-resolved against the rule's dataset; a per-row one is a load error; a binding holding a quoted name keeps the literal refusal |
-| `domain` | dataset reference | no | The dataset to read from: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do |
-| `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference (under `domain`) is a load error. A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
+| `domain` | dataset reference | no | The dataset to read from: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do. **`domain="--"` alone is the dataset under evaluation's own domain family**: every dataset of the study whose domain (the `DOMAIN` value, else the run's Define) is the evaluated dataset's — `LBCH` and `LBHE` on `LBCH`, and an exactly named `LB` beside them too (while `domain="LB"` reads `LB` alone when the study ships it); on a `SUPP` / `SQ` dataset its supplemental family. It is the one `domain` under which `--` columns are allowed — in the target, in `group=` and in `filter=`: they resolve as without `domain`, since every member of a split domain carries the same prefix (`record_count(domain="--", group=[USUBJID, --SEQ])`). A family whose members clash in a column's type, or that does not contain the evaluated dataset, is an execution error |
+| `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference under a literal `domain` is a load error (under `domain="--"` a `--` column is the evaluated dataset's own, as in the target). A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
 | `group` | list of columns | **yes** | Columns whose combined value defines a group — on the target dataset; the value is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
 | `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable (EC-51). `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
@@ -2380,8 +2380,8 @@ read per row of the evaluated dataset. The bare `record_count()` is the dataset'
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `domain` | dataset reference | no | The dataset to count: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do |
-| `filter` | boolean over the target dataset's columns | no | Which rows are counted, in parentheses: `filter=(TSPARMCD == "INDIC")`, `filter=(TSPARMCD == "INTTYPE" and TSVAL in ["DRUG", "BIOLOGIC"])`, `filter=(starts_with(QNAM, "RACE"))`, `filter=(not empty(AEACN))`. Only bare columns of the target dataset — a dotted or `--` reference (under `domain`) is a load error. A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired map spelling `filter=filter(K="v")` fails to load, naming this one |
+| `domain` | dataset reference | no | The dataset to count: `DS` or `"DS"`. Absent ⇒ the dataset under evaluation. With `domain`, **every** column argument names a column of that dataset. A family name reads every member: `domain="SUPPAE"` on a study shipping `SUPPAE1` + `SUPPAE2` (both `RDOMAIN = AE`) reads both, as `LB` reads `LB1` + `LB2`. A `--` in the dataset name is the supplemental family of the dataset under evaluation's **domain**: `domain="SUPP--"` reads `SUPPAE` on `AE`, `SUPPLB` on `LBCH` (every SUPP of the LB family) and `SQAPMH` on `APMH` (the SDTMIG-AP name; `SQAP--` is its synonym) — and `SUPPAE` on a `SUPPAE` primary too — as `Match_Datasets` names do. **`domain="--"` alone is the dataset under evaluation's own domain family**: every dataset of the study whose domain (the `DOMAIN` value, else the run's Define) is the evaluated dataset's — `LBCH` and `LBHE` on `LBCH`, and an exactly named `LB` beside them too (while `domain="LB"` reads `LB` alone when the study ships it); on a `SUPP` / `SQ` dataset its supplemental family. It is the one `domain` under which `--` columns are allowed — in the target, in `group=` and in `filter=`: they resolve as without `domain`, since every member of a split domain carries the same prefix (`record_count(domain="--", group=[USUBJID, --SEQ])`). A family whose members clash in a column's type, or that does not contain the evaluated dataset, is an execution error |
+| `filter` | boolean over the target dataset's columns | no | Which rows are counted, in parentheses: `filter=(TSPARMCD == "INDIC")`, `filter=(TSPARMCD == "INTTYPE" and TSVAL in ["DRUG", "BIOLOGIC"])`, `filter=(starts_with(QNAM, "RACE"))`, `filter=(not empty(AEACN))`. Only bare columns of the target dataset — a dotted or `--` reference under a literal `domain` is a load error (under `domain="--"` a `--` column is the evaluated dataset's own, as in the target). A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired map spelling `filter=filter(K="v")` fails to load, naming this one |
 | `group` | list of columns | no | Columns whose combined value defines a group — on the target dataset; the count is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be a `$`-reference to a dataset-level **list of column names** (`group=[USUBJID, --TESTCD, $TIMING_VARIABLES]`) — or the expression such a binding holds, written in place (`group=[USUBJID, --TESTCD, get_dataset_filtered_variables(key_name="role", key_value="Timing")]`) — spliced in place; a dataset-level string is one name; a per-row binding or expression, or one typed as a number, is a load error; a bare `group=$names` / `group=<expression>` is the one-member list. A quoted name (`"USUBJID"`) is not a column and is a load error too. A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain` — never spliced, and never beside `regex=` |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
 | `regex` | regex | no | A regular expression, written as a **string** literal, applied to the group columns the way `is_unique_set`'s `regex=` is: a group column whose first populated value matches is grouped by each value's first match (`"^\\d{4}-\\d{2}-\\d{2}"` collapses a date-time to its date); a column whose first value does not match is left as it is |
@@ -2468,7 +2468,7 @@ behave as there. Without `group=` it is **one list for the dataset**. Read it wi
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | column, or a value expression | yes | The positional target: the column whose values are listed (`ETCD`, `--SEQ`, `upper(ETCD)`). One column only — `distinct([A, B])` collects row tuples, `sequence` orders one column's values. A quoted name is a string literal and fails to load. A dataset-level `$`-binding is admitted as on [`distinct`](#distinct): pre-resolved; a per-row one is a load error; a binding holding a quoted name keeps the literal refusal |
-| `domain` | dataset reference | no | The dataset to read, as [`distinct`](#distinct)'s: `TA` or `"TA"`; absent ⇒ the dataset under evaluation; with `domain`, every column argument names a column of that dataset |
+| `domain` | dataset reference | no | The dataset to read, as [`distinct`](#distinct)'s: `TA` or `"TA"`; absent ⇒ the dataset under evaluation; with `domain`, every column argument names a column of that dataset; `domain="--"` reads the evaluated dataset's own domain family, as [`distinct`](#distinct)'s |
 | `filter` | boolean over the target dataset's columns | no | Which rows are read, in parentheses — as [`distinct`](#distinct)'s `filter=` |
 | `group` | list of columns | no | Columns whose combined value defines a group, as [`distinct`](#distinct)'s — spliced, [qualified](#qualified-group-members) with `domain`, or **sided** (`[{left: ACTARMCD, right: ARMCD}]`: this row's `ACTARMCD` keys the other table's `ARMCD` groups) |
 | `by` | list of sort keys: `asc(COL)`, `desc(COL)`, a bare `COL` (= `asc`), or `num(COL)` | no | The order inside a group — the SQL default is ascending, so `by=[SESTDTC]` is `by=[asc(SESTDTC)]`; a tie keeps file order; absent ⇒ file order. Each key is **classified over its cells**: a key whose every present cell is a number orders numerically (`9` before `10`); any other key orders ISO dates and datetimes **part by part** — year, month, day, hour, minute, second, millisecond, a missing part before every present value of that part: `2012` before `2012---15` before `2012-01-01`, `2015` before `2015-01` before `2015-01-01` before `2015-01-01T08`, a year-masked `----06-15` before every dated value; a UTC offset is applied first where there is a time to shift (`T10:00+02:00` before `T09:00Z`); equal parts fall back to the text; a four-digit cell is a **year** — `2021` after `2020-06-15`; a value that cannot be placed (`2020-02-30`, `2015-UN-UN`, `2020-01-15 08:00`) sorts after every dated value, with other text, as text — `desc` reverses the whole order (a missing part then sorts last). A whitespace-only cell is blank. A blank or missing key cell sorts **first** unless the descriptor says `nulls="last"` (`asc(COL, nulls="last")`), and under `desc` too — the placement is independent of the direction, as on [`is_sorted_by`](#is_sorted_by); two blank or missing cells tie (file order). `nulls=` takes the string literal `"first"` or `"last"` only — a case variant (`"Last"`), another string or a non-literal fails to load (*"… nulls= takes "first" or "last" (lower case), not "Last""*), and so does any other descriptor keyword (`asc(COL, null="last")`). A key may be a `$`-reference to a dataset-level list of column names (`by=$keys`, each key ascending) or a string naming one column inside a descriptor (`asc($c)`), or the expression such a binding holds, written in place — spliced once per run (a per-row binding or expression is a load error). ⚠ A character column of numeric-looking text is a **numeric** key here (`"9"` before `"10"`), as on [`is_sorted_by`](#is_sorted_by), [`empty_within_except_last_row`](#empty_within_except_last_row) and [`has_next_corresponding_record`](#has_next_corresponding_record); only [`is_last_in_group`](#is_last_in_group) orders a character column as text A key may also be **`num(COL)`**, bare or inside `asc` / `desc` ([`num`](#num)): each cell is converted and the key orders by value, so a **mixed** key (`"9"`, `"10"`, `"UNS"`) orders its numbers numerically instead of turning the whole key into text; a cell that does not convert (`"UNS"`, `""`) is a missing and is placed by `nulls=` (first unless `nulls="last"`); an equal-number tie (`"5"`, `"5.0"`) breaks on the cell's own text, `"5"` first, as a plain numeric key's does; an absent column inside `num()` orders nothing. A key list may come from a **sort-key-list binding** — `$order: [asc(USUBJID), asc(num(VISITNUMC), nulls="last")]`, read as `by=$order` or as a member `by=[$order, asc(VSSEQ)]` (flattened in place), written in place at load ([Bindings](../authoring/bindings.md)). |
@@ -3325,6 +3325,8 @@ The dataset's observation class; available at every level
 
 At `DATA` it takes no argument: the DATA-level class is the evaluated dataset's, so `ds_class("DM", "DATA")` fails to load — write `ds_class()`, or read another dataset's class at `DEFINE` / `LIBRARY`.
 
+At `DATA` the answer is the class the rule's `Scope.Classes` is matched against — the define's class, else the standard's class for the domain, else the class the dataset's columns show (an `AP--` dataset takes its parent's) — upper-cased: `FINDINGS`, `SPECIAL PURPOSE`. `DEFINE` and `LIBRARY` answer the text as published, so compare those through `upper()`. A dataset nothing places reads a missing class, and so does every `ds_class()` inside a `domain=` call or a `Match_Datasets` Filter, even one that names the evaluated dataset: to use the class in a `domain=` call, bind it at rule level (`$c: ds_class()`) and read `$c` there.
+
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | string | no | The dataset's name as a string (`"DM"`); a bare column fails to load; defaults to the dataset under evaluation |
@@ -3340,7 +3342,7 @@ expression: 'not empty(ds_class("DEFINE"))'
 
 `ds_domain([[x,] level])` → **value**
 
-The dataset's domain as `Scope.Domains` resolves it — `SUPPLB`, not the parent, on a SUPP dataset; `DATA` only
+The dataset's domain as `Scope.Domains` resolves it — `SUPPLB`, not the parent, on a SUPP dataset; `DATA` only. On a dataset without a `DOMAIN` value that the run's Define declares, the declared domain answers, as the scope matches it (`LB` on a `DOMAIN`-less `LBCH` the Define declares `Domain="LB"`); a named dataset (`ds_domain("X", "DATA")`) reads its own data only
 
 At `DATA` an argument names the dataset read (`ds_domain("DM", "DATA")`), resolved through the study's datasets like every dataset-naming read; a dataset the study lacks answers a missing. (Until 2026-10-01 the argument was ignored at `DATA` and the evaluated dataset answered.)
 
@@ -3600,6 +3602,10 @@ The CDISC Library observation class of the domain **named in a column value**, p
 | `name` | column | yes | The column naming a domain (`RDOMAIN`) |
 
 `name` is a **column reference** and is required — the former `RDOMAIN` default is gone. A missing cell answers that missing value. The function needs the CDISC Library: with none configured, or one that could not be consulted, the rule reports **SKIPPED**.
+
+On SDTMIG 3.2 and later, an Associated Persons domain code (`APMH`, four characters, `AP` + the base domain) the Library does not classify itself answers its base domain's class (`EVENTS` for `APMH`) when that base is a general observation class domain, Demographics or Comments, per SDTMIG-AP 1.0 section 2.1; `APDM` keeps its own (Special-Purpose).
+
+Any other base (`APTA`: a Trial Design domain is no Associated Persons domain's parallel), a base the Library cannot classify, and a code that is not four characters long (`APMH1`) answer `""`. On SDTMIG 3.1.x, SEND, ADaM and CDASH an Associated Persons code answers only its own class; on a TIG SDTM leg, and where the provider names no standard or version (a Define-XML that names no standard), the base domain's class applies.
 
 **Example**
 
@@ -3861,14 +3867,20 @@ Check:
 
 `cross_dataset_variable_metadata(name, domain=)` → **value (per variable)**
 
-Per variable of the current dataset, one metadata attribute — `"label"`, `"data_type"` (`Char` / `Num`), `"length"` (a **number**) or `"format"` (the other three are **strings**) — of the **same-named variable in another dataset**: the one `domain=` names, or with `domain="*"` the first dataset of the study that carries the variable (shortest name first, then alphabetical — so an SDTM domain wins over an ADaM dataset), the current dataset excluded by its name.
+Per variable of the current dataset, one metadata attribute — `"label"`, `"data_type"` (`Char` / `Num`), `"length"` (a **number**) or `"format"` (the other three are **strings**) — of the **same-named variable in another dataset**: the one `domain=` names, or with `domain="*"` the first **SDTM** dataset of the study that carries the variable (shortest name first, then alphabetical), the current dataset excluded by its name.
+
+`domain="*"` reads the **SDTM originals of an analysis dataset**: a dataset whose name begins with `AD` (an ADaM dataset, ADaM Model 2.1 §4.1) or `AX` (a non-ADaM analysis dataset, ADaMIG 1.3 §1) is never a carrier — SDTMIG 3.4 forbids both prefixes as custom domain codes — and when the current dataset is not itself an ADaM dataset (its name does not begin with `AD`) every variable answers **missing**: an SDTM dataset has no SDTM original to compare with. So an ADaM-only study compares nothing.
+
+`"label_values"` and `"data_type_values"` answer, per variable, a **list of strings**: the distinct labels / data types of **every** carrier, in visiting order (`[IE label, TI label]` when IE and TI both carry the variable); a named `domain` answers a one-element list. A blank value is no value: a carrier with a blank label adds nothing, and a variable no carrier gives a value answers missing, as the single key's blank does. They state *"matches its source, whichever SDTM dataset that was"* — a copy keeps the attributes of the dataset it came from (ADaM Model 2.1 §4.1), and of two SDTM carriers that disagree the first one is not necessarily that source.
+
+⚠ The inline `var_label` / `var_type` / `var_length` / `var_format(…, "DATA", dataset="*")` read is a general accessor: its `"*"` keeps **every** other dataset of the study (ADaM ones included) and is not narrowed.
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `name` | string | yes | The attribute: `label`, `data_type`, `length` or `format` |
+| `name` | string | yes | The attribute: `label`, `data_type`, `length`, `format`, or the lists `label_values` / `data_type_values` |
 | `domain` | string | yes | The dataset to read from, or `"*"` for the whole study |
 
-A **registry function**. It is an **aggregate**: one value for the dataset, computed once per rule and dataset and read by every row. Its arguments are read once per call, so each is a **literal** — a column or any other expression there fails to load. Its one value is the whole **per-variable** answer, which the rule reads variable by variable: a Check comparing `var_label() != $x` runs once per variable and sees that variable's value (reported in the finding too). It is read **only through a binding** — written inline in a Check it fails to load. `domain` is a **string**, since `"*"` is a pattern, not a dataset; an attribute outside the four fails to load (the retired operation answered nothing, silently). The binding is therefore the rule's **variable cursor** — the one declared exception to *"where `$x` is accepted, the expression it holds is accepted too"*: written inline, the call would be the whole map, not the current variable's value, so it is a load error that says why (*"… is read only through a binding: that binding is the rule's variable cursor (the rule runs once per variable, $x is that variable's value), so the inline call — the whole map, not one value — cannot stand for it"*).
+A **registry function**. It is an **aggregate**: one value for the dataset, computed once per rule and dataset and read by every row. Its arguments are read once per call, so each is a **literal** — a column or any other expression there fails to load. Its one value is the whole **per-variable** answer, which the rule reads variable by variable: a Check comparing `var_label() != $x` runs once per variable and sees that variable's value (reported in the finding too). It is read **only through a binding** — written inline in a Check it fails to load. `domain` is a **string**, since `"*"` is a pattern, not a dataset; an attribute outside the six fails to load (the retired operation answered nothing, silently). The binding is therefore the rule's **variable cursor** — the one declared exception to *"where `$x` is accepted, the expression it holds is accepted too"*: written inline, the call would be the whole map, not the current variable's value, so it is a load error that says why (*"… is read only through a binding: that binding is the rule's variable cursor (the rule runs once per variable, $x is that variable's value), so the inline call — the whole map, not one value — cannot stand for it"*).
 
 **Example**
 
@@ -3890,7 +3902,17 @@ Check:
   expression: 'not empty($sdtm_label) and var_label() != $sdtm_label'
 ```
 
-**When there is nothing to answer** — **missing** for a variable the other dataset does not carry, and for every variable when the named dataset is not in the study. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
+**Every SDTM carrier** (`CDISC-AD0002`): an ADaM copy conforms when its label is that of any SDTM dataset carrying the variable.
+
+```yaml
+Bindings:
+- name: "$sdtm_labels"
+  expression: 'cross_dataset_variable_metadata("label_values", domain="*")'
+Check:
+  expression: 'not empty($sdtm_labels) and var_label() not in $sdtm_labels'
+```
+
+**When there is nothing to answer** — **missing** for a variable the other dataset does not carry (with `"*"`: no SDTM dataset carries it), for every variable when the named dataset is not in the study, and with `"*"` for every variable of a dataset that is no ADaM dataset. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
 ### duplicate_label_variables
 
@@ -5060,6 +5082,47 @@ The example above is the complete call.
 
 **When there is nothing to answer** — **the empty set**. `X in $s` is then vacuously false; `X not in $s` is vacuously true and **fires**.
 
+The list names **every** dataset definition, those marked `def:HasNoData="Yes"` included; subtract
+[`define_no_data_dataset_names()`](#define_no_data_dataset_names) for the datasets the Define-XML
+says carry data.
+
+
+### define_no_data_dataset_names
+
+`define_no_data_dataset_names()` → **value (a list)**
+
+The dataset names the Define-XML marks as planned but without data — the `ItemGroupDef`s that carry
+`def:HasNoData="Yes"` (Define-XML 2.1 §5.3.11) — upper-cased, as a list, in document order.
+
+A **registry function**. It takes **no column target**, and it is an **aggregate**: one list for the
+dataset, computed once per rule and dataset and read by every row. It needs the sponsor Define-XML:
+without one the rule is **SKIPPED** before any row is read. Exactly the value `"Yes"` marks a
+definition (any other value, or none, marks nothing — a wrong value is the define conformance
+check's finding); a definition without a `Name` is skipped. The attribute is read whatever the
+document's `def:DefineVersion` says.
+
+**Example**
+
+```yaml
+Bindings:
+- name: "$no_data_datasets"
+  expression: 'define_no_data_dataset_names()'
+- name: "$define_datasets"
+  expression: 'minus(define_dataset_names(), subtract=$no_data_datasets)'
+Check:
+  expression: 'not contains_all($study_datasets, $define_datasets)'
+```
+
+The example is `COREJ-SDTM-4807`'s shape: a dataset definition marked `def:HasNoData="Yes"` has no
+file, so it leaves the datasets the rule requires to be submitted. `COREJ-SDTM-4813` and
+`COREJ-SEND-4507` read the list alone (`not empty($no_data_datasets)`). A plain list binding is not a
+report column of its own: name it in `Output_Variables` when the finding should carry it.
+
+**When there is nothing to answer** — a bound Define-XML that marks no definition answers **the
+empty list**, a real answer. ⚠ The mark is read from the parsed Define-XML only: when the file cannot
+be parsed and the run falls back to the datatable conversion of the define, the list is empty — and
+so is `define_dataset_names()` there.
+
 
 ### define_key_variables
 
@@ -5124,9 +5187,13 @@ expression: 'not empty(DTYPE) and vlm_has_method(AVAL) != true and empty(codelis
 
 Whether the record's code and decode agree at variable level, per the Define-XML: the current
 variable is the **code** variable, its ItemDef codelist supplies the coded-value → decode map, and
-the record's decode partner (the code name without its trailing `N`, `NUM` or `CD` — `AVISITN` →
-`AVISIT`, `VISITNUM` → `VISIT`, `PARAMCD` → `PARAM`) must hold the decode of the record's coded
-value. The variable-level twin of [`vlm_decode_matches`](#vlm_decode_matches), read by a `Value
+the record's decode partner — the code name without its trailing `N`, `NUM` or `CD` where that is a column (`AVISITN` →
+`AVISIT`, `VISITNUM` → `VISIT`, `PARAMCD` → `PARAM`); otherwise the first column of a closed list of
+the IG pairs no suffix tells (`AVAL` → `AVALC`, `BASE` → `BASEC`, `APERIOD` → `APERIODC`, `ASPER` →
+`ASPERC`, the BDS shortened names with their index such as `AVALCA1N` → `AVALCAT1`, `ETCD` →
+`ELEMENT`, `QNAM` → `QLABEL`); otherwise the one column the Define-XML confirms (its own codelist
+holds exactly the decodes) — must hold the decode of the
+record's coded value. A numeric flag `xFN` is not paired with `xFL` by name. The variable-level twin of [`vlm_decode_matches`](#vlm_decode_matches), read by a `Value
 Check against Define XML Variable` rule (the bare operand `define_variable_decode_matches` is
 retired in expressions; it stays an `Output_Variables` report column).
 
@@ -5141,9 +5208,9 @@ expression: 'not empty(value()) and define_variable_decode_matches(varname()) ==
 ```
 
 **When there is nothing to answer** — No decision, so the row does not fire: an empty code value, a
-variable whose codelist carries no decodes, a decode partner that cannot be resolved, or a code value
-that is not a term of the codelist (an out-of-codelist value is another rule's concern). Without a
-Define-XML the rule is SKIPPED.
+variable whose codelist carries no decodes, a decode partner that cannot be resolved, a code value
+that is not a term of the codelist (an out-of-codelist value is another rule's concern), or a decode
+variable that is not populated on the record. Without a Define-XML the rule is SKIPPED.
 
 ### define_variable_names
 
@@ -5206,6 +5273,46 @@ codelist (the define governs: a value the codelist does not list is another rule
 if the CT holds it), when the variable is not in the define or binds no codelist, and when neither
 the define nor the bound CT codes the term. A missing is unequal to every present code, so guard a
 comparison with `not empty(…)` as the example does.
+
+### define_version
+
+`define_version()` → **value**
+
+The `def:DefineVersion` of the sponsor Define-XML the run is bound to, verbatim (`"2.0.0"`,
+`"2.1.0"`) — the one fact a rule needs where the two Define-XML versions differ (the planned
+specificity of the date and time data types: Define-XML 2.1 §4.3.1 forbids a partial date under a
+`date` definition for SDTM and SEND, 2.0 §4.2.1 does not).
+
+A **registry function**. It takes **no argument**, and it is an **aggregate**: one value for the
+run, read by every row. It needs the sponsor Define-XML: without one the rule is **SKIPPED** before
+any row is read. The version is read from the parsed Define-XML's `MetaDataVersion`; when the file
+could not be parsed, from the define's datatable conversion.
+
+**Example**
+
+```yaml
+Bindings:
+- name: "$define_version"
+  expression: 'define_version()'
+Check:
+  expression: >-
+    not empty(value()) and vlm_data_type(varname()) == "date" and
+    starts_with($define_version, "2.1") and vlm_type_conforms(varname()) == false
+```
+
+The example is the date leg of `COREJ-SDTM-4804` / `COREJ-SEND-4504`. Test a **prefix**
+(`starts_with(…, "2.1")`), so a later 2.1 patch version still matches. Read the version through a
+binding, as here: written inline in the Check, the call gets the rule-wide provider gate, so a
+missing version SKIPs the whole rule instead of quieting only the leg that reads it. The binding is
+not a report column of its own.
+
+It reads the define's own `def:DefineVersion`, never the run's Define-XML version override (the
+`-dv` option, the data browser's *Define-XML Version*), which only labels the report: the define's
+statement is the authority on what the define is.
+
+**Missing** — a bound Define-XML that states no `def:DefineVersion` (the attribute is required)
+answers **missing**: `starts_with` on it is not true, so only the leg that reads the version stays
+silent.
 
 ### vlm_codelist_coded_codes
 
@@ -5307,7 +5414,16 @@ Check:
 
 `vlm_decode_matches(X)` → **value**
 
-Whether the record's code and decode agree at value level
+Whether the record's code and decode agree at value level: the value-level codelist the record's
+condition selects supplies the coded-value → decode map, and the decode partner must hold the decode
+of the record's coded value. The partner is told by name only (the value level has no Define-XML
+confirmation of a partner): the code name without its trailing `N`, `NUM` or `CD` where that is a
+column, otherwise the first column of the closed list of IG pairs no suffix tells (`AVAL` → `AVALC`,
+`BASE` → `BASEC`, `APERIOD` → `APERIODC`, `ASPER` → `ASPERC`, the BDS shortened names with their
+index such as `AVALCA1N` → `AVALCAT1`, `ETCD` → `ELEMENT`, `QNAM` → `QLABEL`). Not paired: a numeric
+flag `xFN` with `xFL`, and any partner named neither way (`AEPTCD` / `AEDECOD`). No decision (the row
+does not fire) for an empty code value, no matching value-level definition, a code value the
+codelist does not carry, no partner, or a decode variable that is not populated on the record.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5457,7 +5573,14 @@ expression: 'empty(var_origin_type("DEFINE")) and empty(vlm_origin_type(varname(
 
 `vlm_type_conforms(X)` → **value**
 
-Whether the record's value conforms to the matched `@DataType`
+Whether the record's value conforms to the matched `@DataType`. `integer` takes an optionally
+signed run of digits; `float` takes a decimal number as XML Schema's `xs:decimal` spells it (ODM
+1.3.2 §2.13): an optional sign, digits with at most one point (`36.6`, `.5`, `5.`), no exponent
+(`1.5E-3` does not conform), no blanks around them and none of the JVM's spellings (`NaN`,
+`Infinity`, `1.5f`, `0x1p3`). `date` takes `YYYY-MM-DD` naming a real calendar day (`2020-02-30`
+and `2020-13-45` do not conform; `2024-02-29` does) and `datetime` takes a value that starts with
+`YYYY-MM-DDThh:mm` whose date part is such a day (its time part is read for its shape only). An
+empty value, or any other type, conforms.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5488,8 +5611,10 @@ The stored length of the record's value under the matched type
 | `name` | any | no | The column to read |
 
 A missing value under a matched value-level entry is handed through with its own missing identity
-(`.A` stays `.A`); a record that no value-level entry matches, or a type whose length is not measured,
-gives the plain missing — so `vlm_value_length(X) > vlm_length(X)` never fires on either.
+(`.A` stays `.A`); a record that no value-level entry matches, a type whose length is not measured,
+or an `integer` / `float` value that does not conform to its type (`72.5` under `integer`, `<5` under
+`float`: it has no length in the Define-XML sense, and `vlm_type_conforms` reports it) gives the plain
+missing — so `vlm_value_length(X) > vlm_length(X)` never fires on any of them.
 
 **Example**
 
@@ -5734,6 +5859,42 @@ A **library function**: the codetable is read once per rule and dataset, and eac
 tuple in it. Scenarios supply the pairings with `#codetable` ([scenarios](../testing/scenarios.md#codetables)).
 
 
+### reference_terms
+
+`reference_terms(list=)` → **value (a list)**
+
+The codes of a **reference list our metadata store ships** beside the CDISC content — a code list of an external
+standard the IG names where no CDISC codelist applies. Today one list: `ISO3166-1-ALPHA3`, the **ISO 3166-1
+alpha-3** country code elements (249 codes: `ABW` … `ZWE`), compiled from Unicode CLDR release 49, **codes only**
+(no country names, no alpha-2, no numeric). It is not CDISC Controlled Terminology: no CT package is selected for
+it, and there is one shipped edition, whatever the run's bound CT.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `list` | string | yes | The list's id, a string literal of the closed list `ISO3166-1-ALPHA3`. Any other value, a column or a computed value fails to load |
+
+**Matching is exact**, as for any submission value: `USA` is a member, `usa`, `US`, `840` and `United States` are
+not; a withdrawn code (`ANT`, `SCG`) is not either. Guard on the empty value — completeness is other rules':
+
+```yaml
+Bindings:
+- name: "$iso_alpha3"
+  expression: 'reference_terms(list="ISO3166-1-ALPHA3")'
+Check:
+  expression: >-
+    not empty(COUNTRY) and COUNTRY not in $iso_alpha3
+```
+
+**When there is nothing to answer**, the rule is **SKIPPED**, never passed and never a finding per record:
+*"Rule skipped — reference_terms: the metadata store holds no reference list ISO3166-1-ALPHA3; re-seed the metadata
+store with this build"* for a store seeded before the list shipped (desktop *Seed…*, CLI `--seed-cache`; the REST
+service and the rule editor re-seed on their own), *"… were written by a newer build (revision n): upgrade this
+tool"* for a store a newer build seeded, and the run's own cause without a metadata store.
+
+A **library function**: the list is read once per rule and dataset. A `#library-ref` scenario reads the real
+fixture store's list; no scenario directive supplies one.
+
+
 ### define_available
 
 `define_available()` → **boolean**
@@ -5861,8 +6022,10 @@ Takes no arguments.
 `library_variable_code_pair_matches([name])` → **value**
 
 Whether the record's code and its paired decode map to the **same** CDISC CT term: the current
-variable is the code variable (e.g. `--TESTCD`), its decode partner follows the CDISC convention
-(drop the trailing `CD` — `--TEST`), and each value is mapped to its term's concept id (C-code)
+variable is the code variable (e.g. `--TESTCD`), its decode partner is told as for
+[`define_variable_decode_matches`](#define_variable_decode_matches) — the suffix (`--TESTCD` →
+`--TEST`), then the closed list of IG pairs, then the one column the CT confirms — each candidate
+confirmed by the CT concept ids, and each value is mapped to its term's concept id (C-code)
 through its own variable's bound codelist; `true` when the two concept ids are equal. Read by a
 `Value Check against Library Metadata` rule (the bare operand `library_variable_code_pair_matches`
 is retired in expressions; it stays an `Output_Variables` report column).
@@ -6099,7 +6262,7 @@ column of `domain`, taken from the rows a `filter` over that dataset's own colum
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | column of `domain` | yes | The column to read — bare, never quoted, never dotted, never `--` |
-| `domain` | dataset reference | yes | The dataset to read from: `TS` or `"TS"` (both spellings name the dataset). A `--` in the dataset name resolves against the dataset under evaluation: `domain="SUPP--"` on `AE` reads `SUPPAE` (and on `SUPPAE` too), as `Match_Datasets` names do. The dataset is read **raw**: the declared SUPP merge (`Supp_Merge`) serves the dataset under evaluation only, so a `SUPP--` qualifier is never a column of `domain` — neither as `name` nor in `filter` |
+| `domain` | dataset reference | yes | The dataset to read from: `TS` or `"TS"` (both spellings name the dataset). A `--` in the dataset name resolves against the dataset under evaluation: `domain="SUPP--"` on `AE` reads `SUPPAE` (and on `SUPPAE` too), as `Match_Datasets` names do. `domain="--"` alone reads the evaluated dataset's own domain family, as [`record_count`](#record_count)'s, and admits a `--` column as `name`. The dataset is read **raw**: the declared SUPP merge (`Supp_Merge`) serves the dataset under evaluation only, so a `SUPP--` qualifier is never a column of `domain` — neither as `name` nor in `filter` |
 | `filter` | boolean over `domain`'s columns | no | Which rows qualify, in parentheses: `filter=(TSPARMCD == "SPECIES")`. Only columns of `domain` — a dotted or `--` reference is a load error. A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of `domain`) — a per-row binding there is a load error. Absent ⇒ every row |
 | `mode` | `"FIRST"` · `"ONLY"` · `"MIN"` · `"MAX"` | yes | Which qualifying row answers: the first in dataset order; exactly one (a second qualifying row is a rule **ERROR**); the smallest / largest `name` by the engine's one ordering (a missing below every value, numbers numerically, text as text) |
 | `group` | list of columns of `domain` | no | Per-group reading: the `mode` selects **within each group** of `domain`, and every row of the evaluated dataset reads its own group's value by the same columns. `ONLY` then asserts one qualifying row per group. A row whose key has no group reads the type default. A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`): the record reads the group of its bound `DM` record's value. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |

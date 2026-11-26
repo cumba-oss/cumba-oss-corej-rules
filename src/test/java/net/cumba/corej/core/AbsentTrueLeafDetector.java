@@ -1041,9 +1041,11 @@ final class AbsentTrueLeafDetector
     {
         EvaluationContext c = ctx;
         // ⭐ Every column is folded through the ABSENT stand-in, whatever its kind: a gated column
-        // is PRESENT on the census context (so a direct fold would read it and decide nothing —
-        // R-4.11e's gated pairs need the absent reading too), a dotted read is not evaluated by the
-        // census context at all, and a marker template binds no capture there. The stand-in
+        // is PRESENT on the census context — a bare one in its table, a qualified one of a
+        // declared join through that join's presence-only part (FoldCapability.censusContext) —
+        // so a direct fold would read it and decide nothing (R-4.11e's gated pairs need the absent
+        // reading too); an ungated qualified column is absent there like an ungated bare one;
+        // and a marker template binds no capture there. The stand-in
         // carries the original name's own type expectation (D76), so a plain ungated column folds
         // exactly as it would under its own name.
         Expr e = rename(leaf.expr(), x);

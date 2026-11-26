@@ -14,8 +14,10 @@ Scope:
 Bindings:
 - name: "$study_datasets"
   expression: "dataset_names()"
+- name: "$no_data_datasets"
+  expression: "define_no_data_dataset_names()"
 - name: "$define_datasets"
-  expression: "define_dataset_names()"
+  expression: "minus(define_dataset_names(), subtract=$no_data_datasets)"
 - name: "$missing_datasets"
   expression: "minus($define_datasets, subtract=$study_datasets)"
 Check:
@@ -26,6 +28,8 @@ Outcome:
     \ a dataset description names where the dataset can be found and a dataset definition\
     \ refers to the file that contains its data, so either the dataset is missing\
     \ from the submission or its definition does not belong in the Define-XML."
+  Output_Variables:
+  - "!$define_datasets"
 Source:
   Class: "ALL"
   Plain_Text: "Each dataset the Define-XML describes must be among the submitted datasets."
@@ -38,13 +42,13 @@ Source:
     \ with the dataset's data. A described dataset that is not submitted contradicts\
     \ each of the three. Define-XML 2.1 knows one dataset definition without a file,\
     \ the one marked def:HasNoData=\"Yes\" for a planned dataset without data, and\
-    \ leaves it to the sponsor (Define-XML 2.1 §5.3.11, p. 78:27–29: \"May be used\
-    \ at sponsor's discretion or if required by a regulatory authority.\"); no ADaM\
-    \ document takes that case up, and the model's sentences admit no description\
-    \ without a dataset, so in an ADaMIG package the rule reports it like any other\
-    \ described dataset that is not submitted (named under Inference, Engine gap and\
-    \ Severity). Define-XML 2.1 itself leaves the datasets required to the implementation\
-    \ guide of the standard (its ItemGroupDef business rule, where 2.0 said one definition\
+    \ makes it lawful (Define-XML 2.1 §5.3.11, p. 78:26–29: \"Used to indicate that\
+    \ a ItemGroupDef has no data. May be used at sponsor's discretion or if required\
+    \ by a regulatory authority.\"); no ADaM document takes up a dataset without data,\
+    \ so no ADaM sentence reaches such a definition, and the rule leaves it out of\
+    \ the described datasets (define_no_data_dataset_names(); named under Inference).\
+    \ Define-XML 2.1 itself leaves the datasets required to the implementation guide\
+    \ of the standard (its ItemGroupDef business rule, where 2.0 said one definition\
     \ for each submitted dataset). A study-level comparison of the two name lists;\
     \ one finding, naming the datasets. The rule is not scoped to the ADaM data structures\
     \ as COREJ-ADAM-1191 is: a dataset that is not submitted has no data structure\

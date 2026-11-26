@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=noViolation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ DIABP is declared integer, Length 3. Row 2 carries 72.5, which is no whole number: it has no length in the Define-XML sense and is not measured (G-605); the data type rule (COREJ-SDTM-4804) reports it, so the one defect is reported once; measured as text it was 4 > 3. Row 1 (80) fits; row 3 (SYSBP) meets no value-level condition -> silent; pin derived from the Check and the fixture before any run (lane EG-P42 2026-11-22, meta PLAN-engine-gap-vlm-value-length-nonconforming P2)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4805-sdtmig34-d21-silent.xml
+#expectViolationCount 0
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | DIABP | Diastolic Blood Pressure | 80 | mmHg
+S1 | VS | S1-001 | 2 | DIABP | Diastolic Blood Pressure | 72.5 | mmHg
+S1 | VS | S1-001 | 3 | SYSBP | Systolic Blood Pressure | 120 | mmHg
+---

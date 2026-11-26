@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-4802 expect=noViolation domain=SE
+#note "SDTMIG 3.4 leg: Define-XML 2.1: ETCD where DOMAIN EQ SE is bound to a value-level codelist that decodes UNPLAN (Unplanned Element). Row 2 holds ETCD UNPLAN with ELEMENT null, as the IG asks (SE, ELEMENT: If ETCD has a value of UNPLAN, then ELEMENT should be null): a decode variable that is not populated is no verdict -> silent; pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, meta PLAN-engine-gap-vlm-decode-partner-pairs, PACK P P41, EDP-D6 (2) / D8)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4802-sdtmig34-d21-se-etcd.xml
+#expectViolationCount 0
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col ELEMENT type=Char
+---
+S1 | SE | S1-001 | 1 | SCRN | Screening
+S1 | SE | S1-001 | 2 | UNPLAN | 
+---

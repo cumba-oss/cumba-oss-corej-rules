@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-AD0199 expect=noViolation domain=ADSL
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard EGA-D3 / D4: two SDTM carriers disagree on XXGRP's type (DM Num, SC Char); the ADSL copy is Char, SC's - it matches one carrier, so it conforms. RED before: DM won by name order -> 1 violation."
+dataset ADSL
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col XXGRP type=Char label="Group"
+---
+CDISCPILOT01 | 01-701-1015 | A
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col XXGRP type=Num label="Group"
+---
+CDISCPILOT01 | 01-701-1015 | 1
+---
+
+dataset SC label="Subject Characteristics"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col XXGRP type=Char label="Group"
+---
+CDISCPILOT01 | 01-701-1015 | A
+---

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-0143 expect=noViolation domain=MHGM
+#note "P69 2026-11-23 (PLAN-bugfix-sd0006-split-domain-baseline SDB-T7): MHGM holds only MEDICAL HISTORY, MHAL only ALLERGY. SDTMIG 3.4 section 4.1.7 Splitting Domains: a domain may be split by --CAT; MHGM and MHAL are one MH domain (DOMAIN = MH in both), so the categories of both count (MHCAT read over the own family, domain=\"--\") -> MHCAT does not group every MH record into one generic group, silent. Red before P69; pin derived before the run"
+#library standard=sdtmig version=3-4
+dataset MHGM class=EVENTS label="Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ   type=Num  label="Sequence Number"
+col MHTERM  type=Char label="Reported Term for the Medical History"
+col MHCAT   type=Char label="Category for Medical History"
+---
+S1 | MH | S1-001 | 1 | TERM1 | MEDICAL HISTORY
+S1 | MH | S1-002 | 2 | TERM2 | MEDICAL HISTORY
+---
+dataset MHAL class=EVENTS label="Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ   type=Num  label="Sequence Number"
+col MHTERM  type=Char label="Reported Term for the Medical History"
+col MHCAT   type=Char label="Category for Medical History"
+---
+S1 | MH | S1-001 | 3 | TERM3 | ALLERGY
+S1 | MH | S1-002 | 4 | TERM4 | ALLERGY
+---

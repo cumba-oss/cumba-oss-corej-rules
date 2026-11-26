@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=noViolation domain=BW
+#note "The float-on-numeric fixture with the value-level DataType written Float, not float (Define-XML's DataType is a case-sensitive enumeration: the define itself is wrong, which DEFINE-XML-0140 / PMDA-OD0075 report). The engine measures the value as a float (it reads the type ignoring case), and the rule's numeric-float exemption reads the type the same way, so a numeric variable under a float definition is exempt exactly as under float -> silent; before the exemption read lower(trim(...)) it fired here (over-report); pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, member review RV-P41 MED-1, meta PLAN-engine-gap-vlm-decode-partner-pairs)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4505-d21-off-case-float-numeric.xml
+#expectViolationCount 0
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+col BWORRESU type=Char
+col BWSTRESN type=Num
+---
+S1 | BW | S1-001 | 1 | BW | Body Weight | 250 | g | 250
+S1 | BW | S1-001 | 2 | BW | Body Weight | 0.55 | lb | 249.4758035
+S1 | BW | S1-001 | 3 | TERMBW | Terminal Body Weight | 260 | g | 260
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-CG0013 expect=violation domain=SQAPAE
+#note "An SQAP-- supplement: the model walk keeps APID and drops SPDEVID, a subject-only identifier (SDTMIG-AP 1.0 2.1), so SPDEVID is in neither list (control) (PLAN-engine-gap-model-column-order-supp-relrec)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt variable_name=SPDEVID
+dataset SQAPAE
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col APID type=Char label="Associated Persons Identifier"
+col SPDEVID type=Char label="Sponsor Device Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM type=Char label="Qualifier Variable Name"
+col QLABEL type=Char label="Qualifier Variable Label"
+col QVAL type=Char label="Data Value"
+col QORIG type=Char label="Origin"
+col QEVAL type=Char label="Evaluator"
+---
+S1 | AE | S1-001 | AP01 | D1 | AESEQ | 1 | AEXTRA | Extra Qualifier | Y | CRF | 
+---

@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-AD0047 expect=violation domain=ADDV
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard EGA-D8: with adam/adam-md-1-0 an MDBDS dataset requires SPDEVID plus BDS's Required variables; PARAMCD is absent -> fires. RED before: only SPDEVID was required."
+#library-ref standard=adamig version=1-3 product=adam/adam-md-1-0
+#expectViolationCount 1
+#expectViolationAt "$missing_required_variables"="[PARAMCD]"
+dataset ADDV
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col PARAM type=Char
+col AVAL type=Num
+---
+S1 | S1-001 | DEV-1 | Pressure | 1
+---

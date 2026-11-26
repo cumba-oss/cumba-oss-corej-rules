@@ -1,0 +1,28 @@
+#!RuleTest
+#test CDISC-AD0199 expect=violation domain=ADSL
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard control (EGA-D4): XXGRP is Num in both SDTM carriers and Char in the ADSL copy -> one violation before and after."
+#expectViolationCount 1
+#expectViolationAt variable_name=XXGRP variable_data_type=Char "$sdtm_data_types"="[Num]"
+dataset ADSL
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col XXGRP type=Char label="Group"
+---
+CDISCPILOT01 | 01-701-1015 | A
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col XXGRP type=Num label="Group"
+---
+CDISCPILOT01 | 01-701-1015 | 1
+---
+
+dataset SC label="Subject Characteristics"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col XXGRP type=Num label="Group"
+---
+CDISCPILOT01 | 01-701-1015 | 1
+---

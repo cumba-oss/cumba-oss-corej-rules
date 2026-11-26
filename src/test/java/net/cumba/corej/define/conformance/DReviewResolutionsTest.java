@@ -5,9 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
@@ -15,6 +18,7 @@ import net.cumba.corej.define.conformance.eval.RuleEvaluator;
 import net.cumba.corej.define.conformance.eval.RuleResult;
 import net.cumba.corej.define.conformance.report.ConformanceFinding;
 import net.cumba.corej.define.conformance.report.ExecutionStatus;
+import net.cumba.corej.define.conformance.rule.CheckDefinition;
 import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.junit.jupiter.api.Test;
@@ -125,6 +129,43 @@ class DReviewResolutionsTest
         assertEquals(ExecutionStatus.NOT_APPLICABLE_VERSION, on20.get("DEFINE-XML-0140").status());
         assertEquals(1, on20.get("DEFINE-XML-0140-B").findings().size(),
                 "intervalDatetime is not a 2.0 DataType");
+    }
+
+
+    /**
+     * The values each half's {@code Plain_Text_Rule} and {@code Message} list are exactly the
+     * values its {@code Check} allows: the 2.0 half named {@code intervalDatetime} in both texts,
+     * though its Check (the 2.0 table's eleven values) refuses it (RV-P43 LOW-1).
+     */
+    @Test
+    void eachHalfsTextsListExactlyTheValuesItsCheckAllows()
+    {
+        List<String> seen = new ArrayList<>();
+        for (ConformanceRule rule : TestRules.load())
+        {
+            if (!rule.ruleId().startsWith("DEFINE-XML-0140"))
+            {
+                continue;
+            }
+            seen.add(rule.ruleId());
+            List<String> allowed = ((CheckDefinition.OneOf) rule.check()).values();
+            assertEquals(allowed, quoted(rule.plainTextRule()), rule.ruleId() + " Plain_Text_Rule");
+            assertEquals(allowed, quoted(rule.message()), rule.ruleId() + " Message");
+        }
+        assertEquals(Set.of("DEFINE-XML-0140", "DEFINE-XML-0140-B"), Set.copyOf(seen));
+    }
+
+
+    /** The double-quoted words of {@code aText}, in order. */
+    private static List<String> quoted(String aText)
+    {
+        List<String> out = new ArrayList<>();
+        Matcher m = Pattern.compile("\"([A-Za-z]+)\"").matcher(aText);
+        while (m.find())
+        {
+            out.add(m.group(1));
+        }
+        return out;
     }
 
 }

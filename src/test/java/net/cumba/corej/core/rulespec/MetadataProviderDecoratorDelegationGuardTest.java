@@ -354,6 +354,10 @@ class MetadataProviderDecoratorDelegationGuardTest
                     "(?<![\\w.])boolean\\s+%s\\s*\\(\\s*\\)"),
             capability("isLibraryUnavailable()", "(?<![\\w.])boolean\\s+%s\\s*\\(\\s*\\)"),
             capability("getDefineVersion()", "(?<![\\w.])String\\s+%s\\s*\\(\\s*\\)"),
+            // PLAN-engine-gap-define-version-accessor (EG-3): the bound define's version; its
+            // default answers the decorator's own getDefineVersion(), skipping a wrapped define's
+            // parsed ODM, so every decorator forwards it (the engine copy's row, the same rule)
+            capability("getBoundDefineVersion()", "(?<![\\w.])String\\s+%s\\s*\\(\\s*\\)"),
             // PLAN-engine-tig-standard-runs P2 (TX-D5): re-added to the interface; a TIG
             // provider's version carries its leg, read by the family readers below the kind
             capability("getVersion()", "(?<![\\w.])String\\s+%s\\s*\\(\\s*\\)"),
@@ -559,6 +563,12 @@ class MetadataProviderDecoratorDelegationGuardTest
                     "(?<![\\w.])(?:[\\w.]+\\.)?CodetableAnswer\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
                             + "\\s*,\\s*String\\s+(\\w+)\\s*,\\s*List<String>\\s+(\\w+)\\s*,"
                             + "\\s*(?:[\\w.]+\\.)?CodetableRole\\s+(\\w+)\\s*\\)"),
+            // PLAN-feature-store-iso3166-countries ISO-D7: the reference-list answer. The default
+            // is NO_STORE (a SKIP), so an inheriting decorator would SKIP every reference_terms
+            // rule its base could answer.
+            capability("getReferenceTerms(String)",
+                    "(?<![\\w.])(?:[\\w.]+\\.)?ReferenceTermsAnswer\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
+                            + "\\s*\\)"),
             // PLAN-corej-engine-cdash-metadata C-8 / C-8b, as in the engine copy: CE-Q1's IG fields
             // by core, and the per-call refusal whose "refuses nothing" default would let a
             // decorator answer, for a CDASH provider, the core obligations it refuses.
@@ -590,7 +600,7 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "\\s*String\\s+(\\w+)\\s*,\\s*(?:[\\w.]+\\.)?CdashPlacement\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 45;
+    private static final int MIN_CAPABILITIES = 47;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
     private static final int MIN_INTERFACE_DEFAULTS = 33;
@@ -698,6 +708,15 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "inherits List.of() and define_dataset_names reads \"the study "
                             + "declares no datasets\". Same shape as getKeyVariables above and "
                             + "equally inert today: only a Define provider answers it, and the "
+                            + "composite wraps a spec mock over a pickle Library provider, neither "
+                            + "of which is one. ScenarioDeclaredScopeProvider DOES delegate it"),
+            // PLAN-engine-gap-define-has-no-data (EG-2): the define's def:HasNoData="Yes" dataset
+            // definitions, behind define_no_data_dataset_names(); classified like getDatasetNames.
+            inheritable("getNoDataDatasetNames()", Why.NOT_YET_ENFORCED,
+                    "CompositeMetadataProvider declares no getNoDataDatasetNames override, so it "
+                            + "inherits List.of() and define_no_data_dataset_names reads \"no "
+                            + "definition is marked\". Same shape as getDatasetNames above and "
+                            + "equally inert today: only the ODM define reader answers it, and the "
                             + "composite wraps a spec mock over a pickle Library provider, neither "
                             + "of which is one. ScenarioDeclaredScopeProvider DOES delegate it"));
 

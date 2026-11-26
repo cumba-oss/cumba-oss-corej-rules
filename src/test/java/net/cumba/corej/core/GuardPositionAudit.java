@@ -563,9 +563,12 @@ public final class GuardPositionAudit
         // The surface reached through a compiled binding's domain= — no column-presence guard is
         // writable for it, so it stays in bucket (c). ⚠ `domain="*"` is the every-dataset
         // wildcard of cross_dataset_variable_metadata, not a dataset name: it cannot be absent.
+        // A bare `domain="--"` is the evaluated dataset's own domain family
+        // (PLAN-engine-gap-split-domain-family-seq SDF-D4), which contains the evaluated dataset:
+        // never foreign. `SUPP--` is another dataset and stays.
         for (String domain : compiledBindingDomains(rule))
         {
-            if (!"*".equals(domain) && !own.contains(domain))
+            if (!"*".equals(domain) && !"--".equals(domain) && !own.contains(domain))
             {
                 viaOperations.add(domain);
             }
