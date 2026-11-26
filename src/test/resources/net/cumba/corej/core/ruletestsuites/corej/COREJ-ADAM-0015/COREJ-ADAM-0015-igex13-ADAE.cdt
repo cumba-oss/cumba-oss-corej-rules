@@ -1,6 +1,8 @@
 #!RuleTest
-#test COREJ-ADAM-0015 expect=noViolation domain=ADAE
+#test COREJ-ADAM-0015 expect=skipped domain=ADAE
 #note "IG-example stamp: scenarios/igex-bases/ADAE-1.3.body (sha256 0f273eedaf77) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADAE-1.3.overrides.tsv): the example prints ASTDTF, whose Library codelist (C81223) cannot be resolved because the base binds no CT package (its library-ref names none): the engine skips the rule for the dataset (UnresolvableCodelistException, F-corej-ct-02) rather than read a missing extensibility as false. Vacuous here, not a defect; the hand cases bind the CT (rule round 2026-11-CG, lane R1, 2026-11-26, the D17-OCCDS reach).
+#expect-skip-reason "cannot be resolved in the loaded controlled terminology"
 # ADaMIG-OCCDS 1.1 §4.3 (Example 1: Analysis of Treatment-emergent Adverse Event), Table 4.3.1 Sample ADaM Data, p. 31 (variable metadata §4.2, pp. 28-30); stamped at ADaMIG 1.3 (OCCDS is core ADaM, Q60 (a); legs per Q351). Built by lane A-OC-1 2026-10-25 from the PyMuPDF table cells of p. 31.
 # All 35 printed columns and 16 rows kept, in printed order; the Row column dropped. *DT columns written ISO (the table prints SAS date9; 23JAN 2006 re-joined); cells wrapped at a hyphen re-joined (XYZ-001- 001, PRE- TREATMENT, 2006-01- 22). Declared structure=OCCDS without subclass= (the engine detects SubClass ADVERSE EVENT from AETERM/AEDECOD).
 # Only Example 1's table can be this base: the base-name grammar allows one ADAE base per version, and Examples 2-6 are also ADAE (lane A-OC-1 walks them as hand cases). No ADSL is printed: a rule that joins ADSL is not exercised here.

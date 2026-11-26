@@ -22,12 +22,12 @@ Requirements:
     - "SITEID"
     - "SUBJID"
 Bindings:
-- name: "$ml_meals"
+- name: "$interventions"
   expression: "record_count(filter=(not empty(--TRT) and (empty(--OCCUR) or --OCCUR\
     \ == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
 Check:
   expression: >-
-    --YN == "Y" and $ml_meals == 0
+    --YN == "Y" and $interventions == 0
 Outcome:
   Message: "--YN is 'Y' but this subject has no record of the dataset with --TRT populated;\
     \ when the answer is Yes the details must be recorded."

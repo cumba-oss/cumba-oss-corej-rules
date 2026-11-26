@@ -1,0 +1,64 @@
+#!RuleTest
+#test COREJ-SEND-0020 expect=noViolation domain=TX
+#note "IG-example stamp: scenarios/igex-bases/TX-SENDIG-3.1-realct.body (sha256 343a450b445e) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1 TX §7.4.1.2 simple parallel example, pp. 183:40-184:16 (16 rows); TA is §7.3.1.2 simple parallel example, pp. 180:35-181:15; DM is the lane's three-subject DM (one subject per arm and trial set), not an IG table. TX has no Exp column.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-1 ct=sendct-2025-09-26
+#runLevel Info
+dataset TX
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SETCD    type=Char label="Set Code"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+EXP1 | TX | 1 | Control Group, Vehicle Control once daily | 1 | ARMCD | Arm Code | 1
+EXP1 | TX | 1 | Control Group, Vehicle Control once daily | 2 | SPGRPCD | Sponsor-Defined Group Code | 1
+EXP1 | TX | 1 | Control Group, Vehicle Control once daily | 3 | TCNTRL | Control Type | Vehicle Control
+EXP1 | TX | 1 | Control Group, Vehicle Control once daily | 4 | GRPLBL | Group Label | Group 1, Control
+EXP1 | TX | 1 | Control Group, Vehicle Control once daily | 5 | TRTDOS | Dose Level | 0
+EXP1 | TX | 1 | Control Group, Vehicle Control once daily | 6 | TRTDOSU | Dose Units | mg/kg/day
+EXP1 | TX | 2 | Low-Dose Group, 100 mg/kg Drug a once daily | 7 | ARMCD | Arm Code | 2
+EXP1 | TX | 2 | Low-Dose Group, 100 mg/kg Drug a once daily | 8 | SPGRPCD | Sponsor-Defined Group Code | 2
+EXP1 | TX | 2 | Low-Dose Group, 100 mg/kg Drug a once daily | 9 | GRPLBL | Group Label | Group 2, 100 mg/kg/day
+EXP1 | TX | 2 | Low-Dose Group, 100 mg/kg Drug a once daily | 10 | TRTDOS | Dose Level | 100
+EXP1 | TX | 2 | Low-Dose Group, 100 mg/kg Drug a once daily | 11 | TRTDOSU | Dose Units | mg/kg/day
+EXP1 | TX | 3 | High-Dose Group, 500 mg/kg Drug a once daily | 12 | ARMCD | Arm Code | 3
+EXP1 | TX | 3 | High-Dose Group, 500 mg/kg Drug a once daily | 13 | SPGRPCD | Sponsor-Defined Group Code | 3
+EXP1 | TX | 3 | High-Dose Group, 500 mg/kg Drug a once daily | 14 | GRPLBL | Group Label | Group 3, 500 mg/kg/day
+EXP1 | TX | 3 | High-Dose Group, 500 mg/kg Drug a once daily | 15 | TRTDOS | Dose Level | 500
+EXP1 | TX | 3 | High-Dose Group, 500 mg/kg Drug a once daily | 16 | TRTDOSU | Dose Units | mg/kg/day
+---
+dataset TA
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col TAETORD  type=Num label="Order of Element within Arm"
+col ETCD     type=Char label="Element Code"
+col ELEMENT  type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col EPOCH    type=Char label="Trial Epoch"
+---
+EXP1 | TA | 1 | Control | 1 | SCRN | Screen | Randomized to Group 1 | Screen
+EXP1 | TA | 1 | Control | 2 | TRT01 | Vehicle Control |  | Treatment
+EXP1 | TA | 2 | 100 mg/kg | 1 | SCRN | Screen | Randomized to Group 2 | Screen
+EXP1 | TA | 2 | 100 mg/kg | 2 | TRT02 | 100 mg/kg Drug A |  | Treatment
+EXP1 | TA | 3 | 500 mg/kg | 1 | SCRN | Screen | Randomized to Group 3 | Screen
+EXP1 | TA | 3 | 500 mg/kg | 2 | TRT03 | 500 mg/kg Drug A |  | Treatment
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col SETCD   type=Char label="Set Code"
+---
+EXP1 | DM | EXP1-1-M01 | 1 | Control | 1
+EXP1 | DM | EXP1-2-M01 | 2 | 100 mg/kg | 2
+EXP1 | DM | EXP1-3-M01 | 3 | 500 mg/kg | 3
+---

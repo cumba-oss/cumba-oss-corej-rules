@@ -1,6 +1,8 @@
 #!RuleTest
-#test COREJ-ADAM-0015 expect=noViolation domain=ADCM
+#test COREJ-ADAM-0015 expect=skipped domain=ADCM
 #note "IG-example stamp: scenarios/igex-bases/ADCM-1.2.body (sha256 b19fa6eb4707) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADCM-1.2.overrides.tsv): the example prints SEX, whose Library codelist (C66731) cannot be resolved because the base binds no CT package (its library-ref names none): the engine skips the rule for the dataset (UnresolvableCodelistException, F-corej-ct-02) rather than read a missing extensibility as false. Vacuous here, not a defect; the hand cases bind the CT (rule round 2026-11-CG, lane R1, 2026-11-26, the D17-OCCDS reach).
+#expect-skip-reason "cannot be resolved in the loaded controlled terminology"
 # ADaMIG-OCCDS 1.1 §11.3 (Example 8: Analysis of Concomitant Medications), Table 11.3.1 Sample ADCM Data, p. 58 (variable metadata §11.2, pp. 55-57); stamped at ADaMIG 1.2 (OCCDS is core ADaM, Q60 (a); legs per Q351). Built by lane A-OC-1 2026-10-25 from the PyMuPDF table cells of p. 58 (meta PLAN-corej-coverage-increment §2.4, the ADaM stamp proof).
 # All 39 printed columns and 10 rows kept, in printed order; the Row column dropped. *DT columns written ISO (the table prints SAS date9). Two print defects normalised: row 7 TRTEDT prints 25NOV201 (rows 8-9 of the same subject print 25NOV2011) and row 4 TRTSDT prints 23JAN 2011; cells wrapped at a hyphen re-joined (2011-01- 02, MUSCULO- SKELETAL).
 # No ADSL is printed with the example: no ADSL dataset here, so a rule that joins ADSL is not exercised by this base.
