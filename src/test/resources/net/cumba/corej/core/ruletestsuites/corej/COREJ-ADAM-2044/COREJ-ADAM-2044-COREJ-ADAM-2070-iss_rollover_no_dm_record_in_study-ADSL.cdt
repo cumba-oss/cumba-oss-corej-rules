@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-2044 expect=violation domain=ADSL
+# W4-ADAM 2026-11-22 (RV-W4-ADAM open item 2): an integrated package: P-001 rolled over from S1 into S2 and has an ADSL record in each study but a DM record in S1 only, so its S2 ADSL record has no DM record of its own study: 1 finding. Keyed on USUBJID alone it would pair with the S1 DM record and stay silent. Pin derived before the run.
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+---
+S1 | P-001 | 40
+S2 | P-001 | 41
+S1 | P-002 | 55
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE type=Num
+---
+S1 | P-001 | 40
+S1 | P-002 | 55
+---

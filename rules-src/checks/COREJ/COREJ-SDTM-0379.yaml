@@ -4,69 +4,63 @@ Core:
   Id: "COREJ-SDTM-0379"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when CMTRT contains a dose amount with its unit (a number\
-  \ followed by a unit such as 'MG', 'ML', 'IU' or '%'), contains the record's own\
-  \ CMDOSE followed by its CMDOSU (with or without a space, without regard to case),\
-  \ or contains, as a separate word, the dose form recorded in CMDOSFRM."
+Description: "Raise an error when --TRT contains a dose amount with its unit (a number\
+  \ followed by a unit such as 'MG', 'ML', 'IU', 'PUFF' or '%'), contains the record's\
+  \ own --DOSE followed by its --DOSU (with or without a space, without regard to\
+  \ case), or contains, as a separate word, the dose form recorded in --DOSFRM."
 Executability: "Partially Executable"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "EX"
 Requirements:
   Variables:
     All:
-    - "CMTRT"
+    - "--TRT"
 Check:
   expression: >-
-    not empty(CMTRT) and (upper(CMTRT) =~ /[0-9]\\s*(MG|MCG|UG|G|KG|ML|L|IU|MEQ|MMOL|%)(\\s|\/|$)/
-    or not empty(CMDOSFRM) and contains(concat(" ", upper(CMTRT), " "), concat(" ", upper(CMDOSFRM),
-    " ")) or not empty(CMDOSE) and not empty(CMDOSU) and (contains(CMTRT, concat(str(CMDOSE),
-    CMDOSU), case_sensitive=false) or contains(CMTRT, concat(str(CMDOSE), " ", CMDOSU),
-    case_sensitive=false)))
+    not empty(--TRT) and (upper(--TRT) =~
+    /[0-9]\\s*(MG|MCG|UG|G|KG|ML|L|IU|MEQ|MMOL|PUFF|PUFFS|%)(?![A-Z])/ or not empty(--DOSFRM) and
+    contains(concat(" ", upper(--TRT), " "), concat(" ", upper(--DOSFRM), " ")) or not empty(--DOSE)
+    and not empty(--DOSU) and (contains(--TRT, concat(str(--DOSE), --DOSU), case_sensitive=false) or
+    contains(--TRT, concat(str(--DOSE), " ", --DOSU), case_sensitive=false)))
 Outcome:
-  Message: "CMTRT carries dosage or formulation information (a dose amount with its\
-    \ unit, the record's own dose and unit, or the dose form held in CMDOSFRM); CMTRT\
-    \ only includes the medication or therapy name, and the dose, its unit and the\
-    \ dose form are represented in CMDOSE, CMDOSU and CMDOSFRM."
+  Message: "--TRT carries dosage or formulation information (a dose amount with its\
+    \ unit, the record's own dose and unit, or the dose form held in --DOSFRM); --TRT\
+    \ includes only the treatment or agent name, and the dose, its unit and the dose\
+    \ form are represented in --DOSE, --DOSU and --DOSFRM."
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMTRT, CMDOSFRM, CMDOSE, CMDOSU"
-  Plain_Text: "CMTRT must hold only the medication or therapy name: no dosage, unit\
-    \ or formulation — those belong in CMDOSE, CMDOSU and CMDOSFRM."
+  Domain: "AG, CM, EX"
+  Variable: "--TRT, --DOSFRM, --DOSE, --DOSU"
+  Plain_Text: "--TRT must hold only the treatment or agent name: no dosage, unit or\
+    \ formulation — those belong in --DOSE, --DOSU and --DOSFRM."
   Severity: "Error"
-  Rationale: "The IG decomposes an invalid value into its parts, which makes the constraint\
-    \ concrete: a dose with its unit and a dose form are what --TRT may not carry.\
-    \ The check looks for exactly those things — a number immediately followed by\
-    \ a unit token, the record's own --DOSE followed by its own --DOSU (with or without\
-    \ one space; the dose as str() renders it, 100 for a stored 100.0; without regard\
-    \ to case), and the record's own --DOSFRM value as a separate word of --TRT —\
-    \ and nothing else of other qualifying information, which has no observable form\
-    \ (Inference). Group descriptions (\"PRIOR RA MEDICATIONS\", Example 5) carry\
-    \ neither, so the licence at the end of Assumption 2a is not touched. Version\
-    \ split: SDTMIG 3.3 and 3.2 state the same constraint with should; the rule carries\
-    \ the higher rung (Q20, R3). Roles: --TRT is the SUBJECT, read by a positive leaf\
-    \ and gated (Core Req, its absence the Req reporter's); --DOSFRM is an OPERAND\
-    \ read in one branch only, so it is never gated (R-4.29: gating it would silence\
-    \ the unit branch where --DOSFRM is absent) — its not empty leaf is false on an\
-    \ absent column, so no absent-column verdict is owed; --DOSE and --DOSU are OPERANDs\
-    \ of the own-dose branch alone, ungated for the same reason (R-4.29), the branch\
-    \ that reaches a unit the token list does not name (INSULIN 10 U, ALBUTEROL 2\
-    \ PUFF). The branches stay one rule (R-5.25 reason 1, Q93.b): \"ASPIRIN 100MG\
-    \ TABLET\" with --DOSE = 100, --DOSU = \"MG\" and --DOSFRM = \"TABLET\" fires\
-    \ all three, and it is one defect. The regular expression is respelled \\\\s where\
-    \ it read \\s, and keeps \\/. (the brief's direction) would not have passed: the\
-    \ engine's printer escapes every backslash (ExpressionPrinter.slashDelimited,\
-    \ \\ → \\\\) and its lexer decodes only \\\\ and \\/, so a lone \\s or \\W is\
-    \ reprinted \\\\s / \\\\W whether or not the literal holds \\/ — measured with\
-    \ CheckExpressionParser.parse + ExpressionPrinter.print from the 10-09 engine\
-    \ jar: \\s alone CHANGED, \\W alone CHANGED, \\\\s … \\/ a FIXED POINT. The corpus's\
-    \ own spelling is \\\\d (PMDA-AD0215). Both spellings decode to the same Java\
-    \ pattern, so what the rule matches is unchanged and the walk stands: every --TRT\
-    \ cell of 3.2 pp. 36, 88–89, 364; 3.3 pp. 35, 90, 95–97, 401; 3.4 pp. 33, 96,\
-    \ 101–103, 428 (AG Example 2's cm.xpt, §8.1.1, §4.2.7.3 included) is silent; only\
-    \ Assumption 2a's own invalid example fires."
+  Rationale: "The class-wide form of CM Assumption 2a and its twins EX Assumption\
+    \ 2a / 3a and AG Assumption 3a (owner merge doctrine, 2026-11-22: one rule, the\
+    \ citations of every domain merged, instead of per-domain copies), each of which\
+    \ decomposes an invalid value into its parts - a dose with its unit and a dose\
+    \ form - which is what --TRT may not carry. The check has three branches with\
+    \ the prefix generalised - a number followed by a unit token; the record's own\
+    \ --DOSE followed by its own --DOSU (with or without one space; the dose as str()\
+    \ renders it, 2 for a stored 2.0; without regard to case), which reaches a unit\
+    \ the token list does not name; and the record's own --DOSFRM as a separate word.\
+    \ The branches stay one rule (R-5.25 reason 1, Q93.b) - AG's own invalid example\
+    \ \"ALBUTEROL 2 PUFF\" with AGDOSE = 2 and AGDOSU = PUFF fires two branches, and\
+    \ it is one defect. The token list is the union of the per-domain copies' lists\
+    \ (CM's, AG's PUFF / PUFFS) with EX's terminator (any character but a letter),\
+    \ so every finding of each former copy is a finding of this rule (Q93.a (b), R-4.33).\
+    \ EC is not reached - the EC assumption makes ECTRT the name \"how the protocol-specified\
+    \ study treatment is known or referred to in data collection\" (SDTMIG 3.4 p.\
+    \ 109:59-60; 3.3 p. 104:7-8; 3.2 p. 98:13), and no sentence bars dosage from it;\
+    \ the model's --TRT row (SDTM 1.4-2.0) states no such constraint - NOT-GROUNDED,\
+    \ not ported. Roles - --TRT the SUBJECT, read by a positive leaf and gated (Core\
+    \ Req); --DOSFRM, --DOSE, --DOSU OPERANDs of one branch each, never gated (R-4.29\
+    \ - gating would silence the token branch where they are absent); their not empty\
+    \ leaves are false on an absent column, so no absent-column verdict is owed. Version\
+    \ split - CM at SDTMIG 3.2 / 3.3 and AG at 3.3 / 3.4 state the constraint with\
+    \ should, EX with must; the rule carries the higher rung (Q20, R3)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -78,6 +72,16 @@ Standards:
         Id: "COREJ-SDTM-0380"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7220"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7237"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
@@ -85,6 +89,16 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0380"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7220"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7237"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
@@ -94,19 +108,71 @@ Standards:
         Id: "COREJ-SDTM-0380"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0469"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7237"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0380"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0469"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1079"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7236"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0379"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0469"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1079"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7236"
         Version: "1"
       Version: "1.0"
