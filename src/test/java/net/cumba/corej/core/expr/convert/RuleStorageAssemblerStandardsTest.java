@@ -131,6 +131,64 @@ class RuleStorageAssemblerStandardsTest
     }
 
 
+    /**
+     * Meta {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.11 (phase A1): a {@code Standards}
+     * entry's own {@code Scope} replaces the rule's {@code Scope} in the package that entry names,
+     * and only there — so one rule id can carry a check whose reach differs by version (the SDTM
+     * {@code --REASND} pilot keeps MH out at SDTMIG 3.2). Red before A1: the assembler called the
+     * package-blind {@code rebuildRule(check, doc)}, which refuses a leg-scoped rule.
+     */
+    @Test
+    void aLegScopeReplacesTheRulesScopeInItsOwnPackageOnly(@TempDir Path aRoot) throws IOException
+    {
+        RuleStorageAssembler assembler = new RuleStorageAssembler(corpus(aRoot, """
+                      - Name: "SDTMIG"
+                        Version: "3.2"
+                        Scope:
+                          Domains:
+                            Include:
+                              - AE
+                              - CM
+                      - Name: "SDTMIG"
+                        Version: "3.3"
+                """));
+        com.fasterxml.jackson.databind.JsonNode v32 = assembler
+                .assemblePackage("CDISC", "SDTMIG", "3.2").path("rules").path("CDISC-ZZ0001");
+        com.fasterxml.jackson.databind.JsonNode v33 = assembler
+                .assemblePackage("CDISC", "SDTMIG", "3.3").path("rules").path("CDISC-ZZ0001");
+        assertEquals("[\"AE\",\"CM\"]",
+                v32.path("Scope").path("Domains").path("Include").toString());
+        assertEquals("[\"AE\"]", v33.path("Scope").path("Domains").path("Include").toString());
+        assertTrue(v32.path("Authorities").findValues("Scope").isEmpty(),
+                "a leg Scope never travels into Authorities: " + v32.path("Authorities"));
+        assertEquals(v32.path("Check"), v33.path("Check"), "only the Scope differs per package");
+    }
+
+
+    /**
+     * One package, one {@code Scope}: two entries naming the same package must agree on its
+     * effective {@code Scope}, else the build fails naming the rule — never a silent pick.
+     */
+    @Test
+    void twoEntriesNamingOnePackageWithDifferentScopesFailTheAssembly(@TempDir Path aRoot)
+        throws IOException
+    {
+        RuleStorageAssembler assembler = new RuleStorageAssembler(corpus(aRoot, """
+                      - Name: "SDTMIG"
+                        Version: "3.4"
+                        Scope:
+                          Domains:
+                            Include:
+                              - CM
+                      - Name: "SDTMIG"
+                        Version: "3.4"
+                """));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> assembler.assemblePackage("CDISC", "SDTMIG", "3.4"));
+        assertTrue(e.getMessage().contains("CDISC-ZZ0001"), e.getMessage());
+    }
+
+
     @Test
     void completeEntriesAssembleAsBefore(@TempDir Path aRoot) throws IOException
     {

@@ -194,6 +194,12 @@ class PmdaAdamStructureExcludeDerivationTest
                 {
                     continue;
                 }
+                // A PMDA rule is one sheet row with one Scope (MD-1: publisher families never
+                // merge), so this derivation reads the rule's Scope only — and refuses a
+                // per-version
+                // (leg) Scope loudly rather than reading its default (meta
+                // PLAN-bugfix-corej-rule-per-domain-copies 3.11).
+                LegScopes.refuse(rule, "PmdaAdamStructureExcludeDerivationTest");
                 population++;
                 if (authoredExclude(rule) != null)
                 {

@@ -36,6 +36,31 @@ The `checks` half is what the engine executes. The `docs` half is what a reviewe
 confirm the rule matches its source. They are separate files so that re-citing a rule against a
 new version of a standard never touches its logic.
 
+## Starting from the rule editor
+
+In the rule editor, **New rule in <family>** on a family row of the Explorer asks for the id and
+opens three unsaved tabs: the check, the docs file and one scenario skeleton. Each can be
+discarded on its own.
+
+- **The id is typed, never handed out.** The editor checks it against the family's shape — a
+  COREJ id is `COREJ-SDTM-`, `COREJ-SEND-`, `COREJ-CDASH-` or `COREJ-ADAM-` and four digits,
+  with no suffix — and refuses one the branch already has or one open in another tab. Reserve a
+  COREJ id in your id registry first. An id the corpus names elsewhere (a test, for instance)
+  brings a warning: it may be retired or reserved.
+- **The check names every field a rule can carry**, all empty, in the corpus's order; only
+  `Core.Id` and, outside DRAFT, the first `Organization` are filled. Fill what the rule needs and
+  leave the rest. The docs file names `Citations` only: its entries sit under citation keys
+  (Step 5).
+- **Saving asks once and never refuses.** While fields are still empty it offers *Remove the
+  empty fields and save* (the default) or *Save as is*; when the analysis still reports
+  errors, is running or failed, it says so and asks again.
+- **Fill `Source_Proposed` only when the source is wrong.** It carries the corrected reading
+  and a `Sheet_Issue` stating what is wrong with the published text
+  ([Provenance](../authoring/provenance.md)); left empty, it is removed with the other empty fields.
+
+A new id touches more than these three files: the corpus's authoring guidelines list the
+generated and hand-maintained files a new id needs before the corpus gates pass.
+
 ## Step 1 — say who the rule is
 
 ```yaml

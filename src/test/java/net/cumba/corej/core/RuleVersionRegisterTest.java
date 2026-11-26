@@ -188,6 +188,11 @@ class RuleVersionRegisterTest
                         "    Version: \"3.3\""),
                 Arguments.of("bound standard version typed", "    Version: \"3.4\"",
                         "    Version: 3.4"),
+                // a per-version (leg) Scope is rule logic: it changes what that version's
+                // package reaches (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11)
+                Arguments.of("leg Scope", "    Version: \"3.4\"\n",
+                        "    Version: \"3.4\"\n    Scope:\n      Domains:\n        Include:\n"
+                                + "        - \"CM\"\n"),
                 Arguments.of("Organization", "Organization: \"CDISC\"", "Organization: \"FDA\""),
                 Arguments.of("Core.Id", "Id: \"CDISC-XX0001\"", "Id: \"CDISC-XX0002\""));
     }

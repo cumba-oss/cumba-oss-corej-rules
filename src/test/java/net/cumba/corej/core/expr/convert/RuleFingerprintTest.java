@@ -917,4 +917,36 @@ class RuleFingerprintTest
         assertNotEquals(RuleFingerprint.of(rule(body)),
                 RuleFingerprint.of(rule(body.replace("empty(AEOBJ)", "not empty(AEOBJ)"))));
     }
+
+
+    /**
+     * L2 is leg-aware (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11): two rules that differ
+     * only by one version's own Scope never share an L2; a rule without a leg Scope keeps its L2.
+     */
+    @Test
+    void aPerVersionScopeSeparatesL2()
+    {
+        String base = """
+                Scope:
+                  Domains:
+                    Include: ["CE", "MH"]
+                Standards:
+                - Organization: "COREJ"
+                  Standards:
+                  - Name: "SDTMIG"
+                    Version: "3.2"
+                  - Name: "SDTMIG"
+                    Version: "3.3"
+                """;
+        JsonNode plain = rule(base);
+        JsonNode legged = rule(base.replace("    Version: \"3.2\"\n",
+                "    Version: \"3.2\"\n    Scope:\n      Domains:\n        Include: [\"CE\"]\n"));
+        assertNotEquals(RuleFingerprint.l2(plain), RuleFingerprint.l2(legged),
+                "a 3.2 package without MH is another reach");
+        assertEquals(RuleFingerprint.l2(rule("""
+                Scope:
+                  Domains:
+                    Include: ["CE", "MH"]
+                """)), RuleFingerprint.l2(plain), "no leg Scope: the L2 of old, byte for byte");
+    }
 }

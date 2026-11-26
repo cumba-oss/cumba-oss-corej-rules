@@ -1,5 +1,6 @@
 package net.cumba.corej.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -115,6 +117,41 @@ class RuleFormatSchemaTest
     // ---- Plan C §3.3: the level-keyed Check ------------------------------
 
 
+    /**
+     * Meta {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.9 / phase A1: a package may carry the
+     * {@code ruleIdMap} rows whose survivor it holds; each row is {@code {survivor, class, scope}},
+     * typed as the engine's {@code RuleIdMap.rowProblem} checks it. Red before A1: the envelope was
+     * closed to {@code rules} + {@code standards}, so the key itself failed.
+     */
+    @Test
+    void aRuleIdMapRowIsAdmittedAndTyped() throws Exception
+    {
+        Schema schema = schema();
+        String row = "{\"survivor\":\"T-0001\",\"class\":\"UNION\",\"scope\":{\"Domains\":{\"Include\":[\"CM\"]}}}";
+        String pkg = "{\"ruleIdMap\":{\"T-0002\":%s},\"rules\":{}}";
+        assertTrue(schema.validate(MAPPER.readTree(pkg.formatted(row))).isEmpty(),
+                "a well-formed row validates: "
+                        + schema.validate(MAPPER.readTree(pkg.formatted(row))));
+        Map<String, String> bad = new java.util.LinkedHashMap<>();
+        bad.put("no scope", "{\"survivor\":\"T-0001\",\"class\":\"UNION\"}");
+        bad.put("no survivor", "{\"class\":\"UNION\",\"scope\":{}}");
+        bad.put("blank survivor", "{\"survivor\":\"\",\"class\":\"UNION\",\"scope\":{}}");
+        bad.put("unknown class", "{\"survivor\":\"T-0001\",\"class\":\"COPY\",\"scope\":{}}");
+        bad.put("scope not an object",
+                "{\"survivor\":\"T-0001\",\"class\":\"UNION\",\"scope\":\"CM\"}");
+        bad.put("row not an object", "\"T-0001\"");
+        List<String> accepted = new ArrayList<>();
+        for (Map.Entry<String, String> e : bad.entrySet())
+        {
+            if (schema.validate(MAPPER.readTree(pkg.formatted(e.getValue()))).isEmpty())
+            {
+                accepted.add(e.getKey());
+            }
+        }
+        assertEquals(List.of(), accepted, "malformed ruleIdMap rows the schema accepted");
+    }
+
+
     /** A one-rule package wrapping {@code check} as the rule's {@code Check}. */
     private static JsonNode packageWith(String check) throws Exception
     {
@@ -200,6 +237,8 @@ class RuleFormatSchemaTest
         Schema schema = schema();
         String clean = """
                 {"standards":[{"id":"sdtmig/3-4","role":"primary"}],
+                 "ruleIdMap":{"T-0002":{"survivor":"T-0001","class":"UNION",
+                   "scope":{"Domains":{"Include":["CM"]}}}},
                  "rules":{"T-0001":{
                    "Core":{"Id":"T-0001","Status":"Published","Version":"1"},
                    "ExecutabilityHint":{"Category":"Library","Detail":"d"},
@@ -218,8 +257,10 @@ class RuleFormatSchemaTest
                 "the control package validates: " + schema.validate(MAPPER.readTree(clean)));
         // Pointers relative to the RULE object (the package's rules map is reached through
         // Jackson, not a path — CorpusPathAnchoringGuardTest); "" and "/standards/0" are the two
-        // package-level closures.
-        List<String> packageLevel = List.of("", "/standards/0");
+        // package-level closures, plus a ruleIdMap row (meta
+        // PLAN-bugfix-corej-rule-per-domain-copies
+        // 3.9: the row is closed like the engine's RuleIdMap.rowProblem).
+        List<String> packageLevel = List.of("", "/standards/0", "/ruleIdMap/T-0002");
         List<String> ruleLevel = List.of("", "/Core", "/ExecutabilityHint", "/Authorities/0",
                 "/Scope", "/Scope/Datasets", "/Requirements", "/Requirements/Variables",
                 "/Bindings/0", "/Match_Datasets/0", "/Match_Datasets/0/Keys/1", "/Grouping",

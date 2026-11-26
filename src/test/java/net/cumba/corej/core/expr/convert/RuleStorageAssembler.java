@@ -258,7 +258,13 @@ public final class RuleStorageAssembler
     /**
      * Assembles one family-scoped package: every rule of {@code family} whose {@code Standards}
      * names {@code (name, version)}, keyed by {@code Core.Id}, sorted. Each rule node is
-     * {@link AuthoredRuleAssembler#rebuildRule} — the editor's per-rule assembly, unchanged.
+     * {@link AuthoredRuleAssembler#rebuildRule(JsonNode, JsonNode, String, String)} — the editor's
+     * per-rule assembly <em>as this package carries the rule</em>: a {@code Standards} entry's own
+     * {@code Scope} replaces the rule's {@code Scope} in the package that entry names, nowhere else
+     * (meta {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.11). ⚠ Never the package-blind
+     * two-argument form: it refuses a leg-scoped rule (loud), and reading only the default would
+     * ship the default {@code Scope} to every version's package. For a rule without a leg
+     * {@code Scope} the two forms are byte-equal.
      *
      * @param family
      *            the rule family (e.g. {@code CDISC}); gates membership
@@ -277,7 +283,7 @@ public final class RuleStorageAssembler
                     && AuthoredRuleAssembler.belongs(entry.getValue(), name, version))
             {
                 selected.put(entry.getKey(), AuthoredRuleAssembler.rebuildRule(entry.getValue(),
-                        docs.get(entry.getKey())));
+                        docs.get(entry.getKey()), name, version));
             }
         }
         ObjectNode rules = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance

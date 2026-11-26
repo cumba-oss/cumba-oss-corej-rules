@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["rules"],
   "additionalProperties": false,
-  "$comment": "The package envelope is closed to rules + standards (PLAN-rule-unknown-keys-gate T1-6): any other package-level key, and any key on a standards[] entry beyond id / role, fails the whole package at load - there is no rule to attach it to.",
+  "$comment": "The package envelope is closed to rules + standards + ruleIdMap (PLAN-rule-unknown-keys-gate T1-6; ruleIdMap: meta PLAN-bugfix-corej-rule-per-domain-copies 3.9 - an engine before P51 B1 refuses a package carrying it, deliberately: a merged corpus never runs on an engine that cannot map its removed ids): any other package-level key, and any key on a standards[] entry beyond id / role, fails the whole package at load - there is no rule to attach it to.",
   "properties": {
     "standards": {
       "type": ["array", "null"],
@@ -18,9 +18,25 @@
       "additionalProperties": {
         "anyOf": [{ "$ref": "#/$defs/rule" }, { "type": "null" }]
       }
+    },
+    "ruleIdMap": {
+      "type": ["object", "null"],
+      "description": "Removed rule id -> its row, for the rows whose survivor this package carries (meta PLAN-bugfix-corej-rule-per-domain-copies 3.9, R4: a selection, an exclusion or a review rating naming a merged-away id is mapped to the surviving id, never failed). The same rows, corpus-wide, are in packages.json's ruleIdMap (+ ruleIndex); RuleIdMap.forRun refuses a package row that differs from the manifest's. Source of truth: registers/rule-inventory/merged-rule-ids.tsv.",
+      "additionalProperties": { "$ref": "#/$defs/ruleIdMapRow" }
     }
   },
   "$defs": {
+    "ruleIdMapRow": {
+      "type": "object",
+      "description": "One removed id's row (RuleIdMap.rowProblem): its survivor, the merge class and the removed rule's own Scope as authored, from which the engine resolves FormerRuleId.datasets. Closed, like the loader.",
+      "required": ["survivor", "class", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "survivor": { "type": "string", "minLength": 1, "description": "The id the removed rule merged into (never the row's own key); a later merge of a survivor chains." },
+        "class": { "enum": ["UNION", "GENERALISED", "ALIGN", "REWRITE", "VERSION-WIDENED"], "description": "RuleIdMap.MAP_CLASSES: UNION = only the id moved; the others changed the check on some dataset (MD-10)." },
+        "scope": { "type": "object", "description": "The removed rule's own default Scope as authored. A removed rule whose Standards legs carry their own Scope cannot be one row and is refused by the merge (RV-P51T2a LOW-4)." }
+      }
+    },
     "standardRef": {
       "type": "object",
       "additionalProperties": false,

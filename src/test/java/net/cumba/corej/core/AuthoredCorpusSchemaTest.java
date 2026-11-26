@@ -175,6 +175,36 @@ class AuthoredCorpusSchemaTest
 
 
     /**
+     * Meta {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.11 (phase A1): a {@code Standards}
+     * entry may carry its own {@code Scope} — the rule's {@code Scope} definition, so a non-mapping
+     * is refused here as it is by the assembler. Red before A1: {@code standard} was closed to
+     * {@code Name} / {@code Version} / {@code Substandard} / {@code References}.
+     */
+    @Test
+    void aStandardsEntryMayCarryItsOwnScopeAndOnlyAMapping() throws Exception
+    {
+        Schema check = schema("rule-check.schema.json");
+        String file = """
+                Core: {Id: "T-0001", Status: "Published", Version: "1"}
+                Standards:
+                  - Organization: CDISC
+                    Standards:
+                      - Name: SDTMIG
+                        Version: "3.2"
+                        Scope: %s
+                      - Name: SDTMIG
+                        Version: "3.3"
+                Scope: {Domains: {Include: [AE, MH]}}
+                Check: {expression: "a > b"}
+                """;
+        assertTrue(check.validate(YAML.readTree(file.formatted("{Domains: {Include: [AE]}}")))
+                .isEmpty(), "a leg Scope mapping validates");
+        assertFalse(check.validate(YAML.readTree(file.formatted("AE"))).isEmpty(),
+                "a leg Scope that is not a mapping is refused");
+    }
+
+
+    /**
      * ⭐ The schema-side negative control ({@code PLAN-rule-unknown-keys-gate} &#167;7.3, review
      * C1): one unknown key planted under every closed object of the authored format must be
      * rejected, and the clean twin validates — so a closure that quietly reopened reds here.
@@ -191,6 +221,7 @@ class AuthoredCorpusSchemaTest
                     Standards:
                       - Name: SDTMIG
                         Version: "3.4"
+                        Scope: {Domains: {Include: [AE, CM]}, Datasets: {Include: [AE]}}
                         References:
                           - Origin: o
                             Rule_Identifier: {Id: CG0001, Version: "1"}
@@ -208,10 +239,13 @@ class AuthoredCorpusSchemaTest
                 "the control file validates: " + check.validate(YAML.readTree(clean)));
         List<String> closed = List.of("", "/Core", "/ExecutabilityHint", "/Standards/0",
                 "/Standards/0/Standards/0", "/Standards/0/Standards/0/References/0",
-                "/Standards/0/Standards/0/References/0/Rule_Identifier", "/Scope",
-                "/Scope/Datasets", "/Requirements", "/Requirements/Variables", "/Bindings/0",
-                "/Match_Datasets/0", "/Match_Datasets/0/Keys/1", "/Grouping", "/wildcards/xx",
-                "/Expansion/0", "/Outcome", "/Check", "/Check/ERROR");
+                "/Standards/0/Standards/0/References/0/Rule_Identifier",
+                // meta PLAN-bugfix-corej-rule-per-domain-copies 3.11: a leg's own Scope is the
+                // rule's Scope definition, closed the same way
+                "/Standards/0/Standards/0/Scope", "/Standards/0/Standards/0/Scope/Datasets",
+                "/Scope", "/Scope/Datasets", "/Requirements", "/Requirements/Variables",
+                "/Bindings/0", "/Match_Datasets/0", "/Match_Datasets/0/Keys/1", "/Grouping",
+                "/wildcards/xx", "/Expansion/0", "/Outcome", "/Check", "/Check/ERROR");
         List<String> accepted = new ArrayList<>();
         for (String pointer : closed)
         {

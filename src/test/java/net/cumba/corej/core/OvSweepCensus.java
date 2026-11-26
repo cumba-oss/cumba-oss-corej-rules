@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -150,6 +151,7 @@ public final class OvSweepCensus
         Map<String, List<OvSweepClassifier.Verdict>> perRule = new TreeMap<>();
         Map<String, List<String>> rawAuthored = new TreeMap<>();
         Map<String, Rule> firstRule = new TreeMap<>();
+        Map<String, Set<String>> pinnedById = new TreeMap<>();
         Set<String> universe = new TreeSet<>();
         Set<String> shipped = new TreeSet<>();
         List<String> emptyEffective = new ArrayList<>();
@@ -164,6 +166,10 @@ public final class OvSweepCensus
                 String coreId = e.getKey();
                 shipped.add(coreId);
                 universe.addAll(concreteDomains(rule));
+                // leg-aware (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11): the domains an id
+                // pins over EVERY package — a per-version Scope pins different ones per version
+                pinnedById.computeIfAbsent(coreId, _ -> new LinkedHashSet<>())
+                        .addAll(pinnedDomains(rule));
                 if (rule.getLoadError() != null)
                 {
                     notes.add("load error: " + pkg.getFileName() + " / " + coreId + ": "
@@ -213,7 +219,8 @@ public final class OvSweepCensus
             }
             String family = families.getOrDefault(e.getKey(), "?");
             SpecialisedMoves specialised = agreed.strip().isEmpty() ? SpecialisedMoves.NONE
-                    : specialisedMoves(firstRule.get(e.getKey()), agreed, universe, notes);
+                    : specialisedMoves(firstRule.get(e.getKey()), agreed, universe,
+                            List.copyOf(pinnedById.get(e.getKey())), notes);
             rows.put(e.getKey(), new Row(e.getKey(), family, views.size(), agreed,
                     rawAuthored.get(e.getKey()), disagree, specialised));
         }
@@ -423,13 +430,13 @@ public final class OvSweepCensus
      * this level is a defect and goes to {@code notes} (the static differential fails on it too).
      */
     static SpecialisedMoves specialisedMoves(Rule rule, OvSweepClassifier.Verdict verdict,
-            Set<String> universe, List<String> notes)
+            Set<String> universe, List<String> pinned, List<String> notes)
     {
         if (rule.getCheck() == null)
         {
             return SpecialisedMoves.NONE;
         }
-        List<String> domains = pinnedDomains(rule);
+        List<String> domains = new ArrayList<>(pinned);
         if (domains.isEmpty())
         {
             domains = new ArrayList<>(universe);

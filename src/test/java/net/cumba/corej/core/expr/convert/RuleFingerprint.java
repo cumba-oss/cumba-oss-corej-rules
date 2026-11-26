@@ -414,7 +414,18 @@ final class RuleFingerprint
             sb.append(canon(scope));
         }
         sb.append('|').append(canon(rule.get("Match_Datasets")));
-        return sb.append('|').append(canon(sortArraysWithin(rule.get("Requirements")))).toString();
+        sb.append('|').append(canon(sortArraysWithin(rule.get("Requirements"))));
+        // Leg-aware (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11): a rule with a per-version
+        // Scope adds each package's effective Scope, so two rules that differ only at one version's
+        // reach never share an L2. A rule without one keeps its L2 byte for byte.
+        if (net.cumba.corej.core.LegScopes.hasLegScope(rule))
+        {
+            Map<String, String> perPackage = new TreeMap<>();
+            net.cumba.corej.core.LegScopes.packageScopes(rule)
+                    .forEach((pkg, s) -> perPackage.put(pkg, canon(sortArraysWithin(s))));
+            sb.append("|per-version:").append(perPackage);
+        }
+        return sb.toString();
     }
 
 

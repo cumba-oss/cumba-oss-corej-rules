@@ -992,4 +992,206 @@ class RuleCanonicalizerTest
         assertEquals(1, r.failures().size(), r.failures().toString());
         assertTrue(r.failures().getFirst().startsWith("T-0001: "), r.failures().getFirst());
     }
+
+    // ---- 3.11: the per-version Scope normal form (meta PLAN-bugfix-corej-rule-per-domain-copies)
+    // --
+
+
+    /**
+     * A rule whose default {@code Scope} is {@code dflt}, with one SDTMIG leg per entry of
+     * {@code legs}.
+     */
+    private static String legRule(String dflt, String... legs)
+    {
+        StringBuilder sb = new StringBuilder("""
+                Core:
+                  Id: "T-0311"
+                Description: "Raise an error when something is wrong."
+                Scope:
+                  Domains:
+                    Include:
+                    - "%s"
+                Check:
+                  expression: >-
+                    1 == 1
+                Standards:
+                - Organization: "COREJ"
+                  Standards:
+                """.formatted(dflt));
+        for (String leg : legs)
+        {
+            sb.append(leg);
+        }
+        return sb.toString();
+    }
+
+
+    /** One SDTMIG leg at {@code version}, with its own one-domain {@code Scope} unless null. */
+    private static String leg(String version, String domain)
+    {
+        String own = domain == null ? ""
+                : "    Scope:\n      Domains:\n        Include:\n        - \"" + domain + "\"\n";
+        return "  - Name: \"SDTMIG\"\n    Version: \"" + version + "\"\n" + own;
+    }
+
+
+    private static String includeOf(JsonNode scope)
+    {
+        return scope == null ? "absent" : scope.path("Domains").path("Include").toString();
+    }
+
+
+    private static JsonNode legNode(String yaml, int index) throws IOException
+    {
+        return YAML.readTree(yaml).path("Standards").path(0).path("Standards").path(index);
+    }
+
+
+    /** A leg Scope that differs from the default is kept, at its version only. */
+    @Test
+    void aLegScopeThatDiffersSurvivesCanonicalisation() throws IOException
+    {
+        String out = canon(legRule("AE", leg("3.2", "CM"), leg("3.3", null), leg("3.4", null)),
+                new ArrayList<>());
+        assertEquals("[\"AE\"]", includeOf(YAML.readTree(out).get("Scope")));
+        assertEquals("[\"CM\"]", includeOf(legNode(out, 0).get("Scope")));
+        assertNull(legNode(out, 1).get("Scope"));
+        assertEquals(out, canon(out, new ArrayList<>()), "a fixed point");
+    }
+
+
+    /** A leg Scope equal to the default is redundant and dropped (one spelling per rule). */
+    @Test
+    void aLegScopeEqualToTheDefaultIsDropped() throws IOException
+    {
+        List<String> warnings = new ArrayList<>();
+        String out = canon(legRule("AE", leg("3.2", "AE"), leg("3.3", "CM")), warnings);
+        assertNull(legNode(out, 0).get("Scope"), out);
+        assertEquals("[\"CM\"]", includeOf(legNode(out, 1).get("Scope")));
+        assertTrue(warnings.stream().anyMatch(w -> w.startsWith("per-version Scope normalised")),
+                warnings.toString());
+    }
+
+
+    /**
+     * The default is the most frequent leg scope: two legs at CM and one at AE make CM the default,
+     * and AE moves into the one leg that still needs it.
+     */
+    @Test
+    void theDefaultIsTheMostFrequentLegScope() throws IOException
+    {
+        String out = canon(legRule("AE", leg("3.2", "CM"), leg("3.3", "CM"), leg("3.4", null)),
+                new ArrayList<>());
+        assertEquals("[\"CM\"]", includeOf(YAML.readTree(out).get("Scope")), out);
+        assertNull(legNode(out, 0).get("Scope"), out);
+        assertNull(legNode(out, 1).get("Scope"), out);
+        assertEquals("[\"AE\"]", includeOf(legNode(out, 2).get("Scope")), out);
+        assertEquals(out, canon(out, new ArrayList<>()), "idempotent: a re-run never moves it");
+    }
+
+
+    /** A tie keeps the current default, so the normal form never churns a reviewed file. */
+    @Test
+    void aTieKeepsTheCurrentDefault() throws IOException
+    {
+        String in = legRule("AE", leg("3.2", "CM"), leg("3.3", null));
+        String out = canon(in, new ArrayList<>());
+        assertEquals("[\"AE\"]", includeOf(YAML.readTree(out).get("Scope")), out);
+        assertEquals("[\"CM\"]", includeOf(legNode(out, 0).get("Scope")), out);
+    }
+
+
+    /** The leg's {@code Scope} sits right after its {@code Version}, wherever it was authored. */
+    @Test
+    void theLegScopeIsWrittenRightAfterVersion() throws IOException
+    {
+        String in = legRule("AE",
+                "  - Name: \"SDTMIG\"\n    Version: \"3.2\"\n    References:\n"
+                        + "    - Origin: \"COREJ Conformance Rules\"\n    Scope:\n      Domains:\n"
+                        + "        Include:\n        - \"CM\"\n",
+                leg("3.3", null));
+        List<String> keys = new ArrayList<>();
+        legNode(canon(in, new ArrayList<>()), 0).fieldNames().forEachRemaining(keys::add);
+        assertEquals(List.of("Name", "Version", "Scope", "References"), keys);
+    }
+
+
+    /**
+     * Every package keeps its {@code Scope} — measured with the ENGINE's own package view
+     * ({@code AuthoredRuleAssembler.scopeOf}), not with the canonicaliser's gate.
+     */
+    @Test
+    void everyVersionsPackageKeepsItsScope() throws IOException
+    {
+        String in = legRule("AE", leg("3.2", "CM"), leg("3.3", "CM"), leg("3.4", null),
+                leg("3.1.2", "MH"));
+        JsonNode before = YAML.readTree(in);
+        JsonNode after = YAML.readTree(canon(in, new ArrayList<>()));
+        for (String v : List.of("3.2", "3.3", "3.4", "3.1.2"))
+        {
+            assertEquals(
+                    includeOf(net.cumba.corej.authoring.AuthoredRuleAssembler.scopeOf(before,
+                            "SDTMIG", v)),
+                    includeOf(net.cumba.corej.authoring.AuthoredRuleAssembler.scopeOf(after,
+                            "SDTMIG", v)),
+                    "SDTMIG " + v);
+        }
+    }
+
+
+    /**
+     * The package-view gate's planted control: a normaliser that drops every leg {@code Scope}
+     * moves the 3.2 package's reach, and the canonicaliser refuses the file — the tree-vs-output
+     * data-equal gate alone could not see it (it compares the normalised tree with its output).
+     */
+    @Test
+    void aNormaliserThatMovesAVersionsReachIsRefused()
+    {
+        String in = legRule("AE", leg("3.2", "CM"), leg("3.3", null));
+        RuntimeException e = assertThrows(RuntimeException.class,
+                () -> RuleCanonicalizer.canonicalize(in, new ArrayList<>(), new LinkedHashSet<>(),
+                        RuleSrcExpressionWriter::reprint, (rule, w) ->
+                        {
+                            rule.path("Standards").path(0).path("Standards").forEach(
+                                    l -> ((com.fasterxml.jackson.databind.node.ObjectNode) l)
+                                            .remove("Scope"));
+                        }));
+        assertEquals("RoundTripException", e.getClass().getSimpleName());
+    }
+
+
+    /**
+     * A leg {@code Scope} that is no mapping (the general template's empty {@code Scope:}) is no
+     * per-version {@code Scope}: the rule is not normalised around it — before FX-SYNC3 the empty
+     * leg became the "most frequent" scope and replaced the rule's own {@code Scope} with null.
+     */
+    @Test
+    void anEmptyLegScopeIsNoPerVersionScope() throws IOException
+    {
+        String empty = "  - Name: \"SDTMIG\"\n    Version: \"3.2\"\n    Scope:\n";
+        for (String in : List.of(legRule("AE", empty), legRule("AE", empty, leg("3.3", "CM"))))
+        {
+            List<String> warnings = new ArrayList<>();
+            String out = canon(in, warnings);
+            assertEquals("[\"AE\"]", includeOf(YAML.readTree(out).get("Scope")), out);
+            assertTrue(legNode(out, 0).has("Scope") && legNode(out, 0).get("Scope").isNull(), out);
+            assertTrue(warnings.isEmpty(), warnings.toString());
+            assertEquals(YAML.readTree(in), YAML.readTree(out), "untouched");
+        }
+    }
+
+
+    /**
+     * A rule without any leg {@code Scope} is untouched by the normal form (the whole corpus
+     * today).
+     */
+    @Test
+    void aRuleWithoutLegScopesIsUntouched() throws IOException
+    {
+        List<String> warnings = new ArrayList<>();
+        String in = legRule("AE", leg("3.2", null), leg("3.3", null));
+        String out = canon(in, warnings);
+        assertEquals("[\"AE\"]", includeOf(YAML.readTree(out).get("Scope")));
+        assertTrue(warnings.isEmpty(), warnings.toString());
+    }
 }

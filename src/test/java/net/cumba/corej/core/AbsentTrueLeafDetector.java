@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -255,6 +256,17 @@ final class AbsentTrueLeafDetector
                     + " (target/rules generated?)");
         }
         ObjectMapper mapper = new ObjectMapper();
+        // Leg-aware (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11): the census keeps one
+        // package's body per id, but its one use of Scope — the own domains of a referential
+        // pair — is read over EVERY package of the id (LegScopes.ownDomains: own at every version).
+        Map<String, List<JsonNode>> packageScopes = new HashMap<>();
+        for (Path p : packages)
+        {
+            Map<String, JsonNode> bodies = new LinkedHashMap<>();
+            collectBodies(mapper.readTree(p.toFile()), bodies);
+            bodies.forEach((id, body) -> packageScopes.computeIfAbsent(id, _ -> new ArrayList<>())
+                    .add(body.path("Scope")));
+        }
         Set<String> seen = new HashSet<>();
         Set<String> datasetSensitive = new LinkedHashSet<>();
         List<Pair> out = new ArrayList<>();
@@ -278,7 +290,7 @@ final class AbsentTrueLeafDetector
                 {
                     datasetSensitive.add(id);
                 }
-                out.addAll(pairs(rule, body));
+                out.addAll(pairs(rule, ownDomainsAcrossPackages(body, packageScopes.get(id))));
             }
         }
         return new Census(out, seen.size(), datasetSensitive);
@@ -308,6 +320,32 @@ final class AbsentTrueLeafDetector
             }
         }
         return out;
+    }
+
+
+    /**
+     * {@code body} as the own-domain read sees it: unchanged while every package of the id carries
+     * the same {@code Scope} (every rule today); else a copy whose {@code Scope.Domains.Include} is
+     * {@link LegScopes#ownDomains} over the id's package scopes.
+     */
+    static JsonNode ownDomainsAcrossPackages(JsonNode body,
+            @org.jspecify.annotations.Nullable List<JsonNode> scopes)
+    {
+        if (scopes == null || LegScopes.distinct(scopes).size() <= 1
+                || !(body instanceof com.fasterxml.jackson.databind.node.ObjectNode o))
+        {
+            return body;
+        }
+        com.fasterxml.jackson.databind.node.ObjectNode copy = o.deepCopy();
+        com.fasterxml.jackson.databind.node.ObjectNode scope = copy
+                .get("Scope") instanceof com.fasterxml.jackson.databind.node.ObjectNode s ? s
+                        : copy.putObject("Scope");
+        com.fasterxml.jackson.databind.node.ObjectNode domains = scope
+                .get("Domains") instanceof com.fasterxml.jackson.databind.node.ObjectNode d ? d
+                        : scope.putObject("Domains");
+        com.fasterxml.jackson.databind.node.ArrayNode include = domains.putArray("Include");
+        LegScopes.ownDomains(scopes).forEach(include::add);
+        return copy;
     }
 
 

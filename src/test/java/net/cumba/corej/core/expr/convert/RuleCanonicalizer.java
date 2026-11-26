@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import net.cumba.corej.core.expr.CheckExpressionParser;
@@ -227,9 +228,25 @@ public final class RuleCanonicalizer
             // is relocated to the unknown-key slot, which the loop below emits when it reaches
             // "Source" — i.e. the same position. That equivalence holds while the corpus carries no
             // OTHER unknown top-level key, which CanonicalTopOrderCoverageTest asserts outright.
-            "skipIfLibraryDefined", "Source_Proposed", "Source", "Standards");
+            "skipIfLibraryDefined", "Source_Proposed",
+            // "Supp_Merge" / "Supp_Keys" (the declared SUPP merge): named so the order is explicit
+            // (PLAN-feature-rule-editor-add-rule-action NR-C6) — the general template names every
+            // schema field, these two included. ⚑ A NO-OP on the corpus: no rule carries them, and
+            // the unknown-key slot this replaces is the same place, just before "Source".
+            "Supp_Merge", "Supp_Keys", "Source", "Standards");
 
     static final Set<String> KNOWN = Set.copyOf(TOP_ORDER);
+
+    /**
+     * The canonical top-level key order, for the per-domain copy census's by-exclusion completeness
+     * check ({@code PerDomainCopyCensusTest}).
+     *
+     * @return {@link #TOP_ORDER}
+     */
+    public static List<String> topOrder()
+    {
+        return TOP_ORDER;
+    }
 
     /** Legacy provenance keys that must not survive; dropped with a warning if seen. */
     static final Set<String> DROP = Set.of("Original_Description", "Original_Condition",
@@ -382,17 +399,64 @@ public final class RuleCanonicalizer
 
 
     /**
+     * The canonical check file (licence header + canonical body) of one authored rule — the one
+     * door through which the per-domain copy applier writes a merged survivor (meta
+     * {@code PLAN-bugfix-corej-rule-per-domain-copies} 5.1, decision D1 of lane MRG-A1b): the
+     * per-version {@code Scope} normal form, the key order and the round-trip and package-view
+     * gates are this class's, never re-implemented by the applier.
+     *
+     * @param aYaml
+     *            the rule as YAML text, with or without the licence header
+     * @return the canonical file text
+     * @throws IllegalStateException
+     *             when the rule carries a top-level key the canonical order does not know, or the
+     *             canonical form is not data-equal to the input (round trip or package views)
+     */
+    public static String canonicalFile(String aYaml)
+    {
+        Set<String> unknown = new LinkedHashSet<>();
+        String body;
+        try
+        {
+            body = canonicalize(RuleFileHeader.body(aYaml), new ArrayList<>(), unknown);
+        }
+        catch (RoundTripException e)
+        {
+            throw new IllegalStateException("the canonical form is not data-equal to the rule", e);
+        }
+        if (!unknown.isEmpty())
+        {
+            throw new IllegalStateException("unknown top-level key(s) " + unknown);
+        }
+        return RuleFileHeader.withHeader(body);
+    }
+
+
+    /**
      * {@link #canonicalize(String, List, Set)} with the expression reprinter given — the writer's
      * one normaliser in production; a planted reprinter in the structural guard's control.
      */
     static String canonicalize(String text, List<String> warnings, Set<String> unknownKeys,
             UnaryOperator<String> reprinter)
     {
+        return canonicalize(text, warnings, unknownKeys, reprinter,
+                RuleCanonicalizer::normaliseLegScopes);
+    }
+
+
+    /**
+     * {@link #canonicalize(String, List, Set, UnaryOperator)} with the per-version {@code Scope}
+     * normaliser given — {@link #normaliseLegScopes} in production; a planted normaliser in the
+     * package-view gate's control ({@code RuleCanonicalizerTest}).
+     */
+    static String canonicalize(String text, List<String> warnings, Set<String> unknownKeys,
+            UnaryOperator<String> reprinter, BiConsumer<ObjectNode, List<String>> legNormaliser)
+    {
         if (RuleFileHeader.hasHeader(text))
         {
             // the licence header is kept verbatim, never parsed or re-emitted as a comment
-            return RuleFileHeader.HEADER
-                    + canonicalize(RuleFileHeader.body(text), warnings, unknownKeys, reprinter);
+            return RuleFileHeader.HEADER + canonicalize(RuleFileHeader.body(text), warnings,
+                    unknownKeys, reprinter, legNormaliser);
         }
         JsonNode root;
         try
@@ -458,6 +522,16 @@ public final class RuleCanonicalizer
         // the writer's one normaliser, into `work`, before rendering and before the data-safety
         // check below (which stays: it now also proves the reprint survived the layout).
         reprintCheckExpressions(work.get("Check"), reprinter);
+
+        // 3.11 (meta PLAN-bugfix-corej-rule-per-domain-copies): the per-version Scope normal form.
+        // Its own gate compares PACKAGE VIEWS — the data-equal gate below compares the normalised
+        // tree with the output, so it cannot see a normaliser that moved a version's reach.
+        ObjectNode beforeLegs = work.deepCopy();
+        legNormaliser.accept(work, warnings);
+        if (!packageViewsEqual(beforeLegs, work))
+        {
+            throw new RoundTripException();
+        }
 
         List<String> unknown = new ArrayList<>();
         work.fieldNames().forEachRemaining(k ->
@@ -997,6 +1071,209 @@ public final class RuleCanonicalizer
             }
         }
         return out;
+    }
+
+    // ---- per-version Scope normal form (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11) ----
+
+    private static final String SCOPE = "Scope";
+
+    private static final String STANDARDS = "Standards";
+
+    /**
+     * The normal form of a rule that carries per-version {@code Scope}s (a
+     * {@code Standards[].Standards[]} entry's own {@code Scope}, which replaces the rule's
+     * {@code Scope} in that entry's package): the rule's {@code Scope} is the <b>most frequent</b>
+     * effective leg scope — the current one when it ties, else the first in leg order, so a re-run
+     * never moves it — and a leg carries its own {@code Scope} only where it differs from that
+     * default, written right after the leg's {@code Version}. A leg without an effective
+     * {@code Scope} (neither its own nor the rule's) keeps the default absent. A rule without any
+     * leg {@code Scope} is untouched, and so is a rule with a leg {@code Scope} that is no mapping
+     * (an empty {@code Scope:}, as the general template writes it): that is no per-version
+     * {@code Scope} — the engine refuses it ({@code STANDARDS_SHAPE}: omit it to use the rule's) —
+     * and normalising around it could move the reach the leg gets once it is omitted. Every package
+     * keeps its effective {@code Scope}; the caller proves it ({@link #packageViewsEqual}).
+     *
+     * @param rule
+     *            the rule tree, rewritten in place
+     * @param warnings
+     *            receives one line when the normal form changed the tree
+     */
+    static void normaliseLegScopes(ObjectNode rule, List<String> warnings)
+    {
+        List<ObjectNode> legs = legNodes(rule);
+        if (legs.stream().noneMatch(leg -> leg.has(SCOPE))
+                || legs.stream().anyMatch(leg -> leg.has(SCOPE) && !leg.get(SCOPE).isObject()))
+        {
+            return;
+        }
+        String before = sortedDeep(rule).toString();
+        List<@Nullable JsonNode> effective = new ArrayList<>();
+        for (ObjectNode leg : legs)
+        {
+            effective.add(leg.has(SCOPE) ? leg.get(SCOPE) : rule.get(SCOPE));
+        }
+        @Nullable
+        JsonNode chosen = effective.contains(null) ? null
+                : mostFrequent(effective, rule.get(SCOPE));
+        if (chosen == null)
+        {
+            rule.remove(SCOPE);
+        }
+        else
+        {
+            rule.set(SCOPE, chosen.deepCopy());
+        }
+        for (int i = 0; i < legs.size(); i++)
+        {
+            ObjectNode leg = legs.get(i);
+            JsonNode own = effective.get(i);
+            leg.remove(SCOPE);
+            if (own != null && (chosen == null || !dataEqual(own, chosen)))
+            {
+                placeLegScope(leg, own.deepCopy());
+            }
+        }
+        if (!before.equals(sortedDeep(rule).toString()))
+        {
+            warnings.add("per-version Scope normalised (default = the most frequent leg scope;"
+                    + " a leg carries its own only where it differs)");
+        }
+    }
+
+
+    /** The most frequent scope by data equality; {@code current} wins a tie, then leg order. */
+    private static JsonNode mostFrequent(List<@Nullable JsonNode> scopes,
+            @Nullable JsonNode current)
+    {
+        Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        Map<String, JsonNode> firstSeen = new java.util.LinkedHashMap<>();
+        for (JsonNode scope : scopes)
+        {
+            String key = sortedDeep(scope).toString();
+            counts.merge(key, 1, Integer::sum);
+            firstSeen.putIfAbsent(key, scope);
+        }
+        int max = Collections.max(counts.values());
+        if (current != null && counts.getOrDefault(sortedDeep(current).toString(), 0) == max)
+        {
+            return current;
+        }
+        for (Map.Entry<String, Integer> e : counts.entrySet())
+        {
+            if (e.getValue() == max)
+            {
+                return firstSeen.get(e.getKey());
+            }
+        }
+        throw new IllegalStateException("no scope counted");
+    }
+
+
+    /** Re-inserts {@code scope} as the leg's {@code Scope}, right after its {@code Version}. */
+    private static void placeLegScope(ObjectNode leg, JsonNode scope)
+    {
+        if (!leg.has("Version"))
+        {
+            leg.set(SCOPE, scope);
+            return;
+        }
+        List<Map.Entry<String, JsonNode>> fields = leg.properties().stream()
+                .map(e -> Map.entry(e.getKey(), e.getValue())).toList();
+        leg.removeAll();
+        for (Map.Entry<String, JsonNode> f : fields)
+        {
+            leg.set(f.getKey(), f.getValue());
+            if (f.getKey().equals("Version"))
+            {
+                leg.set(SCOPE, scope);
+            }
+        }
+    }
+
+
+    /** Every mapping entry of the rule's {@code Standards[].Standards[]}, in authored order. */
+    private static List<ObjectNode> legNodes(JsonNode rule)
+    {
+        List<ObjectNode> out = new ArrayList<>();
+        JsonNode standards = rule.get(STANDARDS);
+        if (standards == null || !standards.isArray())
+        {
+            return out;
+        }
+        for (JsonNode authority : standards)
+        {
+            JsonNode stds = authority.get(STANDARDS);
+            if (stds != null && stds.isArray())
+            {
+                for (JsonNode std : stds)
+                {
+                    if (std instanceof ObjectNode leg)
+                    {
+                        out.add(leg);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * True when {@code a} and {@code b} assemble into the same packages: data-equal once every
+     * {@code Scope} (the rule's and each leg's) is set aside, and the same effective {@code Scope}
+     * leg by leg (its own, else the rule's) — or, for a rule without legs, the same rule
+     * {@code Scope}. The per-version normal form may move a scope between the default and the legs;
+     * it may never change what a version's package carries.
+     */
+    static boolean packageViewsEqual(JsonNode a, JsonNode b)
+    {
+        if (!dataEqual(withoutScopes(a), withoutScopes(b)))
+        {
+            return false;
+        }
+        List<ObjectNode> legsA = legNodes(a);
+        List<ObjectNode> legsB = legNodes(b);
+        if (legsA.size() != legsB.size())
+        {
+            return false;
+        }
+        if (legsA.isEmpty())
+        {
+            return nullableDataEqual(a.get(SCOPE), b.get(SCOPE));
+        }
+        for (int i = 0; i < legsA.size(); i++)
+        {
+            JsonNode effA = legsA.get(i).has(SCOPE) ? legsA.get(i).get(SCOPE) : a.get(SCOPE);
+            JsonNode effB = legsB.get(i).has(SCOPE) ? legsB.get(i).get(SCOPE) : b.get(SCOPE);
+            if (!nullableDataEqual(effA, effB))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
+    private static boolean nullableDataEqual(@Nullable JsonNode a, @Nullable JsonNode b)
+    {
+        return (a == null || b == null) ? a == b : dataEqual(a, b);
+    }
+
+
+    /** A copy without the rule's {@code Scope} and without every leg's own {@code Scope}. */
+    private static JsonNode withoutScopes(JsonNode rule)
+    {
+        if (!(rule instanceof ObjectNode o))
+        {
+            return rule;
+        }
+        ObjectNode copy = o.deepCopy();
+        copy.remove(SCOPE);
+        for (ObjectNode leg : legNodes(copy))
+        {
+            leg.remove(SCOPE);
+        }
+        return copy;
     }
 
     // ---- data-equality (recursive key-sorted structural compare) ----------

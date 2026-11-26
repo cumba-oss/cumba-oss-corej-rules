@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
@@ -583,7 +584,14 @@ class GuardPositionLintTest
     {
         try
         {
-            Rule rule = YAML.readValue(file.toFile(), Rule.class);
+            // Leg-aware (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11): GuardPositionAudit's
+            // one use
+            // of Scope is the own-domain set, so a rule with a per-version Scope is bound with
+            // LegScopes.ownDomainsView (own = included at every version); every other rule as read.
+            JsonNode tree = YAML.readTree(file.toFile());
+            Rule rule = LegScopes.hasLegScope(tree)
+                    ? YAML.treeToValue(LegScopes.ownDomainsView(tree), Rule.class)
+                    : YAML.readValue(file.toFile(), Rule.class);
             // Form-B operations (PLAN-retire-corpus-transforms phase 8) carry no operator or
             // domain until normalized — the same pass the loader runs.
             RulePackageLoader.materialiseBindings(rule);
