@@ -64,6 +64,9 @@ public final class MetadataStoreFixture
     private static final Path STORE_FILE = Path.of("target", "metadata-store", "store.zip")
             .toAbsolutePath();
 
+    /** Guards the one-time seeding; private, so no other code can contend on it. */
+    private static final Object LOCK = new Object();
+
     private static boolean initialised;
 
     private static @Nullable Path storeFile;
@@ -101,10 +104,13 @@ public final class MetadataStoreFixture
      *         seed from (callers then skip or fail exactly as they did when the pickle cache itself
      *         was absent)
      */
-    public static synchronized Optional<Path> storeFile()
+    public static Optional<Path> storeFile()
     {
-        init();
-        return Optional.ofNullable(storeFile);
+        synchronized (LOCK)
+        {
+            init();
+            return Optional.ofNullable(storeFile);
+        }
     }
 
 
@@ -114,10 +120,13 @@ public final class MetadataStoreFixture
      *
      * @return the factory, or empty when no pickle corpus resolved (see {@link #storeFile()})
      */
-    public static synchronized Optional<StoreMetadataProviderFactory> factory()
+    public static Optional<StoreMetadataProviderFactory> factory()
     {
-        init();
-        return Optional.ofNullable(factory);
+        synchronized (LOCK)
+        {
+            init();
+            return Optional.ofNullable(factory);
+        }
     }
 
 

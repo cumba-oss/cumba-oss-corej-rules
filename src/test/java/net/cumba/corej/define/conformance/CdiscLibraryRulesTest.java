@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
 import net.cumba.corej.define.conformance.eval.RuleEvaluator;
@@ -22,6 +24,7 @@ import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.rule.RuleRepository;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
 
 /**
  * The eight CDISC library-gated twins (plan define-library-provider follow-up), authored against
@@ -241,7 +244,7 @@ class CdiscLibraryRulesTest
             return new DocumentContext(ElementNodeBuilder.build(DefineDomIo.parse(in)), aVersion,
                     null, null, List.of(), aProvider);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }

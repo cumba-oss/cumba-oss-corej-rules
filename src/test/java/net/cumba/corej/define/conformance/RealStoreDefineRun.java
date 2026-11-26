@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.core.run.DefineStoreBinding;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
@@ -28,6 +29,7 @@ import net.cumba.corej.define.conformance.report.ExecutionStatus;
 import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.rule.Requires;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
+import org.xml.sax.SAXException;
 
 /**
  * Shared plumbing of the two real-store Define-XML tests ({@link CtRulesRealCtTest},
@@ -129,7 +131,7 @@ final class RealStoreDefineRun
                     aBinding.ctProvider().orElse(null), null, List.of(),
                     aBinding.libraryProvider().orElse(null));
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException("cannot load " + aDefine, e);
         }

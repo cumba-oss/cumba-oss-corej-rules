@@ -381,8 +381,8 @@ public final class CheckExprUnits
                 "not_present_on_multiple_rows_within", negated, conjunctive, topLevel, path);
         case "has_next_corresponding_record" -> functionUnit(c,
                 "does_not_have_next_corresponding_record", negated, conjunctive, topLevel, path);
-        case "prefix_matches" -> affixRegexUnit(c, true, negated, conjunctive, topLevel, path);
-        case "suffix_matches" -> affixRegexUnit(c, true, negated, conjunctive, topLevel, path);
+        case "prefix_matches", "suffix_matches" -> affixRegexUnit(c, true, negated, conjunctive,
+                topLevel, path);
         default ->
         {
             String negative = POSITIVE_TO_NEGATIVE.get(c.name());

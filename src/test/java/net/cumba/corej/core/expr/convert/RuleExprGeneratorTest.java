@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.cumba.corej.core.RulePackageManifest;
+import net.cumba.corej.core.SuppressFBWarnings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -27,6 +28,8 @@ class RuleExprGeneratorTest
 {
 
     /** A package as {@code RuleStorageAssembler} emits it since the flip, {@code id} keyed. */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static String assembledPackage(String id)
     {
         return """

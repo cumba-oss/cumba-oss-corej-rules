@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.cumba.corej.core.RulePackageLoader;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
@@ -132,6 +133,8 @@ class DeclaredScopeAgreementTest
     }
 
 
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static Judged judge(Path aDir, String aText, String aScope) throws IOException
     {
         Path file = aDir.resolve("s.cdt");

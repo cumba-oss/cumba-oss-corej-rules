@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -146,7 +147,7 @@ class FindingValuesNullGuardTest
 
 
     @Test
-    void aPerRowBindingIsNameOnlyOnANonRecordFindingQc() throws Exception
+    void aPerRowBindingIsNameOnlyOnANonRecordFindingQc() throws IOException
     {
         // Owner Q-C: a per-row binding is listed by name on a non-record finding, never valued; a
         // dataset-scope binding keeps its value and is never listed.
@@ -188,7 +189,7 @@ class FindingValuesNullGuardTest
      * finding of a {@code {VAR,ROW}} rule is a (column, row) record finding and is not reported.
      */
     @Test
-    void aPerRowBindingValuedOnAColumnLevelFindingIsReportedQc() throws Exception
+    void aPerRowBindingValuedOnAColumnLevelFindingIsReportedQc() throws IOException
     {
         Rule columnLevel = RulePackageLoader.loadFromString("""
                 {"rules":{"R1":{"Core":{"Id":"R-VAR"},"Sensitivity":"Record",

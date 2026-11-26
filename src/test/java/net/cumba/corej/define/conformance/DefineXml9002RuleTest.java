@@ -13,7 +13,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
 import net.cumba.corej.define.conformance.eval.RuleEvaluator;
 import net.cumba.corej.define.conformance.eval.RuleResult;
@@ -26,6 +28,7 @@ import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
+import org.xml.sax.SAXException;
 
 /**
  * {@code DEFINE-XML-9002} (minted, rule round 2026-10-15-b batch 2; sheet issue #345): the
@@ -102,7 +105,7 @@ class DefineXml9002RuleTest
                     aVersion, null, null, List.of(), aLibrary);
             return new RuleEvaluator().evaluate(aRule, context);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }
@@ -150,6 +153,8 @@ class DefineXml9002RuleTest
      * A Define-XML 2.1 document: one ItemGroupDef {@code aDataset} governed by def:StandardOID
      * {@code STD.IG} ({@code aStandard} {@code aVersion}), an ItemRef to each of {@code aNames}.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static String define21(String aStandard, String aVersion, String aDataset,
             List<String> aNames, String aItemDefs, String aComments)
     {
@@ -258,6 +263,8 @@ class DefineXml9002RuleTest
     }
 
 
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     @Test
     void aDefine20NamesTheStandardOnMetaDataVersion()
     {

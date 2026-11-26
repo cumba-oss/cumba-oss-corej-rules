@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.engine.DefineConformanceEngine;
 import net.cumba.corej.define.conformance.engine.DefineConformanceInput;
@@ -26,6 +28,7 @@ import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.Document;
+import org.xml.sax.SAXException;
 
 /**
  * PMDA DD0085 ("Missing Define XSL"): the {@code <?xml-stylesheet?>} prolog PI's {@code href} must
@@ -79,7 +82,7 @@ class PmdaDd0085RuleTest
             return new DocumentContext(ElementNodeBuilder.build(document), "2.1", null, aFolder,
                     ElementNodeBuilder.stylesheetHrefs(document));
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }
@@ -91,7 +94,8 @@ class PmdaDd0085RuleTest
 
 
     @Test
-    void extractsPrologStylesheetHrefs() throws Exception
+    void extractsPrologStylesheetHrefs()
+        throws IOException, ParserConfigurationException, SAXException
     {
         String xml = """
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -110,7 +114,8 @@ class PmdaDd0085RuleTest
 
 
     @Test
-    void ignoresProcessingInstructionsAfterTheRootElement() throws Exception
+    void ignoresProcessingInstructionsAfterTheRootElement()
+        throws IOException, ParserConfigurationException, SAXException
     {
         String xml = PROLOG + ODM + "<?xml-stylesheet type=\"text/xsl\" href=\"late.xsl\"?>\n";
         try (InputStream in = new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)))
@@ -137,7 +142,7 @@ class PmdaDd0085RuleTest
 
 
     @Test
-    void cleanWhenTheStylesheetFileExists() throws Exception
+    void cleanWhenTheStylesheetFileExists() throws IOException
     {
         Files.createFile(tempDir.resolve("define2-1.xsl"));
         RuleResult result = new RuleEvaluator().evaluate(rule(), context(PROLOG + ODM, tempDir));
@@ -167,7 +172,7 @@ class PmdaDd0085RuleTest
 
 
     @Test
-    void hrefEscapingTheFolderCountsAsMissingAndFragmentsAreStripped() throws Exception
+    void hrefEscapingTheFolderCountsAsMissingAndFragmentsAreStripped() throws IOException
     {
         Files.createFile(tempDir.resolve("define2-1.xsl"));
         String xml = """
@@ -210,7 +215,7 @@ class PmdaDd0085RuleTest
 
 
     @Test
-    void engineRunReportsTheMissingStylesheet() throws Exception
+    void engineRunReportsTheMissingStylesheet() throws IOException
     {
         Path define = tempDir.resolve("define.xml");
         Files.writeString(define, PROLOG + ODM);
@@ -230,7 +235,7 @@ class PmdaDd0085RuleTest
 
 
     @Test
-    void engineRunIsCleanWhenTheStylesheetExists() throws Exception
+    void engineRunIsCleanWhenTheStylesheetExists() throws IOException
     {
         Path define = tempDir.resolve("define.xml");
         Files.writeString(define, PROLOG + ODM);

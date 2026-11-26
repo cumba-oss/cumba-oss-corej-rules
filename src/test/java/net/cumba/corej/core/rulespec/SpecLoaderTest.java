@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,7 @@ class SpecLoaderTest
 {
 
     @Test
-    void parsesMinimalCheckOperatorSpec() throws Exception
+    void parsesMinimalCheckOperatorSpec() throws IOException
     {
         String yaml = """
                 name: op_equal_to
@@ -55,7 +56,7 @@ class SpecLoaderTest
 
 
     @Test
-    void dmRowKeyDefaultsToStudyidUsubjid_whenOmitted() throws Exception
+    void dmRowKeyDefaultsToStudyidUsubjid_whenOmitted() throws IOException
     {
         String yaml = """
                 name: dm_default
@@ -102,7 +103,7 @@ class SpecLoaderTest
 
 
     @Test
-    void dmRowKeyExplicitDefault_isAccepted() throws Exception
+    void dmRowKeyExplicitDefault_isAccepted() throws IOException
     {
         String yaml = """
                 name: dm_ok

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.model.Rule;
 import org.junit.jupiter.api.Test;
 
@@ -71,6 +72,8 @@ class RuleScaffoldDroppedKeysTest
             expected_violations: []
             """;
 
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static String specWith(String name, String scopeAndRequirements)
     {
         return """

@@ -2,6 +2,7 @@ package net.cumba.corej.core.expr.eval;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -100,7 +101,7 @@ class NativeCoverageCensusTest
     }
 
     @Test
-    void nativeCoverageCensusAndResidualClassification() throws Exception
+    void nativeCoverageCensusAndResidualClassification() throws IOException
     {
         Path rulesDir = CorpusPaths.rules();
 

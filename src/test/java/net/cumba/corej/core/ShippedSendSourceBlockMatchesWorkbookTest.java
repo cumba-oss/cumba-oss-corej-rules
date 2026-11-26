@@ -994,7 +994,7 @@ class ShippedSendSourceBlockMatchesWorkbookTest
 
     private static String numeric(double value)
     {
-        if (value == Math.rint(value) && !Double.isInfinite(value))
+        if (Double.isFinite(value) && Double.compare(value, Math.rint(value)) == 0)
         {
             return Long.toString((long) value);
         }

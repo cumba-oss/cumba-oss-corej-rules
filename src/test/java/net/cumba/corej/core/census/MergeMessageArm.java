@@ -19,7 +19,6 @@ import net.cumba.corej.authoring.AuthoredRuleAssembler;
 import net.cumba.corej.authoring.AuthoredRuleAssembler.StandardVersion;
 import net.cumba.corej.core.census.ReachClassifier.Library;
 import net.cumba.corej.core.exec.RuleSpecialiser;
-import net.cumba.corej.core.model.LevelCheck;
 import net.cumba.corej.core.model.Rule;
 import org.jspecify.annotations.Nullable;
 
@@ -155,8 +154,9 @@ public final class MergeMessageArm
                     });
                     for (Map.Entry<String, String> f : sText.entrySet())
                     {
-                        StringBuilder row = new StringBuilder(s + "\t" + pkg + "\t" + d.getKey()
-                                + "\t" + f.getKey() + "\t" + flat(f.getValue()));
+                        StringBuilder row = new StringBuilder(s).append('\t').append(pkg)
+                                .append('\t').append(d.getKey()).append('\t').append(f.getKey())
+                                .append('\t').append(flat(f.getValue()));
                         List<SortedMap<String, Integer>> memberCounts = new ArrayList<>();
                         mText.forEach((m, t) ->
                         {
@@ -217,7 +217,7 @@ public final class MergeMessageArm
     static java.util.Set<String> readsOffModel(Rule aRule, Map<String, String> aUniverse,
             String aPackage)
     {
-        java.util.Set<String> out = new java.util.TreeSet<>();
+        java.util.Set<String> out = new TreeSet<>();
         aUniverse.forEach((ds, cls) ->
         {
             if (!"MODEL".equals(MessageTokenCensus.kindOf(aPackage, ds))
@@ -295,8 +295,8 @@ public final class MergeMessageArm
         }
         if (spec.getCheckLevels() != null)
         {
-            new TreeMap<>(spec.getCheckLevels()).forEach((level, check) -> put(out,
-                    "Check." + level, spec, ((LevelCheck) check).message()));
+            new TreeMap<>(spec.getCheckLevels())
+                    .forEach((level, check) -> put(out, "Check." + level, spec, check.message()));
         }
         return out;
     }

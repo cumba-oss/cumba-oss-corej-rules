@@ -1133,8 +1133,7 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
         }
         return switch (leaf.op)
         {
-        case NON_EMPTY -> "VALUE";
-        case EMPTY -> null;
+        case EMPTY, VAR_NOT_EXISTS -> null; // VAR_NOT_EXISTS: handled by omitting column
         case IS_NOT_CONTAINED_BY -> "INVALID_VALUE_NOT_IN_LIST";
         case IS_CONTAINED_BY ->
         {
@@ -1170,8 +1169,6 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
             }
             yield "MATCH";
         }
-        case VAR_EXISTS -> "VALUE";
-        case VAR_NOT_EXISTS -> null; // handled by omitting column
         case GREATER_THAN ->
         {
             if (leaf.valueText != null)
@@ -1229,6 +1226,7 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
             }
             yield "VALUE";
         }
+        // NON_EMPTY, VAR_EXISTS and every other operator: any present value.
         default -> "VALUE";
         };
     }
@@ -1312,12 +1310,6 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
     {
         switch (op)
         {
-        case DATE_PART_NOT_EQUAL_TO ->
-        {
-            // Different date parts → predicate fires.
-            table.setValue(row, dtmCol, "2023-02-01T12:00:00");
-            table.setValue(row, dtCol, "2023-01-01");
-        }
         case DATE_PART_EQUAL_TO ->
         {
             // Same date part on both sides.
@@ -1336,6 +1328,7 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
         }
         default ->
         {
+            // DATE_PART_NOT_EQUAL_TO (and anything else): different date parts → predicate fires.
             table.setValue(row, dtmCol, "2023-02-01T12:00:00");
             table.setValue(row, dtCol, "2023-01-01");
         }
@@ -1352,7 +1345,7 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
         // Use numeric values (Double) for comparison operators
         switch (op)
         {
-        case GREATER_THAN, GREATER_THAN_OR_EQUAL_TO ->
+        case GREATER_THAN, GREATER_THAN_OR_EQUAL_TO, NOT_EQUAL_TO ->
         {
             table.setValue(row, nameCol, 100.0);
             table.setValue(row, valueCol, 50.0);
@@ -1362,18 +1355,9 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
             table.setValue(row, nameCol, 50.0);
             table.setValue(row, valueCol, 100.0);
         }
-        case NOT_EQUAL_TO ->
-        {
-            table.setValue(row, nameCol, 100.0);
-            table.setValue(row, valueCol, 50.0);
-        }
-        case EQUAL_TO ->
-        {
-            table.setValue(row, nameCol, 100.0);
-            table.setValue(row, valueCol, 100.0);
-        }
         default ->
         {
+            // EQUAL_TO (and anything else): equal values.
             table.setValue(row, nameCol, 100.0);
             table.setValue(row, valueCol, 100.0);
         }
@@ -1518,7 +1502,7 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
 
     // ---- Leaf info ----
 
-    private static class LeafInfo
+    private static final class LeafInfo
     {
 
         final String name;
@@ -1669,8 +1653,7 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
         {
             return switch (lit.kind())
             {
-            case STRING, REGEX -> String.valueOf(lit.value());
-            case BOOL -> String.valueOf(lit.value());
+            case STRING, REGEX, BOOL -> String.valueOf(lit.value());
             case NUMBER ->
             {
                 double d = (Double) lit.value();

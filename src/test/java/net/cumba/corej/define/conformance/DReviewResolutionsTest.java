@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
 import net.cumba.corej.define.conformance.eval.RuleEvaluator;
@@ -22,6 +24,7 @@ import net.cumba.corej.define.conformance.rule.CheckDefinition;
 import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
 
 /**
  * Coordinator tests for the review-batch-d resolutions: the 0140/0140-B DataType version split,
@@ -44,7 +47,7 @@ class DReviewResolutionsTest
                     .collect(Collectors.toMap(ConformanceRule::ruleId,
                             rule -> evaluator.evaluate(rule, ctx)));
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }

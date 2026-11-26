@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -40,7 +41,7 @@ class BindingExpressionRoundTripTest
     private static final int MIN_BINDINGS = 3000;
 
     @Test
-    void everyShippedBindingRoundTripsOnTheExpressionSurface() throws Exception
+    void everyShippedBindingRoundTripsOnTheExpressionSurface() throws IOException
     {
         List<String> expressions = new ArrayList<>();
         List<String> owners = new ArrayList<>();

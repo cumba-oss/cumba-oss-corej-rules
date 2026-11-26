@@ -274,7 +274,7 @@ class NativeCorpusFullCoverageTest
     }
 
     @Test
-    void everyShippedRuleIsNativeTemplateOrLoadError() throws Exception
+    void everyShippedRuleIsNativeTemplateOrLoadError() throws IOException
     {
         Path rulesDir = CorpusPaths.rules();
         List<String> unexplained = new ArrayList<>();
@@ -310,7 +310,7 @@ class NativeCorpusFullCoverageTest
 
 
     @Test
-    void everyNativeDispatchedRecordDataRuleReachesAVerdict() throws Exception
+    void everyNativeDispatchedRecordDataRuleReachesAVerdict() throws IOException
     {
         // Execute every plain-operand RECORD_DATA rule with a checkExpr end-to-end through
         // RuleRunner over a synthetic table. With no fallback engine left, an ERROR is what a
@@ -325,7 +325,7 @@ class NativeCorpusFullCoverageTest
 
 
     @Test
-    void everyNativeDispatchedMetadataFamilyRuleReachesAVerdict() throws Exception
+    void everyNativeDispatchedMetadataFamilyRuleReachesAVerdict() throws IOException
     {
         // Guard-residual P4 (PLAN-native-runtime-guard-residual): widen the dynamic gate beyond
         // RECORD_DATA — every metadata / value-check / presence-family rule with a checkExpr is

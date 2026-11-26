@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -152,7 +153,7 @@ class ReleasedRuleIdColumnsTest
 
     /** LB4 control: a released rule naming a fifth organization reds; COREJ is excluded. */
     @Test
-    void aFifthOrganizationIsReported() throws Exception
+    void aFifthOrganizationIsReported() throws IOException
     {
         Map<String, Rule> rules = new LinkedHashMap<>();
         for (String[] r : List.of(new String[]
@@ -213,7 +214,7 @@ class ReleasedRuleIdColumnsTest
     private static final int MIN_NON_EMPTY_PMDA = 3251;
 
     @Test
-    void theReleasedCorpusReportsTheSameRuleIdColumnsAsTheAuthoredSource() throws Exception
+    void theReleasedCorpusReportsTheSameRuleIdColumnsAsTheAuthoredSource() throws IOException
     {
         RuleStorageAssembler assembler = new RuleStorageAssembler();
         List<String> mismatches = new ArrayList<>();

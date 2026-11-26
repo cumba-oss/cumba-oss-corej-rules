@@ -3,6 +3,7 @@ package net.cumba.corej.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -123,7 +124,7 @@ class LeftJoinPositiveTestCoverageLintTest
     private static final String NOT_CONTAINED = "is_not_contained_by";
 
     @Test
-    void everyLeftJoinPositiveTestHasAnUnmatchedRowReporter() throws Exception
+    void everyLeftJoinPositiveTestHasAnUnmatchedRowReporter() throws IOException
     {
         Path rulesDir = CorpusPaths.rules();
         List<Path> packages;
@@ -280,14 +281,15 @@ class LeftJoinPositiveTestCoverageLintTest
         carriers.keySet().forEach(k -> System.out.println("###   " + k));
 
         List<String> uncovered = new ArrayList<>();
-        for (String key : carriers.keySet())
+        for (Map.Entry<String, String> carrier : carriers.entrySet())
         {
+            String key = carrier.getKey();
             String pkgName = key.substring(0, key.indexOf('|'));
             String dataset = key.substring(key.lastIndexOf('|') + 1);
             // ⭐ The amended R-7.9's FIRST branch: a rule that states what it concludes when the
             // join found nothing needs no foreign reporter. Checked, not assumed —
             // everySelfReportingCascadeCarriesTheUnmatchedArm asserts the arm exists.
-            if (SELF_REPORTING.contains(carriers.get(key)))
+            if (SELF_REPORTING.contains(carrier.getValue()))
             {
                 continue;
             }
@@ -333,11 +335,11 @@ class LeftJoinPositiveTestCoverageLintTest
      * reader trusts a coverage claim that has quietly halved.
      * </p>
      *
-     * @throws Exception
+     * @throws IOException
      *             when the shipped corpus cannot be read
      */
     @Test
-    void everyCascadeCarrierStillShips() throws Exception
+    void everyCascadeCarrierStillShips() throws IOException
     {
         Path rulesDir = CorpusPaths.rules();
         Set<String> shipped = new LinkedHashSet<>();
@@ -379,7 +381,7 @@ class LeftJoinPositiveTestCoverageLintTest
      * </p>
      */
     @Test
-    void everySelfReportingCascadeCarriesTheUnmatchedArm() throws Exception
+    void everySelfReportingCascadeCarriesTheUnmatchedArm() throws IOException
     {
         Path checks = Path.of("rules-src", "checks");
         assertTrue(Files.isDirectory(checks),
@@ -449,7 +451,7 @@ class LeftJoinPositiveTestCoverageLintTest
      * </p>
      */
     @Test
-    void theUnmatchedRowReportersStillShip() throws Exception
+    void theUnmatchedRowReportersStillShip() throws IOException
     {
         Map<String, String> want = new TreeMap<>();
         want.put("CDISC-CG0034", "CDISC");

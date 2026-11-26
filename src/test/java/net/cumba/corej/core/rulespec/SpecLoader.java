@@ -50,8 +50,8 @@ import net.cumba.corej.core.CorpusPaths;
 public final class SpecLoader
 {
 
-    private static final YAMLMapper YAML = (YAMLMapper) new YAMLMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final YAMLMapper YAML = YAMLMapper.builder()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build();
 
     private static final ObjectMapper JSON = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

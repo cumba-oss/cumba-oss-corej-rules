@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.cumba.corej.core.RulePackageManifest;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.exec.RuleClassifier;
 import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
 import net.cumba.corej.core.model.Rule;
@@ -74,6 +75,8 @@ class ExpressionFormAssemblyTest
     private static final String CANONICAL = "not empty(AETERM) and AESEV == \"MILD\"";
 
     /** The shared rule body; only the id and the {@code Check} block vary between the twins. */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static void writeCheck(Path aChecksDir, String aId, String aCheckBlock)
         throws IOException
     {

@@ -3,6 +3,7 @@ package net.cumba.corej.define.conformance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -11,7 +12,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
 import net.cumba.corej.define.conformance.eval.RuleEvaluator;
 import net.cumba.corej.define.conformance.eval.RuleResult;
@@ -24,6 +27,7 @@ import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
+import org.xml.sax.SAXException;
 
 /**
  * {@code DEFINE-XML-9001} (minted, rule round 2026-10-12, owner item C2b; sheet issue #291): a SEND
@@ -69,7 +73,7 @@ class DefineXml9001RuleTest
                     aVersion, null, null, List.of(), aLibrary);
             return new RuleEvaluator().evaluate(rule(), context);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }
@@ -126,6 +130,8 @@ class DefineXml9001RuleTest
     }
 
 
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static String define21(String aStandard, String aVersion, String aItemDefs,
             String aComments, boolean aStandardOid)
     {
@@ -226,6 +232,8 @@ class DefineXml9001RuleTest
     }
 
 
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     @Test
     void aDefine20NamesTheStandardOnMetaDataVersion()
     {

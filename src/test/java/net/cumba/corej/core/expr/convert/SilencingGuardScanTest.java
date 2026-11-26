@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.util.List;
 import net.cumba.corej.core.model.CheckCondition;
 import net.cumba.corej.core.model.CheckConditionExpression;
@@ -22,14 +23,14 @@ class SilencingGuardScanTest
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private static List<String> scan(String checkJson) throws Exception
+    private static List<String> scan(String checkJson) throws IOException
     {
         return SilencingGuardScan.hoistableVars(MAPPER.readValue(checkJson, CheckCondition.class));
     }
 
 
     @Test
-    void topLevelSilencingGuard_hoisted() throws Exception
+    void topLevelSilencingGuard_hoisted() throws IOException
     {
         assertEquals(List.of("COMPLFL"),
                 scan("""
@@ -38,7 +39,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void anyNestedGuard_kept() throws Exception
+    void anyNestedGuard_kept() throws IOException
     {
         assertEquals(List.of(),
                 scan("""
@@ -47,7 +48,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void notExistsGuard_kept() throws Exception
+    void notExistsGuard_kept() throws IOException
     {
         assertEquals(List.of(), scan("""
                 {"expression":"var_not_exists(\\"EPOCH\\") and not empty(AESEV)"}"""));
@@ -55,7 +56,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void dottedGuard_kept() throws Exception
+    void dottedGuard_kept() throws IOException
     {
         assertEquals(List.of(), scan("""
                 {"expression":"var_exists(AE.AESDTH) and AE.AESDTH == \\"Y\\""}"""));
@@ -63,7 +64,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void valueOperandUse_isSubstantive() throws Exception
+    void valueOperandUse_isSubstantive() throws IOException
     {
         // A value-operand use counts as a substantive use (here via a non-R-4.11a operator).
         assertEquals(List.of("EPOCH"), scan("""
@@ -72,7 +73,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void uniqueSetGuards_carveOutIsPositionBlind() throws Exception
+    void uniqueSetGuards_carveOutIsPositionBlind() throws IOException
     {
         // CORE-000213 class. Plan A D-8 (ruling 3, 2026-08-23): is_(not_)unique_set builds ONE
         // key tuple from every member and drops an absent one uniformly wherever it sits
@@ -89,7 +90,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void uniqueSetGuards_carveOutHiddenVars_reportsEveryMemberGuard() throws Exception
+    void uniqueSetGuards_carveOutHiddenVars_reportsEveryMemberGuard() throws IOException
     {
         // The other half of the same Check: what the carve-out hides — since D-8, member 0's
         // guard too.
@@ -101,7 +102,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void inconsistentAcrossDatasetGuards_carveOutStaysPositionAware() throws Exception
+    void inconsistentAcrossDatasetGuards_carveOutStaysPositionAware() throws IOException
     {
         // The second arm of D-8 — the one that stops the collapse from being a blanket
         // disabling: is_inconsistent_across_dataset's target is the checked VALUE, not a key
@@ -118,7 +119,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void negatedTargetPositionGuard_kept() throws Exception
+    void negatedTargetPositionGuard_kept() throws IOException
     {
         // Defensive branch (no corpus instance today): under a structural `not`, the all-False
         // not-applicable verdict inverts to an all-True over-fire, so the target guard is
@@ -130,7 +131,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void literalValue_isNotSubstantive() throws Exception
+    void literalValue_isNotSubstantive() throws IOException
     {
         // "SNOMED"-style: the guarded name only reappears as a literal value, not a variable use.
         assertEquals(List.of(), scan("""
@@ -139,7 +140,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void guardWithoutSubstantiveUse_kept() throws Exception
+    void guardWithoutSubstantiveUse_kept() throws IOException
     {
         // A pure presence check (no other use of the variable) is the rule's substance, not a
         // silencing guard.
@@ -149,7 +150,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void multiVariableGuards_allHoisted() throws Exception
+    void multiVariableGuards_allHoisted() throws IOException
     {
         assertEquals(List.of("EPOCH", "DSSCAT"), scan("""
                 {"expression":"var_exists(\\"EPOCH\\") and var_exists(\\"DSSCAT\\") and\
@@ -158,7 +159,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void mixedRule_inconsistentAcrossDatasetOperand_kept() throws Exception
+    void mixedRule_inconsistentAcrossDatasetOperand_kept() throws IOException
     {
         // CORE-000685 shape: VISITNUM's substantive uses are is_inconsistent_across_dataset
         // grouping operands — an absent comparator is dropped from the key there, so the guard
@@ -173,7 +174,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void mixedUse_groupingKeyPositionWins() throws Exception
+    void mixedUse_groupingKeyPositionWins() throws IOException
     {
         // Used by BOTH a regular operator and an R-4.11a operator's GROUPING KEY: the guard must
         // stay (hoisting would still remove the only guard the unique-set key filter sees).
@@ -184,7 +185,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void mixedUse_uniqueSetNamePositionProtectsToo() throws Exception
+    void mixedUse_uniqueSetNamePositionProtectsToo() throws IOException
     {
         // Same shape with the guard on the uniqueness tuple's member 0: since D-8 that member is
         // a key like any other, so the guard stays protected despite the ordinary non-empty use.
@@ -195,7 +196,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void mixedUse_inconsistentAcrossDatasetTargetPositionDoesNotProtect() throws Exception
+    void mixedUse_inconsistentAcrossDatasetTargetPositionDoesNotProtect() throws IOException
     {
         // The position-aware arm that survives: is_inconsistent_across_dataset's TARGET owes no
         // protection, and the ordinary non-empty use makes the guard plainly silencing.
@@ -206,7 +207,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void wildcardPairGuard_kept() throws Exception
+    void wildcardPairGuard_kept() throws IOException
     {
         // CDISC-AD0010 shape: a '*'-wildcard guard binds per WildcardExpander expansion pair
         // (some pairs complete, others missing the guarded twin) — a variable requirement gates
@@ -217,7 +218,7 @@ class SilencingGuardScanTest
 
 
     @Test
-    void compositeNamesUse_isSubstantive() throws Exception
+    void compositeNamesUse_isSubstantive() throws IOException
     {
         assertEquals(List.of("VISIT"), scan("""
                 {"expression":"var_exists(\\"VISIT\\") and\
@@ -232,7 +233,7 @@ class SilencingGuardScanTest
      * unauthorable since D121, so the expression half IS the contract now.)
      */
     @Test
-    void raiseSidePredicateReads_areSubstantive() throws Exception
+    void raiseSidePredicateReads_areSubstantive() throws IOException
     {
         assertEquals(List.of("COMPLFL"), scan("""
                 {"expression":"var_exists(COMPLFL) and is_numeric(COMPLFL)"}"""));
@@ -247,7 +248,7 @@ class SilencingGuardScanTest
      * guards, never hide one.)
      */
     @Test
-    void nativeOnlyConstructReads_areStillSubstantive() throws Exception
+    void nativeOnlyConstructReads_areStillSubstantive() throws IOException
     {
         CheckCondition check = MAPPER.readValue(
                 """

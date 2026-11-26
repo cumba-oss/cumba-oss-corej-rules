@@ -10,6 +10,7 @@ import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ class RuleFormatSchemaTest
     // ⚠ Corpus-size floor dropped on extraction: it asserted the FULL internal corpus,
     // which this subset deliberately is not. Enforced internally over the whole corpus.
 
-    private static Schema schema() throws Exception
+    private static Schema schema() throws IOException
     {
         Path schemaPath = Path.of(System.getProperty("projectBasedir"), "schema",
                 "rule-format.schema.json");
@@ -56,7 +57,7 @@ class RuleFormatSchemaTest
     }
 
 
-    private static List<Path> packages(Path folder) throws Exception
+    private static List<Path> packages(Path folder) throws IOException
     {
         try (Stream<Path> files = Files.list(folder))
         {
@@ -71,13 +72,13 @@ class RuleFormatSchemaTest
 
 
     /** The number of packages the folder's {@code packages.json} manifest declares. */
-    private static int manifestPackages(Path folder) throws Exception
+    private static int manifestPackages(Path folder) throws IOException
     {
         return RulePackageManifest.load(folder).packages().size();
     }
 
 
-    private static void assertFolderValidates(Path folder, int expectedPackages) throws Exception
+    private static void assertFolderValidates(Path folder, int expectedPackages) throws IOException
     {
         Schema schema = schema();
         List<String> failures = new ArrayList<>();
@@ -107,7 +108,7 @@ class RuleFormatSchemaTest
 
 
     @Test
-    void expressionPackagesValidate() throws Exception
+    void expressionPackagesValidate() throws IOException
     {
         // rules/ holds the family-scoped expression packages RuleExprGenerator produces from
         // rules-src/, mirroring the manifest.
@@ -124,7 +125,7 @@ class RuleFormatSchemaTest
      * closed to {@code rules} + {@code standards}, so the key itself failed.
      */
     @Test
-    void aRuleIdMapRowIsAdmittedAndTyped() throws Exception
+    void aRuleIdMapRowIsAdmittedAndTyped() throws IOException
     {
         Schema schema = schema();
         String row = "{\"survivor\":\"T-0001\",\"class\":\"UNION\",\"scope\":{\"Domains\":{\"Include\":[\"CM\"]}}}";
@@ -153,7 +154,7 @@ class RuleFormatSchemaTest
 
 
     /** A one-rule package wrapping {@code check} as the rule's {@code Check}. */
-    private static JsonNode packageWith(String check) throws Exception
+    private static JsonNode packageWith(String check) throws IOException
     {
         return MAPPER.readTree("{\"rules\":{\"T-0001\":{\"Check\":" + check + "}}}");
     }
@@ -165,7 +166,7 @@ class RuleFormatSchemaTest
      * direction and the corpus — every rule of which authors the plain shape — would never say so.
      */
     @Test
-    void theSchemaAcceptsALevelMapAndRejectsAMalformedOne() throws Exception
+    void theSchemaAcceptsALevelMapAndRejectsAMalformedOne() throws IOException
     {
         Schema schema = schema();
         assertTrue(schema.validate(packageWith("{\"expression\":\"a > b\"}")).isEmpty(),
@@ -208,7 +209,7 @@ class RuleFormatSchemaTest
      * the pattern cannot have quietly closed over everything.
      */
     @Test
-    void anUndelimitedExpansionTokenIsRejectedBySchema() throws Exception
+    void anUndelimitedExpansionTokenIsRejectedBySchema() throws IOException
     {
         Schema schema = schema();
         String shape = "{\"rules\":{\"T-0001\":{\"Check\":{\"expression\":\"not empty(AGE)\"},"
@@ -232,7 +233,7 @@ class RuleFormatSchemaTest
      * (or one the schema never had) reds here, not only in the engine.
      */
     @Test
-    void everyClosedObjectRejectsAnUnknownKey() throws Exception
+    void everyClosedObjectRejectsAnUnknownKey() throws IOException
     {
         Schema schema = schema();
         String clean = """

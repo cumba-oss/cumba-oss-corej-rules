@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -62,6 +63,8 @@ class NotExecutableCorpusSkipTest
      * Writes a minimal but complete {@code rules-src/checks} YAML file. Only the id and the
      * {@code Executability} value vary between the two fixtures.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static void writeCheck(Path checksDir, String id, String executability)
         throws IOException
     {

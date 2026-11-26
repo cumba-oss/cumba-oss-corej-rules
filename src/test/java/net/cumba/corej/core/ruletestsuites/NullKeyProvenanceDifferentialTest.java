@@ -1160,8 +1160,8 @@ class NullKeyProvenanceDifferentialTest
         case "content" ->
         {
             Map<String, @Nullable String> v = new LinkedHashMap<>(first.values());
-            String k = v.keySet().iterator().next();
-            v.put(k, "PLANTED-" + v.get(k));
+            Map.Entry<String, @Nullable String> head = v.entrySet().iterator().next();
+            head.setValue("PLANTED-" + head.getValue());
             rows.set(0, new Row(first.where(), first.names(), v, first.namedColumns()));
         }
         case "order" ->
@@ -1258,7 +1258,9 @@ class NullKeyProvenanceDifferentialTest
         case "nameonly-unlisted" -> row.namedColumns().isEmpty() ? null
                 : new Row(row.where(), row.names(), row.values(),
                         row.namedColumns().subList(1, row.namedColumns().size()));
-        case "nameonly-foreign" -> row.namedColumns().isEmpty() ? null
+        // "nameonly-report-foreign" (P2, report arm): a listed name no column carries and the
+        // engine arm never lists - the same mutation, read by the other arm.
+        case "nameonly-foreign", "nameonly-report-foreign" -> row.namedColumns().isEmpty() ? null
                 : new Row(row.where(), row.names(), row.values(),
                         concat(row.namedColumns(), "PLANTED_NO_SUCH_COLUMN"));
         case "nameonly-record" -> plantRecordRow(row, baseRow, cols);
@@ -1268,10 +1270,6 @@ class NullKeyProvenanceDifferentialTest
         // study arm reads it unchanged and records no S7 — the v2 arm's S7 for the same column
         // then has no evidence and must be CONTENT.
         case "nameonly-s7-v2only" -> plantS7Undone(row, baseRow);
-        // P2 (report arm): a listed name no column carries and the engine arm never lists.
-        case "nameonly-report-foreign" -> row.namedColumns().isEmpty() ? null
-                : new Row(row.where(), row.names(), row.values(),
-                        concat(row.namedColumns(), "PLANTED_NO_SUCH_COLUMN"));
         // P2 (v2 arm): a NON-group finding's anchor USUBJID blanked — the drop Q-A allows only on
         // a Group finding.
         case "nameonly-group-nongroup" -> groupFinding ? null : plantBlankUsubjid(row, baseRow);
@@ -2042,9 +2040,10 @@ class NullKeyProvenanceDifferentialTest
             map.put(b.name(), b.expression());
         }
         Map<String, String> out = new LinkedHashMap<>();
-        for (String name : map.keySet())
+        for (Map.Entry<String, net.cumba.corej.core.expr.ast.Expr> binding : map.entrySet())
         {
-            net.cumba.corej.core.expr.ast.Expr at = map.get(name);
+            String name = binding.getKey();
+            net.cumba.corej.core.expr.ast.Expr at = binding.getValue();
             for (int hops = 0; hops <= map.size()
                     && at instanceof net.cumba.corej.core.expr.ast.Expr.Ref ref
                     && ref.kind() == net.cumba.corej.core.expr.OperandKind.OPERATION_REF

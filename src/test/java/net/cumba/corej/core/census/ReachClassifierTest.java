@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import net.cumba.corej.core.CorpusPaths;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.census.PerDomainCopyCensus.Census;
 import net.cumba.corej.core.census.PerDomainCopyCensus.CopySet;
 import net.cumba.corej.core.census.PerDomainCopyCensus.SetClass;
@@ -113,6 +114,8 @@ class ReachClassifierTest
     }
 
 
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static JsonNode rule(String aId, String aScope, String aCheck, String... aVersions)
     {
         StringBuilder legs = new StringBuilder();

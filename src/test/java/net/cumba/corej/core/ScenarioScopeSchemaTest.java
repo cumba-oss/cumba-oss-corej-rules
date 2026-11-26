@@ -9,6 +9,7 @@ import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class ScenarioScopeSchemaTest
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private static Schema schema(String aFileName) throws Exception
+    private static Schema schema(String aFileName) throws IOException
     {
         Path schemaPath = AuthoredCorpusSchemaTest.schemaFile(aFileName);
         if (!Files.isRegularFile(schemaPath))
@@ -40,7 +41,9 @@ class ScenarioScopeSchemaTest
 
 
     /** An authored check (the rule-check shape) with the given Scope.Scenarios value. */
-    private static JsonNode authored(String aScenarios) throws Exception
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
+    private static JsonNode authored(String aScenarios) throws IOException
     {
         return MAPPER.readTree("""
                 {"Core":{"Id":"COREJ-CDASH-9999","Status":"Published","Version":"1"},
@@ -51,7 +54,7 @@ class ScenarioScopeSchemaTest
 
 
     @Test
-    void theAuthoredSchemaTakesTheKey_andRefusesAMalformedEntry() throws Exception
+    void theAuthoredSchemaTakesTheKey_andRefusesAMalformedEntry() throws IOException
     {
         Schema check = schema("rule-check.schema.json");
         JsonNode inv = authored("[{\"Domain\":\"EG\",\"Scenario\":"
@@ -74,7 +77,7 @@ class ScenarioScopeSchemaTest
 
 
     @Test
-    void thePackagedSchemaTakesTheKey() throws Exception
+    void thePackagedSchemaTakesTheKey() throws IOException
     {
         Schema format = schema("rule-format.schema.json");
         JsonNode pkg = MAPPER.readTree("""

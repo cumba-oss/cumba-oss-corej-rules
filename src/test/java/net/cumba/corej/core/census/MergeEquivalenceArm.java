@@ -131,7 +131,8 @@ public final class MergeEquivalenceArm
      * @param aAfter
      *            id → authored tree of the after corpus
      * @param aMap
-     *            removed id → survivor (the map rows)
+     *            removed id → survivor (the map rows; a chained survivor is followed to the id the
+     *            after corpus authors)
      * @param aWidenings
      *            listed widenings, {@code <survivor>|<package>|<dataset>}
      * @param aLibraries
@@ -144,8 +145,14 @@ public final class MergeEquivalenceArm
             Map<String, String> aMap, Set<String> aWidenings, Function<String, Library> aLibraries,
             @Nullable Path aPackages)
     {
+        // a survivor merged later itself (W1's chains 7220 → 0469 → 0379, 7237 → 7236 → 0379) is
+        // followed to the id the after corpus authors, cycle-safe, as arm 2 (snapassert-merge.py)
+        // and the message arm do — read raw, the chain reported its middle id as a survivor gone
+        // from the after corpus and compared its members with nothing (A5-2's instrument gap)
         Map<String, List<String>> members = new TreeMap<>();
-        aMap.forEach((old, survivor) -> members.computeIfAbsent(survivor, _ -> new ArrayList<>())
+        aMap.forEach((old, survivor) -> members
+                .computeIfAbsent(MergeMessageArm.finalSurvivor(survivor, aMap, aAfter),
+                        _ -> new ArrayList<>())
                 .add(old));
         List<String> problems = new ArrayList<>();
         int pairs = 0;
@@ -500,27 +507,62 @@ public final class MergeEquivalenceArm
         }
     }
 
+    /** The {@code class} of a hand fold: a decided fold outside the census, not a copy merge. */
+    static final String FOLD = "FOLD";
 
-    /** {@code old_id → survivor_id} of a {@code merged-rule-ids.tsv}. */
+    /**
+     * {@code old_id → survivor_id} of a {@code merged-rule-ids.tsv}, its {@link #FOLD} rows left
+     * out and each printed: a hand fold has a different Check from its survivor by design, so no
+     * merge-proof arm compares it as a merged copy (MergeMessageArm reads the map through here).
+     */
     static SortedMap<String, String> mapRows(Path aTsv) throws IOException
     {
+        SortedMap<String, String> folds = new TreeMap<>();
+        SortedMap<String, String> out = mapRows(aTsv, folds);
+        printFolds(folds);
+        return out;
+    }
+
+
+    /**
+     * {@code old_id → survivor_id} of a {@code merged-rule-ids.tsv} without its {@link #FOLD} rows,
+     * which go to {@code aFolds} instead (the header's {@code class} column; a map without that
+     * column has none).
+     */
+    static SortedMap<String, String> mapRows(Path aTsv, Map<String, String> aFolds)
+        throws IOException
+    {
         SortedMap<String, String> out = new TreeMap<>();
-        boolean header = true;
+        int klass = -2;
         for (String line : Files.readAllLines(aTsv, StandardCharsets.UTF_8))
         {
             if (line.isBlank() || line.startsWith("#"))
             {
                 continue;
             }
-            if (header)
+            String[] c = line.split("\t", -1);
+            if (klass == -2)
             {
-                header = false;
+                klass = List.of(c).indexOf("class");
                 continue;
             }
-            String[] c = line.split("\t", -1);
-            out.put(c[0], c[1]);
+            if (klass >= 0 && klass < c.length && FOLD.equals(c[klass]))
+            {
+                aFolds.put(c[0], c[1]);
+            }
+            else
+            {
+                out.put(c[0], c[1]);
+            }
         }
         return out;
+    }
+
+
+    private static void printFolds(Map<String, String> aFolds)
+    {
+        aFolds.forEach((old, survivor) -> System.out
+                .println("[merge-map] hand fold, not a copy merge: " + old + " -> " + survivor));
     }
 
 
@@ -550,14 +592,29 @@ public final class MergeEquivalenceArm
                 }
             }
         }
-        Map<String, String> map = mapRows(after.resolve("registers").resolve("rule-inventory")
-                .resolve("merged-rule-ids.tsv"));
+        SortedMap<String, String> folds = new TreeMap<>();
+        Map<String, String> map = mapRows(
+                after.resolve("registers").resolve("rule-inventory").resolve("merged-rule-ids.tsv"),
+                folds);
+        printFolds(folds);
+        // a folded id is no copy of its survivor: it leaves the before corpus uncompared, rather
+        // than reading as a deletion no map row names
+        SortedMap<String, JsonNode> beforeCorpus = new TreeMap<>(
+                PerDomainCopyCensus.readCorpus(before));
+        beforeCorpus.keySet().removeAll(folds.keySet());
         // the after tree's generated packages, where CorpusPaths puts them in a module
         Path packages = after.resolve(CorpusPaths.moduleDir().toAbsolutePath().normalize()
                 .relativize(CorpusPaths.rules().toAbsolutePath().normalize()));
-        Verdict v = run(PerDomainCopyCensus.readCorpus(before),
-                PerDomainCopyCensus.readCorpus(after), map, widenings,
-                PerDomainCopyMerge.lazyLibraries(), Files.isDirectory(packages) ? packages : null);
+        boolean generated = Files.isDirectory(packages);
+        // RV-R-3 LOW-6: say whether the generated-package half of the cross-check runs — without
+        // the after tree's packages crossCheck compares the raw legs with the assembler only
+        System.out.println(generated
+                ? "[merge-arm-1] generated-package cross-check: RAN against " + packages
+                : "[merge-arm-1] generated-package cross-check: SKIPPED — no " + packages
+                        + " (build the after tree to process-test-classes to run it); the raw"
+                        + " legs are still compared with the assembler");
+        Verdict v = run(beforeCorpus, PerDomainCopyCensus.readCorpus(after), map, widenings,
+                PerDomainCopyMerge.lazyLibraries(), generated ? packages : null);
         System.out.println("[merge-arm-1] map rows " + map.size() + ", survivors "
                 + new TreeSet<>(map.values()) + ", pairs compared " + v.pairs() + ", problems "
                 + v.problems().size());

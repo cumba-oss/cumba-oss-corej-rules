@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.RulePackageLoader;
 import net.cumba.corej.core.exec.DatasetResolver;
@@ -55,7 +56,7 @@ class CdiscAd0048AndPmdaAd0090IntegrationTest
     private static RulePackage pmda13;
 
     @BeforeAll
-    static void loadPackages() throws Exception
+    static void loadPackages() throws IOException
     {
         cdisc13 = RulePackageLoader.load(CorpusPaths.rules("rules-cdisc-adamig-1-3.json"));
         pmda13 = RulePackageLoader.load(CorpusPaths.rules("rules-pmda-adamig-1-3.json"));

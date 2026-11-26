@@ -3,6 +3,8 @@ package net.cumba.corej.core.exec;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -121,7 +123,7 @@ class CrossStandardCollapseCorpusTest
             List.of("PARAMCD", "AVAL"));
 
     @Test
-    void noAdamPackageRuleLosesAFindingToTheCrossStandardArm() throws Exception
+    void noAdamPackageRuleLosesAFindingToTheCrossStandardArm() throws IOException
     {
         Path rulesDir = CorpusPaths.rules();
         List<Path> pkgs;
@@ -162,6 +164,14 @@ class CrossStandardCollapseCorpusTest
         assertFalse(sdtm.size() < MIN_COMPANION_DATASETS, "the companion SDTM roster of "
                 + companions + " holds " + sdtm.size() + " datasets — the store was not read, so"
                 + " the cross-standard population below would be empty for the wrong reason");
+        // The floor passes with ONE companion (sdtmig 3-4 alone prints 63 datasets), so the
+        // population is pinned too: the ADaM packages must declare every companion the packaging
+        // map declares — a generator that stopped writing three of the four refs shrinks it here
+        Set<String> declared = declaredAdamigCompanions();
+        assertFalse(declared.isEmpty(), "package-standards.json declares no ADaMIG companion");
+        assertEquals(declared, companions, "the ADaM packages under " + rulesDir
+                + " declare other companion SDTM products than rules-src/package-standards.json"
+                + " ADaMIG.companionByVersion — the cross-standard population follows the packages");
         reportedOfPkg
                 .forEach((f, r) -> System.out.println("### reportedDatasets[" + f + "] = " + r));
 
@@ -247,6 +257,30 @@ class CrossStandardCollapseCorpusTest
                 {
                     out.add(ref.id());
                 }
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * Every companion product {@code rules-src/package-standards.json} pairs with an ADaMIG version
+     * ({@code ADaMIG.companionByVersion}, in the lower-case slash form {@link StandardRef#id()}
+     * carries, e.g. {@code sdtmig/3-1-2}) — the population {@link #companionProducts} must read
+     * back from the generated packages. ADaMIG's map names no {@code {version}} template, so the
+     * values are taken as written.
+     */
+    private static Set<String> declaredAdamigCompanions() throws IOException
+    {
+        JsonNode byVersion = new ObjectMapper().readTree(
+                CorpusPaths.moduleDir().resolve("rules-src/package-standards.json").toFile())
+                .path("standards").path("ADaMIG").path("companionByVersion");
+        Set<String> out = new TreeSet<>();
+        for (JsonNode ids : byVersion)
+        {
+            for (JsonNode id : ids)
+            {
+                out.add(id.asText().toLowerCase(Locale.ROOT));
             }
         }
         return out;
@@ -392,10 +426,6 @@ class CrossStandardCollapseCorpusTest
             for (String[] cycle : CYCLES)
             {
                 Probe p = runPair(rule, table, cols, cycle, read, reported);
-                if (p == null)
-                {
-                    continue;
-                }
                 if (p.ctlFindings > 0)
                 {
                     return p;
@@ -410,8 +440,7 @@ class CrossStandardCollapseCorpusTest
                 return fallback;
             }
         }
-        Probe p = runPair(rule, TABLE_NAMES[0], cols, CYCLES[0], read, reported);
-        return p == null ? new Probe("ERROR", 0, "ERROR", 0, "-") : p;
+        return runPair(rule, TABLE_NAMES[0], cols, CYCLES[0], read, reported);
     }
 
     /**

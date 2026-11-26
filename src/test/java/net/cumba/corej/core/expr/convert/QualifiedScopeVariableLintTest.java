@@ -3,6 +3,7 @@ package net.cumba.corej.core.expr.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -153,7 +154,7 @@ class QualifiedScopeVariableLintTest
             "COREJ-SDTM-7020|DM.RFSTDTC");
 
     @Test
-    void qualifiedScopeVariableEntriesAreWellFormed() throws Exception
+    void qualifiedScopeVariableEntriesAreWellFormed() throws IOException
     {
         Path rulesDir = CorpusPaths.rules();
         List<String> unknownQualifier = new ArrayList<>();

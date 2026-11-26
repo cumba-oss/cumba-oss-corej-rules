@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.expr.CheckExpressionParser;
 import net.cumba.corej.core.expr.ExpressionPrinter;
 import net.cumba.corej.core.expr.convert.RuleCanonicalizer.Result;
@@ -948,6 +949,8 @@ class RuleCanonicalizerTest
 
 
     /** A level-keyed Check gets the same reprint, level by level, its Message kept. */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     @Test
     void aLevelKeyedCheckIsReprintedPerLevel() throws IOException
     {
@@ -1001,6 +1004,8 @@ class RuleCanonicalizerTest
      * A rule whose default {@code Scope} is {@code dflt}, with one SDTMIG leg per entry of
      * {@code legs}.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static String legRule(String dflt, String... legs)
     {
         StringBuilder sb = new StringBuilder("""

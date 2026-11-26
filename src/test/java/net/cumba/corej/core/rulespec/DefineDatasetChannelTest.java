@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.exec.RuleExecutionStatus;
 import org.junit.jupiter.api.Test;
@@ -608,6 +609,8 @@ class DefineDatasetChannelTest
      * non-empty. Written inline rather than as a {@code coreId:} redirect because P1.1 adds no
      * specs — P2 is where a real rule gets one.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static String datasetMetaSpec(String dataset, String defineKey, String attribute)
     {
         return """

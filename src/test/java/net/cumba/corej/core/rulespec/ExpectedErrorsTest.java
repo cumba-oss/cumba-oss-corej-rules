@@ -1,5 +1,6 @@
 package net.cumba.corej.core.rulespec;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -448,7 +449,7 @@ class ExpectedErrorsTest
          */
 
         @Test
-        void theCorpusErrorPinObservesExactlyTheTokenItClaims() throws Exception
+        void theCorpusErrorPinObservesExactlyTheTokenItClaims() throws IOException
         {
             // OPGAP-unknown-function-errors-loudly (D121b successor of the retired operator-leaf
             // pin OPGAP-shares-at-least-one-element-with) is the ONLY spec in the corpus that

@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -26,6 +28,8 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
 import net.cumba.cdisc.define.DefineXmlPruner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -33,6 +37,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
 
 /**
  * One-shot driver that regenerates the trimmed test-resource Define-XML files. Keeps only the
@@ -185,7 +190,9 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
             "WhereClauseDef", "CodeList", "MethodDef", "CommentDef");
 
     @Test
-    void pruneSdtmDefine() throws Exception
+    void pruneSdtmDefine()
+        throws IOException, NoSuchAlgorithmException, ParserConfigurationException, SAXException,
+        TransformerException
     {
         Path sdtmSource = requiredSource(SDTM_SOURCE_PROPERTY,
                 "<sdtm-adam-pilot-project>/.../tabulations/sdtm/define.xml", SDTM_SOURCE_MD5,
@@ -206,7 +213,9 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
 
 
     @Test
-    void pruneAdamDefine() throws Exception
+    void pruneAdamDefine()
+        throws IOException, NoSuchAlgorithmException, ParserConfigurationException, SAXException,
+        TransformerException
     {
         Path adamSource = requiredSource(ADAM_SOURCE_PROPERTY,
                 "<DataExchange-DatasetJson>/examples/adam/define.xml", ADAM_SOURCE_MD5,
@@ -226,7 +235,7 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
      * ({@code md5}), so a different upstream file fails instead of producing a different fixture.
      */
     private static Path requiredSource(String property, String hint, String md5, String what)
-        throws Exception
+        throws IOException, NoSuchAlgorithmException
     {
         String source = System.getProperty(property);
         assertTrue(source != null && !source.isBlank(),
@@ -396,7 +405,7 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
      * The written ADaM define carries what {@link #adaptAdamDefine} promises: no {@code .xpt} leaf
      * left, both ISO columns declared and referenced, no source-system attribute.
      */
-    private static void assertAdaptedAdamDefine(Path target) throws Exception
+    private static void assertAdaptedAdamDefine(Path target) throws IOException
     {
         String xml = Files.readString(target, StandardCharsets.UTF_8);
         assertFalse(xml.contains(".xpt"), "an .xpt leaf survived in " + target);
@@ -416,7 +425,8 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
      * definition the file declares, and every definition of {@link #MUST_BE_REFERENCED} is the
      * target of at least one reference.
      */
-    private static void assertReferencesResolve(Path target) throws Exception
+    private static void assertReferencesResolve(Path target)
+        throws IOException, ParserConfigurationException, SAXException
     {
         Document doc = DefineXmlPruner.forFile(target).getDocument();
         Map<String, Set<String>> declared = new HashMap<>();
@@ -496,7 +506,8 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
      * The ISO columns the define declares are the ones {@code add_adlbc_iso_columns.py} appended to
      * the dataset: same item OID, name, label and length on both sides.
      */
-    private static void assertIsoColumnsMatchDataset(Path define, Path dataset) throws Exception
+    private static void assertIsoColumnsMatchDataset(Path define, Path dataset)
+        throws IOException, ParserConfigurationException, SAXException
     {
         JsonNode metadata;
         try (BufferedReader in = new BufferedReader(new InputStreamReader(
@@ -525,7 +536,7 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
     }
 
 
-    private static String md5(Path file) throws Exception
+    private static String md5(Path file) throws IOException, NoSuchAlgorithmException
     {
         return HexFormat.of()
                 .formatHex(MessageDigest.getInstance("MD5").digest(Files.readAllBytes(file)));
@@ -537,7 +548,7 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
      * survived the prune, and nothing else did.
      */
     private static void assertKeptExactly(Path source, Path target, Set<String> keep)
-        throws Exception
+        throws IOException
     {
         Set<String> expected = new TreeSet<>(collectItemGroupOIDs(source));
         expected.retainAll(keep);
@@ -553,7 +564,7 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
      */
     private static void pruneDefine(Path source, Path target, Set<String> keep,
             Consumer<Document> preCascade, Consumer<Document> adapt)
-        throws Exception
+        throws IOException, ParserConfigurationException, SAXException, TransformerException
     {
         assertTrue(Files.isRegularFile(source), "source define not found: " + source);
 
@@ -607,7 +618,7 @@ class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is t
      * pruner's own DOM because it would require first loading the full document — which we'll do
      * anyway, but the OID list is needed up-front to compute the {@code toRemove} argument.
      */
-    private static List<String> collectItemGroupOIDs(Path source) throws Exception
+    private static List<String> collectItemGroupOIDs(Path source) throws IOException
     {
         // Define-XML files can be UTF-8 (SDTM) or ISO-8859-1 (older ADaM exports).
         // ASCII bytes are identical in both; read as ISO-8859-1 to avoid decode

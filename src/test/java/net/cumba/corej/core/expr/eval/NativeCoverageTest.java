@@ -2,6 +2,7 @@ package net.cumba.corej.core.expr.eval;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ class NativeCoverageTest
 {
 
     @Test
-    void everyPlainColumnOperatorIsNativelySupported() throws Exception
+    void everyPlainColumnOperatorIsNativelySupported() throws IOException
     {
         Path rulesDir = CorpusPaths.rules();
         List<String> operatorReasonDeclines = new ArrayList<>();

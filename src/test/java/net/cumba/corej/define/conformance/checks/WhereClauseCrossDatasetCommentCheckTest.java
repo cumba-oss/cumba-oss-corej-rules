@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.TestRules;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
@@ -14,6 +16,7 @@ import net.cumba.corej.define.conformance.eval.RuleResult;
 import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
 
 /** DEFINE-XML-0084 end-to-end through the shipped custom check. */
 class WhereClauseCrossDatasetCommentCheckTest
@@ -26,7 +29,7 @@ class WhereClauseCrossDatasetCommentCheckTest
             return new DocumentContext(ElementNodeBuilder.build(DefineDomIo.parse(in)), "2.1", null,
                     null);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }

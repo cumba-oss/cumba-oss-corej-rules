@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 class TestHomeIsSandboxedTest
 {
 
+    @SuppressFBWarnings(value = "ENV_USE_PROPERTY_INSTEAD_OF_ENV",
+            justification = "user.home is the property under test (the pom redirects it), so the real home can only come from the environment")
     @Test
     void userHomeIsRedirectedToTargetTestHome()
     {

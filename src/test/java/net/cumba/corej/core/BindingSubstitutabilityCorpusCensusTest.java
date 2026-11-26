@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
@@ -125,7 +126,7 @@ class BindingSubstitutabilityCorpusCensusTest
             "COREJ-ADAM-2057 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor"));
 
     @Test
-    void everyShippedRuleLoadsAlikeWithItsBindingsInlined() throws Exception
+    void everyShippedRuleLoadsAlikeWithItsBindingsInlined() throws IOException
     {
         // NON-VACUITY: a per-variable binding (C15) inlined is the cursor refusal.
         Set<String> control = new TreeSet<>();
@@ -179,7 +180,7 @@ class BindingSubstitutabilityCorpusCensusTest
 
     /** Loads {@code node} with every binding inlined and records a load error as a row. */
     private static void census(String key, ObjectNode node, Rule rule, Set<String> rows)
-        throws Exception
+        throws IOException
     {
         ObjectNode inlined = node.deepCopy();
         for (String section : List.of("Check", "Precondition"))
@@ -250,7 +251,7 @@ class BindingSubstitutabilityCorpusCensusTest
     }
 
 
-    private static Rule load(String key, ObjectNode node) throws Exception
+    private static Rule load(String key, ObjectNode node) throws IOException
     {
         ObjectNode rules = MAPPER.createObjectNode();
         rules.set(key, node);

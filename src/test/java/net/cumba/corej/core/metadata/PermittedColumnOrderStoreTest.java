@@ -192,11 +192,12 @@ class PermittedColumnOrderStoreTest
             }
         }
         assertEquals(expected.keySet(), actual.keySet(), "the versions");
-        for (String pkg : expected.keySet())
+        for (Map.Entry<String, Map<String, List<String>>> version : expected.entrySet())
         {
-            assertEquals(expected.get(pkg).keySet(), actual.get(pkg).keySet(),
+            String pkg = version.getKey();
+            assertEquals(version.getValue().keySet(), actual.get(pkg).keySet(),
                     pkg + ": the special-purpose datasets (N3: SM in SDTMIG 3.3 / 3.4)");
-            for (Map.Entry<String, List<String>> e : expected.get(pkg).entrySet())
+            for (Map.Entry<String, List<String>> e : version.getValue().entrySet())
             {
                 assertEquals(e.getValue(), actual.get(pkg).get(e.getKey()), pkg + " " + e.getKey());
             }

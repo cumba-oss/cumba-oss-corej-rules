@@ -43,8 +43,14 @@ import org.junit.jupiter.api.Test;
  * on every row ({@code ae.csv} with {@code DOMAIN="AE"}: Scope matching upper-cases the name,
  * {@code ds_name()} reads it raw — RV-A3a HIGH-1), once with {@code DOMAIN} as written. A
  * difference names the member, scenario and plant. An instrument, run BEFORE the apply
- * ({@code -Dcorej.rewrite.proof=true}; after it the members are merged away). Each compared member
- * prints one {@code [rewrite-proof] <id> ...} line, and each decision one
+ * ({@code -Dcorej.rewrite.proof=true}). After the apply a member that {@link #MERGED_IDS} records
+ * as merged is skipped and printed ({@code [rewrite-proof] <id> merged into <survivor> ...}): its
+ * rules-src file and packaged rule are gone, its proof is the recorded run the decision's
+ * {@code Rewrite_Proof} names, and its decision prints {@code state <set_key> applied ...} with no
+ * hash (an applied set has no state to prove; the applier skips it before reading a proof). The
+ * survivor is still compared, over every scenario re-homed to it, so a decided Check that no longer
+ * answers as the shipped survivor does still goes red. Each compared member prints one
+ * {@code [rewrite-proof] <id> ...} line, and each decision one
  * {@code [rewrite-proof] state <set_key> <sha256>} line — the hash of the proved state: every
  * member's {@code rules-src} text, the decision's texts file, this test's own source and the engine
  * it ran on ({@link #stateHash}), so the applier refuses a proof of another state (RV-A3b MED-3)
@@ -86,6 +92,8 @@ class RewriteEquivalenceProofTest
         Map<String, JsonNode> rewritten = new TreeMap<>();
         Map<String, List<JsonNode>> edits = new TreeMap<>();
         Map<String, String> states = new TreeMap<>();
+        Map<String, String> merged = mergedIds(module);
+        List<String> skipped = new ArrayList<>();
         List<String> header = null;
         for (String line : Files.readAllLines(
                 module.resolve("registers/rule-inventory/per-domain-copy-decisions.tsv"), UTF_8))
@@ -121,14 +129,31 @@ class RewriteEquivalenceProofTest
                 }
             }
             assertTrue(check != null, row.get("set_key") + ": a REWRITE without a Check value");
-            for (String id : row.get("members").split(",", -1))
+            List<String> members = List.of(row.get("members").split(",", -1));
+            int gone = 0;
+            for (String id : members)
             {
+                String survivor = merged.get(id);
+                if (survivor != null)
+                {
+                    // merged away by the apply: its rules-src file and packaged rule are gone and
+                    // its scenarios live on under the survivor, which is compared; its own proof
+                    // is the recorded run the decision names
+                    skipped.add("[rewrite-proof] " + id + " merged into " + survivor + " ("
+                            + MERGED_IDS + ") - skipped, its proof is the recorded run");
+                    gone++;
+                    continue;
+                }
                 rewritten.put(id, check);
                 edits.put(id, valueEdits);
             }
+            // the proved state binds every member's rules-src text: once the record marks a member
+            // merged the decision is applied and there is no state left to prove (the applier
+            // skips an applied set before it reads a proof), so none is printed
             states.put(row.get("set_key"),
-                    stateHash(module, List.of(row.get("members").split(",", -1)), row.get("texts"),
-                            engineIdentity()));
+                    gone > 0 ? "applied - " + gone + " of " + members.size() + " members merged ("
+                            + MERGED_IDS + "), no state"
+                            : stateHash(module, members, row.get("texts"), engineIdentity()));
         }
         assumeTrue(!rewritten.isEmpty(), "no REWRITE decision");
         SortedMap<String, JsonNode> corpus = PerDomainCopyCensus.readCorpus(module);
@@ -234,10 +259,11 @@ class RewriteEquivalenceProofTest
             }
         }
         List<String> lines = new ArrayList<>(log);
+        lines.addAll(skipped);
         lines.add("[rewrite-proof] engine " + engineIdentity());
         states.forEach((k, h) -> lines.add("[rewrite-proof] state " + k + " " + h));
-        lines.add("[rewrite-proof] members " + rewritten.size() + ", compared " + compared
-                + ", differences " + differences.size()
+        lines.add("[rewrite-proof] members " + rewritten.size() + " (merged, skipped "
+                + skipped.size() + "), compared " + compared + ", differences " + differences.size()
                 + "; report-value movement (dataset_name added," + " verdict equal) on " + valueOnly
                 + " outcomes; skip reason naming the untyped DOMAIN (R-4.31) on " + untypedOnly
                 + " outcomes");
@@ -256,6 +282,38 @@ class RewriteEquivalenceProofTest
     /** This instrument's source, module-relative: the proved state binds it (CL-A3 LOW-2). */
     static final String INSTRUMENT = "src/test/java/net/cumba/corej/core/ruletestsuites/"
             + "RewriteEquivalenceProofTest.java";
+
+    /** The record of merged ids (module-relative): {@code old_id} → {@code survivor_id}. */
+    static final String MERGED_IDS = "registers/rule-inventory/merged-rule-ids.tsv";
+
+    /**
+     * The members the apply merged away: {@code old_id} → {@code survivor_id} of
+     * {@link #MERGED_IDS}, read by its header (empty when the file is absent - before any apply).
+     */
+    static Map<String, String> mergedIds(Path aModule) throws IOException
+    {
+        Map<String, String> out = new TreeMap<>();
+        Path file = aModule.resolve(MERGED_IDS);
+        if (!Files.isRegularFile(file))
+        {
+            return out;
+        }
+        List<String> lines = Files.readAllLines(file, UTF_8);
+        List<String> header = lines.isEmpty() ? List.of() : List.of(lines.get(0).split("\t", -1));
+        int old = header.indexOf("old_id");
+        int survivor = header.indexOf("survivor_id");
+        assertTrue(old >= 0 && survivor >= 0, MERGED_IDS + ": no old_id / survivor_id column");
+        for (String line : lines.subList(1, lines.size()))
+        {
+            List<String> c = List.of(line.split("\t", -1));
+            if (c.size() > Math.max(old, survivor) && !c.get(old).isBlank())
+            {
+                out.put(c.get(old).strip(), c.get(survivor).strip());
+            }
+        }
+        return out;
+    }
+
 
     /**
      * The proved state of one decision (RV-A3b MED-3, CL-A3 LOW-2): SHA-256 over, for each member
@@ -305,8 +363,8 @@ class RewriteEquivalenceProofTest
      */
     static String engineIdentity() throws IOException
     {
-        java.net.URL location = net.cumba.corej.core.exec.RuleSpecialiser.class
-                .getProtectionDomain().getCodeSource().getLocation();
+        java.net.URL location = RuleSpecialiser.class.getProtectionDomain().getCodeSource()
+                .getLocation();
         java.util.Properties props = new java.util.Properties();
         try
         {
@@ -329,9 +387,10 @@ class RewriteEquivalenceProofTest
                     java.util.zip.ZipEntry e = z.getEntry("git.properties");
                     if (e != null)
                     {
-                        try (java.io.InputStream in = z.getInputStream(e))
+                        try (java.io.InputStream in = z.getInputStream(e);
+                                java.io.Reader reader = new java.io.InputStreamReader(in, UTF_8))
                         {
-                            props.load(new java.io.InputStreamReader(in, UTF_8));
+                            props.load(reader);
                         }
                     }
                 }

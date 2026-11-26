@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 import net.cumba.corej.core.FindingValuesNullGuard;
 import org.junit.jupiter.api.AfterAll;
@@ -87,12 +88,12 @@ class RuleExecutionSpecTest
 
     private static final AtomicInteger SPECS_RUN = new AtomicInteger();
 
-    private static long nullGuardReachAtStart;
+    private static final AtomicLong NULL_GUARD_REACH_AT_START = new AtomicLong();
 
     @BeforeAll
     static void markNullGuardReach()
     {
-        nullGuardReachAtStart = FindingValuesNullGuard.reach(FindingValuesNullGuard.SPEC);
+        NULL_GUARD_REACH_AT_START.set(FindingValuesNullGuard.reach(FindingValuesNullGuard.SPEC));
         SPECS_RUN.set(0);
     }
 
@@ -100,7 +101,8 @@ class RuleExecutionSpecTest
     @AfterAll
     static void requireNullGuardReached()
     {
-        FindingValuesNullGuard.requireReach(FindingValuesNullGuard.SPEC, nullGuardReachAtStart,
+        FindingValuesNullGuard.requireReach(FindingValuesNullGuard.SPEC,
+                NULL_GUARD_REACH_AT_START.get(),
                 (long) Math.floor(SPECS_RUN.get() * NULL_GUARD_REACH_FLOOR),
                 SPECS_RUN.get() + " spec(s)");
     }

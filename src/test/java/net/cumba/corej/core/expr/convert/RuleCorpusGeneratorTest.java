@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.cumba.corej.core.RulePackageManifest;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -93,6 +94,8 @@ class RuleCorpusGeneratorTest
      * A minimal but complete {@code rules-src/checks} rule. {@code domainEntry} goes into
      * {@code Scope.Domains.Include} verbatim, so a caller can author a glob or a literal.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static void writeCheck(Path checksDir, String id, String domainEntry,
             String executability)
         throws IOException

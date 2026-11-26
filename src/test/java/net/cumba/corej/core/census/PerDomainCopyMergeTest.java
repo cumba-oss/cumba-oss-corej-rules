@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 import net.cumba.corej.authoring.AssembledRule;
 import net.cumba.corej.authoring.AuthoredRuleAssembler;
 import net.cumba.corej.authoring.AuthoredRuleAssembler.StandardVersion;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.census.PerDomainCopyMerge.Merged;
 import net.cumba.corej.core.census.PerDomainCopyMerge.Refusal;
 import net.cumba.corej.core.census.PerDomainCopyMerge.Request;
@@ -102,6 +103,8 @@ class PerDomainCopyMergeTest
 
 
     /** A rule of one scope at the given SDTMIG versions; {@code aLegs} is spliced into each leg. */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static JsonNode rule(String aId, String aScope, String aCheck, String aLegs,
             String... aVersions)
     {
@@ -442,6 +445,66 @@ class PerDomainCopyMergeTest
     }
 
 
+    /**
+     * A5-2's instrument gap: a survivor merged later itself (W1's chain 7220 → 0469 → 0379) is
+     * followed to the id the after corpus authors — every member of the chain is compared with the
+     * terminal survivor, and the middle id is not reported as a survivor gone from the after
+     * corpus; a cycle in the map does not loop.
+     */
+    @Test
+    void armOneFollowsAChainedSurvivorToTheAuthoredId()
+    {
+        Map<String, JsonNode> before = corpus(
+                rule("COREJ-SDTM-9001", include("MH"), MH, "", "3.3", "3.4"),
+                rule("COREJ-SDTM-9002", include("CE"), CE, "", "3.2", "3.3", "3.4"));
+        // 9002 merged into 9001, then 9001 itself into 9005: the after corpus authors 9005 only
+        String terminal = merge(before, "COREJ-SDTM-9001", "COREJ-SDTM-9002").fileText()
+                .replace("COREJ-SDTM-9001", "COREJ-SDTM-9005");
+        Map<String, String> chain = Map.of("COREJ-SDTM-9002", "COREJ-SDTM-9001", "COREJ-SDTM-9001",
+                "COREJ-SDTM-9005");
+        MergeEquivalenceArm.Verdict v = MergeEquivalenceArm.run(before, corpus(read(terminal)),
+                chain, Set.of(), PerDomainCopyMergeTest::store);
+        assertEquals(List.of(), v.problems());
+        assertEquals(5, v.pairs(), "MH@3.3, MH@3.4, CE@3.2, CE@3.3, CE@3.4 against 9005");
+
+        // a cycle that never reaches an authored id ends, and reds as a survivor that is gone
+        Map<String, String> cycle = Map.of("COREJ-SDTM-9002", "COREJ-SDTM-9003", "COREJ-SDTM-9003",
+                "COREJ-SDTM-9002", "COREJ-SDTM-9001", "COREJ-SDTM-9005");
+        List<String> looped = MergeEquivalenceArm
+                .run(before, corpus(read(terminal)), cycle, Set.of(), PerDomainCopyMergeTest::store)
+                .problems();
+        assertTrue(
+                looped.stream()
+                        .anyMatch(p -> p.endsWith("the survivor is not in the after corpus")),
+                looped.toString());
+    }
+
+
+    /**
+     * FX-A: a hand fold ({@code class} FOLD) is no copy merge — the map leaves it out (and hands it
+     * to the caller), so neither arm compares the folded rule with its survivor; a map without the
+     * {@code class} column folds nothing.
+     */
+    @Test
+    void aHandFoldRowIsNotAMergeRow(@TempDir Path aDir) throws IOException
+    {
+        Path tsv = aDir.resolve("merged-rule-ids.tsv");
+        Files.writeString(tsv, "# a comment\nold_id\tsurvivor_id\tfamily\tset_key\tclass\n"
+                + "COREJ-SDTM-9002\tCOREJ-SDTM-9001\tCOREJ-SDTM\tCOREJ-SDTM:COREJ-SDTM-9001\tUNION\n"
+                + "COREJ-ADAM-0275\tCOREJ-ADAM-0309\tCOREJ-ADAM\tFOLD:COREJ-ADAM-0309\tFOLD\n");
+        Map<String, String> folds = new TreeMap<>();
+        assertEquals(Map.of("COREJ-SDTM-9002", "COREJ-SDTM-9001"),
+                MergeEquivalenceArm.mapRows(tsv, folds));
+        assertEquals(Map.of("COREJ-ADAM-0275", "COREJ-ADAM-0309"), folds);
+        assertEquals(Map.of("COREJ-SDTM-9002", "COREJ-SDTM-9001"),
+                MergeEquivalenceArm.mapRows(tsv));
+        Path plain = aDir.resolve("plain.tsv");
+        Files.writeString(plain, "old_id\tsurvivor_id\nCOREJ-ADAM-0275\tCOREJ-ADAM-0309\n");
+        assertEquals(Map.of("COREJ-ADAM-0275", "COREJ-ADAM-0309"),
+                MergeEquivalenceArm.mapRows(plain, folds));
+    }
+
+
     /** RV-MRGa L1 b: a set compared on no pair reds the floor, whatever the other sets did. */
     @Test
     void aSetComparedOnNoPairRedsTheFloorPerSet()
@@ -490,6 +553,8 @@ class PerDomainCopyMergeTest
 
 
     /** RV-MRGa L1 c: the other compared fields are compared — a changed one reds arm 1. */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     @Test
     void armOneComparesTheOtherFields()
     {
@@ -907,6 +972,8 @@ class PerDomainCopyMergeTest
     }
 
 
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static Rule adam(String aScope)
     {
         String text = """

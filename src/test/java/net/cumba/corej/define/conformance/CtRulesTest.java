@@ -2,6 +2,7 @@ package net.cumba.corej.define.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.ct.StubCtProvider;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
@@ -23,6 +25,7 @@ import net.cumba.corej.define.conformance.tree.ElementNode;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
 
 /**
  * The P5 CT-gated batch (plan §3.6/§6.5): 13 sheet rows authored as 20 rule files (DD0024 / DD0028
@@ -84,7 +87,7 @@ class CtRulesTest
             ElementNode root = ElementNodeBuilder.build(doc);
             return new DocumentContext(root, aVersion, aWithCt ? new StubCtProvider() : null, null);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException("cannot load fixture " + aFixture, e);
         }

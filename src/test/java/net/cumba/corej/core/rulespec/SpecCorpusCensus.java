@@ -117,8 +117,8 @@ public final class SpecCorpusCensus
      */
     public static final Set<String> KINDS = Set.of("rule", "check_operator", "operation");
 
-    private static final YAMLMapper YAML = (YAMLMapper) new YAMLMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final YAMLMapper YAML = YAMLMapper.builder()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build();
 
     private static final ObjectMapper JSON = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -31,6 +32,8 @@ class MixedPresenceAssemblyTest
      * One-rule synthetic corpus. {@code Sensitivity} is authored explicitly so the assembler's
      * derivation step is skipped and the test stays focused on the presence-lowering pass.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static Path corpus(Path aRoot, String aId, String aCheckBlock) throws IOException
     {
         Path checks = Files.createDirectories(aRoot.resolve("checks"));

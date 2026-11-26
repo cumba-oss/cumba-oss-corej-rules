@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.FindingValuesNullGuard;
 import net.cumba.corej.core.RulePackageLoader;
@@ -438,12 +439,12 @@ abstract class AbstractAdamRuleTest
 
     private static final AtomicInteger TESTS_RUN = new AtomicInteger();
 
-    private static long nullGuardReachAtStart;
+    private static final AtomicLong NULL_GUARD_REACH_AT_START = new AtomicLong();
 
     @BeforeAll
     static void markNullGuardReach()
     {
-        nullGuardReachAtStart = FindingValuesNullGuard.reach(FindingValuesNullGuard.PILOT);
+        NULL_GUARD_REACH_AT_START.set(FindingValuesNullGuard.reach(FindingValuesNullGuard.PILOT));
         TESTS_RUN.set(0);
     }
 
@@ -458,7 +459,8 @@ abstract class AbstractAdamRuleTest
     @AfterAll
     static void requireNullGuardReached()
     {
-        FindingValuesNullGuard.requireReach(FindingValuesNullGuard.PILOT, nullGuardReachAtStart,
+        FindingValuesNullGuard.requireReach(FindingValuesNullGuard.PILOT,
+                NULL_GUARD_REACH_AT_START.get(),
                 (long) Math.floor(TESTS_RUN.get() * NULL_GUARD_REACH_FLOOR),
                 TESTS_RUN.get() + " pilot test(s)");
     }

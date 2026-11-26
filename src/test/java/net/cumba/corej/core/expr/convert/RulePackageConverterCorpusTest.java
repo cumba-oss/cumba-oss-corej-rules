@@ -68,15 +68,6 @@ class RulePackageConverterCorpusTest
      */
     private static final int MIN_LEAVES_SCANNED = 12_000;
 
-    /**
-     * Level entries (rule &#215; declared check level) this run actually round-tripped. Reported
-     * next to the Check population so the level arm's reach is <b>re-derivable on every run</b>
-     * rather than asserted against a figure that rots; the arm's teeth are
-     * {@link #aLevelMapCannotBindAsACondition}, which does not depend on the corpus carrying a
-     * level map at all.
-     */
-    private static int levelEntries;
-
     @Test
     void everyConvertedCheckIsCarriedVerbatimAcrossTheCorpus() throws IOException
     {
@@ -89,7 +80,12 @@ class RulePackageConverterCorpusTest
         List<String> mismatches = new ArrayList<>();
         ConversionReport report = new ConversionReport();
         int ruleChecks = 0;
-        levelEntries = 0;
+        // Level entries (rule x declared check level) this run actually round-tripped. Reported
+        // next to the Check population so the level arm's reach is re-derivable on every run
+        // rather than asserted against a figure that rots; the arm's teeth are
+        // aLevelMapCannotBindAsACondition, which does not depend on the corpus carrying a level
+        // map at all.
+        int levelEntries = 0;
 
         for (RuleStorageAssembler.Triple t : triples)
         {
@@ -117,7 +113,8 @@ class RulePackageConverterCorpusTest
                         continue;
                     }
                     ruleChecks++;
-                    roundTrip(pkgName, coreId, field, checkNode, report, mismatches);
+                    levelEntries += roundTrip(pkgName, coreId, field, checkNode, report,
+                            mismatches);
                 }
             }
         }
@@ -181,30 +178,37 @@ class RulePackageConverterCorpusTest
      * Converts one {@code Check}/{@code Precondition} node through the production converter, then
      * asserts the converted output carries the authored expression verbatim and parses to the
      * identical {@link Expr}.
+     *
+     * @return the check level entries round-tripped (0 for a plain condition)
      */
-    private static void roundTrip(String pkg, String ruleId, String field, JsonNode checkNode,
+    private static int roundTrip(String pkg, String ruleId, String field, JsonNode checkNode,
             ConversionReport report, List<String> mismatches)
     {
         JsonNode converted = RulePackageConverter.convertCheck(checkNode, report);
         if (CheckLevelNodes.isLevelMap(checkNode))
         {
-            roundTripLevels(pkg, ruleId, field, checkNode, converted, mismatches);
-            return;
+            return roundTripLevels(pkg, ruleId, field, checkNode, converted, mismatches);
         }
         compare(pkg, ruleId, field, checkNode, converted, mismatches);
+        return 0;
     }
 
 
-    /** Per-level round-trip of a level-keyed {@code Check} against its per-level conversion. */
-    private static void roundTripLevels(String pkg, String ruleId, String field, JsonNode checkNode,
+    /**
+     * Per-level round-trip of a level-keyed {@code Check} against its per-level conversion.
+     *
+     * @return the level entries round-tripped
+     */
+    private static int roundTripLevels(String pkg, String ruleId, String field, JsonNode checkNode,
             JsonNode converted, List<String> mismatches)
     {
         if (!CheckLevelNodes.isLevelMap(converted))
         {
             mismatches.add(pkg + " / " + ruleId + " / " + field
                     + " : the converter turned a level map into `" + converted + "`");
-            return;
+            return 0;
         }
+        int levelEntries = 0;
         for (Map.Entry<String, JsonNode> level : checkNode.properties())
         {
             JsonNode convertedLevel = converted.get(level.getKey());
@@ -218,6 +222,7 @@ class RulePackageConverterCorpusTest
             compare(pkg, ruleId, field + "[" + level.getKey() + "]",
                     withoutMessage(level.getValue()), withoutMessage(convertedLevel), mismatches);
         }
+        return levelEntries;
     }
 
 

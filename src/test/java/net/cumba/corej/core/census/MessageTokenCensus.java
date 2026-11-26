@@ -330,13 +330,30 @@ public final class MessageTokenCensus
     }
 
 
-    /** The unquoted {@code --X} tokens of a rendered text, with their occurrence counts. */
+    /**
+     * The {@code --X} tokens a rendered text prints literally, with their occurrence counts.
+     *
+     * <p>
+     * A token inside a closed double-quoted span is <b>not</b> counted, on purpose: the engine's
+     * {@code MessageTokens} never substitutes there (a quoted {@code "--STDTC"} talks about the
+     * placeholder itself), so it is deliberate literal text, not an unrendered placeholder. An
+     * <b>unterminated</b> quote (an odd quote count) is counted after its last quote, though:
+     * {@code MessageTokens} toggles at every quote and so leaves the whole tail unsubstituted, and
+     * the reader sees those tokens as printed placeholders (RV-R-3 LOW-8 — before, the census hid
+     * the tail as quoted).
+     * </p>
+     */
     static SortedMap<String, Integer> tokens(String aText)
     {
         SortedMap<String, Integer> out = new TreeMap<>();
         String[] spans = aText.split("\"", -1);
-        for (int i = 0; i < spans.length; i += 2)
+        for (int i = 0; i < spans.length; i++)
         {
+            // even spans are outside the quotes; the last span is outside or unterminated
+            if (i % 2 != 0 && i < spans.length - 1)
+            {
+                continue;
+            }
             Matcher m = TOKEN.matcher(spans[i]);
             while (m.find())
             {

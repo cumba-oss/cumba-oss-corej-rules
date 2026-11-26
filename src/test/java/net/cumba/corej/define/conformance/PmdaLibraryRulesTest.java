@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -14,7 +15,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
+import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.define.conformance.ct.CodelistClass;
 import net.cumba.corej.define.conformance.ct.CtCodelist;
 import net.cumba.corej.define.conformance.ct.CtProvider;
@@ -34,6 +37,7 @@ import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.xml.sax.SAXException;
 
 /**
  * The five library-gated PMDA rules (plan define-library-provider): DD0136 (dataset label), DD0137
@@ -256,7 +260,7 @@ class PmdaLibraryRulesTest
             return new DocumentContext(ElementNodeBuilder.build(DefineDomIo.parse(in)), aVersion,
                     aCtProvider, null, List.of(), aProvider);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }
@@ -267,6 +271,8 @@ class PmdaLibraryRulesTest
      * A 2.1 document with one RS dataset governed by SDTMIG {@code aIgVersion}, whose
      * {@code aVariable} is bound to a codelist aliased {@code aCCode}.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     private static String rs(String aIgVersion, String aVariable, String aCCode)
     {
         return """
@@ -579,7 +585,7 @@ class PmdaLibraryRulesTest
 
 
     @Test
-    void engineWiresTheLibraryProviderThroughTheInput() throws Exception
+    void engineWiresTheLibraryProviderThroughTheInput() throws IOException
     {
         Path define = tempDir.resolve("define.xml");
         Files.writeString(define, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + VIOLATIONS_21);

@@ -3,10 +3,12 @@ package net.cumba.corej.define.conformance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
 import net.cumba.corej.define.conformance.eval.RuleEvaluator;
@@ -16,6 +18,7 @@ import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.tree.ElementNode;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
 
 /**
  * End-to-end pilot: the shipped pilot rules against a clean and a deliberately broken 2.1 fixture.
@@ -33,7 +36,7 @@ class PilotRulesTest
             ElementNode root = ElementNodeBuilder.build(doc);
             return new DocumentContext(root, aVersion, null, null);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException("cannot load fixture " + aFixture, e);
         }

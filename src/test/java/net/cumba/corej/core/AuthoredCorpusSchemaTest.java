@@ -11,6 +11,7 @@ import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -76,7 +77,7 @@ class AuthoredCorpusSchemaTest
     }
 
 
-    private static Schema schema(String fileName) throws Exception
+    private static Schema schema(String fileName) throws IOException
     {
         // documentation/ in the authoring repository, schema/ in the published one (the same
         // relocation rule-format.schema.json follows; check_oss_identity.py pins both pairs).
@@ -93,7 +94,7 @@ class AuthoredCorpusSchemaTest
 
 
     /** Every {@code <FAMILY>/<Core.Id>.yaml} under the given {@code rules-src} subtree. */
-    private static List<Path> authored(String subtree) throws Exception
+    private static List<Path> authored(String subtree) throws IOException
     {
         Path root = Path.of(System.getProperty("projectBasedir"), "rules-src", subtree);
         try (Stream<Path> files = Files.walk(root))
@@ -105,7 +106,7 @@ class AuthoredCorpusSchemaTest
 
 
     private static void assertSubtreeValidates(String subtree, String schemaFile, int floor)
-        throws Exception
+        throws IOException
     {
         Schema schema = schema(schemaFile);
         List<Path> files = authored(subtree);
@@ -130,14 +131,14 @@ class AuthoredCorpusSchemaTest
 
 
     @Test
-    void everyAuthoredCheckFileValidates() throws Exception
+    void everyAuthoredCheckFileValidates() throws IOException
     {
         assertSubtreeValidates("checks", "rule-check.schema.json", MIN_CHECK_FILES);
     }
 
 
     @Test
-    void everyAuthoredDocSidecarValidates() throws Exception
+    void everyAuthoredDocSidecarValidates() throws IOException
     {
         assertSubtreeValidates("docs", "rule-doc.schema.json", MIN_DOC_FILES);
     }
@@ -149,7 +150,7 @@ class AuthoredCorpusSchemaTest
      * the files parse as YAML. Each required key is probed by its absence.
      */
     @Test
-    void theSchemasRejectAFileMissingItsRequiredKeys() throws Exception
+    void theSchemasRejectAFileMissingItsRequiredKeys() throws IOException
     {
         // ⚠ The two schemas spell Core differently and the difference is easy to get wrong: in a
         // CHECK file it is an object with a required Id, in a DOC sidecar it is a plain string.
@@ -199,8 +200,10 @@ class AuthoredCorpusSchemaTest
      * is refused here as it is by the assembler. Red before A1: {@code standard} was closed to
      * {@code Name} / {@code Version} / {@code Substandard} / {@code References}.
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     @Test
-    void aStandardsEntryMayCarryItsOwnScopeAndOnlyAMapping() throws Exception
+    void aStandardsEntryMayCarryItsOwnScopeAndOnlyAMapping() throws IOException
     {
         Schema check = schema("rule-check.schema.json");
         assertTrue(check
@@ -219,8 +222,10 @@ class AuthoredCorpusSchemaTest
      * schema's {@code object|null} for the leg {@code Scope} means; a scalar stays refused by both
      * ({@link #aStandardsEntryMayCarryItsOwnScopeAndOnlyAMapping}).
      */
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
     @Test
-    void anEmptyLegScopeValidatesAndIsAbsent() throws Exception
+    void anEmptyLegScopeValidatesAndIsAbsent() throws IOException
     {
         Schema check = schema("rule-check.schema.json");
         for (String empty : List.of("", " ~", " null"))
@@ -245,7 +250,7 @@ class AuthoredCorpusSchemaTest
      * rejected, and the clean twin validates — so a closure that quietly reopened reds here.
      */
     @Test
-    void everyClosedObjectRejectsAnUnknownKey() throws Exception
+    void everyClosedObjectRejectsAnUnknownKey() throws IOException
     {
         Schema check = schema("rule-check.schema.json");
         String clean = """
@@ -312,7 +317,7 @@ class AuthoredCorpusSchemaTest
      *            the JSON pointer of the rule object's {@code properties} block
      * @return the declared keys, sorted
      */
-    private static Set<String> declaredKeys(String aSchemaFile, String aPointer) throws Exception
+    private static Set<String> declaredKeys(String aSchemaFile, String aPointer) throws IOException
     {
         JsonNode properties = new ObjectMapper().readTree(Files.readString(schemaFile(aSchemaFile)))
                 .at(aPointer);
@@ -332,7 +337,7 @@ class AuthoredCorpusSchemaTest
      * the corpus uses. The floors keep a walk of an empty block from passing.
      */
     @Test
-    void theSchemasDeclareOnlyRootKeysTheModelBinds() throws Exception
+    void theSchemasDeclareOnlyRootKeysTheModelBinds() throws IOException
     {
         Set<String> boundOrAuthored = new TreeSet<>(BoundRuleKeys.RULE);
         boundOrAuthored.addAll(AUTHORED_ONLY_ROOT_KEYS);

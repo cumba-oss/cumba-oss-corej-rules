@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -105,7 +106,7 @@ class PickleCacheLocatorTest
 
 
     @Test
-    void aConfiguredFileIsNotADirectoryAndThrows(@TempDir Path dir) throws Exception
+    void aConfiguredFileIsNotADirectoryAndThrows(@TempDir Path dir) throws IOException
     {
         Path file = Files.createFile(dir.resolve("standards_details.pkl"));
         withProperty(file.toString(),

@@ -3,6 +3,7 @@ package net.cumba.corej.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -94,7 +95,7 @@ class DottedRefUndeclaredCorpusCensusTest
 
 
     @Test
-    void theCorpusCarriesExactlyTheRecordedUndeclaredQualifiers() throws Exception
+    void theCorpusCarriesExactlyTheRecordedUndeclaredQualifiers() throws IOException
     {
         List<Path> packages;
         try (Stream<Path> files = Files.list(CorpusPaths.rules()))

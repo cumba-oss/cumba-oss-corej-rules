@@ -33,16 +33,6 @@ public final class CanonicalJson
 
 
     /**
-     * The shared canonical mapper: map entries ordered by key, dates as text rather than
-     * timestamps.
-     */
-    public static ObjectMapper mapper()
-    {
-        return MAPPER;
-    }
-
-
-    /**
      * {@code value} as single-line canonical JSON.
      *
      * @throws IllegalStateException

@@ -3,6 +3,7 @@ package net.cumba.corej.core.expr.convert;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -68,7 +69,7 @@ class SilencingGuardHoistGateTest
     static final String TARGET_POSITION_RESOURCE = "silencing-guard-carveout-target-baseline.txt";
 
     @Test
-    void noNewAuthoredSilencingExistsGuards() throws Exception
+    void noNewAuthoredSilencingExistsGuards() throws IOException
     {
         Set<String> classV = SilencingGuardCorpusScan.loadBaseline(BASELINE_RESOURCE);
         Set<String> targetPosition = SilencingGuardCorpusScan

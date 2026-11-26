@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,12 +65,28 @@ class MergeMessageArmTest
 
 
     /**
+     * RV-R-3 LOW-8: an unterminated quote does not hide the tail — the engine's MessageTokens
+     * toggles at every quote, so it leaves every token after the last one unsubstituted and the
+     * reader sees it; a token inside a CLOSED quoted span stays uncounted (deliberate literal
+     * text).
+     */
+    @Test
+    void anUnterminatedQuoteDoesNotHideTheTail()
+    {
+        assertEquals(Map.of("--STDTC", 1, "--ENDTC", 2), MessageTokenCensus.tokens(
+                "--STDTC names \"--DTC\" here; then \"--ENDTC is open," + " and --ENDTC again"));
+        assertEquals(Map.of("--ENDTC", 1), MessageTokenCensus.tokens("\"--ENDTC"));
+        assertEquals(Map.of(), MessageTokenCensus.tokens("\"--ENDTC\""));
+    }
+
+
+    /**
      * LOW-1: a scope that INCLUDES a dataset-name pattern reaches the pattern's stand-in, so a
      * {@code SUPP--} rule is rendered; a scope without the pattern gains nothing, and an ADaM
      * package keeps its synthetic structures.
      */
     @Test
-    void aDatasetNamePatternGetsItsStandIn() throws Exception
+    void aDatasetNamePatternGetsItsStandIn() throws IOException
     {
         JsonNode supp = JSON.readTree("{\"Domains\": {\"Include\": [\"SUPP--\", \"SQAP--\"]}}");
         JsonNode ap = JSON
@@ -97,7 +114,7 @@ class MergeMessageArmTest
      * dataset), an {@code Any} group met by one name.
      */
     @Test
-    void theCensusReadsRequirementsAsTheGateDoes() throws Exception
+    void theCensusReadsRequirementsAsTheGateDoes() throws IOException
     {
         JsonNode typed = JSON
                 .readTree("{\"Requirements\": {\"Variables\": {\"All\": [\"--STDY:N\"]}}}");
@@ -122,7 +139,7 @@ class MergeMessageArmTest
      * {@code All: [USUBJID, DM.RFSTDTC]} runs on SUPPQUAL, the census still said {@code N}).
      */
     @Test
-    void aQualifiedEntryIsDecidedOffTheDataset() throws Exception
+    void aQualifiedEntryIsDecidedOffTheDataset() throws IOException
     {
         JsonNode local = JSON.readTree(
                 "{\"Requirements\": {\"Variables\": {\"All\": [\"--DY\", \"DM.RFSTDTC\"]}}}");
@@ -141,7 +158,7 @@ class MergeMessageArmTest
      * 0379), stops at a survivor that is authored, and does not loop on a cycle.
      */
     @Test
-    void aChainedSurvivorIsFollowedToTheAuthoredId() throws Exception
+    void aChainedSurvivorIsFollowedToTheAuthoredId() throws IOException
     {
         JsonNode rule = JSON.readTree("{}");
         Map<String, String> map = Map.of("COREJ-SDTM-7220", "COREJ-SDTM-0469", "COREJ-SDTM-0469",

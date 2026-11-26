@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
 import net.cumba.corej.core.CorpusPaths;
@@ -61,7 +62,7 @@ class ShippedDictionaryRuleSkipTest
     private static RuntimeDictionaryProvider meddraOnly;
 
     @BeforeAll
-    static void loadShippedPackage() throws Exception
+    static void loadShippedPackage() throws IOException
     {
         shipped = RulePackageLoader.load(SHIPPED_PMDA_SDTMIG_3_4);
         meddraOnly = new RuntimeDictionaryProvider(

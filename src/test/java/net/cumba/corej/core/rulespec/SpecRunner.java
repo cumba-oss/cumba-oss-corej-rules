@@ -730,14 +730,6 @@ public final class SpecRunner
     }
 
 
-    // Placeholder for future use; unused in M1.
-    @SuppressWarnings("unused")
-    private static Map<String, Object> emptyMap()
-    {
-        return new LinkedHashMap<>();
-    }
-
-
     /**
      * Builds a define-level {@link MetadataProvider} from a spec's {@code define_xml} block: an
      * object keyed by <b>dataset name</b>, each value either

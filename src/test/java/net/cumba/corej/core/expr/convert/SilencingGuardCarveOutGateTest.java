@@ -3,6 +3,7 @@ package net.cumba.corej.core.expr.convert;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -46,7 +47,7 @@ class SilencingGuardCarveOutGateTest
     static final String BASELINE_RESOURCE = "silencing-guard-carveout-grouping-key-baseline.txt";
 
     @Test
-    void carveOutHiddenSetMatchesBaseline() throws Exception
+    void carveOutHiddenSetMatchesBaseline() throws IOException
     {
         Set<String> baseline = SilencingGuardCorpusScan.loadBaseline(BASELINE_RESOURCE);
         Set<String> current = SilencingGuardCorpusScan.scan(SilencingGuardScan::carveOutHiddenVars);

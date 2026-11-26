@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import javax.xml.parsers.ParserConfigurationException;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
 import net.cumba.corej.define.conformance.eval.RuleEvaluator;
@@ -26,6 +28,7 @@ import net.cumba.corej.define.conformance.tree.ElementNode;
 import net.cumba.corej.define.conformance.tree.ElementNodeBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.xml.sax.SAXException;
 
 /**
  * PMDA batch P5b (submission-folder + split-dataset/misc cluster, plan §3.6/§6.5): 8 sheet rows
@@ -60,7 +63,7 @@ class PmdaP5bRulesTest
             ElementNode root = ElementNodeBuilder.build(doc);
             return new DocumentContext(root, aVersion, null, aFolder);
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException("cannot load fixture " + aFixture, e);
         }
@@ -271,7 +274,7 @@ class PmdaP5bRulesTest
             context = new DocumentContext(ElementNodeBuilder.build(DefineDomIo.parse(in)), "2.1",
                     null, tempDir.resolve("submission"));
         }
-        catch (Exception e)
+        catch (IOException | ParserConfigurationException | SAXException e)
         {
             throw new IllegalStateException(e);
         }

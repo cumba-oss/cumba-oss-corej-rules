@@ -513,8 +513,7 @@ class NegatedDateComparisonLintTest
             }
             walkExprAll(call.args(), negated, origin, scan);
         }
-        case Expr.Ref _ -> scan.operands++;
-        case Expr.Lit _ -> scan.operands++;
+        case Expr.Ref _,Expr.Lit _ -> scan.operands++;
         }
     }
 
