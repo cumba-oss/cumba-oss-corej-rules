@@ -1,0 +1,49 @@
+#!RuleTest
+#test COREJ-SDTM-2293 expect=skipped domain=RE
+#note "IG-example stamp: scenarios/igex-bases/RE-3.3.body (sha256 25f4b228e533) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/RE-3.3.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.3 §6.3.10.7 (RE) Examples 1-2 (pp. 263-264) and the RE table of the AG Example 2 (p. 91:13 ff.); built by lane D-PHYS 2026-11-03 from the text layer (method/SCENARIOS.md, Q119 (a)).
+# Exp columns of 3.3 RE: present. Synthetic or filled values: Example 1 prints RESTRESC/RESTRESN/RESTRESU/RESTREFN as an ellipsis because the units are identical: filled from REORRES/REORRESU/REORREF (the example's own statement). Example 2 prints no RESTRESC (Exp): filled from REORRES; its REDTC keeps only the day "23": 2013-06-23 synthetic. The 3.3 §6.1.1 AG Example 2 RE table (p. 91:13 ff.) has no VISITNUM (Exp): 2 synthetic, from VISIT 2; its REDTC year-month 2013-06 from AGSTDTC. Examples 2 and the AG example get synthetic subjects XYZ-001-002 / -003 (the IG reuses XYZ-001-001 in each, which would collide RESEQ across examples). RELOBXFL (Exp) printed by no row: present and empty. supp/di/du/relrec not carried.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset RE class="FINDINGS" label="Respiratory System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col RESEQ type=Num
+col REGRPID type=Char
+col RETESTCD type=Char
+col RETEST type=Char
+col REORRES type=Char
+col REORRESU type=Char
+col REORREF type=Char
+col RESTRESC type=Char
+col RESTRESN type=Num
+col RESTRESU type=Char
+col RESTREFN type=Num
+col REREPNUM type=Num
+col RELOBXFL type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col REDTC type=Char
+col RETPT type=Char
+col RETPTNUM type=Num
+col REELTM type=Char
+col RETPTREF type=Char
+col RERFTDTC type=Char
+---
+XYZ | RE | XYZ-001-001 | ABC001 | 1 |  | FEV1 | Forced Expiratory Volume in 1 Second | 2.73 | L | 3.37 | 2.73 | 2.73 | L | 3.37 |  |  | 2 | VISIT 2 | 2013-06-30 |  |  |  |  | 
+XYZ | RE | XYZ-001-001 | ABC001 | 2 |  | FVC | Forced Vital Capacity | 3.91 | L | 3.86 | 3.91 | 3.91 | L | 3.86 |  |  | 2 | VISIT 2 | 2013-06-30 |  |  |  |  | 
+XYZ | RE | XYZ-001-001 | ABC001 | 3 |  | FEV1PP | Percent Predicted FEV1 | 81 | % |  | 81 | 81 | % |  |  |  | 2 | VISIT 2 | 2013-06-30 |  |  |  |  | 
+XYZ | RE | XYZ-001-001 | ABC001 | 4 |  | FVCPP | Percent Predicted Forced Vital Capacity | 101.3 | % |  | 101.3 | 101.3 | % |  |  |  | 2 | VISIT 2 | 2013-06-30 |  |  |  |  | 
+XYZ | RE | XYZ-001-001 | DEF999 | 5 |  | PEF | Peak Expiratory Flow | 6.11 | L/s | 7.33 | 6.11 | 6.11 | L/s | 7.33 |  |  | 4 | VISIT 4 | 2013-07-17 |  |  |  |  | 
+XYZ | RE | XYZ-001-002 | ABC001 | 1 |  | FEV1 | Forced Expiratory Volume in 1 Second | 1.94 | L |  | 1.94 | 1.94 | L |  | 1 |  | 2 | VISIT 2 | 2013-06-23 |  |  |  |  | 
+XYZ | RE | XYZ-001-002 | ABC001 | 2 |  | FEV1 | Forced Expiratory Volume in 1 Second | 1.88 | L |  | 1.88 | 1.88 | L |  | 2 |  | 2 | VISIT 2 | 2013-06-23 |  |  |  |  | 
+XYZ | RE | XYZ-001-002 | ABC001 | 3 |  | FEV1 | Forced Expiratory Volume in 1 Second | 1.88 | L |  | 1.88 | 1.88 | L |  | 3 |  | 2 | VISIT 2 | 2013-06-23 |  |  |  |  | 
+XYZ | RE | XYZ-001-002 | ABC001 | 4 |  | FEV1 | Forced Expiratory Volume in 1 Second | 1.57 | L |  | 1.57 | 1.57 | L |  | 4 |  | 2 | VISIT 2 | 2013-06-23 |  |  |  |  | 
+XYZ | RE | XYZ-001-003 | ABC001 | 1 | RV1 | FEV1 | Forced Expiratory Volume in 1 Second | 2.43 | L |  | 2.43 | 2.43 | L |  |  |  | 2 | VISIT 2 | 2013-06-18T10:00 | PRE-BRONCHODILATOR ADMINISTRATION | 1 | -PT5M | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05
+XYZ | RE | XYZ-001-003 | ABC001 | 2 | RV1 | FEV1 | Forced Expiratory Volume in 1 Second | 2.77 | L |  | 2.77 | 2.77 | L |  |  |  | 2 | VISIT 2 | 2013-06-18T10:00 | POST-BRONCHODILATOR ADMINISTRATION | 2 | PT20M | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05
+XYZ | RE | XYZ-001-003 | ABC001 | 3 | RV1 | PTCREV | Percentage Reversibility | 13.99 | % |  | 13.99 | 13.99 | % |  |  |  | 2 | VISIT 2 | 2013-06-18T10:00 |  |  |  | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05
+---

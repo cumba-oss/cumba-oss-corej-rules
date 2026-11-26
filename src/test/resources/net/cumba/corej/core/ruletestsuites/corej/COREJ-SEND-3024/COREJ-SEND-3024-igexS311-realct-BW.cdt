@@ -1,0 +1,57 @@
+#!RuleTest
+#test COREJ-SEND-3024 expect=skipped domain=BW
+#note "IG-example stamp: scenarios/igex-bases/BW-SENDIG-3.1.1-realct.body (sha256 c22175dc597e) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/BW-SENDIG-3.1.1-realct.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SENDIG 3.1.1 §6.3.1.2 Example 1, p. 69 (13 rows, as printed; rendered). Exp columns all present (BWORRES, BWORRESU, BWSTRESC, BWSTRESN, BWSTRESU, BWBLFL, BWDTC, BWNOMDY).
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM is not printed by the IG: one RFSTDTC (1999-06-19) chosen so that every printed BWDY holds (the SDTM EG-3.2 base precedent).
+#library-ref standard=sendig version=3-1-1 ct=sendct-2025-09-26
+#runLevel Info
+dataset BW
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWTEST   type=Char label="Test Name"
+col BWORRES  type=Char label="Result or Findings as Collected"
+col BWORRESU type=Char label="Unit of the Original Result"
+col BWSTRESC type=Char label="Standardized Result in Character Format"
+col BWSTRESN type=Num label="Standardized Result in Numeric Format"
+col BWSTRESU type=Char label="Unit of the Standardized Result"
+col BWSTAT   type=Char label="Completion Status"
+col BWREASND type=Char label="Reason Not Done"
+col BWBLFL   type=Char label="Baseline Flag"
+col BWFAST   type=Char label="Fasting Status"
+col BWEXCLFL type=Char label="Exclusion Flag"
+col BWREASEX type=Char label="Reason for Exclusion"
+col BWUSCHFL type=Char label="Unscheduled Flag"
+col BWDTC    type=Char label="Date/Time Animal Weighed"
+col BWDY     type=Num label="Study Day Animal Weighed"
+col BWNOMDY  type=Num label="Nominal Study Day for Tabulations"
+col BWNOMLBL type=Char label="Label for Nominal Study Day"
+---
+ABC | BW | ABC-001-001 | 1 | BW | Body Weight | 250 | g | 250 | 250 | g |  |  | Y |  |  |  |  | 1999-06-19 | 1 | 1 | Week 1
+ABC | BW | ABC-001-001 | 2 | BW | Body Weight | 240 | g | 240 | 240 | g |  |  |  |  |  |  |  | 1999-06-26 | 8 | 8 | Week 2
+ABC | BW | ABC-001-001 | 3 | BW | Body Weight | 280 | g | 280 | 280 | g |  |  |  |  |  |  |  | 1999-07-03 | 15 | 15 | Week 3
+ABC | BW | ABC-001-001 | 4 | BW | Body Weight | 190 | g | 190 | 190 | g |  |  |  | Y | Y | FASTING BY HUMAN ERROR |  | 1999-07-10 | 22 | 22 | Week 4
+ABC | BW | ABC-001-001 | 5 | BW | Body Weight | 225 | g | 225 | 225 | g |  |  |  |  |  |  |  | 1999-07-17 | 29 | 29 | Week 5
+ABC | BW | ABC-001-001 | 6 | BW | Body Weight | 245 | g | 245 | 245 | g |  |  |  |  |  |  |  | 1999-07-24 | 36 | 36 | Week 6
+ABC | BW | ABC-001-001 | 7 | BW | Body Weight | 50 | g | 50 | 50 | g |  |  |  |  | Y | FAULTY EQUIPMENT |  | 1999-07-31 | 43 | 43 | Week 7
+ABC | BW | ABC-001-001 | 8 | BW | Body Weight | 260 | g | 260 | 260 | g |  |  |  |  |  |  |  | 1999-08-07 | 50 | 50 | Week 8
+ABC | BW | ABC-001-001 | 9 | BW | Body Weight |  |  |  |  |  | NOT DONE | TECHNICIAN OVERSIGHT |  |  |  |  |  | 1999-08-14 | 57 | 57 | Week 9
+ABC | BW | ABC-001-001 | 10 | BW | Body Weight | 229 | g | 229 | 229 | g |  |  |  |  |  |  |  | 1999-08-21 | 64 | 64 | Week 10
+ABC | BW | ABC-001-001 | 11 | BW | Body Weight | 243 | g | 243 | 243 | g |  |  |  |  |  |  |  | 1999-08-28 | 71 | 71 | Week 11
+ABC | BW | ABC-001-001 | 12 | TERMBW | Terminal Body Weight | 225 | g | 225 | 225 | g |  |  |  | Y |  |  |  | 1999-09-04 | 78 | 78 | 
+ABC | BW | ABC-001-010 | 1 | BW | Body Weight | 237 | g | 237 | 237 | g |  |  |  |  |  |  | Y | 1999-07-03 | 15 | 15 | Unscheduled
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+ABC | DM | ABC-001-001 | 1999-06-19
+ABC | DM | ABC-001-010 | 1999-06-19
+---

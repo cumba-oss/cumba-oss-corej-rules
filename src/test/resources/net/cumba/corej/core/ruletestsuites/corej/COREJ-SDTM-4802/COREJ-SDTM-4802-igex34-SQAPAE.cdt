@@ -1,0 +1,44 @@
+#!RuleTest
+#test COREJ-SDTM-4802 expect=skipped domain=SQAPAE
+#note "IG-example stamp: scenarios/igex-bases/SQAPAE-3.4.body (sha256 edecd36ababb) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/SQAPAE-3.4.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG-AP 1.0 §3.3.3 sqapae.xpt (p. 16). It carries a USUBJID column, empty (census AP-036).
+# The parent apae.xpt of the same APAE Example (p. 15) is carried as printed (W5YR-R10 2026-11-23: a cross-dataset SUPP-- rule reads the parent; without it the example read as a qualifier of nothing).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset SQAPAE label="Supplemental Qualifiers for APAE"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col APID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+IM_05_2008 | APAE |  | DEV_2011_OP04 | AESEQ | 1 | RELPROC | Related Procedure | CT Scan | CRF | 
+---
+dataset APAE label="Associated Persons Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col AESEQ type=Num
+col RSUBJID type=Char
+col RDEVID type=Char
+col SREL type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AESER type=Char
+col AEREL type=Char
+col AEOUT type=Char
+col AESHOSP type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+IM_05_2008 | APAE | DEV_2011_OP04 | 1 |  | ABC_123 | TECHNICIAN | Operator exposed to radioactive contrast agent | Radiation exposure | MODERATE | Y | DEFINITELY RELATED | RECOVERING / RESOLVING | Y | 2008-04-05 | 
+---

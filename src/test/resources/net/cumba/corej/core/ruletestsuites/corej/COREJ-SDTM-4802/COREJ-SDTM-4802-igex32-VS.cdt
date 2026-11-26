@@ -1,0 +1,63 @@
+#!RuleTest
+#test COREJ-SDTM-4802 expect=skipped domain=VS
+#note "IG-example stamp: scenarios/igex-bases/VS-3.2.body (sha256 363f5100825f) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/VS-3.2.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.2, VS Examples for Vital Signs Domain Model, Example 1 (15 rows incl. derived records 3 and 6): every printed column.
+# All eight Exp columns of the 3.2 VS table (VSORRES VSORRESU VSSTRESC VSSTRESN VSSTRESU VSBLFL VISITNUM VSDTC) are printed (Q119 (a)).
+# Added, synthetic: dataset DM (RFSTDTC 1999-06-19 implied by VSDY 1 / 33; RFXSTDTC 1999-06-19T09:30). #runLevel Info for the INFO rules.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTEST type=Char
+col VSPOS type=Char
+col VSORRES type=Char
+col VSORRESU type=Char
+col VSSTRESC type=Char
+col VSSTRESN type=Num
+col VSSTRESU type=Char
+col VSSTAT type=Char
+col VSREASND type=Char
+col VSLOC type=Char
+col VSLAT type=Char
+col VSBLFL type=Char
+col VSDRVFL type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col VSDTC type=Char
+col VSDY type=Num
+col VSTPT type=Char
+col VSTPTNUM type=Num
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | Systolic Blood Pressure | SITTING | 154 | mmHg | 154 | 154 | mmHg |  |  | ARM | LEFT |  |  | 1 | BASELINE | 1 | 1999-06-19T08:45 | 1 | BASELINE 1 | 1
+ABC | VS | ABC-001-001 | 2 | SYSBP | Systolic Blood Pressure | SITTING | 152 | mmHg | 152 | 152 | mmHg |  |  | ARM | LEFT |  |  | 1 | BASELINE | 1 | 1999-06-19T09:00 | 1 | BASELINE 2 | 2
+ABC | VS | ABC-001-001 | 3 | SYSBP | Systolic Blood Pressure | SITTING |  |  | 153 | 153 | mmHg |  |  | ARM | LEFT | Y | Y | 1 | BASELINE | 1 | 1999-06-19 | 1 |  | 
+ABC | VS | ABC-001-001 | 4 | DIABP | Diastolic Blood Pressure | SITTING | 44 | mmHg | 44 | 44 | mmHg |  |  | ARM | LEFT |  |  | 1 | BASELINE | 1 | 1999-06-19T08:45 | 1 | BASELINE 1 | 1
+ABC | VS | ABC-001-001 | 5 | DIABP | Diastolic Blood Pressure | SITTING | 48 | mmHg | 48 | 48 | mmHg |  |  | ARM | LEFT |  |  | 1 | BASELINE | 1 | 1999-06-19T09:00 | 1 | BASELINE 2 | 2
+ABC | VS | ABC-001-001 | 6 | DIABP | Diastolic Blood Pressure | SITTING |  |  | 46 | 46 | mmHg |  |  | ARM | LEFT | Y | Y | 1 | BASELINE | 1 | 1999-06-19 | 1 |  | 
+ABC | VS | ABC-001-001 | 7 | PULSE | Pulse Rate | SITTING | 72 | BEATS/MIN | 72 | 72 | BEATS/MIN |  |  | ARM | LEFT | Y |  | 1 | BASELINE | 1 | 1999-06-19 | 1 |  | 
+ABC | VS | ABC-001-001 | 8 | TEMP | Temperature |  | 34.7 | C | 34.7 | 34.7 | C |  |  | MOUTH |  |  |  | 1 | BASELINE | 1 | 1999-06-19T08:45 | 1 | BASELINE 1 | 1
+ABC | VS | ABC-001-001 | 9 | TEMP | Temperature |  | 36.2 | C | 36.2 | 36.2 | C |  |  | MOUTH |  | Y |  | 1 | BASELINE | 1 | 1999-06-19T09:00 | 1 | BASELINE 2 | 2
+ABC | VS | ABC-001-001 | 10 | WEIGHT | Weight | STANDING | 90.5 | kg | 90.5 | 90.5 | kg |  |  |  |  | Y |  | 1 | BASELINE | 1 | 1999-06-19 | 1 |  | 
+ABC | VS | ABC-001-001 | 11 | HEIGHT | Height | STANDING | 157 | cm | 157 | 157 | cm |  |  |  |  | Y |  | 1 | BASELINE | 1 | 1999-06-19 | 1 |  | 
+ABC | VS | ABC-001-001 | 12 | SYSBP | Systolic Blood Pressure | SITTING | 95 | mmHg | 95 | 95 | mmHg |  |  | ARM | LEFT |  |  | 2 | VISIT 2 | 35 | 1999-07-21 | 33 |  | 
+ABC | VS | ABC-001-001 | 13 | DIABP | Diastolic Blood Pressure | SITTING | 44 | mmHg | 44 | 44 | mmHg |  |  | ARM | LEFT |  |  | 2 | VISIT 2 | 35 | 1999-07-21 | 33 |  | 
+ABC | VS | ABC-001-001 | 14 | TEMP | Temperature |  | 97.16 | F | 36.2 | 36.2 | C |  |  | MOUTH |  |  |  | 2 | VISIT 2 | 35 | 1999-07-21 | 33 |  | 
+ABC | VS | ABC-001-001 | 15 | WEIGHT | Weight |  |  |  |  |  |  | NOT DONE | Subject refused |  |  |  |  | 2 | VISIT 2 | 35 | 1999-07-21 | 33 |  | 
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col RFXSTDTC type=Char
+---
+ABC | DM | ABC-001-001 | 1999-06-19 | 1999-06-19T09:30
+---

@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-4813 expect=skipped domain=SS
+#note "IG-example stamp: scenarios/igex-bases/SS-3.2.body (sha256 1deb0ec8b3d7) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/SS-3.2.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.2 §SS Example 1 (p. 254); built by lane N-DF-AP 2026-10-23 (coverage increment, Q119 (a)). The example prints no DS and no DM ("DS and DM records are not shown here"); none is invented (an invented parent would make the lookups true by construction), so the DS/DM rules are skipped stamps.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset SS label="Subject Status"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SSSEQ type=Num
+col SSTESTCD type=Char
+col SSTEST type=Char
+col SSORRES type=Char
+col SSSTRESC type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col SSDTC type=Char
+---
+XYZ | SS | XYZ-333-009 | 1 | SURVSTAT | Survival Status | ALIVE | ALIVE | 10 | MONTH 1 | 2010-04-15
+XYZ | SS | XYZ-333-009 | 2 | SURVSTAT | Survival Status | ALIVE | ALIVE | 20 | MONTH 2 | 2010-05-12
+XYZ | SS | XYZ-333-009 | 3 | SURVSTAT | Survival Status | ALIVE | ALIVE | 30 | MONTH 3 | 2010-06-15
+XYZ | SS | XYZ-428-021 | 1 | SURVSTAT | Survival Status | ALIVE | ALIVE | 10 | MONTH 1 | 2010-08-03
+XYZ | SS | XYZ-428-021 | 2 | SURVSTAT | Survival Status | DEAD | DEAD | 20 | MONTH 2 | 2010-09-06
+---

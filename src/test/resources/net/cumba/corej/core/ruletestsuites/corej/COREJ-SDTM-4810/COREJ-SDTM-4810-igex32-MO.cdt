@@ -1,0 +1,64 @@
+#!RuleTest
+#test COREJ-SDTM-4810 expect=skipped domain=MO
+#note "IG-example stamp: scenarios/igex-bases/MO-3.2.body (sha256 59f8f824f486) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/MO-3.2.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.2 §6.3 (MO) Examples 1-3 (p. 208:4-211); built by lane D-EVT 2026-11-03 from the text layer (method/SCENARIOS.md, Q119 (a)).
+# Exp columns MOORRES, MOSTRESC, MOBLFL, VISITNUM, MODTC present; MOBLFL is printed by no example (empty: it decides nothing for 3134-3150 or 3153 — 3143 judges only a populated flag, review R-b2 L2). Example 2 USUBJID read as 2324-P0001 (the MO rows print P0001 after a wrapped prefix; its RELREC table and Example 3 print 2324-P0001). The DI, DU and RELREC tables of Example 2 are not carried. 3.2 Example 1 prints no VISITNUM or MODTC (empty: no 3.2 MO rule reads VISITNUM or MODTC except the structure key 3134, whose Example 1 rows differ by test; 3153 reads VISITNUM only beside a populated VISIT, which Example 1 does not print).
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset MO class="FINDINGS" label="Morphology"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col MOSEQ type=Num
+col MOREFID type=Char
+col MOTESTCD type=Char
+col MOTEST type=Char
+col MOORRES type=Char
+col MOORRESU type=Char
+col MOSTRESC type=Char
+col MOSTRESN type=Num
+col MOSTRESU type=Char
+col MOLOC type=Char
+col MOLAT type=Char
+col MOMETHOD type=Char
+col MOANMETH type=Char
+col MOEVAL type=Char
+col MOBLFL type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col MODTC type=Char
+col MODY type=Num
+---
+XYZ | MO | XYZ-AB-333-009 |  | 1 |  | AREA | Area | 20 | cm2 | 20 | 20 | cm2 | HEART, ATRIUM | LEFT |  |  |  |  |  |  |  |  | 
+XYZ | MO | XYZ-AB-333-009 |  | 2 |  | VOLUME | Volume | 22 | ml | 22 | 22 | ml | HEART, ATRIUM | LEFT |  |  |  |  |  |  |  |  | 
+XYZ | MO | XYZ-AB-333-009 |  | 3 |  | NUMDVSL | Number of Diseased Vessels | 2 |  | 2 | 2 |  | CORONARY ARTERY |  |  |  |  |  |  |  |  |  | 
+STUDYX | MO | 2324-P0001 | ABC174 | 1 | 1234-5678 | INTP | Interpretation | NORMAL |  | NORMAL |  |  | BRAIN |  | MRI |  | INVESTIGATOR |  | 1 | SCREENING | -14 | 2011-03-20 | -10
+STUDYX | MO | 2324-P0001 | ABC174 | 2 | 1234-5678 | VOLUME | Volume | 1200 | mL | 1200 | 1200 | mL | BRAIN |  | MRI |  |  |  | 1 | SCREENING | -14 | 2011-03-20 | -10
+STUDYX | MO | 2324-P0001 | ABC174 | 3 | 1234-5678 | VOLUME | Volume | 2725 | mL | 2725 | 2725 | mL | HIPPOCAMPUS | LEFT | MRI |  |  |  | 1 | SCREENING | -14 | 2011-03-20 | -10
+STUDYX | MO | 2324-P0001 | ABC174 | 4 | 1234-5678 | VOLUME | Volume | 2685 | mL | 2685 | 2685 | mL | HIPPOCAMPUS | RIGHT | MRI |  |  |  | 1 | SCREENING | -14 | 2011-03-20 | -10
+STUDYX | MO | 2324-P0001 | ABC174 | 5 | 1234-5678 | VOLUME | Volume | 15635 | mL | 15635 | 15635 | mL | TEMPORAL LOBE | LEFT | MRI |  |  |  | 1 | SCREENING | -14 | 2011-03-20 | -10
+STUDYX | MO | 2324-P0001 | ABC174 | 6 | 1234-5678 | VOLUME | Volume | 15650 | mL | 15650 | 15650 | mL | TEMPORAL LOBE | RIGHT | MRI |  |  |  | 1 | SCREENING | -14 | 2011-03-20 | -10
+STUDYX | MO | 2324-P0001 | ABC174 | 7 | 1234-5678 | VOLUME | Volume | 7505 | mL | 7505 | 7505 | mL | BRAIN VENTRICLE |  | MRI |  |  |  | 1 | SCREENING | -14 | 2011-03-20 | -10
+STUDYX | MO | 2324-P0001 | ABC174 | 8 | 1234-6666 | INTP | Interpretation | NORMAL |  | NORMAL |  |  | BRAIN |  | MRI |  | INVESTIGATOR |  | 2 | VISIT 1 | 1 | 2011-04-03 | 1
+STUDYX | MO | 2324-P0001 | ABC174 | 9 | 1234-6666 | VOLUME | Volume | 1200 | mL | 1200 | 1200 | mL | BRAIN |  | MRI |  |  |  | 2 | VISIT 1 | 1 | 2011-04-03 | 1
+STUDYX | MO | 2324-P0001 | ABC174 | 10 | 1234-6666 | VOLUME | Volume | 2725 | mL | 2725 | 2725 | mL | HIPPOCAMPUS | LEFT | MRI |  |  |  | 2 | VISIT 1 | 1 | 2011-04-03 | 1
+STUDYX | MO | 2324-P0001 | ABC174 | 11 | 1234-6666 | VOLUME | Volume | 2685 | mL | 2685 | 2685 | mL | HIPPOCAMPUS | RIGHT | MRI |  |  |  | 2 | VISIT 1 | 1 | 2011-04-03 | 1
+STUDYX | MO | 2324-P0001 | ABC174 | 12 | 1234-6666 | VOLUME | Volume | 15635 | mL | 15635 | 15635 | mL | TEMPORAL LOBE | LEFT | MRI |  |  |  | 2 | VISIT 1 | 1 | 2011-04-03 | 1
+STUDYX | MO | 2324-P0001 | ABC174 | 13 | 1234-6666 | VOLUME | Volume | 15650 | mL | 15650 | 15650 | mL | TEMPORAL LOBE | RIGHT | MRI |  |  |  | 2 | VISIT 1 | 1 | 2011-04-03 | 1
+STUDYX | MO | 2324-P0001 | ABC174 | 14 | 1234-6666 | VOLUME | Volume | 7505 | mL | 7505 | 7505 | mL | BRAIN VENTRICLE |  | MRI |  |  |  | 2 | VISIT 1 | 1 | 2011-04-03 | 1
+STUDY01 | MO | 2324-P0001 |  | 1 |  | WIDTH | Width | 5 | mm | 5 | 5 | mm | KIDNEY | LEFT | CT SCAN |  |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 2 |  | WIDTH | Width | 5 | mm | 5 | 5 | mm | KIDNEY | RIGHT | CT SCAN |  |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 3 |  | LENGTH | Length | 11 | mm | 11 | 11 | mm | KIDNEY | LEFT | CT SCAN |  |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 4 |  | LENGTH | Length | 11 | mm | 11 | 11 | mm | KIDNEY | RIGHT | CT SCAN |  |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 5 |  | DEPTH | Depth | 2 | mm | 2 | 2 | mm | KIDNEY | LEFT | CT SCAN |  |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 6 |  | DEPTH | Depth | 2 | mm | 2 | 2 | mm | KIDNEY | RIGHT | CT SCAN |  |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 7 |  | VOLUME | Volume | 25 | mL | 25 | 25 | mL | LIVER |  | CT SCAN | STEREOLOGY |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 8 |  | VOLUME | Volume | 50 | mL | 50 | 50 | mL | KIDNEY | LEFT | CT SCAN | STEREOLOGY |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 9 |  | VOLUME | Volume | 50 | mL | 50 | 50 | mL | KIDNEY | RIGHT | CT SCAN | STEREOLOGY |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 10 |  | VOLUME | Volume | 100 | mL | 100 | 100 | mL | KIDNEY | BILATERAL | CT SCAN | STEREOLOGY |  |  | 1 | BASELINE |  | 2010-06-19 | 
+STUDY01 | MO | 2324-P0001 |  | 11 |  | MASS | Mass | 225 | g | 225 | 225 | g | HEART, LEFT VENTRICLE |  | CT SCAN |  |  |  | 1 | BASELINE |  | 2010-06-19 | 
+---

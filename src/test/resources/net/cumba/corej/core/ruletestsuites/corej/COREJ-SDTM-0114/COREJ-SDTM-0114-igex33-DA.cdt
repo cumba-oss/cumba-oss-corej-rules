@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-0114 expect=skipped domain=DA
+#note "IG-example stamp: scenarios/igex-bases/DA-3.3.body (sha256 7c662e5ad88e) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/DA-3.3.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.3 §6.3.1 (DA) Example 1 (p. 176:5-63); Example 2 is its own table DA-3.3-ex2.body (A6-R10); built by lane D-EVT 2026-11-03 from the text layer (method/SCENARIOS.md, Q119 (a)).
+# Exp columns present; rows as printed, incl. Example 1 DATESTCD "DISAMT" (rows 1, 3, 5, 6), row 6 "DISAMT" / "Returned Amount", DASEQ 1 on rows 5-6 (C-973). DADY is not printed (empty).
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset DA class="FINDINGS" label="Drug Accountability"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DASEQ type=Num
+col DAGRPID type=Char
+col DAREFID type=Char
+col DASPID type=Char
+col DATESTCD type=Char
+col DATEST type=Char
+col DACAT type=Char
+col DASCAT type=Char
+col DAORRES type=Char
+col DAORRESU type=Char
+col DASTRESC type=Char
+col DASTRESN type=Num
+col DASTRESU type=Char
+col VISITNUM type=Num
+col EPOCH type=Char
+col DADTC type=Char
+col DADY type=Num
+---
+ABC | DA | ABC-01001 | 1 |  | XBYCC-E990A | A375827 | DISAMT | Dispensed Amount | Study Medication | Bottle A | 30 | TABLET | 30 | 30 | TABLET | 1 | Study Med Period 1 | 2004-06-15 | 
+ABC | DA | ABC-01001 | 2 |  | XBYCC-E990A | A375827 | RETAMT | Returned Amount | Study Medication | Bottle A | 5 | TABLET | 5 | 5 | TABLET | 2 | Study Med Period 1 | 2004-07-15 | 
+ABC | DA | ABC-01001 | 3 |  | XBYCC-E990B | A227588 | DISAMT | Dispensed Amount | Study Medication | Bottle B | 15 | TABLET | 15 | 15 | TABLET | 1 | Study Med Period 1 | 2004-06-15 | 
+ABC | DA | ABC-01001 | 4 |  | XBYCC-E990B | A227588 | RETAMT | Returned Amount | Study Medication | Bottle B | 0 | TABLET | 0 | 0 | TABLET | 2 | Study Med Period 1 | 2004-07-15 | 
+ABC | DA | ABC-01001 | 1 |  |  |  | DISAMT | Dispensed Amount | Rescue Medication |  | 10 | TABLET | 10 | 10 | TABLET | 1 | Study Med Period 1 | 2004-06-15 | 
+ABC | DA | ABC-01001 | 1 |  |  |  | DISAMT | Returned Amount | Rescue Medication |  | 10 | TABLET | 10 | 10 | TABLET | 2 | Study Med Period 1 | 2004-07-15 | 
+---

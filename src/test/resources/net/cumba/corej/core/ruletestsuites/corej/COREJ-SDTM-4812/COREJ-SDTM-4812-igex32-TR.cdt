@@ -1,0 +1,62 @@
+#!RuleTest
+#test COREJ-SDTM-4812 expect=skipped domain=TR
+#note "IG-example stamp: scenarios/igex-bases/TR-3.2.body (sha256 1ac0d712daa9) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/TR-3.2.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.2 TR Example 1 (tr.xpt pp. 266-267), subject 44444 (investigator), as printed: the stamped base (lane P1B 2026-11-03, method/SCENARIOS.md, Q119 (a)).
+#   Example 2 is its own table, TR-3.2-ex2.body (A6-R10): merged, its TRTEST spellings would meet this example's under one TRTESTCD (COREJ-SDTM-3250) and it prints no TRSTAT/TRREASND. Row 12 is not printed at 3.3/3.4 (TRSEQ 11 -> 13), carried so.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset TR class="FINDINGS" label="Tumor/Lesion Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TRSEQ type=Num
+col TRGRPID type=Char
+col TRLNKID type=Char
+col TRLNKGRP type=Char
+col TRTESTCD type=Char
+col TRTEST type=Char
+col TRORRES type=Char
+col TRORRESU type=Char
+col TRSTRESC type=Char
+col TRSTRESN type=Num
+col TRSTRESU type=Char
+col TRSTAT type=Char
+col TRREASND type=Char
+col TRMETHOD type=Char
+col TREVAL type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col TRDTC type=Char
+col TRDY type=Num
+---
+ABC | TR | 44444 | 1 | TARGET | T01 | A1 | DIAMETER | Diameter | 17 | mm | 17 | 17 | mm |  |  | CT SCAN | INVESTIGATOR | 10 | SCREEN | 2010-01-01 | -3
+ABC | TR | 44444 | 2 | TARGET | T02 | A1 | DIAMETER | Diameter | 16 | mm | 16 | 16 | mm |  |  | CT SCAN | INVESTIGATOR | 10 | SCREEN | 2010-01-01 | -3
+ABC | TR | 44444 | 3 | TARGET | T03 | A1 | DIAMETER | Diameter | 15 | mm | 15 | 15 | mm |  |  | MRI | INVESTIGATOR | 10 | SCREEN | 2010-01-02 | -2
+ABC | TR | 44444 | 4 | TARGET | T04 | A1 | DIAMETER | Diameter | 14 | mm | 14 | 14 | mm |  |  | PHOTOGRAPHY | INVESTIGATOR | 10 | SCREEN | 2010-01-03 | -1
+ABC | TR | 44444 | 5 | TARGET |  | A1 | SUMDIAM | Sum of Diameter | 62 | mm | 62 | 62 | mm |  |  |  | INVESTIGATOR | 10 | SCREEN |  | 
+ABC | TR | 44444 | 6 | TARGET |  | A1 | SUMNLNLD | Sum Diameters of Non Lymph Node Tumors | 47 | mm | 47 | 47 | mm |  |  |  | INVESTIGATOR | 10 | SCREEN |  | 
+ABC | TR | 44444 | 7 | NON-TARGET | NT01 | A1 | TUMSTATE | Tumor State | PRESENT |  | PRESENT |  |  |  |  | CT SCAN | INVESTIGATOR | 10 | SCREEN | 2010-01-01 | -3
+ABC | TR | 44444 | 8 | NON-TARGET | NT02 | A1 | TUMSTATE | Tumor State | PRESENT |  | PRESENT |  |  |  |  | MRI | INVESTIGATOR | 10 | SCREEN | 2010-01-02 | -2
+ABC | TR | 44444 | 9 | TARGET | T01 | A2 | DIAMETER | Diameter | 0 | mm | 0 | 0 | mm |  |  | CT SCAN | INVESTIGATOR | 40 | WEEK 6 | 2010-02-18 | 46
+ABC | TR | 44444 | 10 | TARGET | T02 | A2 | DIAMETER | Diameter | TOO SMALL TO MEASURE | mm | 5 | 5 | mm |  |  | CT SCAN | INVESTIGATOR | 40 | WEEK 6 | 2010-02-18 | 46
+ABC | TR | 44444 | 11 | TARGET | T03 | A2 | DIAMETER | Diameter | 12 | mm | 12 | 12 | mm |  |  | MRI | INVESTIGATOR | 40 | WEEK 6 | 2010-02-19 | 47
+ABC | TR | 44444 | 12 | TARGET | T04 | A2 | DIAMETER | Diameter |  |  |  |  |  | NOT DONE | TUMOR SPLIT OR DIVIDED | PHOTOGRAPHY | INVESTIGATOR | 40 | WEEK 6 |  | 
+ABC | TR | 44444 | 13 | TARGET | T04.1 | A2 | DIAMETER | Diameter | 6 | mm | 6 | 6 | mm |  |  | PHOTOGRAPHY | INVESTIGATOR | 40 | WEEK 6 | 2010-02-20 | 48
+ABC | TR | 44444 | 14 | TARGET | T04.2 | A2 | DIAMETER | Diameter | 7 | mm | 7 | 7 | mm |  |  | PHOTOGRAPHY | INVESTIGATOR | 40 | WEEK 6 | 2010-02-20 | 48
+ABC | TR | 44444 | 15 | TARGET |  | A2 | SUMDIAM | Sum of Diameter | 30 | mm | 30 | 30 | mm |  |  |  | INVESTIGATOR | 40 | WEEK 6 |  | 
+ABC | TR | 44444 | 16 | TARGET |  | A2 | SUMNLNLD | Sum Diameters of Non Lymph Node Tumors | 18 | mm | 18 | 18 | mm |  |  |  | INVESTIGATOR | 40 | WEEK 6 |  | 
+ABC | TR | 44444 | 17 | TARGET |  | A2 | LNSTATE | Lymph Nodes State | PATHOLOGICAL |  | PATHOLOGICAL |  |  |  |  |  | INVESTIGATOR | 40 | WEEK 6 |  | 
+ABC | TR | 44444 | 18 | TARGET |  | A2 | ACNSD | Absolute Change From Nadir in Sum of Diameter | -32 | mm | -32 | -32 | mm |  |  |  | INVESTIGATOR | 40 | WEEK 6 |  | 
+ABC | TR | 44444 | 19 | TARGET |  | A2 | PCBSD | Percent Change From Baseline in Sum of Diameter | -52 | % | -52 | -52 | % |  |  |  | INVESTIGATOR | 40 | WEEK 6 |  | 
+ABC | TR | 44444 | 20 | TARGET |  | A2 | PCNSD | Percent Change From Nadir in Sum of Diameter | -52 | % | -52 | -52 | % |  |  |  | INVESTIGATOR | 40 | WEEK 6 |  | 
+ABC | TR | 44444 | 21 | NON-TARGET | NT01 | A2 | TUMSTATE | Tumor State | PRESENT |  | PRESENT |  |  |  |  | CT SCAN | INVESTIGATOR | 40 | WEEK 6 | 2010-02-18 | 46
+ABC | TR | 44444 | 22 | NON-TARGET | NT02 | A2 | TUMSTATE | Tumor State | PRESENT |  | PRESENT |  |  |  |  | MRI | INVESTIGATOR | 40 | WEEK 6 | 2010-02-19 | 47
+ABC | TR | 44444 | 23 | TARGET | T01 | A3 | DIAMETER | Diameter | 0 | mm | 0 | 0 | mm |  |  | CT SCAN | INVESTIGATOR | 60 | WEEK 12 | 2010-04-02 | 88
+ABC | TR | 44444 | 24 | TARGET | T02 | A3 | DIAMETER | Diameter | 6 | mm | 6 | 6 | mm |  |  | CT SCAN | INVESTIGATOR | 60 | WEEK 12 | 2010-04-02 | 88
+ABC | TR | 44444 | 25 | TARGET | T03 | A3 | DIAMETER | Diameter |  |  |  |  |  | NOT DONE | SCAN NOT PERFORMED | MRI | INVESTIGATOR | 60 | WEEK 12 |  | 
+ABC | TR | 44444 | 26 | TARGET | T04 | A3 | DIAMETER | Diameter |  |  |  |  |  | NOT DONE | NOT ASSESSABLE: POOR IMAGE QUALITY | PHOTOGRAPHY | INVESTIGATOR | 60 | WEEK 12 |  | 
+ABC | TR | 44444 | 27 | NON-TARGET | NT01 | A3 | TUMSTATE | Tumor State |  |  |  |  |  |  |  | CT SCAN | INVESTIGATOR | 60 | WEEK 12 | 2010-04-02 | 88
+ABC | TR | 44444 | 28 | NON-TARGET | NT02 | A3 | TUMSTATE | Tumor State |  |  |  |  |  | NOT DONE | SCAN NOT PERFORMED | MRI | INVESTIGATOR | 60 | WEEK 12 |  | 
+---

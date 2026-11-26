@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-ADAM-0107 expect=violation domain=ADNCA
+#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.2-exX1.body (sha256 2bada1ff6fed) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADNCA-1.2-exX1.overrides.tsv): Q6·B26 reporter: the IG prints no variable labels and the ADNCA-1.2-exX1 base carries none, so each column's label is its name; the rule rightly reports 3 label(s) that are not the standard one (AVAL, STUDYID, USUBJID); the rule governs, the base as printed is reported (IG1 IG walk, round 2026-11-CG, 2026-11-26). The SDTMIG 3.3 / 3.4 and SENDIG bases carry Library labels by script; labels added here would turn this stamp silent.
+#expectViolationCount 3
+# ADaMIG-NCA 1.0 §5 Exclusion Flags Example 1 (record-level exclusions), p. 14; stamped at ADaMIG 1.2 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (201/201).
+# All 14 printed columns and 21 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-2
+#runLevel Info
+dataset ADNCA structure=BDS subclass=NCA
+col STUDYID type=Char
+col USUBJID type=Char
+col ARRLT type=Num
+col NRRLT type=Num
+col RRLTU type=Char
+col AVAL type=Num
+col PCSTRESU type=Char
+col VOMITFL type=Char
+col VRLT type=Num
+col NCAXFL type=Char
+col NCAXFN type=Num
+col NCA1XRS type=Char
+col NCA2XRS type=Char
+col NCA3XRS type=Char
+---
+CPW | CPW-s001 | 0 | 0 | h | 0 | ug/L | Y | 0.75 |  |  |  |  | 
+CPW | CPW-s001 | 0.33333 | 0.25 | h | 19.4 | ug/L | Y | 0.75 |  |  |  |  | 
+CPW | CPW-s001 | 0.5 | 0.5 | h | 118.8 | ug/L | Y | 0.75 |  |  |  |  | 
+CPW | CPW-s001 | 1 | 1 | h | 115 | ug/L | Y | 0.75 |  |  |  |  | 
+CPW | CPW-s001 | 2 | 2 | h |  | ug/L | Y | 0.75 | Y | 1 | Missing AVAL Value |  | 
+CPW | CPW-s001 | 4 | 4 | h | 91.2 | ug/L | Y | 0.75 |  |  |  |  | 
+CPW | CPW-s001 | 8 | 8 | h | 67.6 | ug/L | Y | 0.75 |  |  |  |  | 
+CPW | CPW-s002 | 0 | 0 | h | 0 | ug/L |  |  |  |  |  |  | 
+CPW | CPW-s002 | 0.25 | 0.25 | h | 18.4 | ug/L |  |  |  |  |  |  | 
+CPW | CPW-s002 | 0.5 | 0.5 | h | 114 | ug/L |  |  |  |  |  |  | 
+CPW | CPW-s002 | 1 | 1 | h | 115 | ug/L |  |  |  |  |  |  | 
+CPW | CPW-s002 | 2 | 2 | h | 114 | ug/L |  |  |  |  |  |  | 
+CPW | CPW-s002 | 5 | 4 | h | 72 | ug/L |  |  | Y | 1 |  | Late Sample | 
+CPW | CPW-s002 | 8 | 8 | h | 59.15 | ug/L |  |  |  |  |  |  | 
+CPW | CPW-s003 | 0 | 0 | h | 0 | ug/L | Y | 0.083333 | Y | 1 |  |  | Vomiting
+CPW | CPW-s003 | 0.4 | 0.25 | h | 19.8 | ug/L | Y | 0.083333 | Y | 1 |  |  | Vomiting
+CPW | CPW-s003 | 0.75 | 0.5 | h | 126 | ug/L | Y | 0.083333 | Y | 1 |  |  | Vomiting
+CPW | CPW-s003 | 1.33333 | 1 | h | 131.25 | ug/L | Y | 0.083333 | Y | 1 |  |  | Vomiting
+CPW | CPW-s003 | 2 | 2 | h | 114 | ug/L | Y | 0.083333 | Y | 1 |  |  | Vomiting
+CPW | CPW-s003 | 4 | 4 | h | 97.85 | ug/L | Y | 0.083333 | Y | 1 |  |  | Vomiting
+CPW | CPW-s003 | 7 | 8 | h | 68.25 | ug/L | Y | 0.083333 | Y | 1 |  |  | Vomiting
+---

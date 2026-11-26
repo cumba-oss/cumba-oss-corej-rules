@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-ADAM-1189 expect=skipped domain=ADNCA
+#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.2-exD1.body (sha256 056f9bf6b6a8) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADNCA-1.2-exD1.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# ADaMIG-NCA 1.0 §5 Dosing Example 1 (Multiple Oral Dosing), p. 13; stamped at ADaMIG 1.2 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (36/36).
+# All 12 printed columns and 3 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-2
+#runLevel Info
+dataset ADNCA structure=BDS subclass=NCA
+col USUBJID type=Char
+col FANLDTM type=DateTime
+col PCRFTDTM type=DateTime
+col DOSETRT type=Char
+col AVISIT type=Char
+col DOSEP type=Num
+col DOSEA type=Num
+col DOSEU type=Char
+col DOSPCTDF type=Num
+col DOSEFRQ type=Char
+col TRTRINT type=Num
+col TRTRINTU type=Char
+---
+001 | 2015-08-12T09:00:00 | 2015-08-12T09:00:00 | DRUGX | DAY 1 | 10 | 10 | mg | 0 | QD | 24 | h
+001 | 2015-08-12T09:00:00 | 2015-08-13T09:00:00 | DRUGX | DAY 2 | 10 | 8 | mg | 20 | QD | 24 | h
+001 | 2015-08-12T09:00:00 | 2015-08-18T09:00:00 | DRUGX | DAY 7 | 10 | 10 | mg | 0 | QD | 24 | h
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-0056 expect=violation domain=ADDE
+#note "IG-example stamp: scenarios/igex-bases/ADDE-1.3.body (sha256 30b98d563498) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADDE-1.3.overrides.tsv): Q6·B26 reporter: a study-level rule; the ADDE-1.3 example is printed without the study's DM dataset and the base adds none, so the rule reports the absence (1 finding(s)) — a reporter of what the example lacks, not of the example (the COREJ-SDTM-2256 form, FIX-TS R-S-TDM-SPEC M4; IG1 IG walk, round 2026-11-CG, 2026-11-26).
+#expectViolationCount 1
+# ADaMIG-MD 1.0 §4.2.3 (Example Analysis Device Events Data), adde.xpt, p. 19; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (15/15).
+# All 8 printed columns and 2 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-3
+#runLevel Info
+dataset ADDE structure="MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+col USUBJID type=Char
+col SPDEVID type=Char
+col ASEQ type=Num
+col DEVSDT type=Date
+col DEVEDT type=Date
+col DETERM type=Char
+col DESTDTC type=Char
+col ASTDT type=Date
+---
+1001 | G003 | 1 | 1999-12-01 | 2011-06-06 | POWER CONDITIONING ISSUE | 2009-12-28 | 2009-12-28
+1001 | W0101 | 2 | 1999-12-01 |  | BENT | 2013-08-08 | 2013-08-08
+---

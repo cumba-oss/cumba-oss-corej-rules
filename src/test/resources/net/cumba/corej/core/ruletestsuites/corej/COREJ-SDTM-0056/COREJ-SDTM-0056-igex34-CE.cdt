@@ -1,0 +1,45 @@
+#!RuleTest
+#test COREJ-SDTM-0056 expect=skipped domain=CE
+#note "IG-example stamp: scenarios/igex-bases/CE-3.4.body (sha256 cd4e91b22b6f) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/CE-3.4.overrides.tsv): default scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.4 §6.2.3 (CE), Examples 1-3 (pp. 151-154), one CE table; built by lane S05-EVENTS 2026-10-22 (method/SCENARIOS.md, Q119 (a)).
+# CE has no Exp column in 3.4. Example 2 shares USUBJID 123 with Example 1, so its CESEQ 1-5 is renumbered 5-9 (else 0231 fires on the merge).
+# Example 3 USUBJID printed "ABC -US-701-002" (a line break) is read ABC-US-701-002; its SUPPCE/MH/PR tables are not carried (no CE rule reads them).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset CE label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CEGRPID type=Char
+col CESPID type=Char
+col CETERM type=Char
+col CEDECOD type=Char
+col CECAT type=Char
+col CESCAT type=Char
+col CEPRESP type=Char
+col CEOCCUR type=Char
+col CESTAT type=Char
+col CESEV type=Char
+col CELOC type=Char
+col CELAT type=Char
+col CECONTRT type=Char
+col CEDTC type=Char
+col CESTDTC type=Char
+col CEENDTC type=Char
+---
+ABC123 | CE | 123 | 1 |  |  | Rash |  |  |  | Y | Y |  |  |  |  |  |  | 2006-05-03 |
+ABC123 | CE | 123 | 2 |  |  | Wheezing |  |  |  | Y | Y |  |  |  |  |  |  | 2006-05-03 |
+ABC123 | CE | 123 | 3 |  |  | Edema |  |  |  | Y | Y |  |  |  |  |  |  | 2006-05-03 |
+ABC123 | CE | 123 | 4 |  |  | Conjunctivitis |  |  |  | Y | N |  |  |  |  |  |  |  |
+ABC123 | CE | 123 | 5 |  |  | NAUSEA | Nausea |  |  | Y | Y |  | MODERATE |  |  |  |  | 2005-10-12 | 2005-10-12
+ABC123 | CE | 123 | 6 |  |  | NAUSEA | Nausea |  |  | Y | Y |  | MODERATE |  |  |  |  | 2005-10-14 | 2005-10-15
+ABC123 | CE | 123 | 7 |  |  | VOMIT | Vomiting |  |  | Y | N |  |  |  |  |  |  |  |
+ABC123 | CE | 123 | 8 |  |  | DIARRHEA | Diarrhoea |  |  | Y |  | NOT DONE |  |  |  |  |  |  |
+ABC123 | CE | 123 | 9 |  |  | SEVERE HEAD PAIN | Headache |  |  |  |  |  | SEVERE |  |  |  |  | 2005-10-09 | 2005-10-11
+ABC | CE | ABC-US-701-002 | 1 |  | CE1 | Fracture |  | FRACTURE-RELATED EVENTS |  | Y | Y |  |  | HUMERUS | RIGHT | Y | 2006-07-09 | 2006-07-03 |
+ABC | CE | ABC-US-701-002 | 2 | 1 | CE2 | Fracture |  | FRACTURE-RELATED EVENTS |  | Y | Y |  |  | FIBULA | LEFT | N | 2006-10-23 | 2006-10-15 |
+ABC | CE | ABC-US-701-002 | 3 | 1 | CE3 | Infection of fracture site |  | FRACTURE-RELATED EVENTS | COMPLICATIONS | Y | Y |  |  |  |  |  | 2006-10-23 |  |
+---

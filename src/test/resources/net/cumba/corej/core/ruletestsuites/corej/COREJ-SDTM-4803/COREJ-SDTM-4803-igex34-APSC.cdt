@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-4803 expect=skipped domain=APSC
+#note "IG-example stamp: scenarios/igex-bases/APSC-3.4.body (sha256 36a6c03a0a10) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/APSC-3.4.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG-AP 1.0 §3.3.4 APSC Examples 1-2 (p. 24) + §3.4 Example 2 apsc.xpt (p. 27) + the aprelsub.xpt of APSC Example 2 (p. 24),
+# one APSC table (distinct studies and APIDs). Example 2 is the SREL = MULTIPLE case with its APRELSUB.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset APSC label="Associated Persons Subject Characteristics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col SCSEQ type=Num
+col SCGRPID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+col SCTESTCD type=Char
+col SCTEST type=Char
+col SCORRES type=Char
+col SCSTRESC type=Char
+col SCSTRESN type=Num
+---
+TRS_518C | APSC | D-054 | 1 |  | TRS1001 | DONOR, BLOOD | BLOODGRP | Blood Group | O+ | O+ | 
+TRS_518C | APSC | D-054 | 2 |  | TRS1001 | DONOR, BLOOD | MATCHTYP | Match Type | MATCHED UNRELATED | MATCHED UNRELATED | 
+CT_05208 | APSC | D456 | 1 | CT01 | CT_05208_086 | MULTIPLE | NUMCHILD | Number of Children | 2 | 2 | 2
+CT_05208 | APSC | D456 | 2 | CT01 | CT_05208_086 | MULTIPLE | LIVEIN | Live With Subject | Y | Y | 
+PKD_2007_01 | APSC | AP_68 | 1 |  | PKD_2007_01_56 | MOTHER, BIOLOGICAL | STPART | NIH Study Participant | N | N | 
+---
+dataset APRELSUB label="Associated Persons Related to Subjects"
+col STUDYID type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+CT_05208 | D456 | CT_05208_086 | CAREGIVER
+CT_05208 | D456 | CT_05208_086 | HUSBAND
+---

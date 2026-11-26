@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-4812 expect=skipped domain=HO
+#note "IG-example stamp: scenarios/igex-bases/HO-3.2.body (sha256 204c01d259d7) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/HO-3.2.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.2 HO Example 1 (p. 150), 12 rows as printed; built by lane T-EVT 2026-11-03 (SDTM thin-domain increment, Q119 (a)). HOSTDTC is the one Exp column. Example 2 (its own table: HOCAT, HOENRTPT, HOENTPT, and subject ABC123101 HOSEQ 1-7 again) is not merged (A6-R10): BASES.tsv records why it walks no rule of the lane. REHABILIATION as printed.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset HO label="Healthcare Encounters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col HOSEQ type=Num
+col HOTERM type=Char
+col HOSTDTC type=Char
+col HOENDTC type=Char
+col HODUR type=Char
+---
+ABC | HO | ABC123101 | 1 | HOSPITAL | 2011-06-08 | 2011-06-13 | 
+ABC | HO | ABC123101 | 2 | NURSING HOME |  |  | P6D
+ABC | HO | ABC123102 | 1 | GENERAL WARD | 2011-08-06 | 2011-08-08 | 
+ABC | HO | ABC123102 | 2 | INTENSIVE CARE | 2011-08-08 | 2011-08-15 | 
+ABC | HO | ABC123102 | 3 | REHABILIATION FACILITY | 2011-08-15 | 2011-08-20 | 
+ABC | HO | ABC123103 | 1 | HOSPITAL | 2011-09-09 | 2011-09-11 | 
+ABC | HO | ABC123103 | 2 | HOSPITAL | 2011-09-11 | 2011-09-15 | 
+ABC | HO | ABC123104 | 1 | CARDIAC CATHETERIZATION LABORATORY | 2011-10-10 | 2011-10-10 | 
+ABC | HO | ABC123105 | 1 | CARDIAC CATHETERIZATION LABORATORY | 2011-10-11 | 2011-10-11 | 
+ABC | HO | ABC123105 | 2 | HOSPITAL | 2011-10-11 | 2011-10-15 | 
+ABC | HO | ABC123106 | 1 | CARDIAC CATHETERIZATION LABORATORY | 2011-11-07 | 2011-11-07 | 
+ABC | HO | ABC123106 | 2 | HOSPITAL | 2011-11-07 | 2011-11-09 | 
+---

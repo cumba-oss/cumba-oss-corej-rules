@@ -1,0 +1,42 @@
+#!RuleTest
+#test COREJ-SDTM-2256 expect=violation domain=SV
+#note "IG-example stamp: scenarios/igex-bases/SV-3.2.body (sha256 d3b8aeaac168) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/SV-3.2.overrides.tsv): Q6·B26 reporter: a study-level rule; the SV-3.2 example is printed without the study's DM dataset and the base adds none, so the rule reports the absence (1 finding(s)) — a reporter of what the example lacks, not of the example (the COREJ-SDTM-2256 form, FIX-TS R-S-TDM-SPEC M4; IG1 IG walk, round 2026-11-CG, 2026-11-26).
+#expectViolationCount 1
+# SDTMIG 3.2 §SV Example (p. 82); built by lane P1 2026-10-23 (coverage increment, Q119 (a)). The example prints no TV: a minimal invented TV (keys VISITNUM, VISIT, VISITDY of the five planned visits the SV rows name, VISITDY as SV prints it) lets the TV-membership rules walk the example.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset SV label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVSTDY type=Num
+col SVENDY type=Num
+col SVUPDES type=Char
+---
+123456 | SV | 101 | 1 | SCREEN | -7 | 2006-01-15 | 2006-01-20 | -6 | -1 | 
+123456 | SV | 101 | 2 | DAY 1 | 1 | 2006-01-21 | 2006-01-21 | 1 | 1 | 
+123456 | SV | 101 | 3 | WEEK 1 | 8 | 2006-01-27 | 2006-01-27 | 7 | 7 | 
+123456 | SV | 101 | 4 | WEEK 2 | 15 | 2006-02-04 | 2006-02-04 | 15 | 15 | 
+123456 | SV | 101 | 4.1 |  |  | 2006-02-07 | 2006-02-07 | 18 | 18 | Evaluation of AE
+123456 | SV | 101 | 8 | FOLLOW-UP | 71 | 2006-02-15 | 2006-02-15 | 26 | 26 | 
+---
+
+dataset TV label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+---
+123456 | TV | 1 | SCREEN | -7
+123456 | TV | 2 | DAY 1 | 1
+123456 | TV | 3 | WEEK 1 | 8
+123456 | TV | 4 | WEEK 2 | 15
+123456 | TV | 8 | FOLLOW-UP | 71
+---

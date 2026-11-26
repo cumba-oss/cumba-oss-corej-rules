@@ -1,0 +1,48 @@
+#!RuleTest
+#test COREJ-SDTM-2293 expect=skipped domain=FA
+#note "IG-example stamp: scenarios/igex-bases/FA-3.4.body (sha256 bb6cbac2cc2e) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/FA-3.4.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.4 §6.4.4 FA Example 4 (pp. 372-373): faae.xpt (rows 1-6) and ae.xpt (rows 1-2) as printed; built by lane T-FND 2026-11-03 (SDTM thin-domain increment, Q119 (a)). Every Exp column of FA is printed (FAORRES, FASTRESC, VISITNUM, FADTC); no synthetic value. The example file is faae.xpt; the base names the dataset FA (the stamping contract), so the FAAE-only rules COREJ-SDTM-3415 / 3416 walk the example in their hand case silent_ig_example_4. The AE table prints only some AE Expected variables, as the IG says. Examples 1-3, 5, 6: BASES.tsv.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+col FASTRESC type=Char
+col FASTAT type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col FADTC type=Char
+col FAEVINTX type=Char
+---
+ABC101 | FA | 1234 | 1 | OCCUR | Occurrence Indicator | Headache | Y | Y |  | 2 | VISIT 2 | 2005-10-01 | SINCE LAST VISIT
+ABC101 | FA | 1234 | 2 | OCCUR | Occurrence Indicator | Respiratory Infection | N | N |  | 2 | VISIT 2 | 2005-10-01 | SINCE LAST VISIT
+ABC101 | FA | 1234 | 3 | OCCUR | Occurrence Indicator | Nausea |  |  | NOT DONE | 2 | VISIT 2 | 2005-10-01 | SINCE LAST VISIT
+ABC101 | FA | 1234 | 4 | OCCUR | Occurrence Indicator | Headache | Y | Y |  | 3 | VISIT 3 | 2005-10-10 | SINCE LAST VISIT
+ABC101 | FA | 1234 | 5 | OCCUR | Occurrence Indicator | Respiratory Infection | N | N |  | 3 | VISIT 3 | 2005-10-10 | SINCE LAST VISIT
+ABC101 | FA | 1234 | 6 | OCCUR | Occurrence Indicator | Nausea | Y | Y |  | 3 | VISIT 3 | 2005-10-10 | SINCE LAST VISIT
+---
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEPRESP type=Char
+col AEBODSYS type=Char
+col AESEV type=Char
+col AEACN type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+ABC101 | AE | 1234 | 1 | Headache | Headache | Y | Nervous system disorders | MILD | NONE | 2005-09-30 | 2005-10-03
+ABC101 | AE | 1234 | 2 | Nausea | Nausea | Y | Gastrointestinal disorders | MODERATE | NONE | 2005-10-08 | 2005-10-09
+---
