@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1202"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains SEVGRy and\
+  \ SEVGRyN of the same index and, among the records on which both are populated,\
+  \ one value of SEVGRy corresponds to more than one value of SEVGRyN."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "SEVGRy"
+    - "SEVGRyN"
+Check:
+  expression: >-
+    has_multiple_values_for(SEVGRyN, SEVGRy)
+Outcome:
+  Message: "SEVGRyN has more than one value for this record's value of SEVGRy, among\
+    \ the records where both are populated; SEVGRyN codes SEVGRy to numeric, one code\
+    \ per SEVGRy value."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "SEVGRyN, SEVGRy"
+  Plain_Text: "Where an OCCDS dataset of SubClass ADVERSE EVENT carries SEVGRy and\
+    \ SEVGRyN of the same index, each value of SEVGRy must correspond to exactly one\
+    \ value of SEVGRyN across the dataset, over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "SEVGRyN is the numeric coding of the pooled severity group SEVGRy; a\
+    \ SEVGRy value with two codes is counted under two numeric values in every table\
+    \ sorted or modelled by SEVGRyN."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1202"
+        Version: "1"
+      Version: "1.0"

@@ -229,7 +229,10 @@ class CaseFoldedNameTestCensusTest
     // 245 -> 236 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24): the
     // folded name tests of the members the per-domain copy merge removed (R-4.33, Q607); the
     // pre-merge tree minus the removed ids measures the same 236; re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 236; // 121 -> 148, COREJ landing 2026-10-26:
+    // 236 -> 238 (meta PLAN-corej-adam-residuals U-ADAE2, rule round 2026-11-SA, lane SA-ADR): the
+    // name folds of COREJ-ADAM-1209 (the ...ORGy index) and COREJ-ADAM-1217 (AOCCzzFL); re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_RULES = 238; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -332,7 +335,9 @@ class CaseFoldedNameTestCensusTest
     // (lane-measured +9; folded literals 390 + 496 = 886); re-derived from the run.
     // 391 -> 370 (A3, lane A3-FIN3, 2026-11-24): the removed members' sites, as the rule count
     // above (folded literals 370 + 469 = 839); re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 370; // 221 -> 267, COREJ landing 2026-10-26:
+    // 370 -> 372 (meta PLAN-corej-adam-residuals U-ADAE2, lane SA-ADR): one site each of
+    // COREJ-ADAM-1209 and 1217 (folded literals 372 + 469 = 841); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 372; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002

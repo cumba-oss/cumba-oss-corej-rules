@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-1016 expect=skipped domain=ADMH
+#expect-skip-reason "Scope.Subclasses.Include [ADVERSE EVENT]"
+# SA-ADR L-LEG-b 2026-11-27 (meta PLAN-corej-adam-residuals U-ADAE1): ADaMIG 1.0 leg (ADaM-ADAE 1.0; @1.0 Scope OCCDS + SubClass ADVERSE EVENT); ADAE in the ADaM-ADAE 1.0 shape (the document's variable names, Tables 4.1.2.1-4.1.9.1); pin derived from the entry before any run
+#note "ADMH with an inverted MHSEV / MHSEVN coding: the MH pair is not read at 1.0 (out of the 1.0 Subclasses scope) -> skipped"
+#library-ref standard=adamig version=1-0
+#define standard=adamig version=1-0
+dataset ADMH structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHBODSYS type=Char
+col MHSEV type=Char
+col MHSEVN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HYPERTENSION | HYPERTENSION | VASCULAR DISORDERS | MILD | 3
+CDISCPILOT01 | 01-701-1015 | 2 | ASTHMA | ASTHMA | RESPIRATORY THORACIC AND MEDIASTINAL DISORDERS | MODERATE | 2
+CDISCPILOT01 | 01-701-1023 | 1 | MIGRAINE | MIGRAINE | NERVOUS SYSTEM DISORDERS | MILD | 3
+CDISCPILOT01 | 01-701-1023 | 2 | ECZEMA | ECZEMA | SKIN AND SUBCUTANEOUS TISSUE DISORDERS | SEVERE | 1
+---

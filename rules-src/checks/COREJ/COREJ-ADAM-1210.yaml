@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1210"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains SEVGRyN,\
+  \ RELGRyN or TOXGGRyN but not the character grouping variable of the same index\
+  \ (SEVGRy, RELGRy, TOXGGRy) it codes."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Check:
+  expression: >-
+    var_exists("SEVGRyN") and not var_exists("SEVGRy") or var_exists("RELGRyN") and not
+    var_exists("RELGRy") or var_exists("TOXGGRyN") and not var_exists("TOXGGRy")
+Outcome:
+  Message: "A pooled grouping code (SEVGRyN, RELGRyN or TOXGGRyN) is present without\
+    \ the grouping variable of the same index (SEVGRy, RELGRy or TOXGGRy); the numeric\
+    \ variable codes its character grouping variable to numeric."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "SEVGRyN/SEVGRy, RELGRyN/RELGRy, TOXGGRyN/TOXGGRy"
+  Plain_Text: "An OCCDS dataset of SubClass ADVERSE EVENT must not contain SEVGRyN\
+    \ unless it contains SEVGRy of the same index, nor RELGRyN without RELGRy, nor\
+    \ TOXGGRyN without TOXGGRy."
+  Severity: "Error"
+  Rationale: "Each numeric pooled group is defined as the coding of its character\
+    \ group; alone it is a column of codes whose meaning is nowhere in the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1210"
+        Version: "1"
+      Version: "1.0"

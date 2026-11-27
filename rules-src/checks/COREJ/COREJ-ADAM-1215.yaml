@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1215"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, with SDTM AE and ADSL supplied, the dataset ADAE\
+  \ has no record with the STUDYID, USUBJID and AESEQ of an SDTM AE record whose subject\
+  \ is in ADSL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "USUBJID"
+    - "AESEQ"
+  Datasets:
+  - "AE"
+  - "ADSL"
+Bindings:
+- name: "$adsl_subjects"
+  expression: "distinct(USUBJID, domain=\"ADSL\")"
+- name: "$ae_keys"
+  expression: "distinct([STUDYID, USUBJID, AESEQ], domain=\"AE\", filter=(USUBJID\
+    \ in $adsl_subjects))"
+- name: "$adae_keys"
+  expression: "distinct([STUDYID, USUBJID, AESEQ])"
+Check:
+  expression: >-
+    upper(ds_name()) == "ADAE" and not contains_all($adae_keys, $ae_keys)
+Outcome:
+  Message: "One or more SDTM AE records of a subject in ADSL have no ADAE record with\
+    \ the same STUDYID, USUBJID and AESEQ; the ADAE structure has at least one record\
+    \ per AE recorded in SDTM AE."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "STUDYID, USUBJID, AESEQ"
+  Plain_Text: "The dataset ADAE must hold at least one record for each record of the\
+    \ SDTM AE domain whose subject is in ADSL: for every (STUDYID, USUBJID, AESEQ)\
+    \ of such an AE record, an ADAE record with the same values exists."
+  Severity: "Error"
+  Rationale: "An AE of an analysed subject that has no ADAE record is missing from\
+    \ every adverse-event table built from ADAE, while the tabulation holds it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1215"
+        Version: "1"
+      Version: "1.0"

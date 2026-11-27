@@ -98,7 +98,10 @@ class IndexGroupAnchorLintTest
     // 171 -> 167 (rule round 2026-11-CG worklist 1.1, lane W1, 2026-11-26): COREJ-ADAM-0691, 0693,
     // 0835 and 2046 merged into COREJ-ADAM-0688 (R-4.33, Q607), which stays in the population
     // with 2046's anchored *GRyN / *GRy disjunct; re-derived from the run.
-    private static final int EXPECTED_POPULATION = 167;
+    // 167 -> 168 (meta PLAN-corej-adam-residuals U-ADAE2, rule round 2026-11-SA, lane SA-ADR):
+    // COREJ-ADAM-1210, the named SEVGRyN / RELGRyN / TOXGGRyN presence rule at ADaMIG 1.0 (each
+    // disjunct anchored by its own positive var_exists); re-derived from the run.
+    private static final int EXPECTED_POPULATION = 168;
 
     /**
      * Of {@link #EXPECTED_POPULATION}, the rules whose wildcard names carry DIFFERENT index-group

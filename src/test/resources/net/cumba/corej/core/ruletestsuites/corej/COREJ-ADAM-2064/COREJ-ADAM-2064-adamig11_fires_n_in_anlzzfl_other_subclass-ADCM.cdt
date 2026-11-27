@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-2064 expect=violation domain=ADCM
+# SA-ADR L-LEG-b 2026-11-27 (meta PLAN-corej-adam-residuals U-ADAE1): ADaMIG 1.1 reach pinned beside the 1.0 leg (ADaM-ADAE 1.0; @1.0 Scope OCCDS + SubClass ADVERSE EVENT); ADAE in the ADaM-ADAE 1.0 shape (the document's variable names, Tables 4.1.2.1-4.1.9.1); pin derived from the entry before any run
+#note "ADaMIG 1.1 reach unchanged by the 1.0 leg (the two-version tie makes the @1.0 section the rule default and the 1.1 leg carries its own OCCDS Scope): ADCM ANL01FL = N -> 1 finding at INFO"
+#library-ref standard=adamig version=1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col ANL01FL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | TYLENOL | ACETAMINOPHEN | N
+CDISCPILOT01 | 01-701-1015 | 2 | ASPIRIN | ACETYLSALICYLIC ACID | Y
+CDISCPILOT01 | 01-701-1023 | 1 | MOTRIN | IBUPROFEN | 
+CDISCPILOT01 | 01-701-1023 | 2 | ZYRTEC | CETIRIZINE | 
+---

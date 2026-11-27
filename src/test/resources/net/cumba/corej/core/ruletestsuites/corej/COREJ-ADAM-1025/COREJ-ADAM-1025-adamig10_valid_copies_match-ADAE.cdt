@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-ADAM-1025 expect=noViolation domain=ADAE
+# FIX-ADR 2026-11-27 (meta PLAN-corej-adam-residuals, review RV-ADR M3): hand case, ADaMIG 1.0 / ADaM-ADAE 1.0 leg; pin derived from the entry before any run
+# every AE-named variable equals its AE record; the imputed analysis value is in ASEV (ADaM-ADAE 1.0 §4.1.8: an analysis version that differs goes into an added variable); a derived row with empty AESEQ is not compared -> silent
+#library-ref standard=adamig version=1-0
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col ASEV type=Char
+col AEREL type=Char
+---
+S1 | S1-001 | 1 | NAUSEA | Nausea | MILD | Mild | NOT RELATED
+S1 | S1-001 | 2 | RASH | Rash |  | Mild | POSSIBLE
+S1 | S1-001 |  | RASH | Rash | SEVERE | Severe | POSSIBLE
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AEREL type=Char
+col AEOUT type=Char
+---
+S1 | AE | S1-001 | 1 | NAUSEA | Nausea | MILD | NOT RELATED | RECOVERED/RESOLVED
+S1 | AE | S1-001 | 2 | RASH | Rash |  | POSSIBLE | NOT RECOVERED/NOT RESOLVED
+---

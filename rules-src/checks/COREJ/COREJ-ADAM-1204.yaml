@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1204"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains AREL and\
+  \ ARELN and, among the records on which both are populated, one value of AREL corresponds\
+  \ to more than one value of ARELN."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "AREL"
+    - "ARELN"
+Check:
+  expression: >-
+    has_multiple_values_for(ARELN, AREL)
+Outcome:
+  Message: "ARELN has more than one value for this record's value of AREL, among the\
+    \ records where both are populated; ARELN codes AREL to numeric, one code per\
+    \ AREL value."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "ARELN, AREL"
+  Plain_Text: "Where an OCCDS dataset of SubClass ADVERSE EVENT carries AREL and ARELN,\
+    \ each value of AREL must correspond to exactly one value of ARELN across the\
+    \ dataset, over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "ARELN is the numeric coding of the analysis causality AREL; an AREL\
+    \ value with two codes is counted under two numeric values in every table sorted\
+    \ or modelled by ARELN."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1204"
+        Version: "1"
+      Version: "1.0"

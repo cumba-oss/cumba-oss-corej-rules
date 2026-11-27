@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-1213 expect=violation domain=ADAE
+# L-NEW 2026-11-27 (meta PLAN-corej-adam-residuals U-ADAE2): hand case, ADaMIG 1.0 / ADaM-ADAE 1.0; pin derived from the entry before any run
+# AEDUR '3 days' and '-P2D' (signed) are not unsigned ISO 8601 durations; P3D valid -> 2 findings
+#library-ref standard=adamig version=1-0
+#expectViolationCount 2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEDUR type=Char
+---
+S1 | S1-001 | 1 | NAUSEA | Nausea | 3 days
+S1 | S1-001 | 2 | RASH | Rash | -P2D
+S1 | S1-002 | 1 | DIZZINESS | Dizziness | P3D
+---
