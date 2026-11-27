@@ -1,7 +1,7 @@
 #!RuleTest
 #test COREJ-ADAM-1025 expect=noViolation domain=ADAE
 # FIX-ADR 2026-11-27 (meta PLAN-corej-adam-residuals, review RV-ADR M3): hand case, ADaMIG 1.0 / ADaM-ADAE 1.0 leg; pin derived from the entry before any run
-# every AE-named variable equals its AE record; the imputed analysis value is in ASEV (ADaM-ADAE 1.0 §4.1.8: an analysis version that differs goes into an added variable); a derived row with empty AESEQ is not compared -> silent
+# every AE-named variable equals its AE record; the imputed analysis value is in ASEV (ADaM-ADAE 1.0 §4.1.8: an analysis version that differs goes into an added variable); a derived row with empty AESEQ matches no AE record (the left join leaves it unmatched), so it is not compared either way -> silent (the `not empty(AESEQ)` guard itself is not discriminated by this case: CL-ADR LOW-2)
 #library-ref standard=adamig version=1-0
 dataset ADAE structure=OCCDS
 col STUDYID type=Char
