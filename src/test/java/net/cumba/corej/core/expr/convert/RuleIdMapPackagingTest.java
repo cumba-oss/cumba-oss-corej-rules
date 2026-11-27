@@ -144,6 +144,34 @@ class RuleIdMapPackagingTest
 
 
     /**
+     * A hand fold (record class {@code FOLD}, CL-1 LOW-2) ships as {@code ALIGN}, a class the
+     * engine accepts; every other class ships as written; {@code packagedClasses} reports the
+     * packaged class of every recorded row, shipped or not.
+     */
+    @Test
+    void aHandFoldShipsAsAlign(@TempDir Path aDir) throws IOException
+    {
+        String fold = "T-0003\tT-0001\tT\t{\"Domains\":{\"Include\":[\"BW\"]}}\tSDTMIG 3.4"
+                + "\tFOLD:T-0001\tr\tFOLD";
+        RuleIdMapPackaging map = RuleIdMapPackaging.load(
+                register(aDir, row("T-0002", "T-0001", "CL"), fold), baseline(aDir, "v1.0.0"));
+        assertEquals(
+                RuleIdMapPackaging.FOLD_PACKAGED_AS, map.addTo(JSON.readTree(pkg("T-0001")))
+                        .path("ruleIdMap").path("T-0003").path("class").asText(),
+                "the hand fold's row carries the engine class");
+        assertTrue(RuleIdMap.MAP_CLASSES.contains(RuleIdMapPackaging.FOLD_PACKAGED_AS),
+                "the packaged class is one the engine accepts");
+        assertFalse(RuleIdMap.MAP_CLASSES.contains(RuleIdMapPackaging.FOLD),
+                "FOLD is a record class only: the engine refuses it");
+        assertEquals(Map.of("T-0002", "UNION", "T-0003", "ALIGN"), map.packagedClasses());
+        RuleIdMapPackaging none = RuleIdMapPackaging.load(register(aDir, fold),
+                baseline(aDir, RuleIdMapPackaging.NO_BASELINE));
+        assertEquals(Map.of("T-0003", "ALIGN"), none.packagedClasses(),
+                "an unshipped row's packaged class is reported too");
+    }
+
+
+    /**
      * After the baseline only the rows the register gained since ship (the first move after the
      * baseline release); the manifest carries them as {@code ruleIdMap} and never a
      * {@code ruleIndex}; a re-run writes the same bytes.
