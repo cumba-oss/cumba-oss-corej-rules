@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4223 expect=violation domain=DI
+#note "L-MD 2026-11-27 (MD-11): DEV001 has two LOT records with DISEQ 2 (rows 2 and 3) (SDTMIG-MD 1.0 leg, unit MD-10); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-0
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset DI label="Device Identifiers"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+STUDY1 | DI | DEV001 | 1 | DEVTYPE | Device Type | STENT
+STUDY1 | DI | DEV001 | 2 | LOT | Lot | L-1
+STUDY1 | DI | DEV001 | 2 | LOT | Lot | L-2
+STUDY1 | DI | DEV002 | 1 | DEVTYPE | Device Type | MRI
+---

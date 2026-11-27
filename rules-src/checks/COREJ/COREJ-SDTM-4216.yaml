@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4216"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DO dataset contains a Timing variable."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DO"
+Bindings:
+- name: "$timing_variables"
+  expression: "get_model_filtered_variables(key_name=\"role\", key_value=\"Timing\"\
+    , model_class=\"Findings\")"
+Check:
+  expression: >-
+    upper(varname()) in upper($timing_variables)
+Outcome:
+  Message: "This variable is a Timing variable; Device Properties holds characteristics\
+    \ that do not change during the study, so the dataset does not include Timing\
+    \ variables."
+Source:
+  Class: "Findings"
+  Domain: "DO"
+  Variable: "any Timing variable of the SDTM model"
+  Plain_Text: "DO contains no variable whose SDTM model role is Timing."
+  Severity: "Error"
+  Rationale: "DO holds what does not change for a device during the study (assumption\
+    \ 7, p. 40:39), so it has no time axis; the IG names the model's Timing table\
+    \ as the set excluded. The set is read from the metadata store's model for the\
+    \ run's standard (get_model_filtered_variables, role Timing, the Findings class\
+    \ named — DO is a Findings dataset, SDTMIG-MD §2.3 — -- resolved to DO), never\
+    \ a hand list; the Findings class is named, because a run that does not classify\
+    \ DO would otherwise walk no model table. Roles: the column name the SUBJECT (variable\
+    \ cursor)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4216"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4216"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4200"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more DI records have the same SPDEVID and\
+  \ DIPARMCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DI"
+Requirements:
+  Variables:
+    All:
+    - "SPDEVID"
+    - "DIPARMCD"
+Check:
+  expression: >-
+    not is_unique_set([SPDEVID, DIPARMCD])
+Outcome:
+  Message: "Another DI record has the same SPDEVID and DIPARMCD; DI holds one record\
+    \ per device identifier per device."
+Source:
+  Class: "Study Reference"
+  Domain: "DI"
+  Variable: "SPDEVID, DIPARMCD"
+  Plain_Text: "No two DI records share the same SPDEVID and DIPARMCD."
+  Severity: "Error"
+  Rationale: "The structure line is read as DI's key: one identifier parameter (DIPARMCD)\
+    \ once per device (SPDEVID). The DISEQ cell (p. 13:26) and assumption 8 (p. 14:28)\
+    \ speak of uniqueness within a parameter within a device, which supposes a parameter\
+    \ may repeat within a device; DISEQ's own uniqueness is COREJ-SDTM-4223. Walked:\
+    \ the DI examples 1–5 (p. 16–17) hold each parameter once per device; no finding.\
+    \ Inference: one record per device identifier per device is read as one record\
+    \ per SPDEVID and DIPARMCD; a sponsor that gives one device two values of a parameter\
+    \ (two lots) meets this rule. Roles: SPDEVID, DIPARMCD KEYs, gated (both Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4200"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4200"
+        Version: "1"
+      Version: "1.0"

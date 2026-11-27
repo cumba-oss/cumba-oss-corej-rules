@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4202"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a device (SPDEVID) has a single DI record and its\
+  \ DISEQ is not 1."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DI"
+Requirements:
+  Variables:
+    All:
+    - "SPDEVID"
+Bindings:
+- name: "$device_records"
+  expression: "record_count(domain=\"DI\", group=[SPDEVID])"
+Check:
+  expression: >-
+    not empty(SPDEVID) and $device_records == 1 and (empty(DISEQ) or DISEQ != 1)
+Outcome:
+  Message: "DISEQ is not 1 for a device (SPDEVID) with a single DI record; when a\
+    \ device has only one DIPARMCD value, DISEQ is 1."
+  Message_Folded: "DISEQ absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DISEQ is not 1 for a device\
+    \ (SPDEVID) with a single DI record; when a device has only one DIPARMCD value,\
+    \ DISEQ is 1."
+Source:
+  Class: "Study Reference"
+  Domain: "DI"
+  Variable: "DISEQ"
+  Plain_Text: "Where a device (SPDEVID) has one DI record, its DISEQ is 1."
+  Severity: "Warning"
+  Rationale: "With one record per parameter per device (COREJ-SDTM-4200), a device\
+    \ with one DIPARMCD value has one DI record, and the IG fixes its sequence number.\
+    \ A device that repeats one DIPARMCD on two records is 4200's finding and is not\
+    \ judged here (the record count is 2). An empty DISEQ is not 1. Roles: SPDEVID\
+    \ the KEY (Req, gated); DISEQ the SUBJECT (2-1): an empty DISEQ is not 1, so the\
+    \ Check names empty(DISEQ) beside the comparison and reads the column ungated;\
+    \ a DI without DISEQ (Expected) is then one dataset-level finding under Message\
+    \ folded, since no rule of the SDTMIG-MD packages reports the column absent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4202"
+        Version: "1"
+      Version: "1.0"

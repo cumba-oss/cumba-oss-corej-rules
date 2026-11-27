@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-4202 expect=violation domain=DI
+#note "L-MD 2026-11-27 (coordinator SA-CIG, CL-2 MED-1): DISEQ is absent; DEV002 and DEV003 each have a single DI record (two qualifying records, so per-row reporting would give 2): one dataset-level finding (Message folded) (SDTMIG-MD 1.1); pin derived from the Check before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-1
+#expectViolationCount 1
+dataset DI label="Device Identifiers"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+STUDY1 | DI | DEV001 | DEVTYPE | Device Type | STENT
+STUDY1 | DI | DEV001 | SERIAL | Serial Number | SN-1
+STUDY1 | DI | DEV002 | DEVTYPE | Device Type | MRI
+STUDY1 | DI | DEV003 | DEVTYPE | Device Type | PUMP
+---

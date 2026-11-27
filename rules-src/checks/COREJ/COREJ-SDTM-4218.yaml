@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4218"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DI or DO dataset contains USUBJID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DI"
+    - "DO"
+Check:
+  expression: >-
+    var_exists("USUBJID")
+Outcome:
+  Message: "The dataset contains USUBJID; device identifiers and device properties\
+    \ exist independently from subjects, so the DI and DO datasets do not contain\
+    \ USUBJID."
+Source:
+  Class: "Findings, Study Reference"
+  Domain: "DI, DO"
+  Variable: "USUBJID"
+  Plain_Text: "The DI and DO datasets do not contain the column USUBJID."
+  Severity: "Error"
+  Rationale: "DI and DO describe devices, not subjects: their tables carry no USUBJID\
+    \ (§3.1 p. 13, §3.7 p. 39), and DO assumption 9 rests on it (p. 40:43: as there\
+    \ is no subject identifier in DO). The subject–device link is DR's (§3.6). For\
+    \ DI the column is also an added variable (COREJ-SDTM-4204); both report it, each\
+    \ for its own sentence. Figures 2.5.2 and 2.5.8 (p. 9, p. 11) print DO with a\
+    \ USUBJID column; an example does not relax the rule, and the finding on that\
+    \ figure is pinned. Roles: the dataset's column list the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4218"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4218"
+        Version: "1"
+      Version: "1.0"

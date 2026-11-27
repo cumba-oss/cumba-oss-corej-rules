@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4219"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when two or more records of a DU, DX or DE dataset have\
+  \ the same USUBJID, SPDEVID and --SEQ."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DU"
+    - "DX"
+    - "DE"
+Requirements:
+  Variables:
+    All:
+    - "--SEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, SPDEVID, --SEQ])
+Outcome:
+  Message: "Another record of this subject and device has the same --SEQ; the sequence\
+    \ number should be unique within every subject/device combination."
+Source:
+  Class: "Events, Findings, Interventions"
+  Domain: "DU, DX, DE"
+  Variable: "--SEQ"
+  Plain_Text: "In DU, DX and DE no two records of one subject (USUBJID) and one device\
+    \ (SPDEVID) share a --SEQ value; records without a subject count as one subject\
+    \ value."
+  Severity: "Warning"
+  Rationale: "The device datasets key their sequence number by subject AND device:\
+    \ one subject may use several devices, each with its own record series. An empty\
+    \ USUBJID is one key value, so DE's no-subject clause is the same tuple. An absent\
+    \ USUBJID or SPDEVID column (both Expected in DU) is one constant key value and\
+    \ drops out. Reach: the SDTMIG rule COREJ-SDTM-1501 (USUBJID, --SEQ) reaches these\
+    \ datasets in an SDTMIG run and fires on records this entry accepts (one subject,\
+    \ two devices, the same --SEQ); recorded for the follow-up that measures the general\
+    \ rules' reach onto device data. DU Example 2 (p. 22:17–18) gives both records\
+    \ of one subject and device DUSEQ 1; an example does not relax the rule, and that\
+    \ finding is pinned. Roles: --SEQ the SUBJECT KEY (Req, gated); USUBJID, SPDEVID\
+    \ KEYs read ungated (Exp in DU)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4219"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4219"
+        Version: "1"
+      Version: "1.0"

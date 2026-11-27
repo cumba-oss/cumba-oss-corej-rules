@@ -446,7 +446,10 @@ class CaseFoldedNameTestCensusTest
     // pre-merge tree minus the removed ids measures 327) and COREJ-CDASH-2202's decided REWRITE
     // (3.7, proof-gated): its membership now tests substring(upper(varname()), 3), outside this
     // census's shape (-1); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 326; // 64 -> 184, COREJ landing
+    // 326 -> 333 (meta PLAN-corej-sdtm-companion-igs, round 2026-11-SA lane SA-CIG): the
+    // folded membership tests of the new SDTMIG-MD rules, one site each (folded literals
+    // 370 + 476 = 846); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 333; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -536,7 +539,9 @@ class CaseFoldedNameTestCensusTest
     // from the run.
     // 502 -> 469 (A3, lane A3-FIN3, 2026-11-24): as the rule count above (470 without the removed
     // ids' sites, -1 the 2202 REWRITE); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 469; // 160 -> 296, COREJ landing
+    // 469 -> 476 (meta PLAN-corej-sdtm-companion-igs, round 2026-11-SA lane SA-CIG): as the
+    // rule count above, +7 sites (folded literals 370 + 476 = 846); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 476; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

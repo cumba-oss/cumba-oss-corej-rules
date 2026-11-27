@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4221"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a DU, DX or DE record carries a USUBJID and an SPDEVID\
+  \ whose pair has no record in the DR dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DU"
+    - "DX"
+    - "DE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SPDEVID"
+    All_Or_None:
+    - - "USUBJID"
+      - "DR.USUBJID"
+    - - "SPDEVID"
+      - "DR.SPDEVID"
+  Datasets:
+  - "DR"
+Match_Datasets:
+- Name: "DR"
+  Keys:
+  - "USUBJID"
+  - "SPDEVID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(SPDEVID) and not DR._matched_
+Outcome:
+  Message: "This subject and device (USUBJID, SPDEVID) have no record in DR; the Device-Subject\
+    \ Relationships dataset is the one location of every subject–device relationship,\
+    \ whatever dataset the data were submitted in."
+Source:
+  Class: "Events, Findings, Interventions"
+  Domain: "DU, DX, DE"
+  Variable: "USUBJID, SPDEVID"
+  Plain_Text: "Where a DR dataset is submitted, each USUBJID / SPDEVID pair a DU,\
+    \ DX or DE record carries is a record of DR."
+  Severity: "Error"
+  Rationale: "DR is the index other datasets look a subject–device association up\
+    \ in (assumption 4) and the one location of every such relationship (assumption\
+    \ 2; §2.5 p. 8:30–31: The purpose of DR is to provide a link between device and\
+    \ subject data independent of the identifiers that exist on each domain); a pair\
+    \ DU, DX or DE submits that DR lacks makes the index incomplete. DT names a subject\
+    \ only as a value of DTPRTYID, not as USUBJID, and is out of scope. A study without\
+    \ DR skips: the IG does not make DR mandatory. Inference: a consistent location\
+    \ … regardless of the domain is read as completeness of DR over the pairs the\
+    \ device datasets carry. Roles: USUBJID, SPDEVID the KEYs of the join, gated (Exp\
+    \ in DU, so a DU without either is not judged); DR the lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4221"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4221"
+        Version: "1"
+      Version: "1.0"

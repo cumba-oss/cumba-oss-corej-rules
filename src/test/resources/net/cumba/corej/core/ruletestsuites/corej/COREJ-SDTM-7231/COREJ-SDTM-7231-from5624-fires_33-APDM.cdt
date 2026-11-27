@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7231 expect=violation domain=APDM
+#note "unit AP 2026-11-27 (lane L-AP): row 2 COUNTRY XXX and row 3 usa: not ISO 3166-1 alpha-3 codes (exact match), under a 3.3-era CT (SDTMIG 3.3 leg; SDTMIG-AP 1.0 §3.2 + SDTMIG 3.3 DM cell); pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-3 ct=sdtmct-2018-12-21
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset APDM label="Associated Persons Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+col COUNTRY type=Char
+---
+S1 | APDM | AP01 | S1-001 | MOTHER, BIOLOGICAL | USA
+S1 | APDM | AP02 | S1-001 | MOTHER, BIOLOGICAL | XXX
+S1 | APDM | AP03 | S1-001 | MOTHER, BIOLOGICAL | usa
+S1 | APDM | AP04 | S1-001 | MOTHER, BIOLOGICAL | 
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-4220 expect=violation domain=DT
+#note "L-MD 2026-11-27 (MD-11): DEV001 has DTSEQ 1 twice (rows 1 and 2) (SDTMIG-MD 1.0 leg, unit MD-10); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-0
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset DT label="Device Tracking and Disposition"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DTSEQ type=Num
+col DTTERM type=Char
+col DTDECOD type=Char
+col DTCAT type=Char
+col DTPARTY type=Char
+col DTPRTYID type=Char
+col DTSTDTC type=Char
+---
+STUDY1 | DT | DEV001 | 1 | Shipped | SHIPPED | DOMESTIC | SITE | 01 | 2020-01-01
+STUDY1 | DT | DEV001 | 1 | Implanted | IMPLANTED | DOMESTIC | SUBJECT | S-001 | 2020-01-10
+STUDY1 | DT | DEV006 | 1 | Lost | LOST | DOMESTIC |  |  | 2020-01-12
+---
