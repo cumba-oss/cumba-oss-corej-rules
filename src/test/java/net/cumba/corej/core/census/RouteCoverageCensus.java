@@ -1383,6 +1383,21 @@ public final class RouteCoverageCensus
             SortedMap<String, Set<String>> aNonRoute)
     {
         SortedMap<String, String> reached = reached(aRule, aPkg, aLegit.store());
+        if (reached.isEmpty() && !isAdam(aPkg) && !aLegit.store().library(aPkg).known())
+        {
+            // a package the store does not hold at all (a TIG leg): no dataset can be placed, so
+            // every subject is ? both ways (I6) - never silently dropped from the roster (I7)
+            for (Subject s : aSubjects.values())
+            {
+                Acc acc = aAccs.get(s.key());
+                acc.reachedUnguarded = true;
+                acc.present.add(Legit.UNKNOWN);
+                acc.absent.add(Legit.UNKNOWN);
+                note(acc, State.PRESENT, Legit.UNKNOWN, aPkgKey + "|(no store product)");
+                note(acc, State.ABSENT, Legit.UNKNOWN, aPkgKey + "|(no store product)");
+            }
+            return 0;
+        }
         JsonNode tree = gateTree(aRule);
         for (Map.Entry<String, String> d : reached.entrySet())
         {

@@ -694,6 +694,23 @@ class RouteCoverageCensusTest
                 must(r2, "COREJ-SDTM-9990", Kind.ANY, "C", State.PRESENT).coverage());
     }
 
+    // ---- a package the store does not hold: its subjects stay visible (I6, I7) ----------------
+
+
+    @Test
+    void aRuleOfAPackageTheStoreDoesNotHoldKeepsItsSubjectsAsUnknownStore() throws IOException
+    {
+        Rule rule = rule("DRAFT-999001", "SDTMIG", "3.4",
+                "  Classes:\n    Include:\n    - \"RELATIONSHIP\"\n", "", "not empty(IDVAR)", "");
+        Map<String, Map<String, Map<String, Rule>>> pk = packages("draft", "tig-sdtm-1-0", rule);
+        Result r = run(pk, List.of(), new StubStore(), List.of());
+        assertEquals(1, r.unreached().size(), r.unreached().toString());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_UNKNOWN_STORE,
+                must(r, "DRAFT-999001", Kind.COL, "IDVAR", State.PRESENT).demand());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_UNKNOWN_STORE,
+                must(r, "DRAFT-999001", Kind.COL, "IDVAR", State.ABSENT).demand());
+    }
+
     // ---- the plan-A bond (guard assertion (8), F13) -------------------------------------------
 
 
