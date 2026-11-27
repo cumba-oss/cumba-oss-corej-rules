@@ -571,7 +571,10 @@ class GuardPositionLintTest
     // PLAN-feature-corej-own-domain-in-cross-dataset-filters P3): the RELREC reads of the merged
     // COREJ-SDTM-2527 (into 2520) and COREJ-SEND-1371 (into 1245) leave with them; only those two
     // ids leave bucket (c) (generated/derivation/guard-position.tsv); re-derived from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 385; // + cat-c +3 // round merge: + cat-a
+    // 385 -> 386 (rule round 2026-11-SA, landing lane LND-OD, after the SA-CIG + SA-OD landings):
+    // the domain="DI" read of the companion-IG rule COREJ-SDTM-5627 (SA-CIG) joins bucket (c);
+    // the only row added to generated/derivation/guard-position.tsv; re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 386; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
