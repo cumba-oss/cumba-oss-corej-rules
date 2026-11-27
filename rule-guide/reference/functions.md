@@ -2766,7 +2766,14 @@ expression written in place — `upper(get_column_order_from_dataset())`, `codel
 `dataset_names()`, `distinct(X)`, `minus(…)`, a list literal: the same expression written inline and
 through a binding is judged alike. A per-row expression (one that reads the current record,
 `split_by(AETERM, ";")`) is a load error as the source, bound or inline; a per-variable expression
-(`upper(var_codelist_coded_values("LIBRARY"))`) is read once per variable. `required` is a list
+(`upper(var_codelist_coded_values("LIBRARY"))`) is read once per variable. One per-row source is
+admitted: a value-level codelist accessor written in place (`vlm_codelist_coded_values(varname())`,
+`vlm_codelist_coded_codes(varname())`) is read **per record** — the codelist of the value-level
+definition the record meets — so `contains_all(vlm_codelist_coded_values(varname()), split_by(value(),
+";"))` asks whether every part of the value is a coded value of that codelist; a record that meets no
+value-level definition, or one whose codelist lists no coded values, decides nothing (neither
+`contains_all` nor `not contains_all` is true there). Wrapped (`upper(vlm_codelist_coded_values(…))`)
+or held in a binding, the accessor is still the per-row load error. `required` is a list
 literal (`["Derived"]`), a `$`-list, a dataset-level list expression, a per-variable list accessor
 (`var_vlm_origin_types("DEFINE")`), or a per-row list producer (`split_by(--SPEC, "/")`): a per-row
 required operand is judged **per record** — the record fires when one of its tokens is outside the
@@ -5342,7 +5349,9 @@ Check:
 
 `vlm_codelist_coded_values(X)` → **value**
 
-The submission values of the codelist bound by the value-level match, as a list
+The submission values of the codelist bound by the value-level match, as a list. Written in place as
+the source of [`contains_all`](#contains_all) it is read per record, so every part of a delimited value
+can be tested: `contains_all(vlm_codelist_coded_values(varname()), split_by(value(), ";"))`.
 
 | parameter | type | required | description |
 |---|---|---|---|
