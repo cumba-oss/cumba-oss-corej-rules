@@ -1,0 +1,228 @@
+package net.cumba.corej.core.census;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Set;
+import net.cumba.corej.authoring.AssembledRule;
+import net.cumba.corej.authoring.AuthoredRuleAssembler;
+import net.cumba.corej.authoring.AuthoredRuleAssembler.StandardVersion;
+import net.cumba.corej.core.SuppressFBWarnings;
+import net.cumba.corej.core.census.RuleReadSurface.Source;
+import net.cumba.corej.core.census.RuleReadSurface.View;
+import net.cumba.corej.core.model.Rule;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The one read surface ({@code PLAN-corej-minimal-fixture-req-column-scan} section 2 (a)): what it
+ * calls read, from which source, on which dataset — and what it calls unread.
+ */
+class RuleReadSurfaceTest
+{
+
+    @SuppressFBWarnings(value = "VA_FORMAT_STRING_USES_NEWLINE",
+            justification = "LF-terminated fixture text: the document must be byte-identical on every platform, so %n (the platform separator) would be wrong")
+    static Rule rule(String aId, String aStandard, String aVersion, String aDomain, String aBody,
+            String aCheck, String aOutcome)
+    {
+        String text = """
+                Core:
+                  Id: "%s"
+                  Status: "Published"
+                  Version: "1"
+                Description: "Raise an error when the fixture holds."
+                Executability: "Fully Executable"
+                Scope:
+                  Domains:
+                    Include:
+                    - "%s"
+                %sCheck:
+                  expression: >-
+                    %s
+                Outcome:
+                  Message: "The fixture holds."
+                %sStandards:
+                - Organization: "COREJ"
+                  Standards:
+                  - Name: "%s"
+                    Version: "%s"
+                """.formatted(aId, aDomain, aBody, aCheck, aOutcome, aStandard, aVersion);
+        AssembledRule a = AuthoredRuleAssembler.assemble(text, null, List.of(),
+                new StandardVersion(aStandard, aVersion));
+        assertFalse(a.hasErrors(), a.toString());
+        return a.rule();
+    }
+
+
+    private static View primary(Rule aRule)
+    {
+        return RuleReadSurface.of(aRule, null, "AE", "AE").primary();
+    }
+
+
+    private static Rule ae(String aBody, String aCheck, String aOutcome)
+    {
+        return rule("COREJ-SDTM-9101", "SDTMIG", "3.4", "AE", aBody, aCheck, aOutcome);
+    }
+
+
+    /**
+     * The Check's reads, its {@code --} resolved at the dataset; a name it does not read is unread.
+     */
+    @Test
+    void theCheckReadsAreReadAndEverythingElseIsUnread()
+    {
+        View v = primary(ae("", "AETERM == \"X\" and not empty(--DECOD)", ""));
+        // the derived output variables carry the Check's reads too
+        assertEquals(Set.of(Source.CHECK, Source.OUTPUT), v.sourcesOf("AETERM", null));
+        // a --name the Check resolves at a name slot is one the message token resolver may fill
+        assertEquals(Set.of(Source.CHECK, Source.MESSAGE, Source.OUTPUT),
+                v.sourcesOf("AEDECOD", null));
+        assertFalse(v.reads("SEX"));
+        assertFalse(v.reads("AESEV"));
+        assertFalse(v.readsEveryName());
+    }
+
+
+    /** A presence predicate's name, bare and quoted, is read — readColumnNames leaves it out. */
+    @Test
+    void presenceArgumentsBareAndQuotedAreRead()
+    {
+        View v = primary(ae("", "var_exists(\"AESER\") or not var_exists(AEREL)", ""));
+        assertEquals(Set.of(Source.PRESENCE), v.sourcesOf("AESER", null));
+        assertEquals(Set.of(Source.PRESENCE), v.sourcesOf("AEREL", null));
+    }
+
+
+    /**
+     * Requirements entries, a qualified one on its own dataset; Match_Datasets keys on both sides.
+     */
+    @Test
+    void requirementsAndMatchKeysCarryTheirSources()
+    {
+        Rule r = ae("""
+                Requirements:
+                  Variables:
+                    All:
+                    - "STUDYID"
+                    - "USUBJID"
+                    - "AETERM"
+                    - "DM.STUDYID"
+                    - "DM.USUBJID"
+                    - "DM.ARMCD"
+                    Any:
+                    - - "AESTDTC"
+                      - "AEENDTC"
+                    All_Or_None:
+                    - - "AELLT"
+                      - "AELLTCD"
+                    - - "STUDYID"
+                      - "DM.STUDYID"
+                    - - "USUBJID"
+                      - "DM.USUBJID"
+                  Datasets:
+                  - "DM"
+                Match_Datasets:
+                - Name: "DM"
+                  Keys:
+                  - "STUDYID"
+                  - "USUBJID"
+                """, "not empty(AETERM) and DM.ARMCD == \"SCRNFAIL\"", "");
+        RuleReadSurface s = RuleReadSurface.of(r, null, "AE", "AE");
+        View ae = s.primary();
+        assertTrue(ae.sourcesOf("AETERM", null).containsAll(Set.of(Source.CHECK, Source.REQ_ALL)));
+        assertEquals(Set.of(Source.REQ_ANY), ae.sourcesOf("AEENDTC", null));
+        assertEquals(Set.of(Source.REQ_ALL_OR_NONE), ae.sourcesOf("AELLTCD", null));
+        assertTrue(ae.sourcesOf("USUBJID", null)
+                .containsAll(Set.of(Source.MATCH_KEY, Source.REQ_ALL)));
+        assertFalse(ae.reads("ARMCD"), "a dotted read is DM's, not AE's");
+        View dm = s.other("DM");
+        assertTrue(dm.sourcesOf("ARMCD", null).containsAll(Set.of(Source.CHECK, Source.REQ_ALL)));
+        assertTrue(dm.sourcesOf("STUDYID", null).contains(Source.MATCH_KEY));
+        assertFalse(dm.reads("AETERM"));
+    }
+
+
+    /** The output variables a finding row carries are read (a pad there would show in the row). */
+    @Test
+    void outputVariablesAreRead()
+    {
+        View v = primary(ae("", "not empty(AETERM)", """
+                  Output_Variables:
+                  - "AESEV"
+                """));
+        assertTrue(v.sourcesOf("AESEV", null).contains(Source.OUTPUT));
+    }
+
+
+    /** A foreign reader's columns are the named dataset's reads, never the evaluated one's. */
+    @Test
+    void aForeignReadersColumnsBelongToItsDataset()
+    {
+        Rule r = ae("""
+                Bindings:
+                - name: "$dm_male"
+                  expression: "record_count(domain=\\"DM\\", filter=(SEX == \\"M\\"))"
+                """, "$dm_male > 0 and not empty(AETERM)", "");
+        RuleReadSurface s = RuleReadSurface.of(r, null, "AE", "AE");
+        assertFalse(s.primary().reads("SEX"));
+        assertEquals(Set.of(Source.FOREIGN), s.other("DM").sourcesOf("SEX", null));
+    }
+
+
+    /** A walk over the dataset's own columns reads every name (a schema pattern). */
+    @Test
+    void aSchemaWalkReadsEveryName()
+    {
+        View v = primary(ae("""
+                Bindings:
+                - name: "$present"
+                  expression: "upper(get_column_order_from_dataset())"
+                """, "\"AEREL\" in $present", ""));
+        assertTrue(v.readsEveryName());
+        assertEquals(Set.of(Source.SCHEMA), v.sourcesOf("ANYTHING", "Exp"));
+    }
+
+
+    /** A library column list reads the names of its cores only. */
+    @Test
+    void aLibraryColumnListReadsItsCoresOnly()
+    {
+        View v = primary(ae("""
+                Bindings:
+                - name: "$req"
+                  expression: "upper(get_column_order_from_library(core=[\\"Req\\"]))"
+                """, "count($req) > 0", ""));
+        assertEquals(Set.of(Source.METADATA_LIST), v.sourcesOf("AEDECOD", "Req"));
+        assertFalse(v.reads("AESTDTC", "Exp"));
+        assertTrue(v.reads("AESTDTC", null), "an unknown core: the list may hold it");
+    }
+
+
+    /** A wildcard capture is a pattern: every name it matches is read, others are not. */
+    @Test
+    void aWildcardCaptureIsAPattern()
+    {
+        Rule r = rule("COREJ-ADAM-9101", "ADaMIG", "1.3", "ADSL", "",
+                "not empty(TRTxxP) and TRTxxP != \"PLACEBO\"", "");
+        View v = RuleReadSurface.of(r, null, "ADSL", "ADSL").primary();
+        assertTrue(v.sourcesOf("TRT01P", null).contains(Source.WILDCARD), v.toString());
+        assertTrue(v.reads("TRT12P"));
+        assertFalse(v.reads("TRT01A"));
+        assertFalse(v.reads("TRTP"));
+    }
+
+
+    /** A SUPP dataset of a run is read by the SUPP merge on its pivot columns only. */
+    @Test
+    void aSuppDatasetIsReadByTheMerge()
+    {
+        RuleReadSurface s = RuleReadSurface.of(ae("", "not empty(AETERM)", ""), null, "AE", "AE");
+        View supp = s.other("SUPPAE");
+        assertEquals(Set.of(Source.SUPP_MERGE), supp.sourcesOf("QNAM", null));
+        assertFalse(supp.reads("QORIG"));
+        assertFalse(s.other("DM").reads("QNAM"));
+    }
+}
