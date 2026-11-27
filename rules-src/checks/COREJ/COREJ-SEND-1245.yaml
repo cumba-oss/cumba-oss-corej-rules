@@ -21,11 +21,11 @@ Requirements:
   - "RELREC"
 Bindings:
 - name: "$domain"
-  expression: "prefix(upper(ds_name()), 2)"
+  expression: "ds_domain()"
 - name: "$group_variable"
-  expression: "concat(prefix(upper(ds_name()), 2), \"GRPID\")"
+  expression: "concat(upper(ds_domain()), \"GRPID\")"
 - name: "$relrec_idvars"
-  expression: "distinct(IDVAR, domain=\"RELREC\", filter=(RDOMAIN == $domain))"
+  expression: "distinct(IDVAR, domain=\"RELREC\", filter=(upper(RDOMAIN) == upper($domain)))"
 Check:
   expression: >-
     $group_variable in $relrec_idvars and not empty(--GRPID) and has_multiple_values_for(--RFTDTC,
@@ -44,8 +44,8 @@ Source:
   Rationale: "The reference-time-point operand of the --GRPID sentence of the PC-PP\
     \ relationship; the reference time point is --RFTDTC (\"PCRFTDTC and PPRFTDTC,\
     \ which are the same for related records\", 3.1.1 p. 129:95). The RELREC test\
-    \ and the group variable it names are the evaluated dataset's own (prefix(upper(ds_name()),\
-    \ 2) and that code followed by GRPID), read as dataset-level bindings. Blank --RFTDTC\
+    \ and the group variable it names are the evaluated dataset's own (upper(ds_domain())\
+    \ and that code followed by GRPID), read as dataset-level bindings. Blank --RFTDTC\
     \ is not judged."
 Standards:
 - Organization: "COREJ"

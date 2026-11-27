@@ -67,7 +67,10 @@ import org.junit.jupiter.api.Test;
  * names ({@code PLAN-feature-corej-own-domain-in-cross-dataset-filters}, rule round 2026-11-SA) —
  * renamed or added {@code $}-binding values with every row and column value equal, and, under the
  * {@code DOMAIN=XX} plant only, the SKIP of a {@code --} requirement resolved against the planted
- * code (the wildcard prefix follows the {@code DOMAIN} cell, as every per-domain merge's does).
+ * code ({@code (resolved XX…)}: the wildcard prefix follows the {@code DOMAIN} cell, as every
+ * per-domain merge's does). A member-RENAME plant (review RV-OD2 M2) runs each scenario under a
+ * name that does not carry the domain, DOMAIN as written: a rewrite that reads the domain from the
+ * name while its {@code --} names follow the DOMAIN cell differs there.
  * </p>
  */
 class RewriteEquivalenceProofTest
@@ -293,6 +296,17 @@ class RewriteEquivalenceProofTest
                     }
                     mine += compare(differences, rel + " [member name lower-cased]", file, s, a, b,
                             primary, t -> t.setTableName(lower), domain);
+                }
+                if (name != null && domain != null
+                        && primary.getMetaData().getColumnIndex("DOMAIN") >= 0)
+                {
+                    // review RV-OD2 M2: a member whose NAME does not carry its domain, DOMAIN as
+                    // written - the scope admits it as a split by its base (RESPONSE with DOMAIN =
+                    // TR); a rewrite reading the domain from the name (prefix(ds_name(), 2)) while
+                    // its -- names follow the DOMAIN cell diverges here, and no other plant renames
+                    String renamed = "QZ" + name.toUpperCase(java.util.Locale.ROOT) + "X";
+                    mine += compare(differences, rel + " [member renamed " + renamed + "]", file, s,
+                            a, b, primary, t -> t.setTableName(renamed), domain);
                 }
             }
             compared += mine;
@@ -548,7 +562,9 @@ class RewriteEquivalenceProofTest
         String state = aRewritten.lines().findFirst().orElse("");
         return state.startsWith("state executed=false errored=false violated=false count=0")
                 && state.contains("reason=SKIPPED: Rule skipped — ")
-                && state.contains("Requirements.Variables") && state.contains("--");
+                && state.contains("Requirements.Variables") && state.contains("--")
+                // review RV-OD2 L1: the -- name resolved against the PLANTED code, nothing wider
+                && state.contains("(resolved XX");
     }
 
 

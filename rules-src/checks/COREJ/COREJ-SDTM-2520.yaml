@@ -20,15 +20,15 @@ Requirements:
     - "USUBJID"
 Bindings:
 - name: "$domain"
-  expression: "prefix(upper(ds_name()), 2)"
+  expression: "ds_domain()"
 - name: "$link_variable"
-  expression: "concat(prefix(upper(ds_name()), 2), \"LNKGRP\")"
+  expression: "concat(upper(ds_domain()), \"LNKGRP\")"
 - name: "$links"
-  expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(RDOMAIN ==\
-    \ $domain and IDVAR == $link_variable))"
+  expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(upper(RDOMAIN)\
+    \ == upper($domain) and IDVAR == $link_variable))"
 - name: "$dataset_links"
-  expression: "record_count(domain=\"RELREC\", filter=(RDOMAIN == $domain and IDVAR\
-    \ == $link_variable and empty(USUBJID)))"
+  expression: "record_count(domain=\"RELREC\", filter=(upper(RDOMAIN) == upper($domain)\
+    \ and IDVAR == $link_variable and empty(USUBJID)))"
 Check:
   expression: >-
     not empty(--LNKGRP) and $dataset_links == 0 and tuple(USUBJID, --LNKGRP) not in $links
@@ -51,11 +51,11 @@ Source:
     \ supports every value, and a record-level one supports its own. A study with\
     \ no RELREC dataset supports none. The RELREC lookup is the COREJ-SDTM-0075 shape;\
     \ the domain code and the link variable name it looks for are the evaluated dataset's\
-    \ own (prefix(upper(ds_name()), 2) and that code followed by LNKGRP), read as\
-    \ dataset-level bindings inside the RELREC filters. Severity is the higher rung\
-    \ of the two domain statements of the relationship (Q134). Roles --LNKGRP the\
-    \ SUBJECT, read by a positive leaf and gated (2-2 - an absent --LNKGRP links nothing);\
-    \ USUBJID the KEY."
+    \ own (upper(ds_domain()) and that code followed by LNKGRP), read as dataset-level\
+    \ bindings inside the RELREC filters. Severity is the higher rung of the two domain\
+    \ statements of the relationship (Q134). Roles --LNKGRP the SUBJECT, read by a\
+    \ positive leaf and gated (2-2 - an absent --LNKGRP links nothing); USUBJID the\
+    \ KEY."
 Standards:
 - Organization: "COREJ"
   Standards:
