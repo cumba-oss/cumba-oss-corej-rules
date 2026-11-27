@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-4501 expect=violation domain=SUPPMI
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: QVAL where QNAM EQ MIRESMOD is bound to the value-level codelist ENDOMETRIAL, CYSTIC. Row 2 carries ENDOMETRIAL;;CYSTIC and row 3 CYSTIC; — each has an empty part, which is no coded value -> 2 findings; row 1 (ENDOMETRIAL;CYSTIC) is not reported; pin derived from the Check and the fixture before any run (lane SA-PRL 2026-11-27, meta PLAN-engine-gap-per-record-list-membership, risk 3: an empty part is not a declared value)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4501-sendig311-d21-semicolon-fire.xml
+#expectViolationCount 2
+#expectViolationAt row=2 variable_name=QVAL variable_value=ENDOMETRIAL;;CYSTIC
+#expectViolationAt row=3 variable_name=QVAL variable_value=CYSTIC;
+dataset SUPPMI
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | MI | S1-001 | MISEQ | 1 | MIRESMOD | Result Modifiers | ENDOMETRIAL;CYSTIC
+S1 | MI | S1-001 | MISEQ | 2 | MIRESMOD | Result Modifiers | ENDOMETRIAL;;CYSTIC
+S1 | MI | S1-001 | MISEQ | 3 | MIRESMOD | Result Modifiers | CYSTIC;
+---
