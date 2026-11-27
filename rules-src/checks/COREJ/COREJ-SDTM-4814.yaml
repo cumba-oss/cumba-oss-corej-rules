@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4814"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the dataset has a record whose ARMCD is populated\
+  \ and is not 'SCRNFAIL' or 'NOTASSGN', or whose ARM is populated and is not 'Screen\
+  \ Failure' or 'Not Assigned', and the study has no TA dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Bindings:
+- name: "$n"
+  expression: "record_count(filter=((not empty(ARMCD) and ARMCD not in [\"SCRNFAIL\"\
+    , \"NOTASSGN\"]) or (not empty(ARM) and ARM not in [\"Screen Failure\", \"Not\
+    \ Assigned\"])))"
+Check:
+  expression: >-
+    not ds_exists("TA") and $n > 0
+Outcome:
+  Message: "DM gives subjects an arm (ARMCD or ARM) but the study has no Trial Arms\
+    \ (TA) dataset; the values of ARM and ARMCD must match entries in TA, so TA must\
+    \ be submitted with them."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "the TA dataset"
+  Plain_Text: "Where a DM record populates ARMCD or ARM with a value other than the\
+    \ reserved ones (SCRNFAIL, NOTASSGN; Screen Failure, Not Assigned), the study\
+    \ submits TA: the arm values must match entries of the Trial Arms dataset."
+  Severity: "Error"
+  Rationale: "Assumption 4 ties every ARM / ARMCD value outside the reserved ones\
+    \ to an entry of TA; with no TA dataset no such value can match, so a DM that\
+    \ names an arm in a study without TA breaks the assumption for every such record\
+    \ — reported once per dataset (the presence shape of COREJ-SDTM-3555; Q117, no\
+    \ double report of one defect). SDTMIG 3.1.2 (the 2008 text, Q602) has no ACTARMCD\
+    \ / ACTARM, so only ARMCD and ARM are counted (S1F-D1: a variable with no sentence\
+    \ at a leg is not counted there); the reserved values are exempted in the IG's\
+    \ exact spelling, codes and texts, as COREJ-SDTM-1300 / 1301 exempt them. A DM\
+    \ whose every arm value is reserved or empty is silent. Roles: the dataset list;\
+    \ ARMCD and ARM counted (positive leaves: an absent column counts nothing, the\
+    \ Req-variable presence rules report it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4814"
+        Version: "1"
+      Version: "1.0"

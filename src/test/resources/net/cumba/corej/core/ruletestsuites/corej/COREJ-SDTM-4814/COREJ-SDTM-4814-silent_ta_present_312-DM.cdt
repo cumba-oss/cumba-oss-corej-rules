@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-4814 expect=noViolation domain=DM
+#note "S1F U-A (lane SA-COV, 2026-11-27; board O-1101): the same DM with a TA dataset: the presence rule is silent (the membership rules COREJ-SDTM-1300 / 1301 judge the values); pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-1-2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARM type=Char
+---
+ABC | DM | 001 | A | "Drug A"
+ABC | DM | 002 | P | Placebo
+ABC | DM | 003 | SCRNFAIL | "Screen Failure"
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+ABC | TA | P | Placebo | 1 | SCRN |  | SCREENING
+ABC | TA | P | Placebo | 2 | P | Randomized to Placebo | TREATMENT
+ABC | TA | A | Drug A | 1 | SCRN |  | SCREENING
+ABC | TA | A | Drug A | 2 | A | Randomized to Drug A | TREATMENT
+---

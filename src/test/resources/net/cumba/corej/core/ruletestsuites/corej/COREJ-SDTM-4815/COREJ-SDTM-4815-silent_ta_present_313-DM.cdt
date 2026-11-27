@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-4815 expect=noViolation domain=DM
+#note "S1F U-A (lane SA-COV, 2026-11-27; board O-1101): SDTMIG 3.1.3: the same DM with a TA dataset -> silent; pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-1-3
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARM type=Char
+col ACTARMCD type=Char
+col ACTARM type=Char
+---
+ABC | DM | 001 | A | "Drug A" | A | "Drug A"
+ABC | DM | 002 | SCRNFAIL | "Screen Failure" | SCRNFAIL | "Screen Failure"
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+ABC | TA | P | Placebo | 1 | SCRN |  | SCREENING
+ABC | TA | P | Placebo | 2 | P | Randomized to Placebo | TREATMENT
+ABC | TA | A | Drug A | 1 | SCRN |  | SCREENING
+ABC | TA | A | Drug A | 2 | A | Randomized to Drug A | TREATMENT
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1433 expect=noViolation domain=TS
+#note "S1F U-C1 (lane SA-COV, 2026-11-27; owner ruling S1F-Q1 (i)): row 2's TSVCDREF 'CDISC Controlled Terminology' resolves no package (CtStandardRef.isCdiscCt is exactly CDISC / CDISC CT), so it is not judged; its code C17998 is a code of its own held package sdtmct-2023-12-15 and not of row 1's sdtmct-2024-09-27. The old prefix guard judged row 2 against row 1's union and REPORTED it (probe (a), the false finding). Row 1 (CDISC, C49488 in its package) is silent at both guards. Pin derived from the Check before the run"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#library codelist-attributes sdtmct-2024-09-27 "Term CCODE" C49488 C66731
+#library codelist-attributes sdtmct-2023-12-15 "Term CCODE" C17998
+#library published-ct-packages sdtmct-2024-09-27 sdtmct-2023-12-15
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 | ADDON | Added on to Existing Treatments | Y | C49488 | CDISC | 2024-09-27
+XYZ | TS | 2 | SPECIES | Species | HUMAN | C17998 | "CDISC Controlled Terminology" | 2023-12-15
+---

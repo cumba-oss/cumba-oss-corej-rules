@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-CG0288 expect=noViolation domain=TS
+#note "THE UNION IS THE CONTRACT OF THE UNBOUND CALL (meta PLAN-corej-coverage-s1-follow-ups S1F-Q2 / CL-MDS1 M-A; catalog G-616): two CDISC records naming two held packages; row 2's TSVALCD C17998 is a code of row 1's package sdtmct-2024-09-27 only, not of its own sdtmct-2023-12-15. get_codelist_attributes answers one list, the union over both packages, so row 2 is silent. A per-record opt-in for the function must leave this call unchanged: this scenario turns red if the unbound call stops being the union. Run before and after any engine fast-forward that brings the opt-in."
+#library standard=sdtmig version=3-4
+#library codelist-attributes sdtmct-2024-09-27 "Term CCODE" C49488 C17998
+#library codelist-attributes sdtmct-2023-12-15 "Term CCODE" C66731
+dataset TS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col TSSEQ    type=Num
+col TSPARMCD type=Char
+col TSVAL    type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+col TSVALCD  type=Char
+---
+S1 | TS | 1 | SPECIES | HUMAN | CDISC | 2024-09-27 | C49488
+S1 | TS | 2 | ADDON   | Y     | CDISC | 2023-12-15 | C17998

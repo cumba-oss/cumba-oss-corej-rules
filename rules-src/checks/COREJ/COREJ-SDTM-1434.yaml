@@ -4,9 +4,9 @@ Core:
   Id: "COREJ-SDTM-1434"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when TSVCDREF names CDISC Controlled Terminology (begins\
-  \ with 'CDISC') and TSVCDVER is not the date of a published CDISC Controlled Terminology\
-  \ version."
+Description: "Raise an error when TSVCDREF names CDISC Controlled Terminology (is\
+  \ 'CDISC' or 'CDISC CT', leading and trailing blanks ignored) and TSVCDVER is not\
+  \ the date of a published CDISC Controlled Terminology version."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -22,8 +22,8 @@ Bindings:
   expression: "valid_codelist_dates(ct_package_types=[\"SDTM\"])"
 Check:
   expression: >-
-    not empty($valid_dates) and prefix(TSVCDREF, 5) == "CDISC" and not empty(TSVCDVER) and TSVCDVER
-    not in $valid_dates
+    not empty($valid_dates) and trim(TSVCDREF) in ["CDISC", "CDISC CT"] and not empty(TSVCDVER) and
+    TSVCDVER not in $valid_dates
 Outcome:
   Message: "TSVCDVER is not a published CDISC Controlled Terminology version; TSVCDVER\
     \ gives the version of the reference terminology named in TSVCDREF, so it is the\
