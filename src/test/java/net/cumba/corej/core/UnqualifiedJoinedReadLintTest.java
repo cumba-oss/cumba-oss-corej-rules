@@ -260,7 +260,11 @@ class UnqualifiedJoinedReadLintTest
     // ADaM 296 -> 298 (meta PLAN-corej-adam-residuals, rule round 2026-11-SA, lane SA-ADR): the
     // ADaMIG 1.0 packages of COREJ-ADAM-1025 (its new 1.0 leg; joined to SDTM AE) and of the new
     // COREJ-ADAM-1215; neither reads a bare joined column; re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 298, "SDTM", 562,
+    // SDTM 562 -> 564 (rule round 2026-11-SA, landing lane LND-ADR, first run of this lint after
+    // the SA-CIG landing): the new companion-IG rule COREJ-SDTM-4221 joins DR (keys USUBJID,
+    // SPDEVID) in its two packages rules-corej-sdtmig-md-1-0 / -1-1; it reads no bare joined
+    // column (FLAGS 0); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 298, "SDTM", 564,
             "SEND", 270);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
