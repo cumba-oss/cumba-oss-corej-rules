@@ -2,6 +2,7 @@ package net.cumba.corej.core.census;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -230,5 +231,23 @@ class ReachClassifierTest
         assertNotEquals(Reach.INERT, mb33.reach(), mb33.toString());
         assertTrue(gained.stream().noneMatch(l -> l.why().startsWith("no store product")),
                 "the store was not read for some SDTMIG package: " + gained);
+    }
+
+
+    /**
+     * The store library serves a variable's core designation (the arm-B question of
+     * {@code PLAN-corej-absent-column-message-instrument} section 2 (a); the route census's
+     * {@code Library.core}, {@code PLAN-corej-route-coverage} RC-C6): SDTMIG {@code Req} /
+     * {@code Perm}, CDASHIG {@code O}; null for a name the dataset does not define.
+     */
+    @Test
+    void theStoreServesTheCoreDesignation()
+    {
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertEquals("Req", sdtm.core("AE", "AETERM"));
+        assertEquals("Perm", sdtm.core("AE", "AESCAT"));
+        assertNull(sdtm.core("AE", "AENOSUCH"));
+        assertEquals("O",
+                ReachClassifier.storeLibraries().apply("CDASHIG 2.3").core("AE", "AECAT"));
     }
 }

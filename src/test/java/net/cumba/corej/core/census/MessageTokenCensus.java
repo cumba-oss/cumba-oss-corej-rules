@@ -282,7 +282,34 @@ public final class MessageTokenCensus
         {
             return "?";
         }
-        java.util.Set<String> have = aLib.variables(aDataset);
+        return requirements(aTree, aLib.variables(aDataset), aDataset);
+    }
+
+
+    /**
+     * {@link #requirements(JsonNode, Library, String)} on a given variable set instead of the
+     * store's — the ONE gate implementation the absent-name message census (the dataset's store
+     * variables minus a name, {@code PLAN-corej-absent-column-message-instrument} section 2 (a))
+     * and the route census (an {@code Any} member's absence, {@code PLAN-corej-route-coverage}
+     * RC-C15) decide with, so no second copy of the gate can drift. Same reading: {@code Y} /
+     * {@code N}, a qualified entry met, {@code None} / {@code All_Or_None} not read.
+     *
+     * @param aTree
+     *            the authored rule
+     * @param aVariables
+     *            the variables the dataset carries (as the store names them)
+     * @param aDataset
+     *            the dataset, for the {@code --} prefix
+     * @return {@code Y} or {@code N}
+     */
+    static String requirements(JsonNode aTree, java.util.Set<String> aVariables, String aDataset)
+    {
+        JsonNode vars = aTree.path("Requirements").path("Variables");
+        if (vars.isMissingNode() || vars.isEmpty())
+        {
+            return "Y";
+        }
+        java.util.Set<String> have = aVariables;
         String prefix = DatasetIdentity.variableWildcardPrefix(null, aDataset);
         for (JsonNode n : vars.path("All"))
         {

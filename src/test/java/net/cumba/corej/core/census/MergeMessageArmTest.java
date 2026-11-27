@@ -131,6 +131,30 @@ class MergeMessageArmTest
 
 
     /**
+     * The variable-set overload ({@code PLAN-corej-absent-column-message-instrument} section 2 (d),
+     * {@code PLAN-corej-route-coverage} RC-C15) is the gate the library form delegates to: the same
+     * answer on the store's variables, and {@code N} once a removed name empties an {@code Any}
+     * group or was an {@code All} entry; a qualified entry stays met.
+     */
+    @Test
+    void theVariableSetOverloadIsTheOneGate() throws IOException
+    {
+        JsonNode any = JSON.readTree(
+                "{\"Requirements\": {\"Variables\": {\"Any\": [\"--STRF\", \"--ENRF\"]}}}");
+        JsonNode all = JSON.readTree(
+                "{\"Requirements\": {\"Variables\": {\"All\": [\"--TERM\", \"DM.RFSTDTC\"]}}}");
+        assertEquals(MessageTokenCensus.requirements(any, LIB, "AE"),
+                MessageTokenCensus.requirements(any, LIB.variables("AE"), "AE"));
+        assertEquals("Y", MessageTokenCensus.requirements(any, Set.of("AEENRF"), "AE"));
+        assertEquals("N", MessageTokenCensus.requirements(any, Set.of("AETERM"), "AE"));
+        assertEquals("Y", MessageTokenCensus.requirements(all, Set.of("AETERM"), "AE"));
+        assertEquals("N", MessageTokenCensus.requirements(all, Set.of(), "AE"));
+        assertEquals("Y", MessageTokenCensus.requirements(JSON.readTree("{\"Requirements\": {}}"),
+                Set.of(), "AE"));
+    }
+
+
+    /**
      * RV-X1 MED-1: a QUALIFIED entry ({@code DM.RFSTDTC}) is decided by the gate against the
      * foreign dataset of the study, never against the dataset in hand, so the census counts it as
      * met and a rule is withheld only by a name of the dataset itself. Before, the entry was looked
