@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-2520 expect=noViolation domain=RS
+#note "Rule round 2026-11-SA (CL-OD L2): the dataset-level RELREC relationship is written with a lower-case RDOMAIN (rs); the RELREC filter compares upper(RDOMAIN) == upper($domain), so it still supports every RSLNKGRP value - a dataset name is case insensitive and expected in upper case (owner ruling MET #6); the pre-merge literal RDOMAIN == RS did not match it, the one verdict change of the merge"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSLNKGRP type=Char
+col RSTESTCD type=Char
+col RSTEST type=Char
+col RSCAT type=Char
+col RSORRES type=Char
+---
+S1 | RS | S1-01 | 1 | A1 | OVRLRESP | Overall Response | RECIST 1.1 | PR
+S1 | RS | S1-01 | 2 | A2 | OVRLRESP | Overall Response | RECIST 1.1 | SD
+---
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | rs |  | RSLNKGRP |  | ONE | 1
+S1 | TR |  | TRLNKGRP |  | MANY | 1
+---

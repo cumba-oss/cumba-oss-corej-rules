@@ -4,41 +4,49 @@ Core:
   Id: "COREJ-SEND-1245"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when RELREC relates PC records by PCGRPID and one PCGRPID\
-  \ of a subject or pool covers PC records of more than one PCRFTDTC."
+Description: "Raise an error when RELREC relates the dataset's records by --GRPID\
+  \ and one --GRPID of a subject or pool covers records of more than one --RFTDTC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "PC"
+    - "PP"
 Requirements:
   Variables:
     All:
-    - "PCGRPID"
-    - "PCRFTDTC"
+    - "--GRPID"
+    - "--RFTDTC"
   Datasets:
   - "RELREC"
 Bindings:
-- name: "$relrec_pc_idvars"
-  expression: "distinct(IDVAR, domain=\"RELREC\", filter=(RDOMAIN == \"PC\"))"
+- name: "$domain"
+  expression: "ds_domain()"
+- name: "$group_variable"
+  expression: "concat(upper(ds_domain()), \"GRPID\")"
+- name: "$relrec_idvars"
+  expression: "distinct(IDVAR, domain=\"RELREC\", filter=(upper(RDOMAIN) == upper($domain)))"
 Check:
   expression: >-
-    "PCGRPID" in $relrec_pc_idvars and not empty(PCGRPID) and has_multiple_values_for(PCRFTDTC,
-    PCGRPID, keep_missings=false, within=[[USUBJID, POOLID]])
+    $group_variable in $relrec_idvars and not empty(--GRPID) and has_multiple_values_for(--RFTDTC,
+    --GRPID, keep_missings=false, within=[[USUBJID, POOLID]])
 Outcome:
-  Message: "This PCGRPID covers more than one reference time point (PCRFTDTC) within\
-    \ the subject or pool; when PCGRPID relates PC records to PP records, its values\
-    \ must take into account all combinations of analytes and reference time points."
+  Message: "This --GRPID covers more than one reference time point (--RFTDTC) within\
+    \ the subject or pool; when --GRPID relates PC and PP records, its values must\
+    \ take into account all combinations of analytes and reference time points."
 Source:
   Class: "Findings"
-  Domain: "PC"
-  Variable: "PCGRPID"
-  Plain_Text: "Where RELREC relates PC records through PCGRPID, one PCGRPID of a subject\
-    \ or pool covers one reference time point (PCRFTDTC)."
+  Domain: "PC, PP"
+  Variable: "--GRPID"
+  Plain_Text: "Where RELREC relates the dataset's records through --GRPID, one --GRPID\
+    \ of a subject or pool covers one reference time point (--RFTDTC)."
   Severity: "Error"
-  Rationale: "The reference-time-point operand of 1244's sentence; the reference time\
-    \ point is PCRFTDTC (\"PCRFTDTC and PPRFTDTC, which are the same for related records\"\
-    , 3.1.1 p. 129:95). Blank PCRFTDTC is not judged."
+  Rationale: "The reference-time-point operand of the --GRPID sentence of the PC-PP\
+    \ relationship; the reference time point is --RFTDTC (\"PCRFTDTC and PPRFTDTC,\
+    \ which are the same for related records\", 3.1.1 p. 129:95). The RELREC test\
+    \ and the group variable it names are the evaluated dataset's own (upper(ds_domain())\
+    \ and that code followed by GRPID), read as dataset-level bindings. Blank --RFTDTC\
+    \ is not judged."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -50,6 +58,11 @@ Standards:
         Id: "COREJ-SEND-1245"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1371"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -58,11 +71,21 @@ Standards:
         Id: "COREJ-SEND-1245"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1371"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1245"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1371"
         Version: "1"
       Version: "1.0"
