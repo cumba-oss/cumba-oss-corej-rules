@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4816"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the dataset has a record with ARMCD, ARM, ACTARMCD\
+  \ or ACTARM populated and the study has no TA dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Bindings:
+- name: "$n"
+  expression: "record_count(filter=(not empty(ARMCD) or not empty(ARM) or not empty(ACTARMCD)\
+    \ or not empty(ACTARM)))"
+Check:
+  expression: >-
+    not ds_exists("TA") and $n > 0
+Outcome:
+  Message: "DM populates an arm variable (ARMCD, ARM, ACTARMCD or ACTARM) but the\
+    \ study has no Trial Arms (TA) dataset; the arm variables must be populated with\
+    \ values from TA or be empty, so TA must be submitted with them."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "the TA dataset"
+  Plain_Text: "Where a DM record populates ARMCD, ARM, ACTARMCD or ACTARM, the study\
+    \ submits TA: the arm variables are populated with values from the Trial Arms\
+    \ dataset or are empty."
+  Severity: "Error"
+  Rationale: "Assumption 4 names all four arm variables: each is populated with a\
+    \ TA value or is empty (an unassigned subject has ARMCD / ACTARMCD empty with\
+    \ ARMNRS, 4a.i–ii; no value is reserved, unlike 3.2). With no TA dataset no populated\
+    \ value can be a TA value, so a DM that populates any of them in a study without\
+    \ TA breaks the assumption for every such record — reported once per dataset (the\
+    \ presence shape of COREJ-SDTM-3555; Q117). The four variables share the one sentence,\
+    \ the Ground item of each leg (S1F-D1). A DM whose arm variables are all empty\
+    \ is silent. Roles: the dataset list; ARMCD, ARM, ACTARMCD, ACTARM counted (positive\
+    \ leaves: an absent column counts nothing, the Req-variable presence rules report\
+    \ it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4816"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4816"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1434 expect=noViolation domain=TS
+#note "S1F U-C3 (lane SA-COV, 2026-11-27; owner ruling S1F-Q5 (a)): row 2's TSVCDREF 'CDISC Controlled Terminology' is not CDISC / CDISC CT, so its unpublished TSVCDVER 2099-01-01 is not judged (the old prefix guard reported it; the accepted cost of the ruling: CDISC-CG0289 still does). Row 1 (CDISC CT, a published date) is silent at both guards. Pin derived from the Check before the run"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#library published-ct-packages sdtmct-2011-06-10 sdtmct-2023-12-15
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 | ADDON | Added on to Existing Treatments | Y | C49488 | "CDISC CT" | 2011-06-10
+XYZ | TS | 2 | RANDOM | Trial is Randomized | Y | C49488 | "CDISC Controlled Terminology" | 2099-01-01
+---

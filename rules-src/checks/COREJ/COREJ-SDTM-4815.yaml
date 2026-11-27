@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4815"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the dataset has a record whose ARMCD or ARM, or\
+  \ ACTARMCD or ACTARM, is populated with a value other than the reserved ones ('SCRNFAIL',\
+  \ 'NOTASSGN', 'Screen Failure', 'Not Assigned'; for the actual arm also 'NOTTRT',\
+  \ 'UNPLAN', 'Not Treated', 'Unplanned Treatment'), and the study has no TA dataset\
+  \ (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Bindings:
+- name: "$n"
+  expression: "record_count(filter=((not empty(ARMCD) and ARMCD not in [\"SCRNFAIL\"\
+    , \"NOTASSGN\"]) or (not empty(ARM) and ARM not in [\"Screen Failure\", \"Not\
+    \ Assigned\"]) or (not empty(ACTARMCD) and ACTARMCD not in [\"SCRNFAIL\", \"NOTASSGN\"\
+    , \"NOTTRT\", \"UNPLAN\"]) or (not empty(ACTARM) and ACTARM not in [\"Screen Failure\"\
+    , \"Not Assigned\", \"Not Treated\", \"Unplanned Treatment\"])))"
+Check:
+  expression: >-
+    not ds_exists("TA") and $n > 0
+Outcome:
+  Message: "DM gives subjects a planned or an actual arm (ARMCD, ARM, ACTARMCD or\
+    \ ACTARM) but the study has no Trial Arms (TA) dataset; those values must match\
+    \ the arms in TA, so TA must be submitted with them."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "the TA dataset"
+  Plain_Text: "Where a DM record populates ARMCD or ARM with a value other than the\
+    \ reserved ones (SCRNFAIL, NOTASSGN; Screen Failure, Not Assigned), or ACTARMCD\
+    \ or ACTARM with a value other than theirs (also NOTTRT, UNPLAN; Not Treated,\
+    \ Unplanned Treatment), the study submits TA: those values are restricted to the\
+    \ arms of the Trial Arms dataset."
+  Severity: "Error"
+  Rationale: "Assumption 4 ties every ARM / ARMCD value outside the reserved ones\
+    \ to an entry of TA, and the ACTARMCD / ACTARM cells restrict the actual arm to\
+    \ \"values in Trial Arms in all other cases\"; with no TA dataset no such value\
+    \ can be a TA value, so a DM that names an arm in a study without TA breaks them\
+    \ for every such record — reported once per dataset (the presence shape of COREJ-SDTM-3555;\
+    \ Q117). Each counted variable has its own Ground item at both legs (S1F-D1):\
+    \ Assumption 4 for ARM / ARMCD, the two CDISC Notes for the actual pair. The reserved\
+    \ values are exempted per variable in the IG's exact spelling, codes and texts,\
+    \ as COREJ-SDTM-1300–1303 exempt them. A DM whose every arm value is reserved\
+    \ or empty is silent. Roles: the dataset list; ARMCD, ARM, ACTARMCD, ACTARM counted\
+    \ (positive leaves: an absent column counts nothing, the Req-variable presence\
+    \ rules report it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4815"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4815"
+        Version: "1"
+      Version: "1.0"
