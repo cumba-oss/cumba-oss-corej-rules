@@ -250,4 +250,29 @@ class ReachClassifierTest
         assertEquals("O",
                 ReachClassifier.storeLibraries().apply("CDASHIG 2.3").core("AE", "AECAT"));
     }
+
+
+    /**
+     * The store library serves the SDTM model's walk of an observation class at a dataset
+     * ({@code Library.modelVariables}, added for the route census's §2.5 model rule,
+     * {@code PLAN-corej-route-coverage} RC-C17): roles as the model names them, the
+     * {@code GENERAL OBSERVATIONS} walk the Identifiers and Timing; nothing for an unknown class or
+     * an ADaM package — and {@link Library#classVariables} answers nothing on the store, which is
+     * why the method exists beside it.
+     */
+    @Test
+    void theStoreServesTheModelWalkOfAClassAtADataset()
+    {
+        Library send = ReachClassifier.storeLibraries().apply("SENDIG 3.1.1");
+        assertEquals("Variable Qualifier",
+                send.modelVariables("EX", "INTERVENTIONS").get("EXPRESP"));
+        assertTrue(send.modelVariables("EX", "NO SUCH CLASS").isEmpty());
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertEquals("Timing", sdtm.modelVariables("VS", "GENERAL OBSERVATIONS").get("VSSTDTC"));
+        assertEquals("Identifier",
+                sdtm.modelVariables("VS", "GENERAL OBSERVATIONS").get("USUBJID"));
+        assertTrue(sdtm.classVariables("Findings").isEmpty());
+        assertTrue(ReachClassifier.storeLibraries().apply("ADAMIG 1.3")
+                .modelVariables("ADSL", "GENERAL OBSERVATIONS").isEmpty(), "no ADaM walk");
+    }
 }

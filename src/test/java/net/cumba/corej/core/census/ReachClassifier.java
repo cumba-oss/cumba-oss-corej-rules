@@ -26,6 +26,7 @@ import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.metadata.MetadataLibraryProvider;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
 import net.cumba.corej.core.rulespec.MetadataStoreFixture;
+import net.cumba.datatable.testkit.MockTable;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -139,6 +140,30 @@ public final class ReachClassifier
         default @Nullable String core(String aDomain, String aVariable)
         {
             return null;
+        }
+
+
+        /**
+         * The SDTM model's walk of one observation class for {@code aDomain}, as the store serves
+         * it to the engine ({@link MetadataProvider#getStandardModelVariablesForClass}: the model
+         * the IG's {@code modelHref} names, {@code --} substituted with the dataset's code): name →
+         * its model role ({@code Identifier}, {@code Topic}, {@code Timing}, {@code … Qualifier}).
+         * The class {@code GENERAL OBSERVATIONS} walks the Identifier and Timing variables every
+         * general-observation dataset may carry (SDTMIG 3.4 section 2.5) — the route census's model
+         * rule ({@code PLAN-corej-route-coverage} RC-C17). ⚠ {@link #classVariables} answers
+         * nothing on the store (its harness fallback is empty there), which is why this method
+         * exists beside it.
+         *
+         * @param aDomain
+         *            the dataset
+         * @param aClass
+         *            the normalised class ({@code FINDINGS}, {@code GENERAL OBSERVATIONS}, …)
+         * @return name → role, empty when the store serves no walk (an ADaM or CDASH package, a
+         *         class the model does not carry)
+         */
+        default Map<String, String> modelVariables(String aDomain, String aClass)
+        {
+            return Map.of();
         }
     }
 
@@ -395,6 +420,31 @@ public final class ReachClassifier
                 Set<String> out = new TreeSet<>();
                 Objects.requireNonNull(p).getModelVariablesForClass(aClass)
                         .forEach(v -> Optional.ofNullable(v.get("name")).ifPresent(out::add));
+                return out;
+            }
+
+
+            @Override
+            public Map<String, String> modelVariables(String aDomain, String aClass)
+            {
+                if (p == null)
+                {
+                    return Map.of();
+                }
+                List<Map<String, String>> walk = p.getStandardModelVariablesForClass(
+                        MockTable.of().name(aDomain).col("DOMAIN", aDomain).build(), null, aClass);
+                Map<String, String> out = new TreeMap<>();
+                if (walk != null)
+                {
+                    for (Map<String, String> v : walk)
+                    {
+                        String name = v.get("name");
+                        if (name != null)
+                        {
+                            out.put(name.toUpperCase(Locale.ROOT), String.valueOf(v.get("role")));
+                        }
+                    }
+                }
                 return out;
             }
         };
