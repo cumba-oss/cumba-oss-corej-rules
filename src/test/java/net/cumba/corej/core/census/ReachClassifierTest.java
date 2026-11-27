@@ -78,6 +78,20 @@ class ReachClassifierTest
             {
                 return aFindingsTable;
             }
+
+
+            @Override
+            public Map<String, String> modelVariables(String aDomain, String aClass)
+            {
+                Map<String, String> out = new TreeMap<>();
+                if ("FINDINGS".equals(aClass))
+                {
+                    aFindingsTable
+                            .forEach(v -> out.put(v.startsWith("--") ? aDomain + v.substring(2) : v,
+                                    "Record Qualifier"));
+                }
+                return out;
+            }
         };
     }
 
@@ -274,5 +288,25 @@ class ReachClassifierTest
         assertTrue(sdtm.classVariables("Findings").isEmpty());
         assertTrue(ReachClassifier.storeLibraries().apply("ADAMIG 1.3")
                 .modelVariables("ADSL", "GENERAL OBSERVATIONS").isEmpty(), "no ADaM walk");
+    }
+
+
+    /**
+     * RV-RC1 M2: on the store, a leg whose Requirements name a model variable the IG table lacks —
+     * a Timing variable SDTMIG 3.4 section 2.5 lets any general-observation dataset carry — is LIVE
+     * (it read INERT while the classifier asked the empty {@link Library#classVariables}); a
+     * qualifier of another class stays INERT.
+     */
+    @Test
+    void aModelTimingVariableTheIgTableLacksKeepsTheLegLiveOnTheStore()
+    {
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertTrue(!sdtm.variables("VS").contains("VSSTDTC"), "VS does not define VSSTDTC");
+        assertEquals(Reach.LIVE, ReachClassifier
+                .classifyDomainLeg("k", "SDTMIG 3.4", "VS", List.of("VSSTDTC"), sdtm).reach());
+        assertEquals(
+                Reach.INERT, ReachClassifier
+                        .classifyDomainLeg("k", "SDTMIG 3.4", "VS", List.of("VSSER"), sdtm).reach(),
+                "an Events qualifier is no Findings addition");
     }
 }

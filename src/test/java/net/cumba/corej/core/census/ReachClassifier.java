@@ -45,9 +45,10 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>{@link Reach#INERT} — no IG-shaped finding can move: our metadata store's IG table of that
  * package lacks the domain, or lacks a {@code Requirements.Variables.All} variable <b>and</b> the
- * model's class table lacks it for the domain's class (else a sponsor may add it as a permissible
- * class variable and the leg is live). A rule without {@code Requirements} is INERT only where the
- * domain itself is absent;</li>
+ * model's walk of the domain's class lacks it ({@link #modelAdmitted}: the class's variables and
+ * the general observations' Identifiers and Timing — else a sponsor may add it, SDTMIG 3.4 section
+ * 2.5, and the leg is live). A rule without {@code Requirements} is INERT only where the domain
+ * itself is absent;</li>
  * <li>{@link Reach#GROUNDED} — a decision row cites an authority at that version for the reach
  * ({@code grounds}: {@code <set key>|<package>|<dataset>} → citation);</li>
  * <li>{@link Reach#LIVE} — neither. ⛔ A general member's gained leg (a class / {@code ALL} /
@@ -259,18 +260,50 @@ public final class ReachClassifier
                     "no Requirements: INERT only where the domain is absent");
         }
         String cls = aLibrary.classOf(aDomain);
-        Set<String> classVars = cls == null ? Set.of() : aLibrary.classVariables(cls);
+        Set<String> admitted = modelAdmitted(aLibrary, aDomain, cls);
         for (String v : aRequired)
         {
-            String generic = v.length() > 2 && v.startsWith(aDomain) ? "--" + v.substring(2) : v;
-            if (!aLibrary.variables(aDomain).contains(v) && !classVars.contains(generic))
+            if (!aLibrary.variables(aDomain).contains(v)
+                    && !admitted.contains(v.toUpperCase(Locale.ROOT)))
             {
                 return new Leg(aSetKey, aPkg, aDomain, false, Reach.INERT, v + " is neither in the "
-                        + aDomain + " table nor the " + cls + " class table at " + aPkg);
+                        + aDomain + " table nor the model's " + cls + " walk at " + aPkg);
             }
         }
         return new Leg(aSetKey, aPkg, aDomain, false, Reach.LIVE,
                 "the domain and every required variable exist at " + aPkg);
+    }
+
+
+    /**
+     * The variables the SDTM model lets a sponsor add to {@code aDomain} (SDTMIG 3.4 section 2.5):
+     * the model's walk of the dataset's own class and the general observations' Identifiers and
+     * Timing, {@code --} substituted ({@link Library#modelVariables}). Until RV-RC1 M2 this read
+     * {@link Library#classVariables}, which our store answers with nothing — so every leg whose
+     * Requirements named a model variable the IG table lacks read INERT, the dangerous direction (a
+     * widening that gains a live leg).
+     */
+    static Set<String> modelAdmitted(Library aLibrary, String aDomain, @Nullable String aClass)
+    {
+        Set<String> out = new TreeSet<>();
+        String cls = net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses
+                .normalise(aClass);
+        if (cls == null)
+        {
+            return out;
+        }
+        out.addAll(aLibrary.modelVariables(aDomain, cls).keySet());
+        aLibrary.modelVariables(aDomain,
+                net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses.GENERAL_OBSERVATIONS)
+                .forEach((n, role) ->
+                {
+                    String r = role.toUpperCase(Locale.ROOT);
+                    if ("IDENTIFIER".equals(r) || "TIMING".equals(r))
+                    {
+                        out.add(n);
+                    }
+                });
+        return out;
     }
 
 
