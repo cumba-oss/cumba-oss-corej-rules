@@ -208,7 +208,7 @@ public final class RouteCoverageCensus
     /** Why a name is a subject. */
     public enum Reason
     {
-        READ, PRESENCE, ANY_READ, ANY_UNREAD, AON_READ, AON_UNREAD, WILDCARD, COMPUTED
+        READ, PRESENCE, ANY_READ, ANY_UNREAD, AON_READ, AON_UNREAD, WILDCARD, COMPUTED, FOREIGN_SELF
     }
 
 
@@ -234,9 +234,13 @@ public final class RouteCoverageCensus
      *            why it is a subject
      * @param groups
      *            {@code ANY}: the authored {@code Any} groups it belongs to; empty otherwise
+     * @param onlyAt
+     *            a dataset the subject has states on alone — a foreign reader pointed at the
+     *            evaluated dataset itself ({@code domain="DS"} evaluated on DS, RV-RC1 L4) — or
+     *            {@code null} for every reached dataset
      */
     public record Subject(String rule, Kind kind, String subject, List<String> members,
-            Set<Reason> reasons, List<List<String>> groups)
+            Set<Reason> reasons, List<List<String>> groups, @Nullable String onlyAt)
     {
 
         /** Copies the collections. */
@@ -245,6 +249,29 @@ public final class RouteCoverageCensus
             members = List.copyOf(members);
             reasons = Set.copyOf(reasons);
             groups = groups.stream().map(List::copyOf).toList();
+        }
+
+
+        /**
+         * A subject with a state on every dataset the rule reaches.
+         *
+         * @param rule
+         *            the rule id
+         * @param kind
+         *            the kind
+         * @param subject
+         *            the authored spelling
+         * @param members
+         *            the authored members
+         * @param reasons
+         *            why it is a subject
+         * @param groups
+         *            {@code ANY}: its groups
+         */
+        public Subject(String rule, Kind kind, String subject, List<String> members,
+                Set<Reason> reasons, List<List<String>> groups)
+        {
+            this(rule, kind, subject, members, reasons, groups, null);
         }
 
 
@@ -601,6 +628,27 @@ public final class RouteCoverageCensus
                         EnumSet.of(Reason.WILDCARD), List.of()));
             }
         }
+        // RV-RC1 L4: a foreign reader pointed at a named dataset reads that dataset's columns; on
+        // the dataset itself (domain="DS" evaluated on DS) they are columns the run reads - a
+        // route by I1, with states on that dataset alone
+        Map<String, Set<String>> selfReads = new LinkedHashMap<>();
+        walked.forEach(e -> foreignReads(e, selfReads));
+        for (Map.Entry<String, Set<String>> f : selfReads.entrySet())
+        {
+            for (String n : f.getValue())
+            {
+                String b = bare(n);
+                String upper = b.toUpperCase(Locale.ROOT);
+                if (b.indexOf('.') > 0 || gateOnly.contains(b) || none.contains(b)
+                        || joinKeys.contains(upper) || wildcards.contains(b) || b.contains("${")
+                        || out.containsKey(Kind.COL + "|" + b))
+                {
+                    continue;
+                }
+                out.put(Kind.COL + "|" + b, new Subject(aId, Kind.COL, b, List.of(b),
+                        EnumSet.of(Reason.FOREIGN_SELF), List.of(), f.getKey()));
+            }
+        }
         for (String c : computed)
         {
             if (c.contains("varname") || schemaTokens.stream().anyMatch(c::contains))
@@ -720,6 +768,53 @@ public final class RouteCoverageCensus
         default ->
         {
             // a reference or a scalar literal
+        }
+        }
+    }
+
+
+    /**
+     * The columns of every foreign reader with a literal {@code domain=} ({@code count(…,
+     * domain="DS", filter=…)}): its arguments and keyword arguments but {@code group=} /
+     * {@code domain=}, as {@code RuleReadSurface} attributes them — keyed by the named dataset.
+     */
+    static void foreignReads(Expr aExpr, Map<String, Set<String>> aOut)
+    {
+        switch (aExpr)
+        {
+        case Expr.Call c ->
+        {
+            Expr domain = c.kwargs()
+                    .get(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER);
+            if (domain instanceof Expr.Lit lit && lit.value() instanceof String ds)
+            {
+                Set<String> names = aOut.computeIfAbsent(ds.toUpperCase(Locale.ROOT),
+                        k -> new LinkedHashSet<>());
+                c.args().forEach(a -> names.addAll(FoldCapability.referencedColumnNames(a)));
+                c.kwargs().forEach((k, v) ->
+                {
+                    if (!net.cumba.corej.core.exec.GroupedAggregate.GROUP_PARAMETER.equals(k)
+                            && !net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER
+                                    .equals(k))
+                    {
+                        names.addAll(FoldCapability.referencedColumnNames(v));
+                    }
+                });
+            }
+            c.args().forEach(a -> foreignReads(a, aOut));
+            c.kwargs().values().forEach(a -> foreignReads(a, aOut));
+        }
+        case Expr.Not n -> foreignReads(n.inner(), aOut);
+        case Expr.And a -> a.parts().forEach(p -> foreignReads(p, aOut));
+        case Expr.Or o -> o.parts().forEach(p -> foreignReads(p, aOut));
+        case Expr.Binary b ->
+        {
+            foreignReads(b.left(), aOut);
+            foreignReads(b.right(), aOut);
+        }
+        default ->
+        {
+            // a reference or a literal
         }
         }
     }
@@ -958,15 +1053,14 @@ public final class RouteCoverageCensus
                         }
                     });
                 }
-                String prefix = DatasetIdentity.variableWildcardPrefix(null, aDataset);
+                String prefix = prefixOf(aDataset);
                 for (ModelExclusion e : exceptions.getOrDefault(aPkgKey.toLowerCase(Locale.ROOT),
                         List.of()))
                 {
                     String scope = e.scope().toUpperCase(Locale.ROOT);
                     if ("*".equals(scope) || scope.equals(aDataset) || scope.equals(cls))
                     {
-                        out.remove(
-                                PresenceFold.resolved(e.variable(), prefix == null ? "" : prefix));
+                        out.remove(PresenceFold.resolved(e.variable(), prefix));
                     }
                 }
                 return out;
@@ -981,13 +1075,9 @@ public final class RouteCoverageCensus
             return adam.computeIfAbsent(aPkg + "|" + aStructure, k ->
             {
                 List<String> req = store.adamRequired(aPkg, aStructure);
-                if (req == null)
-                {
-                    return Optional.empty();
-                }
-                Set<String> s = new TreeSet<>();
-                req.forEach(n -> s.add(n.toUpperCase(Locale.ROOT)));
-                return Optional.of(s);
+                // as the store writes them: a template keeps its lower-case markers (TRTxxP), so
+                // it stays a pattern a concrete name can match
+                return req == null ? Optional.empty() : Optional.of(Set.copyOf(req));
             }).orElse(null);
         }
 
@@ -1026,8 +1116,15 @@ public final class RouteCoverageCensus
                 }
                 for (String m : aMembers)
                 {
-                    if (req.contains(m) || (aPattern ? req.stream().anyMatch(r -> matches(m, r))
-                            : req.stream().anyMatch(r -> isWildcardName(r) && matches(r, m))))
+                    // a concrete name: Required when the list names it or a Required template
+                    // matches it (TRT01P by TRTxxP); a wildcard name: only when the list names the
+                    // same template - every name it can expand to is then Required (RV-RC1 L3: "all
+                    // hits mandatory", as the SDTM branch asks; a pattern that merely matches one
+                    // Required name also expands to Permissible ones, which may be absent)
+                    boolean required = aPattern ? req.stream().anyMatch(r -> r.equalsIgnoreCase(m))
+                            : req.stream().anyMatch(r -> r.equalsIgnoreCase(m)
+                                    || (isWildcardName(r) && matches(r, m)));
+                    if (required)
                     {
                         return Legit.REQUIRED;
                     }
@@ -1252,9 +1349,7 @@ public final class RouteCoverageCensus
                     StringBuilder w = new StringBuilder();
                     a.where.getOrDefault(st, Map.of())
                             .forEach((l, ps) -> w.append(w.isEmpty() ? "" : " ").append(l)
-                                    .append('=')
-                                    .append(String.join(",", ps.stream().limit(6).toList()))
-                                    .append(ps.size() > 6 ? ",+" + (ps.size() - 6) : ""));
+                                    .append('=').append(String.join(",", ps)));
                     where.put(rt.key(), w.toString());
                 }
             }
@@ -1269,31 +1364,7 @@ public final class RouteCoverageCensus
         Subject s = aAcc.subject;
         Set<Legit> l = aState == State.PRESENT ? aAcc.present : aAcc.absent;
         List<Cover> covers = aState == State.PRESENT ? aAcc.presentCovers : aAcc.absentCovers;
-        Demand d;
-        if (s.kind() == Kind.CMP)
-        {
-            d = Demand.DEMANDED;
-        }
-        else if (aState == State.ABSENT && aAcc.expansionGate)
-        {
-            d = Demand.EXPANSION_GATE;
-        }
-        else if (l.contains(Legit.LEGIT))
-        {
-            d = Demand.DEMANDED;
-        }
-        else if (l.contains(Legit.UNKNOWN))
-        {
-            d = Demand.DEMANDED_UNKNOWN_STORE;
-        }
-        else if (aState == State.ABSENT && l.contains(Legit.GATE_N))
-        {
-            d = Demand.GATE_UNSATISFIABLE;
-        }
-        else
-        {
-            d = aState == State.ABSENT ? Demand.NOT_LEGIT_REQUIRED : Demand.NOT_LEGIT_UNDEFINED;
-        }
+        Demand d = demandOf(s, aState, l, aAcc.expansionGate);
         Coverage c;
         if (s.kind() == Kind.CMP)
         {
@@ -1318,6 +1389,50 @@ public final class RouteCoverageCensus
         }
         return new Route(s.rule(), s.kind(), s.subject(), aState, String.join(",", s.members()), d,
                 c);
+    }
+
+
+    /**
+     * The demand class of one state (section 3 (a) 2), from the legitimacy the reached (dataset,
+     * package) pairs gave it — the one decision point, so that a class owner question RV-RC1 H1
+     * proposes ({@code DEMANDED-TARGET}: a state whose dataset-level fold, with the subject in it
+     * and everything else legitimate, is a definite violation on every root, demanded regardless of
+     * I6) slots in here, before the NOT-LEGIT classes, if the owner rules for it.
+     *
+     * @param aSubject
+     *            the subject
+     * @param aState
+     *            the state
+     * @param aLegit
+     *            the legitimacy values the reached pairs gave
+     * @param aExpansionGate
+     *            whether the subject's ABSENT is the expander's no-match
+     * @return the demand class
+     */
+    static Demand demandOf(Subject aSubject, State aState, Set<Legit> aLegit,
+            boolean aExpansionGate)
+    {
+        if (aSubject.kind() == Kind.CMP)
+        {
+            return Demand.DEMANDED;
+        }
+        if (aState == State.ABSENT && aExpansionGate)
+        {
+            return Demand.EXPANSION_GATE;
+        }
+        if (aLegit.contains(Legit.LEGIT))
+        {
+            return Demand.DEMANDED;
+        }
+        if (aLegit.contains(Legit.UNKNOWN))
+        {
+            return Demand.DEMANDED_UNKNOWN_STORE;
+        }
+        if (aState == State.ABSENT && aLegit.contains(Legit.GATE_N))
+        {
+            return Demand.GATE_UNSATISFIABLE;
+        }
+        return aState == State.ABSENT ? Demand.NOT_LEGIT_REQUIRED : Demand.NOT_LEGIT_UNDEFINED;
     }
 
 
@@ -1402,14 +1517,13 @@ public final class RouteCoverageCensus
         for (Map.Entry<String, String> d : reached.entrySet())
         {
             String ds = d.getKey();
-            String prefix = Objects
-                    .requireNonNullElse(DatasetIdentity.variableWildcardPrefix(null, ds), "");
+            String prefix = prefixOf(ds);
             Set<String> guaranteed = upper(FoldCapability.guaranteedPresent(aRule, prefix));
             String structure = isAdam(aPkg) && !d.getValue().isEmpty() ? d.getValue() : null;
             for (Subject s : aSubjects.values())
             {
                 Acc acc = aAccs.get(s.key());
-                if (s.kind() == Kind.CMP)
+                if (s.kind() == Kind.CMP || (s.onlyAt() != null && !s.onlyAt().equals(ds)))
                 {
                     continue;
                 }
@@ -1423,7 +1537,12 @@ public final class RouteCoverageCensus
                 Legit pres = legitOf(aLegit, aPkgKey, ds, structure, resolved, pattern,
                         State.PRESENT);
                 acc.present.add(pres);
-                note(acc, State.PRESENT, pres, aPkgKey + "|" + ds);
+                // a qualified member is judged on its own dataset: name it beside the reached one
+                String at = aPkgKey + "|" + ds
+                        + resolved.stream().filter(m -> m.indexOf('.') > 0)
+                                .map(m -> ">" + m.substring(0, m.indexOf('.'))).distinct()
+                                .reduce("", String::concat);
+                note(acc, State.PRESENT, pres, at);
                 Legit abs = legitOf(aLegit, aPkgKey, ds, structure, resolved, pattern,
                         State.ABSENT);
                 if (abs == Legit.LEGIT && s.kind() == Kind.ANY)
@@ -1440,7 +1559,7 @@ public final class RouteCoverageCensus
                     }
                 }
                 acc.absent.add(abs);
-                note(acc, State.ABSENT, abs, aPkgKey + "|" + ds);
+                note(acc, State.ABSENT, abs, at);
             }
             nonRoute(aId, aRule, ds, prefix, guaranteed, aSubjects, aNonRoute);
         }
@@ -1668,8 +1787,7 @@ public final class RouteCoverageCensus
             ScopeVariableEntry e = ScopeVariableEntry.parse(m);
             if (e.isQualified() && e.qualifier() != null)
             {
-                String fp = Objects.requireNonNullElse(
-                        DatasetIdentity.variableWildcardPrefix(null, e.qualifier()), "");
+                String fp = prefixOf(e.qualifier());
                 out.add(e.qualifier().toUpperCase(Locale.ROOT) + "."
                         + PresenceFold.resolved(e.variable(), fp));
             }
@@ -1760,6 +1878,10 @@ public final class RouteCoverageCensus
         for (Subject sub : subjects.values())
         {
             if (sub.kind() == Kind.CMP)
+            {
+                continue;
+            }
+            if (sub.onlyAt() != null && !sub.onlyAt().equals(code))
             {
                 continue;
             }

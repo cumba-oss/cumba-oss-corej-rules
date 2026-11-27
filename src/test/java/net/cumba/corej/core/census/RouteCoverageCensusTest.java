@@ -602,6 +602,32 @@ class RouteCoverageCensusTest
 
 
     /**
+     * RV-RC1 L3: ADaM ABSENT — a concrete name is Required when the structure's list names it or a
+     * Required template matches it (TRT01P by TRTxxP); a wildcard name only when the list names the
+     * same template ("all hits mandatory"); a pattern that merely matches one Required name (*P)
+     * also expands to Permissible names and stays legitimate.
+     */
+    @Test
+    void adamAbsenceIsRequiredOnlyWhenEveryNameThePatternCanTakeIsRequired()
+    {
+        Legitimacy l = new Legitimacy(adamStore(), List.of());
+        String adsl = "SUBJECT LEVEL ANALYSIS DATASET";
+        assertEquals(Legit.REQUIRED,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("TRT01P"), false, State.ABSENT));
+        assertEquals(Legit.REQUIRED,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("TRTxxP"), true, State.ABSENT));
+        assertEquals(Legit.LEGIT,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("*P"), true, State.ABSENT));
+        assertEquals(Legit.REQUIRED,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("USUBJID"), false, State.ABSENT));
+        assertEquals(Legit.LEGIT,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("SAFFL"), false, State.ABSENT));
+        assertEquals(Legit.UNKNOWN,
+                l.legit("adamig-1-3", "ADXX", null, List.of("SAFFL"), false, State.ABSENT));
+    }
+
+
+    /**
      * K18's pin: the names our store serves for the model walks the rule reads — VS's Findings
      * qualifiers and the general observations' Identifiers and Timing at SDTMIG 3.4 — by exact
      * identity (count and sha256 of the sorted {@code name|role} lines).
@@ -709,6 +735,114 @@ class RouteCoverageCensusTest
                 must(r, "DRAFT-999001", Kind.COL, "IDVAR", State.PRESENT).demand());
         assertEquals(RouteCoverageCensus.Demand.DEMANDED_UNKNOWN_STORE,
                 must(r, "DRAFT-999001", Kind.COL, "IDVAR", State.ABSENT).demand());
+    }
+
+    // ---- RV-RC1 L4: a reader pointed at the evaluated dataset is a route; no Precondition ------
+
+
+    @Test
+    void aForeignReaderPointedAtTheDatasetItselfReadsARouteOnThatDatasetAlone() throws IOException
+    {
+        StubStore store = aeStore().dataset(SDTM, "DS", "Events", "STUDYID", "Req", "USUBJID",
+                "Req", "DSTERM", "Req", "DSCAT", "Perm");
+        Rule rule = rule("COREJ-SDTM-9992", "SDTMIG", "3.4", domains("AE", "DS"), "",
+                "record_count(domain=\"DS\", group=[USUBJID], filter=(DSCAT == \"X\")) > 1", "");
+        Subject s = RouteCoverageCensus.subjects("COREJ-SDTM-9992", rule).get("COL|DSCAT");
+        assertNotNull(s, "DSCAT read on DS by a reader pointed at DS");
+        assertEquals("DS", s.onlyAt());
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), store, List.of());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "COREJ-SDTM-9992", Kind.COL, "DSCAT", State.ABSENT).demand());
+        assertTrue(
+                r.where().get("COREJ-SDTM-9992|COL|DSCAT|ABSENT").contains("sdtmig-3-4|DS")
+                        && !r.where().get("COREJ-SDTM-9992|COL|DSCAT|ABSENT").contains("|AE"),
+                "states on DS alone: " + r.where());
+    }
+
+
+    /**
+     * RV-RC1 L4: the census routes the Check's and the bindings' reads; a Precondition's reads
+     * would decide presence too (I1, a dataset-level gate: FALSE skips the run) but are not walked.
+     * Every Precondition the packages carry today is the loader's injected
+     * {@code library_available()} gate, which reads no column — this pins that: a Precondition that
+     * reads or names a column is red until the census routes it.
+     */
+    @Test
+    void everyPreconditionReadsNoColumnSoNoneNeedsRouting()
+    {
+        List<String> carriers = new ArrayList<>();
+        List<String> reading = new ArrayList<>();
+        for (String family : List.of("cdisc", "corej", "draft", "fda", "pmda"))
+        {
+            ScenarioRuleSelector.loadPackages(CorpusPaths.rules(), family)
+                    .forEach((k, rules) -> rules.forEach((id, rule) ->
+                    {
+                        net.cumba.corej.core.expr.ast.Expr pre = rule.getPreconditionExpr();
+                        if (pre == null)
+                        {
+                            return;
+                        }
+                        carriers.add(id);
+                        Set<String> names = new java.util.TreeSet<>(
+                                net.cumba.corej.core.expr.eval.FoldCapability.readColumnNames(pre));
+                        Set<String> computed = new java.util.TreeSet<>();
+                        RouteCoverageCensus.presenceWalk(pre, names, computed);
+                        names.addAll(computed);
+                        if (!names.isEmpty())
+                        {
+                            reading.add(id + "@" + k + " " + names);
+                        }
+                    }));
+        }
+        assertFalse(carriers.isEmpty(), "the corpus carries injected library gates (present)");
+        assertEquals(List.of(), reading, "a Precondition reads a column: route its reads in"
+                + " RouteCoverageCensus.subjects and fold it with the roots before it ships");
+    }
+
+
+    /**
+     * RV-RC1 L1: every row of the model exception list removes a name the model rule would admit on
+     * some dataset in its scope at its product (a dataset of that code, of that class, or — for
+     * {@code *} — any general-observation dataset the store holds): a dead row is red.
+     */
+    @Test
+    void everyExceptionRowRemovesANameTheModelWouldAdmit() throws IOException
+    {
+        java.nio.file.Path file = CorpusPaths.moduleDir().resolve(
+                "src/test/resources/net/cumba/corej/core/census/route-model-exceptions.tsv");
+        List<ModelExclusion> rows = RouteCoverageCensus.exceptions(file);
+        assertFalse(rows.isEmpty());
+        Store store = RouteCoverageCensus.storeView();
+        Legitimacy open = new Legitimacy(store, List.of());
+        List<String> dead = new ArrayList<>();
+        for (ModelExclusion e : rows)
+        {
+            String pkg = RouteCoverageCensus.packageName(e.product());
+            Library lib = store.library(pkg);
+            String scope = e.scope().toUpperCase(java.util.Locale.ROOT);
+            boolean removes = false;
+            for (String ds : lib.domains())
+            {
+                String cls = net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses
+                        .normalise(lib.classOf(ds));
+                boolean inScope = "*".equals(scope)
+                        ? cls != null
+                                && net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses
+                                        .isDetectable(cls)
+                        : scope.equals(ds) || scope.equals(cls);
+                if (inScope && open.additions(e.product(), pkg, ds).containsKey(
+                        PresenceFold.resolved(e.variable(), RouteCoverageCensus.prefixOf(ds))))
+                {
+                    removes = true;
+                    break;
+                }
+            }
+            if (!removes)
+            {
+                dead.add(String.join("\t", e.product(), e.scope(), e.variable()));
+            }
+        }
+        assertEquals(List.of(), dead, "exception rows that remove nothing (dead)");
     }
 
     // ---- the plan-A bond (guard assertion (8), F13) -------------------------------------------
