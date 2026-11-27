@@ -11,7 +11,8 @@ sentence states, which report as warnings) — SDTMIG 3.1.2 / 3.1.3 / 3.2 / 3.3 
 ADaM sub-documents OCCDS, medical devices, NCA, popPK and TTE, which bind ADaMIG),
 SENDIG 3.0 / 3.1 / 3.1.1 with the sub-IGs SENDIG-DART 1.1 / 1.2 and SENDIG-GENETOX 1.0, and CDASHIG 1.1.1 / 2.0 / 2.1 / 2.2 / 2.3
 (`COREJ-CDASH-nnnn`, rules on collected data in CDASH shape), one `rules-corej-<standard>-<version>` package each (20;
-4 048 rules ship in them, counted from the generated `rules-corej-*.json` manifests). ⚠ Its SDTMIG,
+2 690 rules ship in them since the per-domain copies were merged into one rule per check — guideline R-4.33; 4 048
+before — counted as distinct ids from the generated `rules-corej-*.json` manifests). ⚠ Its SDTMIG,
 ADaMIG and SENDIG packages deliberately **duplicate** the other families' for the same standard
 and version: select one family per standard and version. No other family has a CDASHIG package,
 so the CDASHIG packages overlap with nothing.
