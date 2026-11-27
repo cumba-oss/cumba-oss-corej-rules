@@ -4,12 +4,14 @@ Core:
   Id: "COREJ-SDTM-1311"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when DTHFL is populated with a value other than 'Y'."
+Description: "Raise a warning when DTHFL of a subject (DM) or of an associated person\
+  \ (APDM) is populated with a value other than 'Y'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "APDM"
     - "DM"
 Requirements:
   Variables:
@@ -20,22 +22,28 @@ Check:
     not empty(DTHFL) and DTHFL != "Y"
 Outcome:
   Message: "DTHFL is populated with a value other than 'Y'; DTHFL indicates that the\
-    \ subject died and should be 'Y' or empty."
+    \ subject or associated person died and should be 'Y' or empty."
 Source:
   Class: "Special-Purpose"
-  Domain: "DM"
+  Domain: "APDM, DM"
   Variable: "DTHFL"
-  Plain_Text: "A populated DTHFL is \"Y\": the flag marks a subject who died and is\
-    \ otherwise left empty."
+  Plain_Text: "A populated DTHFL is \"Y\": the flag marks a subject (DM) or an associated\
+    \ person (APDM) who died and is otherwise left empty."
   Severity: "Warning"
-  Rationale: "The flag's codelist (NY) would admit N; the IG narrows the variable\
-    \ to Y or empty, so an N (or any other value) states something the flag is not\
-    \ meant to carry. Roles: DTHFL the SUBJECT, read by positive leaves (2-2, gated)."
+  Rationale: "The flag's codelist (NY) would admit N; the IG narrows it for the subject,\
+    \ and the Associated Persons table narrows it the same way for an associated person\
+    \ (APDM, SDTMIG 3.2–3.4); each narrows the variable to Y or empty, so an N (or\
+    \ any other value) states something the flag is not meant to carry. Roles: DTHFL\
+    \ the SUBJECT, read by positive leaves (2-2, gated)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Domains:
+        Include:
+        - "DM"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
@@ -50,6 +58,11 @@ Standards:
         Id: "COREJ-SDTM-1311"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5623"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -58,6 +71,11 @@ Standards:
         Id: "COREJ-SDTM-1311"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5623"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -65,4 +83,9 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-1311"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5623"
+        Version: "1"
       Version: "1.0"

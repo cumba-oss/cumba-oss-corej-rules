@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4203 expect=violation domain=DI
+#note "L-MD 2026-11-27 (MD-11): DIPARMCD 1LOT and _CODE begin with a digit / underscore (rows 2 and 3) (SDTMIG-MD 1.1); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-1
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset DI label="Device Identifiers"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+STUDY1 | DI | DEV001 | 1 | DEVTYPE | Device Type | STENT
+STUDY1 | DI | DEV001 | 2 | 1LOT | Lot | L-1
+STUDY1 | DI | DEV001 | 3 | _CODE | Code | C-1
+---

@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4209"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when both DXDOSTOT and DXDOSE are populated on a DX\
+  \ record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DX"
+Requirements:
+  Variables:
+    All:
+    - "DXDOSTOT"
+    - "DXDOSE"
+Check:
+  expression: >-
+    not empty(DXDOSTOT) and not empty(DXDOSE)
+Outcome:
+  Message: "Both DXDOSTOT and DXDOSE are populated on this DX record; the dose should\
+    \ only appear once in DXDOSE, DXDOSTXT or DXDOSTOT."
+Source:
+  Class: "Interventions"
+  Domain: "DX"
+  Variable: "DXDOSTOT, DXDOSE"
+  Plain_Text: "A DX record does not carry its exposure amount both in DXDOSTOT and\
+    \ in DXDOSE."
+  Severity: "Warning"
+  Rationale: "The IG gives the exposure amount one home among three variables; one\
+    \ rule per pair, each gated on its two columns, so a DX without one of them is\
+    \ still judged on the other (COREJ-SDTM-4210). Roles: DXDOSTOT, DXDOSE TRIGGERs\
+    \ read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4209"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4209"
+        Version: "1"
+      Version: "1.0"

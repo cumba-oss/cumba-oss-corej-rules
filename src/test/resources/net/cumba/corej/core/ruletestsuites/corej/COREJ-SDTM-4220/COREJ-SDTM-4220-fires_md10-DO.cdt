@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4220 expect=violation domain=DO
+#note "L-MD 2026-11-27 (MD-11): DEV001 has DOSEQ 2 twice (rows 2 and 3) (SDTMIG-MD 1.0 leg, unit MD-10); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-0
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset DO label="Device Properties"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DOSEQ type=Num
+col DOTESTCD type=Char
+col DOTEST type=Char
+col DOORRES type=Char
+col DOORRESU type=Char
+---
+STUDY1 | DO | DEV001 | 1 | LENGTH | Length | 8 | cm
+STUDY1 | DO | DEV001 | 2 | COMPOS | Composition | TITANIUM | 
+STUDY1 | DO | DEV001 | 2 | WIDTH | Width | 1 | cm
+---

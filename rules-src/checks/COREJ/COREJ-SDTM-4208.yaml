@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4208"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the DU dataset contains a Findings\
+  \ qualifier the SDTMIG-MD lists as not generally used in DU."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DU"
+Check:
+  expression: >-
+    upper(varname()) in ["DUMODIFY", "DUBODSYS", "DUPOS", "DUORNRLO", "DUORNRHI", "DUSTNRLO",
+    "DUSTNRHI", "DUSTNRC", "DUNRIND", "DURESCAT", "DUREASND", "DUXFN", "DUNAM", "DULOINC", "DUSPEC",
+    "DUSPCCND", "DULOC", "DUMETHOD", "DUFAST", "DUDRVFL", "DUEVAL", "DUTOX", "DUTOXGR", "DUSEV",
+    "DUDTHREL", "DULLOQ"]
+Outcome:
+  Message: "This qualifier is one the SDTMIG-MD lists as not generally used in Device-In-Use;\
+    \ DU records settings of a device in use, which these Findings qualifiers do not\
+    \ describe."
+Source:
+  Class: "Findings"
+  Domain: "DU"
+  Variable: "DUMODIFY, DUBODSYS, DUPOS, DUORNRLO, DUORNRHI, DUSTNRLO, DUSTNRHI, DUSTNRC,\
+    \ DUNRIND, DURESCAT, DUREASND, DUXFN, DUNAM, DULOINC, DUSPEC, DUSPCCND, DULOC,\
+    \ DUMETHOD, DUFAST, DUDRVFL, DUEVAL, DUTOX, DUTOXGR, DUSEV, DUDTHREL, DULLOQ"
+  Plain_Text: "DU does not contain the Findings qualifiers that SDTMIG-MD (1.0 and\
+    \ 1.1) lists as not generally used in DU."
+  Severity: "Info"
+  Rationale: "The IG names the Findings qualifiers that do not fit a device setting;\
+    \ a DU carrying one is unusual and worth a look, not wrong. The 26 names are the\
+    \ assumption's own list with the DU prefix, never Library content. Roles: the\
+    \ column name the SUBJECT (variable cursor)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4208"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4208"
+        Version: "1"
+      Version: "1.0"

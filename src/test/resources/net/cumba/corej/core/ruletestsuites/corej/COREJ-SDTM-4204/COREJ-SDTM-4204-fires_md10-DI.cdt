@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4204 expect=violation domain=DI
+#note "L-MD 2026-11-27 (MD-11): DI carries DIDTC, a variable outside the DI table (SDTMIG-MD 1.0 leg, unit MD-10); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-0
+#expectViolationCount 1
+#expectViolationAt variable_name=DIDTC
+dataset DI
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+col DIDTC type=Char
+---
+STUDY1 | DI | DEV001 | 1 | DEVTYPE | Device Type | STENT | 2020-01-01
+STUDY1 | DI | DEV001 | 2 | MANUF | Manufacturer | MAKER A | 2020-01-01
+STUDY1 | DI | DEV001 | 3 | SERIAL | Serial Number | SN-0001 | 2020-01-01
+STUDY1 | DI | DEV002 | 1 | DEVTYPE | Device Type | MRI | 2020-01-01
+---

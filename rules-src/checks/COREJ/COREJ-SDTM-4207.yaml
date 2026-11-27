@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4207"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when neither USUBJID nor SPDEVID is populated on a DU\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DU"
+Check:
+  expression: >-
+    empty(USUBJID) and empty(SPDEVID)
+Outcome:
+  Message: "Neither USUBJID nor SPDEVID is populated on this DU record; DU has two\
+    \ primary identifiers, and either one or the other or both must be used."
+  Message_Folded: "USUBJID and SPDEVID absent or not populated in any record of the\
+    \ dataset: Neither USUBJID nor SPDEVID is populated on this DU record; DU has\
+    \ two primary identifiers, and either one or the other or both must be used."
+Source:
+  Class: "Findings"
+  Domain: "DU"
+  Variable: "USUBJID, SPDEVID"
+  Plain_Text: "On every DU record USUBJID or SPDEVID (or both) is populated."
+  Severity: "Error"
+  Rationale: "DU holds settings of a device in use, for a subject, for a device, or\
+    \ both (assumption 4: a device under study has an SPDEVID, an ancillary device\
+    \ may have only a subject); a record with neither identifies nothing. Both columns\
+    \ are Expected, so a dataset may lack one; the record still needs the other. Roles:\
+    \ USUBJID, SPDEVID the SUBJECTs, read ungated (2-1) with Message folded — a DU\
+    \ without either column is one dataset-level finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4207"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4207"
+        Version: "1"
+      Version: "1.0"

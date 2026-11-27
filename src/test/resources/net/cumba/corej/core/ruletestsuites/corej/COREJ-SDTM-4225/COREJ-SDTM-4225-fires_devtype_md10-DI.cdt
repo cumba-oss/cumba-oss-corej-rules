@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-4225 expect=violation domain=DI
+#note "L-MD 2026-11-27 (MD-10): a 1.1-style DEVTYPE record is not the 1.0 TYPE record (row 1) (SDTMIG-MD 1.0); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-0
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DI label="Device Identifiers"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+STUDY1 | DI | DEV001 | 1 | DEVTYPE | Device Type | STENT
+STUDY1 | DI | DEV002 | 1 | TYPE | Device Type | MRI
+---

@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-4211 expect=violation domain=DE
+#note "L-MD 2026-11-27 (MD-11): DE carries DESER, a qualifier the IG lists as not used in DE (SDTMIG-MD 1.1); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-1
+#expectViolationCount 1
+#expectViolationAt variable_name=DESER
+dataset DE label="Device Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DESEQ type=Num
+col DETERM type=Char
+col DEDECOD type=Char
+col VISITNUM type=Num
+col DESTDTC type=Char
+col DESER type=Char
+---
+STUDY1 | DE | S-001 | DEV001 | 1 | Lead fracture | LEAD FRACTURE | 2 | 2020-03-01 | N
+STUDY1 | DE |  | DEV002 | 1 | Calibration failed | CALIBRATION FAILURE |  | 2020-03-02 | N
+STUDY1 | DE |  | DEV002 | 2 | Data loss | DATA LOSS |  | 2020-03-05 | N
+---

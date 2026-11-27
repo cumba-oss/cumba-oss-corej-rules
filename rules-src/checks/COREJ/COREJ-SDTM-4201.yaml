@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4201"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a device (SPDEVID) of the DI dataset has no record\
+  \ with DIPARMCD equal to 'DEVTYPE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DI"
+Requirements:
+  Variables:
+    All:
+    - "SPDEVID"
+    - "DIPARMCD:C"
+Bindings:
+- name: "$devtype_count"
+  expression: "record_count(domain=\"DI\", group=[SPDEVID], filter=(DIPARMCD == \"\
+    DEVTYPE\"))"
+Check:
+  expression: >-
+    not empty(SPDEVID) and $devtype_count < 1
+Outcome:
+  Message: "This device (SPDEVID) has no DIPARMCD 'DEVTYPE' record in DI; every device\
+    \ identified in DI includes its Device Type, the minimum identifier of a device."
+Source:
+  Class: "Study Reference"
+  Domain: "DI"
+  Variable: "SPDEVID, DIPARMCD"
+  Plain_Text: "Each SPDEVID of DI has a record with DIPARMCD equal to DEVTYPE."
+  Severity: "Error"
+  Rationale: "The per-device wording is should: the cell asks for a DEVTYPE record\
+    \ (p. 13:36) and assumption 18 keeps it beside an FDA UDI (p. 15:30). Assumption\
+    \ 6's must is about the dataset (DI holds at least one populated DEVTYPE record),\
+    \ and assumption 9's minimum is stated for a device identified only by its kind\
+    \ (in such cases). Inference: the cell's record is read per device, and the two\
+    \ stronger sentences are read as setting the rung of that per-device obligation;\
+    \ a device identified beyond its kind is held to at least its kind's minimum.\
+    \ Roles: SPDEVID the SUBJECT KEY (Req, gated); DIPARMCD a TRIGGER read by a positive\
+    \ filter (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4201"
+        Version: "1"
+      Version: "1.0"

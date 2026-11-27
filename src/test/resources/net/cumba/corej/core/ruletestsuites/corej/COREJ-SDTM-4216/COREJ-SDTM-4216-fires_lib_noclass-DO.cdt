@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4216 expect=violation domain=DO
+#note "L-MD 2026-11-27 (MD-11 fix pass, RV-MD-b MED-2): an inline library with the Findings model but no DO table, so DO is not classified by the library: the named Findings class still yields the Timing set and DODTC is reported; pin derived from the Check before the run"
+#runLevel Info
+#library standard=sdtmig version=md-1-1
+#library model-class-variables FINDINGS STUDYID:Identifier DOMAIN:Identifier USUBJID:Identifier --SEQ:Identifier --TESTCD:Topic VISITNUM:Timing VISIT:Timing --DTC:Timing --DY:Timing
+#expectViolationCount 1
+#expectViolationAt variable_name=DODTC
+dataset DO label="Device Properties"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DOSEQ type=Num
+col DOTESTCD type=Char
+col DOTEST type=Char
+col DOORRES type=Char
+col DOORRESU type=Char
+col DODTC type=Char
+---
+STUDY1 | DO | DEV001 | 1 | LENGTH | Length | 8 | cm | 2020-01-01
+STUDY1 | DO | DEV002 | 1 | LENGTH | Length | 6 | cm | 2020-01-01
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-5626 expect=skipped domain=APPR
+#note "IG-example stamp: scenarios/igex-bases/APPR-3.4.body (sha256 d0e726a76586) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/APPR-3.4.overrides.tsv): unit AP (lane L-AP, rule round 2026-11-SA, 2026-11-27): the example runs under no bound CT package (its #library-ref names none), so the RELSUB codelist the rule reads by name is not served and the engine skips the rule (bound CT only); vacuous here, not a defect — the firing and silent cases bind a CT.
+#expect-skip-reason "library returned no data for codelist_terms"
+# SDTMIG-AP 1.0 §3.4 Example 2 appr.xpt (p. 27).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset APPR label="Associated Persons Procedures"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col PRSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col PRTRT type=Char
+col PRPRESP type=Char
+col PROCCUR type=Char
+---
+PKD_2007_01 | APPR | AP_68 | 1 | PKD_2007_01_56 | MOTHER, BIOLOGICAL | Dialysis | Y | Y
+PKD_2007_01 | APPR | AP_68 | 2 | PKD_2007_01_56 | MOTHER, BIOLOGICAL | Kidney Transplant | Y | Y
+---

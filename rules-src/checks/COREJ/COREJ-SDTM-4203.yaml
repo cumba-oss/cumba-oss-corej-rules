@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4203"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DIPARMCD begins with a number or an underscore."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DI"
+Requirements:
+  Variables:
+    All:
+    - "DIPARMCD:C"
+Check:
+  expression: >-
+    DIPARMCD =~ /^[0-9_]/
+Outcome:
+  Message: "DIPARMCD begins with a number or an underscore; DIPARMCD values cannot\
+    \ begin with a number or underscore, as they can be used as variable names when\
+    \ DI is transposed."
+Source:
+  Class: "Study Reference"
+  Domain: "DI"
+  Variable: "DIPARMCD"
+  Plain_Text: "A DIPARMCD value begins with neither a digit nor an underscore."
+  Severity: "Error"
+  Rationale: "A DIPARMCD value becomes a column name when DI is transposed (assumption\
+    \ 12, p. 14:39–41), so it may not open with a character a variable name cannot\
+    \ open with. The length half of the same sentence is a separate check, the one\
+    \ the Trial Summary short name has; the IG states no other character restriction\
+    \ for DIPARMCD, so none is checked. Roles: DIPARMCD the SUBJECT read by a regex\
+    \ (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4203"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4203"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4215"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more DO records have the same SPDEVID and\
+  \ DOTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DO"
+Requirements:
+  Variables:
+    All:
+    - "SPDEVID"
+    - "DOTESTCD"
+Check:
+  expression: >-
+    not is_unique_set([SPDEVID, DOTESTCD])
+Outcome:
+  Message: "Another DO record has the same SPDEVID and DOTESTCD; DO holds one record\
+    \ per property per device."
+Source:
+  Class: "Findings"
+  Domain: "DO"
+  Variable: "SPDEVID, DOTESTCD"
+  Plain_Text: "No two DO records share the same SPDEVID and DOTESTCD."
+  Severity: "Error"
+  Rationale: "A device property does not change during the study (assumption 7, p.\
+    \ 40:39), so it has one value and one record per device; a second record of one\
+    \ property is a duplicate or a changing value that belongs in DU. Walked: DO examples\
+    \ 1–2 (p. 41): each property once per device; no finding. Roles: SPDEVID, DOTESTCD\
+    \ KEYs, gated (both Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4215"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4215"
+        Version: "1"
+      Version: "1.0"

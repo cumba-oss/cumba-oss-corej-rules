@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4222 expect=violation domain=DO
+#note "L-MD 2026-11-27 (MD-11): DOTESTCD _LEN begins with an underscore (row 2) (SDTMIG-MD 1.1); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=md-1-1
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DO label="Device Properties"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DOSEQ type=Num
+col DOTESTCD type=Char
+col DOTEST type=Char
+col DOORRES type=Char
+col DOORRESU type=Char
+---
+STUDY1 | DO | DEV001 | 1 | LENGTH | Length | 8 | cm
+STUDY1 | DO | DEV001 | 2 | _LEN | Length | 8 | cm
+STUDY1 | DO | DEV002 | 1 | LENGTH | Length | 6 | cm
+---
