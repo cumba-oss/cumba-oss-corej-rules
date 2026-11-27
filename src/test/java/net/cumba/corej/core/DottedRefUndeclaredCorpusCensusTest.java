@@ -75,7 +75,9 @@ class DottedRefUndeclaredCorpusCensusTest
     // rules-corej-sdtmig-3-1-2 / rules-corej-sdtmig-3-1-3.
     // 59 -> 61, meta PLAN-corej-coverage-four-families U8 unit C1a (COV-D9 / COV-D10): +
     // rules-corej-cdashig-2-0 / rules-corej-cdashig-1-1-1.
-    private static final int PACKAGE_COUNT = 61;
+    // 61 -> 63, meta PLAN-corej-sdtm-companion-igs (rule round 2026-11-SA, lane SA-CIG): +
+    // rules-corej-sdtmig-md-1-0 / -1-1, built once rules carry SDTMIG-MD legs (not yet required).
+    private static final int PACKAGE_COUNT = 63;
 
     /**
      * Floor of rule checks the observer must see over the whole corpus — one per loaded rule;
