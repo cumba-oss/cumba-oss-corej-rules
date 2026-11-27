@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-ADAM-2042 expect=violation domain=ADAE
+# SA-ADR L-LEG-b 2026-11-27 (meta PLAN-corej-adam-residuals U-ADAE1): ADaMIG 1.0 leg (ADaM-ADAE 1.0; @1.0 Scope OCCDS + SubClass ADVERSE EVENT); ADAE in the ADaM-ADAE 1.0 shape (the document's variable names, Tables 4.1.2.1-4.1.9.1); pin derived from the entry before any run
+#note "row 2: AESEQ 3 of 01-701-1015 names no AE record; row 4: AESEQ 2 of 01-701-1023 belongs to another subject only; row 5 (derived, AESEQ empty) is not judged -> 2 findings"
+#library-ref standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+#define standard=adamig version=1-0
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEBODSYS type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | HEADACHE | NERVOUS SYSTEM DISORDERS
+CDISCPILOT01 | 01-701-1015 | 3 | DIZZINESS | DIZZINESS | NERVOUS SYSTEM DISORDERS
+CDISCPILOT01 | 01-701-1023 | 1 | ERYTHEMA | ERYTHEMA | SKIN AND SUBCUTANEOUS TISSUE DISORDERS
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | NAUSEA | GASTROINTESTINAL DISORDERS
+CDISCPILOT01 | 01-701-1023 |  | ANY TEAE | ANY TEAE | 
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | HEADACHE
+CDISCPILOT01 | AE | 01-701-1015 | 2 | NAUSEA
+CDISCPILOT01 | AE | 01-701-1023 | 1 | ERYTHEMA
+---

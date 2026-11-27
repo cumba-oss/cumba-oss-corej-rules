@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-1008 expect=violation domain=ADAE
+# SA-ADR L-LEG-b 2026-11-27 (meta PLAN-corej-adam-residuals U-ADAE1): ADaMIG 1.0 leg (ADaM-ADAE 1.0; @1.0 Scope OCCDS + SubClass ADVERSE EVENT); ADAE in the ADaM-ADAE 1.0 shape (the document's variable names, Tables 4.1.2.1-4.1.9.1); pin derived from the entry before any run
+#note "AESER Yes (row 1) and X (row 3) are not NY terms -> 2 findings"
+#library-ref standard=adamig version=1-0 ct=adamct-2025-09-26 ct=sdtmct-2025-09-26
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+#define standard=adamig version=1-0
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEBODSYS type=Char
+col AESER type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | HEADACHE | NERVOUS SYSTEM DISORDERS | Yes
+CDISCPILOT01 | 01-701-1015 | 2 | NAUSEA | NAUSEA | GASTROINTESTINAL DISORDERS | N
+CDISCPILOT01 | 01-701-1023 | 1 | ERYTHEMA | ERYTHEMA | SKIN AND SUBCUTANEOUS TISSUE DISORDERS | X
+CDISCPILOT01 | 01-701-1023 | 2 | DIZZINESS | DIZZINESS | NERVOUS SYSTEM DISORDERS | Y
+---

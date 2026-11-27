@@ -257,7 +257,10 @@ class UnqualifiedJoinedReadLintTest
     // ADaM 300 -> 296 (rule round 2026-11-CG worklist 1.1, lane W1, 2026-11-26): the joined
     // rule-packages of COREJ-ADAM-2070 (x4) leave with its merge into COREJ-ADAM-2044, whose
     // own four stay (R-4.33, Q607); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 296, "SDTM", 562,
+    // ADaM 296 -> 298 (meta PLAN-corej-adam-residuals, rule round 2026-11-SA, lane SA-ADR): the
+    // ADaMIG 1.0 packages of COREJ-ADAM-1025 (its new 1.0 leg; joined to SDTM AE) and of the new
+    // COREJ-ADAM-1215; neither reads a bare joined column; re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 298, "SDTM", 562,
             "SEND", 270);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
@@ -372,9 +375,11 @@ class UnqualifiedJoinedReadLintTest
     // PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the unit's new rules carry an
     // `&VAR&` Expansion over a shared-variables list, the AD0591 capture shape; re-derived from the
     // run.
+    // COREJ-ADAM-1025 2 -> 3 packages (meta PLAN-corej-adam-residuals, rule round 2026-11-SA, lane
+    // SA-ADR): its new ADaMIG 1.0 leg carries the same capture shape; re-derived from the run.
     private static final Map<String, Integer> EXPECTED_CAPTURES = Map.of("CDISC-AD0591\t&VAR&", 2,
             "CDISC-AD0898\t&DOM&SEQ", 4, "COREJ-ADAM-0005\t&VAR&", 2, "COREJ-ADAM-0013\t&VAR&", 4,
-            "COREJ-ADAM-0070\t&VAR&", 4, "COREJ-ADAM-1025\t&VAR&", 2, "COREJ-ADAM-1026\t&VAR&", 2,
+            "COREJ-ADAM-0070\t&VAR&", 4, "COREJ-ADAM-1025\t&VAR&", 3, "COREJ-ADAM-1026\t&VAR&", 2,
             "COREJ-ADAM-1027\t&VAR&", 2, "COREJ-ADAM-1036\t&VAR&", 3, "COREJ-ADAM-1049\t&VAR&", 3);
 
     // W4 of PLAN-merged-evaluation-table: the bare AESMIE reads (CG0043 x3, SD1143 x4) were

@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1217"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains an additional\
+  \ occurrence flag AOCCzzFL and, for a record, the study's define.xml either does\
+  \ not define that flag or defines it with no derivation method and no comment, neither\
+  \ on the variable nor in the value-level metadata that applies to the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Check:
+  expression: >-
+    upper(varname()) =~ /^AOCC[0-9]+FL$/ and (empty(var_name("DEFINE")) or var_has_method("DEFINE")
+    == false and var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml does not describe the derivation of this occurrence flag\
+    \ (AOCCzzFL) for this record: the flag is not defined there, or neither it nor\
+    \ the value-level metadata applying to this record carries a derivation method\
+    \ or a comment; the derivation rules of these flags need to be described in the\
+    \ metadata."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "AOCCzzFL"
+  Plain_Text: "In an OCCDS dataset of SubClass ADVERSE EVENT, each additional occurrence\
+    \ flag AOCCzzFL must have its derivation described in the metadata: the study's\
+    \ define defines the flag with a derivation method or a comment, on the variable\
+    \ or in value-level metadata that applies to the record."
+  Severity: "Error"
+  Rationale: "An additional occurrence flag is sponsor-defined; without its derivation\
+    \ in the metadata nobody can tell which record it selects, so no count built from\
+    \ it can be reviewed."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1217"
+        Version: "1"
+      Version: "1.0"

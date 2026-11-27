@@ -153,7 +153,10 @@ class WildcardUniversalAbsenceLintTest
     // 0835 and 2046 merged into COREJ-ADAM-0688 (R-4.33, Q607), which carries 2046's *GRyN / *GRy
     // template with its positive anchor (the anchor assertion stayed green); re-derived from the
     // run.
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 185; // 140 -> 170, COREJ landing
+    // 185 -> 186 (meta PLAN-corej-adam-residuals U-ADAE2, rule round 2026-11-SA, lane SA-ADR):
+    // COREJ-ADAM-1210 (the named *GRyN / *GRy pairs at ADaMIG 1.0), each disjunct with its positive
+    // anchor (the anchor assertion stayed green); re-derived from the run.
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 186; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 

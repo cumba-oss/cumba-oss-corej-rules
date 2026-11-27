@@ -1,0 +1,44 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1211"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains DOSEAEON\
+  \ but not DOSAEONU, or DOSECUM but not DOSECUMU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Check:
+  expression: >-
+    var_exists("DOSEAEON") and not var_exists("DOSAEONU") or var_exists("DOSECUM") and not
+    var_exists("DOSECUMU")
+Outcome:
+  Message: "A study drug dose variable (DOSEAEON or DOSECUM) is present without its\
+    \ units variable (DOSAEONU or DOSECUMU); the units variable is conditionally required\
+    \ whenever its dose variable is included."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "DOSAEONU, DOSECUMU"
+  Plain_Text: "An OCCDS dataset of SubClass ADVERSE EVENT that contains DOSEAEON must\
+    \ contain DOSAEONU, and one that contains DOSECUM must contain DOSECUMU."
+  Severity: "Error"
+  Rationale: "A dose with no units cannot be summarised or compared across subjects;\
+    \ the document makes each units variable required exactly when its dose is included."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1211"
+        Version: "1"
+      Version: "1.0"

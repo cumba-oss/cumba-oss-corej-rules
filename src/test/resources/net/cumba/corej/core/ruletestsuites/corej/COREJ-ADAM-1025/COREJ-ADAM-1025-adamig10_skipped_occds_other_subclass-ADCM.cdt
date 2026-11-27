@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-ADAM-1025 expect=skipped domain=ADCM
+# FIX-ADR 2026-11-27 (meta PLAN-corej-adam-residuals, review RV-ADR M3): hand case, ADaMIG 1.0 leg; pin derived from the entry before any run
+# ADCM is occurrence but not SubClass ADVERSE EVENT: out of the @1.0 Scope even though it carries AESEQ and an AE-named variable that differs -> skipped (at 1.2 / 1.3 every OCCDS dataset carrying AESEQ is reached)
+#library-ref standard=adamig version=1-0
+#expect-skip-reason "no subclass detected"
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col AESEQ type=Num
+col AESEV type=Char
+---
+S1 | S1-001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | 1 | SEVERE
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AEREL type=Char
+col AEOUT type=Char
+---
+S1 | AE | S1-001 | 1 | NAUSEA | Nausea | MILD | NOT RELATED | RECOVERED/RESOLVED
+---

@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1200"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains AESEV and\
+  \ AESEVN and, among the records on which both are populated, one value of AESEV\
+  \ corresponds to more than one value of AESEVN."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "AESEV"
+    - "AESEVN"
+Check:
+  expression: >-
+    has_multiple_values_for(AESEVN, AESEV)
+Outcome:
+  Message: "AESEVN has more than one value for this record's value of AESEV, among\
+    \ the records where both are populated; AESEVN codes AESEV to numeric, one code\
+    \ per AESEV value."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "AESEVN, AESEV"
+  Plain_Text: "Where an OCCDS dataset of SubClass ADVERSE EVENT carries AESEV and\
+    \ AESEVN, each value of AESEV must correspond to exactly one value of AESEVN across\
+    \ the dataset, over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "AESEVN is the numeric coding of the severity AESEV; an AESEV value with\
+    \ two codes is counted under two numeric values in every table sorted or modelled\
+    \ by AESEVN."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1200"
+        Version: "1"
+      Version: "1.0"
