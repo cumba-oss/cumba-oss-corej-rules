@@ -238,6 +238,36 @@ takes, and `$v: read_value(X, domain=D, …)` over an absent `D` or `X`, read as
 missing too; read only as text, or not typed at all, it is `""` (see
 [Absent columns](../semantics/absent-columns.md#the-same-through-a-binding-and-through-a-function)).
 
+### The evaluated dataset's own domain inside another dataset's filter
+
+A `$` reference inside a `filter=` is one of the rule's own bindings, read as **one dataset-level
+value of the evaluated dataset** — never of the dataset the filter runs over
+([functions](../reference/functions.md#distinct), the `filter` parameter). So a rule scoped to
+several domains can name its own domain, or a variable name built from it, inside a filter over
+`RELREC` without writing one copy per domain:
+
+```yaml
+Scope:
+  Domains:
+    Include: ["RS", "TR"]
+Bindings:
+- name: "$domain"                        # the evaluated dataset's domain code: RS, or TR
+  expression: 'prefix(upper(ds_name()), 2)'
+- name: "$link_variable"                 # its own link variable's NAME: RSLNKGRP, or TRLNKGRP
+  expression: 'concat(prefix(upper(ds_name()), 2), "LNKGRP")'
+- name: "$links"
+  expression: 'distinct([USUBJID, IDVARVAL], domain="RELREC", filter=(RDOMAIN == $domain and IDVAR == $link_variable))'
+Check:
+  expression: 'not empty(--LNKGRP) and tuple(USUBJID, --LNKGRP) not in $links'
+```
+
+Inside the filter `RDOMAIN` and `IDVAR` are `RELREC`'s columns; `$domain` and `$link_variable` are
+the evaluated dataset's. Both bindings are dataset-level — `concat` and `prefix` over dataset-level
+operands are — so the filter can read them; a per-row binding there is a load error. The evaluated
+dataset's own columns are spelled `--LNKGRP` as everywhere in a domain-neutral rule. Write the
+domain through the binding, not as `ds_name()` inline in the filter: a call written inside the filter
+belongs to the filter's dataset. (`COREJ-SDTM-2520`, `COREJ-SEND-1245`: rule round 2026-11-SA.)
+
 ## When not to use one
 
 **When the expression is already clear.** A binding that wraps a single column reference, or a

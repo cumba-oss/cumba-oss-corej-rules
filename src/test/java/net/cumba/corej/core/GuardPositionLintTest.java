@@ -567,7 +567,11 @@ class GuardPositionLintTest
     // the per-domain copy merge (R-4.33, Q607) - the domain= reads of the removed members leave
     // with them (generated/derivation/guard-position.tsv: only removed ids leave bucket (c)); the
     // pre-merge tree minus the removed ids measures the same 387; re-derived from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 387; // + cat-c +3 // round merge: + cat-a
+    // 387 -> 385 (rule round 2026-11-SA, lane SA-OD, meta
+    // PLAN-feature-corej-own-domain-in-cross-dataset-filters P3): the RELREC reads of the merged
+    // COREJ-SDTM-2527 (into 2520) and COREJ-SEND-1371 (into 1245) leave with them; only those two
+    // ids leave bucket (c) (generated/derivation/guard-position.tsv); re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 385; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
