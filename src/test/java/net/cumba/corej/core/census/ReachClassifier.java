@@ -123,6 +123,23 @@ public final class ReachClassifier
         {
             return Set.of();
         }
+
+
+        /**
+         * The IG's core designation of {@code aVariable} in {@code aDomain} as the store serves it
+         * ({@code Req} / {@code Exp} / {@code Perm}; CDASHIG {@code HR} / {@code R/C} / {@code O}),
+         * or null when the store does not define the variable there.
+         *
+         * @param aDomain
+         *            the dataset
+         * @param aVariable
+         *            the variable, as the store names it
+         * @return the core, or null
+         */
+        default @Nullable String core(String aDomain, String aVariable)
+        {
+            return null;
+        }
     }
 
     private ReachClassifier()
@@ -355,6 +372,20 @@ public final class ReachClassifier
             public Set<String> domains()
             {
                 return new TreeSet<>(defined);
+            }
+
+
+            @Override
+            public @Nullable String core(String aDomain, String aVariable)
+            {
+                for (Map<String, String> v : Objects.requireNonNull(p).getDomainVariables(aDomain))
+                {
+                    if (aVariable.equalsIgnoreCase(v.get("name")))
+                    {
+                        return v.get("core");
+                    }
+                }
+                return null;
             }
 
 
