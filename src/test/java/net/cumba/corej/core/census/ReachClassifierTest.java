@@ -78,6 +78,20 @@ class ReachClassifierTest
             {
                 return aFindingsTable;
             }
+
+
+            @Override
+            public Map<String, String> modelVariables(String aDomain, String aClass)
+            {
+                Map<String, String> out = new TreeMap<>();
+                if ("FINDINGS".equals(aClass))
+                {
+                    aFindingsTable
+                            .forEach(v -> out.put(v.startsWith("--") ? aDomain + v.substring(2) : v,
+                                    "Record Qualifier"));
+                }
+                return out;
+            }
         };
     }
 
@@ -249,5 +263,50 @@ class ReachClassifierTest
         assertNull(sdtm.core("AE", "AENOSUCH"));
         assertEquals("O",
                 ReachClassifier.storeLibraries().apply("CDASHIG 2.3").core("AE", "AECAT"));
+    }
+
+
+    /**
+     * The store library serves the SDTM model's walk of an observation class at a dataset
+     * ({@code Library.modelVariables}, added for the route census's §2.5 model rule,
+     * {@code PLAN-corej-route-coverage} RC-C17): roles as the model names them, the
+     * {@code GENERAL OBSERVATIONS} walk the Identifiers and Timing; nothing for an unknown class or
+     * an ADaM package — and {@link Library#classVariables} answers nothing on the store, which is
+     * why the method exists beside it.
+     */
+    @Test
+    void theStoreServesTheModelWalkOfAClassAtADataset()
+    {
+        Library send = ReachClassifier.storeLibraries().apply("SENDIG 3.1.1");
+        assertEquals("Variable Qualifier",
+                send.modelVariables("EX", "INTERVENTIONS").get("EXPRESP"));
+        assertTrue(send.modelVariables("EX", "NO SUCH CLASS").isEmpty());
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertEquals("Timing", sdtm.modelVariables("VS", "GENERAL OBSERVATIONS").get("VSSTDTC"));
+        assertEquals("Identifier",
+                sdtm.modelVariables("VS", "GENERAL OBSERVATIONS").get("USUBJID"));
+        assertTrue(sdtm.classVariables("Findings").isEmpty());
+        assertTrue(ReachClassifier.storeLibraries().apply("ADAMIG 1.3")
+                .modelVariables("ADSL", "GENERAL OBSERVATIONS").isEmpty(), "no ADaM walk");
+    }
+
+
+    /**
+     * RV-RC1 M2: on the store, a leg whose Requirements name a model variable the IG table lacks —
+     * a Timing variable SDTMIG 3.4 section 2.5 lets any general-observation dataset carry — is LIVE
+     * (it read INERT while the classifier asked the empty {@link Library#classVariables}); a
+     * qualifier of another class stays INERT.
+     */
+    @Test
+    void aModelTimingVariableTheIgTableLacksKeepsTheLegLiveOnTheStore()
+    {
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertTrue(!sdtm.variables("VS").contains("VSSTDTC"), "VS does not define VSSTDTC");
+        assertEquals(Reach.LIVE, ReachClassifier
+                .classifyDomainLeg("k", "SDTMIG 3.4", "VS", List.of("VSSTDTC"), sdtm).reach());
+        assertEquals(
+                Reach.INERT, ReachClassifier
+                        .classifyDomainLeg("k", "SDTMIG 3.4", "VS", List.of("VSSER"), sdtm).reach(),
+                "an Events qualifier is no Findings addition");
     }
 }

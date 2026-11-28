@@ -1,0 +1,2443 @@
+package net.cumba.corej.core.census;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
+import net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses;
+import net.cumba.cdisc.metadata.store.standards.WildcardPattern;
+import net.cumba.corej.core.CorpusPaths;
+import net.cumba.corej.core.census.ReachClassifier.Library;
+import net.cumba.corej.core.census.RuleReadSurface.Source;
+import net.cumba.corej.core.exec.AdamStructureContext;
+import net.cumba.corej.core.exec.DatasetIdentity;
+import net.cumba.corej.core.exec.EvaluationContext;
+import net.cumba.corej.core.exec.MetadataProvider;
+import net.cumba.corej.core.exec.RuleSpecialiser;
+import net.cumba.corej.core.exec.ScopeVariableEntry;
+import net.cumba.corej.core.expr.OperandKind;
+import net.cumba.corej.core.expr.ast.Expr;
+import net.cumba.corej.core.expr.eval.BroadcastFold;
+import net.cumba.corej.core.expr.eval.BroadcastFold.Verdict;
+import net.cumba.corej.core.expr.eval.FoldCapability;
+import net.cumba.corej.core.gen.WildcardExpander;
+import net.cumba.corej.core.gen.WildcardExpander.ExpansionResult;
+import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
+import net.cumba.corej.core.model.CompiledBinding;
+import net.cumba.corej.core.model.ExpansionDirective;
+import net.cumba.corej.core.model.MatchDataset;
+import net.cumba.corej.core.model.Rule;
+import net.cumba.corej.core.model.VariableRequirement;
+import net.cumba.corej.core.rulespec.MetadataStoreFixture;
+import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
+import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioDeclaredScopeProvider;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRuleSelector;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
+import net.cumba.datatable.IDataTable;
+import net.cumba.datatable.report.Severity;
+import net.cumba.datatable.testkit.MockTable;
+import net.cumba.datatable.view.OverlayDataTable;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The route census of {@code PLAN-corej-route-coverage} (section 1, invariants I1–I9; section 3
+ * (a)): every <em>route</em> a rule offers — a presence decision the engine makes over a set of
+ * columns, before (the gate) or while (the Check) it evaluates the rule on a dataset — with its two
+ * states PRESENT and ABSENT, whether real data can have each state (its <b>demand</b>), and whether
+ * an executing scenario realises it on a shape real data can have and with the state live (its
+ * <b>coverage</b>).
+ *
+ * <p>
+ * <b>Subjects</b> (I1, I2) come from the compiled package rule the harness runs
+ * ({@link ScenarioRuleSelector#resolveIn}), never from text, identified by their AUTHORED spelling
+ * ({@code --SCAT}, {@code TRTxxA}, {@code DM.ARMCD}, {@code STUDYID+DM.STUDYID}): the Check's and
+ * the bindings' reads ({@link FoldCapability#readColumnNames}), the presence-predicate arguments in
+ * both spellings (the census's own walk, RC-C3), the wildcard names
+ * ({@link WildcardExpander#collectWildcardNames(Rule)}), the multi-member {@code Any} members and
+ * the {@code All_Or_None} groups of the gate — minus the gate's guaranteed names after {@code --}
+ * resolution at each dataset ({@link FoldCapability#guaranteedPresent}), every member of an
+ * {@code All_Or_None} group with a guaranteed member, the {@code None} entries and the
+ * {@code Match_Datasets} keys and flags. Kinds {@link Kind}.
+ * </p>
+ *
+ * <p>
+ * <b>Demand</b> (I6) per (dataset, package) the rule reaches ({@link MessageTokenCensus#universe},
+ * {@link MergeEquivalenceArm#inScope}): ABSENT is legitimate when no member is Required / Expected
+ * (ADaM Required, CDASHIG HR); PRESENT when every member is defined, or — SDTMIG / SENDIG only, on
+ * a general-observation dataset — an Identifier or Timing variable of the model or a qualifier of
+ * the dataset's own class ({@link Library#modelVariables}), minus the pinned exception list
+ * ({@code route-model-exceptions.tsv}); always in ADaM. A dataset the store does not list is
+ * {@code ?} (both states demanded, {@link Demand#DEMANDED_UNKNOWN_STORE}).
+ * </p>
+ *
+ * <p>
+ * <b>Coverage</b> (I4, I5, I6): only an executing scenario ({@code violation}, {@code noViolation},
+ * {@code executionError}) covers, under the package the harness's own selector picks
+ * ({@link ScenarioRuleSelector#packageKey}), on a legitimate (dataset, package) of its own, with
+ * the state live: the Check roots the scenario's {@code #runLevel} evaluates, folded with the
+ * subject as the scenario has it and flipped ({@link PresenceFold}), are not all the same definite
+ * value. A {@code skipped} scenario never covers (it proves the gate).
+ * </p>
+ */
+public final class RouteCoverageCensus
+{
+
+    /** The kind of a route subject (I1). */
+    public enum Kind
+    {
+        /** One plain column the Check reads or names in a presence predicate. */
+        COL,
+        /** One member of a multi-member {@code Requirements.Variables.Any} group. */
+        ANY,
+        /** One {@code All_Or_None} group with no gate-guaranteed member. */
+        AON,
+        /** One foreign column read as {@code DS.X}. */
+        DOT,
+        /** One wildcard name, per expansion. */
+        PAT,
+        /** One computed name (triaged by hand). */
+        CMP
+    }
+
+
+    /** The two states of a subject (I3). */
+    public enum State
+    {
+        PRESENT, ABSENT
+    }
+
+
+    /** The demand class of a route (section 3 (a) 2). */
+    public enum Demand
+    {
+
+        /** Legitimate on at least one (dataset, package) the rule reaches. */
+        DEMANDED,
+        /** Legitimate on none known, but the rule reaches a dataset the store does not list. */
+        DEMANDED_UNKNOWN_STORE,
+        /** ABSENT: a member is Required / Expected / HR on every reached (dataset, package). */
+        NOT_LEGIT_REQUIRED,
+        /** PRESENT: legitimate on no reached (dataset, package). */
+        NOT_LEGIT_UNDEFINED,
+        /** PAT ABSENT: no full expansion tuple forms without the name's own matches (I3). */
+        EXPANSION_GATE,
+        /** ANY ABSENT: the gate is unsatisfiable without the member wherever it is legitimate. */
+        GATE_UNSATISFIABLE;
+
+        /** The roster token. */
+        public String token()
+        {
+            return name().replace('_', '-');
+        }
+
+
+        /** Whether the state is demanded. */
+        public boolean demanded()
+        {
+            return this == DEMANDED || this == DEMANDED_UNKNOWN_STORE;
+        }
+    }
+
+
+    /** The coverage class of a route (section 3 (a) 5). */
+    public enum Coverage
+    {
+
+        COVERED, UNCOVERED, MASKED_ONLY, ILLEGIT_ONLY, HAND;
+
+        /** The roster token. */
+        public String token()
+        {
+            return name().replace('_', '-');
+        }
+    }
+
+
+    /**
+     * The class of a name the read surface reports that is no route subject (section 3 (a) 1; the
+     * plan-A bond, guard assertion (8)). The first seven are the plan's; the rest name the read
+     * surface's other provenance (an output column, a grouping key, a foreign reader's read, the
+     * SUPP pivot, a schema walk), which decide no presence of the evaluated dataset's columns.
+     */
+    public enum NonRoute
+    {
+
+        GUARANTEED,
+        AON_GUARANTEED,
+        NONE_ENTRY,
+        JOIN_KEY,
+        MESSAGE_ONLY,
+        METADATA_LIST,
+        AON_MEMBER,
+        OUTPUT,
+        GROUPING,
+        FOREIGN,
+        SUPP_MERGE,
+        SCHEMA,
+        PRECONDITION;
+
+        /** The token. */
+        public String token()
+        {
+            return name().replace('_', '-');
+        }
+    }
+
+
+    /** Why a name is a subject. */
+    public enum Reason
+    {
+        READ, PRESENCE, ANY_READ, ANY_UNREAD, AON_READ, AON_UNREAD, WILDCARD, COMPUTED, FOREIGN_SELF
+    }
+
+
+    /** The legitimacy of one state on one (dataset, package). */
+    enum Legit
+    {
+        LEGIT, REQUIRED, UNDEFINED, UNKNOWN, GATE_N
+    }
+
+
+    /**
+     * One route subject of one rule (the union over its packages).
+     *
+     * @param rule
+     *            the rule id
+     * @param kind
+     *            the kind
+     * @param subject
+     *            the authored spelling ({@code AON}: members {@code +}-joined in authored order)
+     * @param members
+     *            the authored members (type tags dropped)
+     * @param reasons
+     *            why it is a subject
+     * @param groups
+     *            {@code ANY}: the authored {@code Any} groups it belongs to; empty otherwise
+     * @param onlyAt
+     *            a dataset the subject has states on alone — a foreign reader pointed at the
+     *            evaluated dataset itself ({@code domain="DS"} evaluated on DS, RV-RC1 L4) — or
+     *            {@code null} for every reached dataset
+     */
+    public record Subject(String rule, Kind kind, String subject, List<String> members,
+            Set<Reason> reasons, List<List<String>> groups, @Nullable String onlyAt)
+    {
+
+        /** Copies the collections. */
+        public Subject
+        {
+            members = List.copyOf(members);
+            reasons = Set.copyOf(reasons);
+            groups = groups.stream().map(List::copyOf).toList();
+        }
+
+
+        /**
+         * A subject with a state on every dataset the rule reaches.
+         *
+         * @param rule
+         *            the rule id
+         * @param kind
+         *            the kind
+         * @param subject
+         *            the authored spelling
+         * @param members
+         *            the authored members
+         * @param reasons
+         *            why it is a subject
+         * @param groups
+         *            {@code ANY}: its groups
+         */
+        public Subject(String rule, Kind kind, String subject, List<String> members,
+                Set<Reason> reasons, List<List<String>> groups)
+        {
+            this(rule, kind, subject, members, reasons, groups, null);
+        }
+
+
+        /** Whether the Check never reads or names the subject (an unread gate member / group). */
+        public boolean unread()
+        {
+            return reasons.contains(Reason.ANY_UNREAD) || reasons.contains(Reason.AON_UNREAD);
+        }
+
+
+        /** The subject key {@code kind|subject}. */
+        String key()
+        {
+            return kind + "|" + subject;
+        }
+    }
+
+
+    /**
+     * One roster row (section 3 (b) 1).
+     *
+     * @param rule
+     *            the rule
+     * @param kind
+     *            the kind
+     * @param subject
+     *            the authored subject
+     * @param state
+     *            the state
+     * @param members
+     *            the authored members, {@code ,}-joined
+     * @param demand
+     *            the demand class
+     * @param coverage
+     *            the coverage class
+     */
+    public record Route(String rule, Kind kind, String subject, State state, String members,
+            Demand demand, Coverage coverage)
+    {
+
+        /** The canonical identity {@code rule|kind|subject|state}. */
+        public String key()
+        {
+            return String.join("|", rule, kind.name(), subject, state.name());
+        }
+
+
+        /** The roster line. */
+        public String tsv()
+        {
+            return String.join("\t", rule, kind.name(), subject, state.name(), members,
+                    demand.token(), coverage.token());
+        }
+    }
+
+
+    /**
+     * One executing scenario realising a state (the triage TSV, never the roster: it churns).
+     *
+     * @param rule
+     *            the rule
+     * @param kind
+     *            the kind
+     * @param subject
+     *            the subject
+     * @param state
+     *            the state
+     * @param file
+     *            the scenario, relative to the suites root
+     * @param pkg
+     *            the package the harness ran it under
+     * @param dataset
+     *            the primary dataset's domain code
+     * @param legit
+     *            the state's legitimacy on the scenario's own (dataset, package)
+     * @param live
+     *            whether the state is live there (I5)
+     * @param verdict
+     *            the scenario's declared verdict
+     */
+    public record Cover(String rule, Kind kind, String subject, State state, String file,
+            String pkg, String dataset, Legit legit, boolean live, String verdict)
+    {
+
+        /** The triage line. */
+        public String tsv()
+        {
+            return String.join("\t", rule, kind.name(), subject, state.name(), file, pkg, dataset,
+                    legit.name(), live ? "live" : "masked", verdict);
+        }
+
+
+        /** Whether this cover counts (I5, I6). */
+        boolean counts()
+        {
+            return live && (legit == Legit.LEGIT || legit == Legit.UNKNOWN);
+        }
+    }
+
+
+    /**
+     * One row of the model exception list (section 3 (b) 6).
+     *
+     * @param product
+     *            the package stem ({@code sendig-3-1-1})
+     * @param scope
+     *            a dataset code, a normalised class, or {@code *}
+     * @param variable
+     *            the variable ({@code --} for a prefixed one)
+     * @param source
+     *            the IG citation
+     */
+    public record ModelExclusion(String product, String scope, String variable, String source)
+    {
+    }
+
+
+    /** The store view the census decides legitimacy with (injected: a control passes its own). */
+    public interface Store
+    {
+
+        /**
+         * The library of an SDTM / SEND / CDASH package.
+         *
+         * @param aPackageName
+         *            {@code "SDTMIG 3.4"}
+         * @return the library
+         */
+        Library library(String aPackageName);
+
+
+        /**
+         * The ADaM Required variables of a structure.
+         *
+         * @param aPackageName
+         *            {@code "ADAMIG 1.3"}
+         * @param aStructure
+         *            the structure token
+         * @return the names, or {@code null} when the store serves none
+         */
+        @Nullable
+        List<String> adamRequired(String aPackageName, String aStructure);
+    }
+
+
+    /**
+     * One scenario of the tree.
+     *
+     * @param family
+     *            its family directory ({@code cdisc}, {@code corej}, …)
+     * @param file
+     *            its path relative to the suites root
+     * @param scenario
+     *            the parsed scenario
+     */
+    public record ScenarioIn(String family, String file, RuleTestScenario scenario)
+    {
+    }
+
+
+    /**
+     * The census inputs.
+     *
+     * @param packages
+     *            family → package key → id → rule ({@link ScenarioRuleSelector#loadPackages})
+     * @param scenarios
+     *            the scenarios
+     * @param store
+     *            the store view
+     * @param exceptions
+     *            the model exception list
+     */
+    public record Inputs(Map<String, Map<String, Map<String, Rule>>> packages,
+            List<ScenarioIn> scenarios, Store store, List<ModelExclusion> exceptions)
+    {
+    }
+
+
+    /**
+     * The census result.
+     *
+     * @param roster
+     *            every route, sorted by identity
+     * @param covers
+     *            every executing realisation of a state
+     * @param stats
+     *            counts for the status file
+     * @param nonRoute
+     *            {@code rule|NAME} → the non-route classes of a read-surface name that is no
+     *            subject on some reached dataset
+     * @param where
+     *            route identity → the (package|dataset) pairs per legitimacy the demand saw (the
+     *            route worksheet's candidates; triage only)
+     * @param unreached
+     *            the {@code rule@package} pairs whose rule reaches no dataset of the package's
+     *            universe
+     */
+    public record Result(List<Route> roster, List<Cover> covers, SortedMap<String, Integer> stats,
+            SortedMap<String, Set<String>> nonRoute, SortedMap<String, String> where,
+            Set<String> unreached)
+    {
+    }
+
+    /** The rows a fold context gets at least (a one-row table can decide a key leaf). */
+    static final int MIN_ROWS = 2;
+
+    /** The cores that make a variable mandatory in a conformant dataset (I6). */
+    static final Set<String> MANDATORY_CORES = Set.of("REQ", "EXP", "HR");
+
+    /** The model roles §2.5 admits beside the dataset's own variables (Identifier, Timing). */
+    static final Set<String> GENERAL_ROLES = Set.of("IDENTIFIER", "TIMING");
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private RouteCoverageCensus()
+    {
+    }
+
+    // ---- subjects -----------------------------------------------------------------------------
+
+
+    /**
+     * The route subjects of one package rule (I1, I2), before the per-dataset removal of the
+     * guaranteed names: keyed {@code kind|subject}.
+     *
+     * @param aId
+     *            the rule id
+     * @param aRule
+     *            the package rule (unspecialised: the authored spelling)
+     * @return the subjects
+     */
+    public static Map<String, Subject> subjects(String aId, Rule aRule)
+    {
+        Set<String> reads = new LinkedHashSet<>();
+        Set<String> presence = new LinkedHashSet<>();
+        Set<String> computed = new LinkedHashSet<>();
+        List<Expr> walked = new ArrayList<>(PresenceFold.roots(aRule));
+        List<CompiledBinding> bindings = aRule.getCompiledBindings();
+        if (bindings != null)
+        {
+            bindings.forEach(b -> walked.add(b.expression()));
+        }
+        for (Expr e : walked)
+        {
+            FoldCapability.readColumnNames(e).forEach(n -> reads.add(n.trim()));
+            presenceWalk(e, presence, computed);
+        }
+        Set<String> wildcards = wildcardNames(aRule);
+        Set<String> schemaTokens = schemaTokens(aRule);
+        Set<String> named = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        reads.forEach(n -> named.add(bare(n)));
+        presence.forEach(n -> named.add(bare(n)));
+
+        VariableRequirement vr = aRule.effectiveVariableRequirement();
+        Set<String> gateOnly = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Set<String> joinKeys = joinKeys(aRule);
+        Map<String, Subject> out = new LinkedHashMap<>();
+        // Any members (multi-member groups) and All_Or_None groups route as gate subjects
+        Map<String, List<List<String>>> anyMembers = new LinkedHashMap<>();
+        if (vr != null && vr.getAnyGroups() != null)
+        {
+            for (List<String> g : vr.getAnyGroups())
+            {
+                if (g != null && g.size() > 1)
+                {
+                    List<String> group = g.stream().map(RouteCoverageCensus::bare).toList();
+                    for (String m : group)
+                    {
+                        anyMembers
+                                .computeIfAbsent(m.toUpperCase(Locale.ROOT), k -> new ArrayList<>())
+                                .add(group);
+                    }
+                }
+            }
+        }
+        for (Map.Entry<String, List<List<String>>> e : anyMembers.entrySet())
+        {
+            String m = e.getValue().getFirst().stream().filter(x -> x.equalsIgnoreCase(e.getKey()))
+                    .findFirst().orElse(e.getKey());
+            Reason r = named.contains(m) ? Reason.ANY_READ : Reason.ANY_UNREAD;
+            out.put(Kind.ANY + "|" + m,
+                    new Subject(aId, Kind.ANY, m, List.of(m), EnumSet.of(r), e.getValue()));
+            gateOnly.add(m);
+        }
+        if (vr != null && vr.getAllOrNoneGroups() != null)
+        {
+            for (List<String> g : vr.getAllOrNoneGroups())
+            {
+                if (g == null || g.isEmpty())
+                {
+                    continue;
+                }
+                List<String> group = g.stream().map(RouteCoverageCensus::bare).toList();
+                gateOnly.addAll(group);
+                boolean read = group.stream().anyMatch(named::contains);
+                if (!read && joinKeys
+                        .containsAll(group.stream().map(x -> x.toUpperCase(Locale.ROOT)).toList()))
+                {
+                    continue; // a join's keys spelled as All_Or_None (P0): JOIN-KEY, no subject
+                }
+                String id = String.join("+", group);
+                out.put(Kind.AON + "|" + id, new Subject(aId, Kind.AON, id, group,
+                        EnumSet.of(read ? Reason.AON_READ : Reason.AON_UNREAD), List.of()));
+            }
+        }
+        Set<String> none = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        if (vr != null && vr.getNone() != null)
+        {
+            vr.getNone().forEach(n -> none.add(bare(n)));
+        }
+        Map<String, EnumSet<Reason>> plain = new LinkedHashMap<>();
+        reads.forEach(
+                n -> plain.computeIfAbsent(n, k -> EnumSet.noneOf(Reason.class)).add(Reason.READ));
+        presence.forEach(n -> plain.computeIfAbsent(n, k -> EnumSet.noneOf(Reason.class))
+                .add(Reason.PRESENCE));
+        for (Map.Entry<String, EnumSet<Reason>> e : plain.entrySet())
+        {
+            String n = bare(e.getKey());
+            String upper = n.toUpperCase(Locale.ROOT);
+            if (upper.endsWith("._MATCHED_") || gateOnly.contains(n) || none.contains(n)
+                    || joinKeys.contains(upper) || schemaTokens.stream().anyMatch(n::contains))
+            {
+                continue;
+            }
+            if (wildcards.contains(n))
+            {
+                EnumSet<Reason> r = EnumSet.copyOf(e.getValue());
+                r.add(Reason.WILDCARD);
+                out.put(Kind.PAT + "|" + n,
+                        new Subject(aId, Kind.PAT, n, List.of(n), r, List.of()));
+            }
+            else if (n.contains("${"))
+            {
+                out.put(Kind.CMP + "|" + n, new Subject(aId, Kind.CMP, n, List.of(n),
+                        EnumSet.of(Reason.COMPUTED), List.of()));
+            }
+            else if (ScopeVariableEntry.parse(n).isQualified())
+            {
+                out.put(Kind.DOT + "|" + n,
+                        new Subject(aId, Kind.DOT, n, List.of(n), e.getValue(), List.of()));
+            }
+            else
+            {
+                out.put(Kind.COL + "|" + n,
+                        new Subject(aId, Kind.COL, n, List.of(n), e.getValue(), List.of()));
+            }
+        }
+        // a wildcard name only a binding or a name slot carries (collectWildcardNames sees it)
+        for (String w : wildcards)
+        {
+            if (!gateOnly.contains(w) && !out.containsKey(Kind.PAT + "|" + w))
+            {
+                out.put(Kind.PAT + "|" + w, new Subject(aId, Kind.PAT, w, List.of(w),
+                        EnumSet.of(Reason.WILDCARD), List.of()));
+            }
+        }
+        // RV-RC1 L4: a foreign reader pointed at a named dataset reads that dataset's columns; on
+        // the dataset itself (domain="DS" evaluated on DS) they are columns the run reads - a
+        // route by I1, with states on that dataset alone
+        Map<String, Set<String>> selfReads = new LinkedHashMap<>();
+        walked.forEach(e -> foreignReads(e, selfReads));
+        for (Map.Entry<String, Set<String>> f : selfReads.entrySet())
+        {
+            for (String n : f.getValue())
+            {
+                String b = bare(n);
+                String upper = b.toUpperCase(Locale.ROOT);
+                if (b.indexOf('.') > 0 || gateOnly.contains(b) || none.contains(b)
+                        || joinKeys.contains(upper) || wildcards.contains(b) || b.contains("${")
+                        || out.containsKey(Kind.COL + "|" + b))
+                {
+                    continue;
+                }
+                out.put(Kind.COL + "|" + b, new Subject(aId, Kind.COL, b, List.of(b),
+                        EnumSet.of(Reason.FOREIGN_SELF), List.of(), f.getKey()));
+            }
+        }
+        for (String c : computed)
+        {
+            if (c.contains("varname") || schemaTokens.stream().anyMatch(c::contains))
+            {
+                continue; // the variable cursor's own name (a non-goal, RuleReadSurface SCHEMA)
+            }
+            out.putIfAbsent(Kind.CMP + "|" + c, new Subject(aId, Kind.CMP, c, List.of(c),
+                    EnumSet.of(Reason.COMPUTED), List.of()));
+        }
+        return out;
+    }
+
+
+    /**
+     * The rule's wildcard names ({@link WildcardExpander#collectWildcardNames(Rule)}) without the
+     * {@code Match_Datasets} flags ({@code DM._matched_}: join state, I2).
+     */
+    static Set<String> wildcardNames(Rule aRule)
+    {
+        Set<String> out = new LinkedHashSet<>();
+        for (String w : WildcardExpander.collectWildcardNames(aRule))
+        {
+            if (!w.toUpperCase(Locale.ROOT).endsWith("._MATCHED_"))
+            {
+                out.add(w);
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * The declared {@code Expansion} tokens that walk the dataset's variables ({@code over:
+     * variables} / {@code shared_variables}): a name carrying one is the schema walk's own name,
+     * present by construction — a non-goal like the variable cursor (section 4), never a subject.
+     */
+    static Set<String> schemaTokens(Rule aRule)
+    {
+        Set<String> out = new LinkedHashSet<>();
+        if (aRule.getExpansion() != null)
+        {
+            for (ExpansionDirective d : aRule.getExpansion())
+            {
+                if (d.getToken() != null && d.getOver() != null
+                        && d.getOver().name().endsWith("VARIABLES"))
+                {
+                    out.add(d.getToken());
+                }
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * The census's own presence walk (RC-C3): the name argument of every {@code var_exists} and
+     * column-status predicate, bare ({@code Expr.Ref}) <b>and</b> quoted ({@code Expr.Lit}); a
+     * {@code $}-reference or a {@code ${…}} name is computed.
+     */
+    static void presenceWalk(Expr aExpr, Set<String> aNames, Set<String> aComputed)
+    {
+        switch (aExpr)
+        {
+        case Expr.Call c ->
+        {
+            boolean predicate = "var_exists".equals(c.name())
+                    || BroadcastFold.BROADCAST_COLUMN_PREDICATES.contains(c.name());
+            if (predicate && !c.args().isEmpty())
+            {
+                switch (c.args().getFirst())
+                {
+                case Expr.Ref r when r.kind() == OperandKind.OPERATION_REF -> aComputed
+                        .add(r.name());
+                case Expr.Ref r when r.kind() != OperandKind.BUILTIN ->
+                {
+                    if (r.name().contains("${"))
+                    {
+                        aComputed.add(r.name());
+                    }
+                    else
+                    {
+                        aNames.add(r.name());
+                    }
+                }
+                case Expr.Lit lit when lit.value() instanceof String s ->
+                {
+                    if (s.contains("${"))
+                    {
+                        aComputed.add(s);
+                    }
+                    else
+                    {
+                        aNames.add(s);
+                    }
+                }
+                default -> aComputed.add(String.valueOf(c.args().getFirst()));
+                }
+            }
+            c.args().forEach(a -> presenceWalk(a, aNames, aComputed));
+            c.kwargs().values().forEach(a -> presenceWalk(a, aNames, aComputed));
+        }
+        case Expr.Not n -> presenceWalk(n.inner(), aNames, aComputed);
+        case Expr.And a -> a.parts().forEach(p -> presenceWalk(p, aNames, aComputed));
+        case Expr.Or o -> o.parts().forEach(p -> presenceWalk(p, aNames, aComputed));
+        case Expr.Binary b ->
+        {
+            presenceWalk(b.left(), aNames, aComputed);
+            presenceWalk(b.right(), aNames, aComputed);
+        }
+        case Expr.Lit lit when lit.value() instanceof List<?> items -> items.forEach(i ->
+        {
+            if (i instanceof Expr e)
+            {
+                presenceWalk(e, aNames, aComputed);
+            }
+        });
+        default ->
+        {
+            // a reference or a scalar literal
+        }
+        }
+    }
+
+
+    /**
+     * The columns of every foreign reader with a literal {@code domain=} ({@code count(…,
+     * domain="DS", filter=…)}): its arguments and keyword arguments but {@code group=} /
+     * {@code domain=}, as {@code RuleReadSurface} attributes them — keyed by the named dataset.
+     */
+    static void foreignReads(Expr aExpr, Map<String, Set<String>> aOut)
+    {
+        switch (aExpr)
+        {
+        case Expr.Call c ->
+        {
+            Expr domain = c.kwargs()
+                    .get(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER);
+            if (domain instanceof Expr.Lit lit && lit.value() instanceof String ds)
+            {
+                Set<String> names = aOut.computeIfAbsent(ds.toUpperCase(Locale.ROOT),
+                        k -> new LinkedHashSet<>());
+                c.args().forEach(a -> names.addAll(FoldCapability.referencedColumnNames(a)));
+                c.kwargs().forEach((k, v) ->
+                {
+                    if (!net.cumba.corej.core.exec.GroupedAggregate.GROUP_PARAMETER.equals(k)
+                            && !net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER
+                                    .equals(k))
+                    {
+                        names.addAll(FoldCapability.referencedColumnNames(v));
+                    }
+                });
+            }
+            c.args().forEach(a -> foreignReads(a, aOut));
+            c.kwargs().values().forEach(a -> foreignReads(a, aOut));
+        }
+        case Expr.Not n -> foreignReads(n.inner(), aOut);
+        case Expr.And a -> a.parts().forEach(p -> foreignReads(p, aOut));
+        case Expr.Or o -> o.parts().forEach(p -> foreignReads(p, aOut));
+        case Expr.Binary b ->
+        {
+            foreignReads(b.left(), aOut);
+            foreignReads(b.right(), aOut);
+        }
+        default ->
+        {
+            // a reference or a literal
+        }
+        }
+    }
+
+
+    /** A gate entry or a read as the gate parses it: the type tag dropped, trimmed. */
+    static String bare(String aName)
+    {
+        ScopeVariableEntry e = ScopeVariableEntry.parse(aName.trim());
+        return e.isQualified() && e.qualifier() != null ? e.qualifier() + "." + e.variable()
+                : e.variable();
+    }
+
+
+    /**
+     * The {@code Match_Datasets} keys, upper case: the left keys bare, the right keys qualified by
+     * the joined dataset (both read as join keys, never as column presence, I2).
+     */
+    static Set<String> joinKeys(Rule aRule)
+    {
+        Set<String> out = new TreeSet<>();
+        List<MatchDataset> match = aRule.getMatchDatasets();
+        if (match == null)
+        {
+            return out;
+        }
+        for (MatchDataset m : match)
+        {
+            List<String> left = m.getKeys();
+            List<String> right = m.getRightKeys() != null ? m.getRightKeys() : left;
+            if (left != null)
+            {
+                left.forEach(k -> out.add(bare(k).toUpperCase(Locale.ROOT)));
+            }
+            if (right != null && m.getName() != null)
+            {
+                right.forEach(k -> out.add((m.getName() + "." + bare(k)).toUpperCase(Locale.ROOT)));
+            }
+        }
+        return out;
+    }
+
+    // ---- wildcard seeding (I3) ----------------------------------------------------------------
+
+
+    /**
+     * Whether a {@code PAT} subject has an ABSENT state at all (I3): a full expansion tuple can be
+     * built without its own matches — another wildcard name whose capture-group set equals the
+     * union seeds one (Step 3), or the other names' groups cover the union (the Step 5 cross-join,
+     * which runs only when no union-covering name matched). A name-position bare {@code *} never
+     * seeds. Else the name's absence is the expander's no-match, a skip.
+     *
+     * @param aName
+     *            the wildcard name
+     * @param aAll
+     *            every wildcard name of the rule
+     * @return whether an ABSENT state can occur
+     */
+    public static boolean patternCanBeAbsent(String aName, Collection<String> aAll)
+    {
+        Set<String> union = new LinkedHashSet<>();
+        Map<String, Set<String>> groups = new LinkedHashMap<>();
+        for (String w : aAll)
+        {
+            Set<String> g = new LinkedHashSet<>(WildcardPattern.parse(w).groupNames());
+            groups.put(w, g);
+            union.addAll(g);
+        }
+        Set<String> others = new LinkedHashSet<>();
+        for (Map.Entry<String, Set<String>> e : groups.entrySet())
+        {
+            if (e.getKey().equals(aName) || "*".equals(e.getKey()))
+            {
+                continue;
+            }
+            if (e.getValue().equals(union))
+            {
+                return true;
+            }
+            others.addAll(e.getValue());
+        }
+        return !union.isEmpty() && others.containsAll(union);
+    }
+
+    // ---- legitimacy (I6) ----------------------------------------------------------------------
+
+
+    /**
+     * {@code "sdtmig-3-4"} → {@code "SDTMIG 3.4"} (the library key), {@code "sendig-dart-1-1"} →
+     * {@code "SENDIG-DART 1.1"}.
+     *
+     * @param aKey
+     *            the package key
+     * @return the package name
+     */
+    public static String packageName(String aKey)
+    {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.*?)-(\\d.*)$")
+                .matcher(aKey);
+        if (!m.matches())
+        {
+            return aKey.toUpperCase(Locale.ROOT);
+        }
+        return m.group(1).toUpperCase(Locale.ROOT) + " " + m.group(2).replace('-', '.');
+    }
+
+
+    static boolean isAdam(String aPackageName)
+    {
+        return aPackageName.toUpperCase(Locale.ROOT).startsWith("ADAM");
+    }
+
+
+    /** Whether the §2.5 / SENDIG model rule applies to a package (SDTMIG and SENDIG only). */
+    static boolean modelRule(String aPackageName)
+    {
+        String p = aPackageName.toUpperCase(Locale.ROOT);
+        return p.startsWith("SDTMIG ") || p.startsWith("SENDIG");
+    }
+
+    /** A per-run cache of the store reads (keys {@code package|dataset}). */
+    static final class Legitimacy
+    {
+
+        private final Store store;
+
+        private final Map<String, List<ModelExclusion>> exceptions = new TreeMap<>();
+
+        private final Map<String, Map<String, String>> additions = new TreeMap<>();
+
+        private final Map<String, Map<String, String>> cores = new TreeMap<>();
+
+        private final Map<String, Optional<Set<String>>> adam = new TreeMap<>();
+
+        Legitimacy(Store aStore, List<ModelExclusion> aExceptions)
+        {
+            store = aStore;
+            for (ModelExclusion e : aExceptions)
+            {
+                exceptions.computeIfAbsent(e.product().toLowerCase(Locale.ROOT),
+                        k -> new ArrayList<>()).add(e);
+            }
+        }
+
+
+        Store store()
+        {
+            return store;
+        }
+
+
+        /**
+         * name → core of a store-defined dataset, or null when the store does not list it. The
+         * dataset is looked up as plan A's gap census does ({@code ScenarioReqColumnCensus}): by
+         * its own name, then — a SUPP / SQ dataset — as {@code SUPPQUAL}, the IG's one table for
+         * every {@code SUPP--}, then — a split dataset ({@code QSCG}) — by its two-letter domain.
+         */
+        @Nullable
+        Map<String, String> cores(String aPkg, String aDataset)
+        {
+            String key = aPkg + "|" + aDataset;
+            if (!cores.containsKey(key))
+            {
+                Library lib = store.library(aPkg);
+                Map<String, String> m = null;
+                String table = null;
+                if (lib.known())
+                {
+                    List<String> ladder = new ArrayList<>(List.of(aDataset));
+                    if (aDataset.startsWith("SUPP") || aDataset.startsWith("SQ"))
+                    {
+                        ladder.add("SUPPQUAL");
+                    }
+                    else if (aDataset.length() > 2)
+                    {
+                        ladder.add(aDataset.substring(0, 2));
+                    }
+                    table = ladder.stream().filter(lib::defines).findFirst().orElse(null);
+                }
+                if (table != null)
+                {
+                    m = new TreeMap<>();
+                    for (String v : lib.variables(table))
+                    {
+                        String c = lib.core(table, v);
+                        m.put(v.toUpperCase(Locale.ROOT),
+                                c == null ? "" : c.toUpperCase(Locale.ROOT));
+                    }
+                }
+                cores.put(key, m);
+            }
+            return cores.get(key);
+        }
+
+
+        /**
+         * The §2.5 additions of a dataset: the model's Identifier and Timing variables and the
+         * qualifiers of the dataset's own class (Findings About: and of Findings), minus the
+         * exception rows — empty outside SDTMIG / SENDIG or off a general-observation class.
+         */
+        Map<String, String> additions(String aPkgKey, String aPkg, String aDataset)
+        {
+            return additions.computeIfAbsent(aPkg + "|" + aDataset, k ->
+            {
+                Map<String, String> out = new TreeMap<>();
+                if (!modelRule(aPkg))
+                {
+                    return out;
+                }
+                Library lib = store.library(aPkg);
+                String cls = SdtmObservationClasses.normalise(lib.classOf(aDataset));
+                if (cls == null || !SdtmObservationClasses.isDetectable(cls))
+                {
+                    return out;
+                }
+                lib.modelVariables(aDataset, SdtmObservationClasses.GENERAL_OBSERVATIONS)
+                        .forEach((n, role) ->
+                        {
+                            if (GENERAL_ROLES.contains(role.toUpperCase(Locale.ROOT)))
+                            {
+                                out.put(n, role);
+                            }
+                        });
+                List<String> classes = new ArrayList<>(List.of(cls));
+                if (SdtmObservationClasses.FINDINGS_ABOUT.equals(cls))
+                {
+                    classes.add(SdtmObservationClasses.FINDINGS);
+                }
+                for (String c : classes)
+                {
+                    lib.modelVariables(aDataset, c).forEach((n, role) ->
+                    {
+                        if (role.toUpperCase(Locale.ROOT).contains("QUALIFIER"))
+                        {
+                            out.putIfAbsent(n, role);
+                        }
+                    });
+                }
+                String prefix = prefixOf(aDataset);
+                for (ModelExclusion e : exceptions.getOrDefault(aPkgKey.toLowerCase(Locale.ROOT),
+                        List.of()))
+                {
+                    String scope = e.scope().toUpperCase(Locale.ROOT);
+                    if ("*".equals(scope) || scope.equals(aDataset) || scope.equals(cls))
+                    {
+                        out.remove(PresenceFold.resolved(e.variable(), prefix));
+                    }
+                }
+                return out;
+            });
+        }
+
+
+        /** The ADaM Required set of a structure, or null when the store serves none. */
+        @Nullable
+        Set<String> adamRequired(String aPkg, String aStructure)
+        {
+            return adam.computeIfAbsent(aPkg + "|" + aStructure, k ->
+            {
+                List<String> req = store.adamRequired(aPkg, aStructure);
+                // as the store writes them: a template keeps its lower-case markers (TRTxxP), so
+                // it stays a pattern a concrete name can match
+                return req == null ? Optional.empty() : Optional.of(Set.copyOf(req));
+            }).orElse(null);
+        }
+
+
+        /**
+         * The legitimacy of one state of resolved members on one (dataset, package).
+         *
+         * @param aPkgKey
+         *            the package key
+         * @param aDataset
+         *            the dataset (domain code, upper case)
+         * @param aStructure
+         *            ADaM: its structure token, or null when unknown
+         * @param aMembers
+         *            the resolved member names (upper case; a {@code PAT} member a regex source)
+         * @param aPattern
+         *            whether the members are wildcard names
+         * @param aState
+         *            the state
+         * @return the legitimacy
+         */
+        Legit legit(String aPkgKey, String aDataset, @Nullable String aStructure,
+                List<String> aMembers, boolean aPattern, State aState)
+        {
+            String pkg = packageName(aPkgKey);
+            if (isAdam(pkg))
+            {
+                if (aState == State.PRESENT)
+                {
+                    return Legit.LEGIT;
+                }
+                Set<String> req = aStructure == null ? null : adamRequired(pkg, aStructure);
+                if (req == null)
+                {
+                    return Legit.UNKNOWN;
+                }
+                for (String m : aMembers)
+                {
+                    // a concrete name: Required when the list names it or a Required template
+                    // matches it (TRT01P by TRTxxP); a wildcard name: only when the list names the
+                    // same template - every name it can expand to is then Required (RV-RC1 L3: "all
+                    // hits mandatory", as the SDTM branch asks; a pattern that merely matches one
+                    // Required name also expands to Permissible ones, which may be absent)
+                    boolean required = aPattern ? req.stream().anyMatch(r -> r.equalsIgnoreCase(m))
+                            : req.stream().anyMatch(r -> r.equalsIgnoreCase(m)
+                                    || (isWildcardName(r) && matches(r, m)));
+                    if (required)
+                    {
+                        return Legit.REQUIRED;
+                    }
+                }
+                return Legit.LEGIT;
+            }
+            Map<String, String> c = cores(pkg, aDataset);
+            if (c == null)
+            {
+                return Legit.UNKNOWN;
+            }
+            if (aState == State.ABSENT)
+            {
+                for (String m : aMembers)
+                {
+                    if (aPattern)
+                    {
+                        List<String> hits = c.keySet().stream().filter(v -> matches(m, v)).toList();
+                        if (!hits.isEmpty()
+                                && hits.stream().allMatch(v -> MANDATORY_CORES.contains(c.get(v))))
+                        {
+                            return Legit.REQUIRED;
+                        }
+                    }
+                    else if (MANDATORY_CORES.contains(c.getOrDefault(m, "")))
+                    {
+                        return Legit.REQUIRED;
+                    }
+                }
+                return Legit.LEGIT;
+            }
+            Map<String, String> add = additions(aPkgKey, pkg, aDataset);
+            for (String m : aMembers)
+            {
+                boolean defined = aPattern
+                        ? Stream.concat(c.keySet().stream(), add.keySet().stream()).anyMatch(
+                                v -> matches(m, v))
+                        : c.containsKey(m) || add.containsKey(m);
+                if (!defined)
+                {
+                    return Legit.UNDEFINED;
+                }
+            }
+            return Legit.LEGIT;
+        }
+    }
+
+    /**
+     * The legitimacy of one state of a subject's resolved members on one (dataset, package), each
+     * member judged on its own dataset (a qualified member {@code Q.X} on {@code Q}, I6): ABSENT is
+     * REQUIRED when any member is, else UNKNOWN when any is, else LEGIT; PRESENT is UNDEFINED when
+     * any member is, else UNKNOWN when any is, else LEGIT.
+     *
+     * @param aLegit
+     *            the legitimacy cache
+     * @param aPkgKey
+     *            the package key
+     * @param aDataset
+     *            the evaluated dataset
+     * @param aStructure
+     *            ADaM: its structure token, or null
+     * @param aResolved
+     *            the resolved members ({@link #resolve})
+     * @param aPattern
+     *            whether the members are wildcard names
+     * @param aState
+     *            the state
+     * @return the combined legitimacy
+     */
+    static Legit legitOf(Legitimacy aLegit, String aPkgKey, String aDataset,
+            @Nullable String aStructure, List<String> aResolved, boolean aPattern, State aState)
+    {
+        EnumSet<Legit> each = EnumSet.noneOf(Legit.class);
+        for (String m : aResolved)
+        {
+            ScopeVariableEntry e = ScopeVariableEntry.parse(m);
+            if (e.isQualified() && e.qualifier() != null)
+            {
+                String q = e.qualifier().toUpperCase(Locale.ROOT);
+                String structure = isAdam(packageName(aPkgKey)) ? MergeEquivalenceArm.ADAM.get(q)
+                        : null;
+                each.add(isAdam(packageName(aPkgKey)) && !q.startsWith("AD") ? Legit.UNKNOWN
+                        : aLegit.legit(aPkgKey, q, structure,
+                                List.of(e.variable().toUpperCase(Locale.ROOT)), aPattern, aState));
+            }
+            else
+            {
+                each.add(aLegit.legit(aPkgKey, aDataset, aStructure, List.of(m), aPattern, aState));
+            }
+        }
+        Legit bad = aState == State.ABSENT ? Legit.REQUIRED : Legit.UNDEFINED;
+        return each.contains(bad) ? bad
+                : each.contains(Legit.UNKNOWN) ? Legit.UNKNOWN : Legit.LEGIT;
+    }
+
+
+    static boolean isWildcardName(String aName)
+    {
+        return WildcardExpander.scopeVariableWildcardPattern(aName) != null
+                || aName.indexOf('*') >= 0;
+    }
+
+
+    /** Whether a concrete name matches a wildcard name's pattern. */
+    static boolean matches(String aWildcard, String aName)
+    {
+        try
+        {
+            return WildcardPattern.parse(aWildcard).regex().matcher(aName).matches();
+        }
+        catch (RuntimeException e)
+        {
+            return aWildcard.equalsIgnoreCase(aName);
+        }
+    }
+
+    // ---- the run ------------------------------------------------------------------------------
+
+    /** Per-route accumulator. */
+    private static final class Acc
+    {
+
+        final Subject subject;
+
+        final EnumSet<Legit> present = EnumSet.noneOf(Legit.class);
+
+        final EnumSet<Legit> absent = EnumSet.noneOf(Legit.class);
+
+        /**
+         * state → legitimacy → the (package|dataset) pairs that gave it (the worksheet's "where").
+         */
+        final Map<State, Map<Legit, Set<String>>> where = new java.util.EnumMap<>(State.class);
+
+        final List<Cover> presentCovers = new ArrayList<>();
+
+        final List<Cover> absentCovers = new ArrayList<>();
+
+        boolean expansionGate;
+
+        boolean reachedUnguarded;
+
+        Acc(Subject aSubject)
+        {
+            subject = aSubject;
+        }
+    }
+
+    /**
+     * Runs the census.
+     *
+     * @param aIn
+     *            the inputs
+     * @return the result
+     */
+    public static Result run(Inputs aIn)
+    {
+        Legitimacy legit = new Legitimacy(aIn.store(), aIn.exceptions());
+        SortedMap<String, Integer> stats = new TreeMap<>();
+        SortedMap<String, Set<String>> nonRoute = new TreeMap<>();
+        Map<String, Map<String, Acc>> accs = new TreeMap<>();
+        Map<String, Map<String, Map<String, Subject>>> subjectsByRulePkg = new TreeMap<>();
+        Set<String> unreached = new TreeSet<>();
+        // demand: every rule × package × reached dataset
+        for (Map.Entry<String, Map<String, Map<String, Rule>>> fam : aIn.packages().entrySet())
+        {
+            for (Map.Entry<String, Map<String, Rule>> pk : new TreeMap<>(fam.getValue()).entrySet())
+            {
+                String pkgKey = pk.getKey();
+                String pkg = packageName(pkgKey);
+                for (Map.Entry<String, Rule> r : new TreeMap<>(pk.getValue()).entrySet())
+                {
+                    String id = r.getKey();
+                    Rule rule = r.getValue();
+                    Map<String, Subject> subjects = subjects(id, rule);
+                    subjectsByRulePkg.computeIfAbsent(id, k -> new TreeMap<>()).put(pkgKey,
+                            subjects);
+                    Map<String, Acc> ruleAccs = accs.computeIfAbsent(id, k -> new TreeMap<>());
+                    subjects.forEach((k, s) -> ruleAccs.putIfAbsent(k, new Acc(s)));
+                    Set<String> wildcardNames = wildcardNames(rule);
+                    for (Subject s : subjects.values())
+                    {
+                        if (s.kind() == Kind.PAT && !patternCanBeAbsent(s.subject(), wildcardNames))
+                        {
+                            ruleAccs.get(s.key()).expansionGate = true;
+                        }
+                    }
+                    int reached = demand(id, pkgKey, pkg, rule, subjects, ruleAccs, legit,
+                            nonRoute);
+                    stats.merge(reached == 0 ? "rule@pkg unreached" : "rule@pkg reached", 1,
+                            Integer::sum);
+                    if (reached == 0)
+                    {
+                        unreached.add(id + "@" + pkgKey);
+                    }
+                    stats.merge("pairs (rule, package, dataset)", reached, Integer::sum);
+                }
+            }
+        }
+        // coverage: every scenario
+        Map<String, Map<String, Map<String, Rule>>> packages = aIn.packages();
+        List<Cover> covers = new ArrayList<>();
+        for (ScenarioIn si : aIn.scenarios())
+        {
+            coverage(si, packages, subjectsByRulePkg, accs, legit, covers, stats);
+        }
+        List<Route> roster = new ArrayList<>();
+        SortedMap<String, String> where = new TreeMap<>();
+        for (Map.Entry<String, Map<String, Acc>> e : accs.entrySet())
+        {
+            for (Acc a : e.getValue().values())
+            {
+                if (!a.reachedUnguarded && a.subject.kind() != Kind.CMP)
+                {
+                    stats.merge("subjects guaranteed on every reached dataset (no subject)", 1,
+                            Integer::sum);
+                    continue;
+                }
+                for (State st : State.values())
+                {
+                    Route rt = route(a, st);
+                    roster.add(rt);
+                    StringBuilder w = new StringBuilder();
+                    a.where.getOrDefault(st, Map.of())
+                            .forEach((l, ps) -> w.append(w.isEmpty() ? "" : " ").append(l)
+                                    .append('=').append(String.join(",", ps)));
+                    where.put(rt.key(), w.toString());
+                }
+            }
+        }
+        roster.sort((x, y) -> x.key().compareTo(y.key()));
+        return new Result(List.copyOf(roster), covers, stats, nonRoute, where, unreached);
+    }
+
+
+    private static Route route(Acc aAcc, State aState)
+    {
+        Subject s = aAcc.subject;
+        Set<Legit> l = aState == State.PRESENT ? aAcc.present : aAcc.absent;
+        List<Cover> covers = aState == State.PRESENT ? aAcc.presentCovers : aAcc.absentCovers;
+        Demand d = demandOf(s, aState, l, aAcc.expansionGate);
+        Coverage c;
+        if (s.kind() == Kind.CMP)
+        {
+            c = Coverage.HAND;
+        }
+        else if (covers.stream().anyMatch(Cover::counts))
+        {
+            c = Coverage.COVERED;
+        }
+        else if (covers.stream()
+                .anyMatch(x -> x.legit() == Legit.LEGIT || x.legit() == Legit.UNKNOWN))
+        {
+            c = Coverage.MASKED_ONLY;
+        }
+        else if (!covers.isEmpty())
+        {
+            c = Coverage.ILLEGIT_ONLY;
+        }
+        else
+        {
+            c = Coverage.UNCOVERED;
+        }
+        return new Route(s.rule(), s.kind(), s.subject(), aState, String.join(",", s.members()), d,
+                c);
+    }
+
+
+    /**
+     * The demand class of one state (section 3 (a) 2), from the legitimacy the reached (dataset,
+     * package) pairs gave it — the one decision point, so that a class owner question RV-RC1 H1
+     * proposes ({@code DEMANDED-TARGET}: a state whose dataset-level fold, with the subject in it
+     * and everything else legitimate, is a definite violation on every root, demanded regardless of
+     * I6) slots in here, before the NOT-LEGIT classes, if the owner rules for it.
+     *
+     * @param aSubject
+     *            the subject
+     * @param aState
+     *            the state
+     * @param aLegit
+     *            the legitimacy values the reached pairs gave
+     * @param aExpansionGate
+     *            whether the subject's ABSENT is the expander's no-match
+     * @return the demand class
+     */
+    static Demand demandOf(Subject aSubject, State aState, Set<Legit> aLegit,
+            boolean aExpansionGate)
+    {
+        if (aSubject.kind() == Kind.CMP)
+        {
+            return Demand.DEMANDED;
+        }
+        if (aState == State.ABSENT && aExpansionGate)
+        {
+            return Demand.EXPANSION_GATE;
+        }
+        if (aLegit.contains(Legit.LEGIT))
+        {
+            return Demand.DEMANDED;
+        }
+        if (aLegit.contains(Legit.UNKNOWN))
+        {
+            return Demand.DEMANDED_UNKNOWN_STORE;
+        }
+        if (aState == State.ABSENT && aLegit.contains(Legit.GATE_N))
+        {
+            return Demand.GATE_UNSATISFIABLE;
+        }
+        return aState == State.ABSENT ? Demand.NOT_LEGIT_REQUIRED : Demand.NOT_LEGIT_UNDEFINED;
+    }
+
+
+    /** The datasets of a package a rule reaches (name → class or structure). */
+    static SortedMap<String, String> reached(Rule aRule, String aPkg, Store aStore)
+    {
+        List<JsonNode> scopes = new ArrayList<>();
+        if (aRule.getScope() != null)
+        {
+            scopes.add(JSON.valueToTree(aRule.getScope()));
+        }
+        for (Rule v : aRule.getScopeVariants())
+        {
+            if (v.getScope() != null)
+            {
+                scopes.add(JSON.valueToTree(v.getScope()));
+            }
+        }
+        Map<String, String> universe;
+        if (isAdam(aPkg))
+        {
+            universe = new TreeMap<>(MergeEquivalenceArm.ADAM);
+            for (JsonNode s : scopes)
+            {
+                s.path("Domains").path("Include").forEach(n ->
+                {
+                    // a scope-named ADaM dataset ("ADTTE", or a name pattern "ADTTE*" whose stem
+                    // stands for it): its structure is unknown to the store, so its ABSENT
+                    // legitimacy is ? (I6)
+                    String d = n.asText().toUpperCase(Locale.ROOT).replaceAll("\\*$", "");
+                    if (d.matches("AD[A-Z0-9]{1,6}"))
+                    {
+                        universe.putIfAbsent(d, "");
+                    }
+                });
+            }
+        }
+        else
+        {
+            universe = MessageTokenCensus.universe(aPkg, aStore::library, scopes);
+            if (aStore.library(aPkg).known())
+            {
+                // the synthetic sponsor stand-ins of the merge proof are no store-listed dataset:
+                // for legitimacy they would turn every Required-everywhere ABSENT state of a
+                // class-scoped rule into DEMANDED-UNKNOWN-STORE (I6's USUBJID example)
+                MergeEquivalenceArm.SPONSOR.keySet().forEach(universe::remove);
+            }
+        }
+        SortedMap<String, String> out = new TreeMap<>();
+        universe.forEach((d, cls) ->
+        {
+            if (MergeEquivalenceArm.inScope(aRule, d, cls, aPkg))
+            {
+                out.put(d, cls);
+            }
+        });
+        return out;
+    }
+
+
+    private static int demand(String aId, String aPkgKey, String aPkg, Rule aRule,
+            Map<String, Subject> aSubjects, Map<String, Acc> aAccs, Legitimacy aLegit,
+            SortedMap<String, Set<String>> aNonRoute)
+    {
+        SortedMap<String, String> reached = reached(aRule, aPkg, aLegit.store());
+        if (reached.isEmpty() && !isAdam(aPkg) && !aLegit.store().library(aPkg).known())
+        {
+            // a package the store does not hold at all (a TIG leg): no dataset can be placed, so
+            // every subject is ? both ways (I6) - never silently dropped from the roster (I7)
+            for (Subject s : aSubjects.values())
+            {
+                Acc acc = aAccs.get(s.key());
+                acc.reachedUnguarded = true;
+                acc.present.add(Legit.UNKNOWN);
+                acc.absent.add(Legit.UNKNOWN);
+                note(acc, State.PRESENT, Legit.UNKNOWN, aPkgKey + "|(no store product)");
+                note(acc, State.ABSENT, Legit.UNKNOWN, aPkgKey + "|(no store product)");
+            }
+            return 0;
+        }
+        JsonNode tree = gateTree(aRule);
+        for (Map.Entry<String, String> d : reached.entrySet())
+        {
+            String ds = d.getKey();
+            String prefix = prefixOf(ds);
+            Set<String> guaranteed = upper(FoldCapability.guaranteedPresent(aRule, prefix));
+            String structure = isAdam(aPkg) && !d.getValue().isEmpty() ? d.getValue() : null;
+            for (Subject s : aSubjects.values())
+            {
+                Acc acc = aAccs.get(s.key());
+                if (s.kind() == Kind.CMP || (s.onlyAt() != null && !s.onlyAt().equals(ds)))
+                {
+                    continue;
+                }
+                List<String> resolved = resolve(s.members(), prefix);
+                if (resolved.stream().anyMatch(guaranteed::contains))
+                {
+                    continue; // guaranteed here (an AON group: every member, I2)
+                }
+                acc.reachedUnguarded = true;
+                boolean pattern = s.kind() == Kind.PAT;
+                Legit pres = legitOf(aLegit, aPkgKey, ds, structure, resolved, pattern,
+                        State.PRESENT);
+                acc.present.add(pres);
+                // a qualified member is judged on its own dataset: name it beside the reached one
+                String at = aPkgKey + "|" + ds
+                        + resolved.stream().filter(m -> m.indexOf('.') > 0)
+                                .map(m -> ">" + m.substring(0, m.indexOf('.'))).distinct()
+                                .reduce("", String::concat);
+                note(acc, State.PRESENT, pres, at);
+                Legit abs = legitOf(aLegit, aPkgKey, ds, structure, resolved, pattern,
+                        State.ABSENT);
+                if (abs == Legit.LEGIT && s.kind() == Kind.ANY)
+                {
+                    Map<String, String> c = aLegit.cores(aPkg, ds);
+                    if (c != null)
+                    {
+                        Set<String> without = new TreeSet<>(c.keySet());
+                        without.removeAll(resolved);
+                        if ("N".equals(MessageTokenCensus.requirements(tree, without, ds)))
+                        {
+                            abs = Legit.GATE_N;
+                        }
+                    }
+                }
+                acc.absent.add(abs);
+                note(acc, State.ABSENT, abs, at);
+            }
+            nonRoute(aId, aRule, ds, prefix, guaranteed, aSubjects, aNonRoute);
+        }
+        return reached.size();
+    }
+
+
+    private static void note(Acc aAcc, State aState, Legit aLegit, String aWhere)
+    {
+        aAcc.where.computeIfAbsent(aState, k -> new java.util.EnumMap<>(Legit.class))
+                .computeIfAbsent(aLegit, k -> new TreeSet<>()).add(aWhere);
+    }
+
+
+    /**
+     * The non-route classes of the read-surface names at one dataset that are no subject there
+     * (section 3 (a) 1).
+     */
+    private static void nonRoute(String aId, Rule aRule, String aDataset, String aPrefix,
+            Set<String> aGuaranteed, Map<String, Subject> aSubjects,
+            SortedMap<String, Set<String>> aOut)
+    {
+        RuleReadSurface surface = RuleReadSurface.of(aRule, null, aDataset, aDataset);
+        RuleReadSurface.View view = surface.primary();
+        Set<String> subjectNames = new TreeSet<>();
+        Set<String> aonMembers = new TreeSet<>();
+        Set<String> aonGuaranteed = new TreeSet<>();
+        for (Subject s : aSubjects.values())
+        {
+            List<String> resolved = resolve(s.members(), aPrefix);
+            if (s.kind() == Kind.AON)
+            {
+                (resolved.stream().anyMatch(aGuaranteed::contains) ? aonGuaranteed : aonMembers)
+                        .addAll(resolved);
+            }
+            else
+            {
+                subjectNames.addAll(resolved);
+            }
+        }
+        VariableRequirement vr = aRule.effectiveVariableRequirement();
+        if (vr != null && vr.getAllOrNoneGroups() != null)
+        {
+            for (List<String> g : vr.getAllOrNoneGroups())
+            {
+                List<String> resolved = resolve(g.stream().map(RouteCoverageCensus::bare).toList(),
+                        aPrefix);
+                if (resolved.stream().anyMatch(aGuaranteed::contains))
+                {
+                    aonGuaranteed.addAll(resolved);
+                }
+            }
+        }
+        for (Map.Entry<String, Set<Source>> n : view.names().entrySet())
+        {
+            String name = n.getKey();
+            if (subjectNames.contains(name))
+            {
+                continue;
+            }
+            NonRoute c = classOf(name, n.getValue(), aGuaranteed, aonGuaranteed, aonMembers);
+            aOut.computeIfAbsent(aId + "|" + name, k -> new TreeSet<>()).add(c.token());
+        }
+    }
+
+
+    /**
+     * The plan-A bond (guard assertion (8), F13): what a column the rule reads on a dataset is to
+     * this census — {@code SUBJECT <kind> <authored>} when it is (a member of) a route subject of
+     * the rule there, else its non-route class, else {@code null} (the two plans' surfaces drifted
+     * apart).
+     *
+     * @param aId
+     *            the rule id
+     * @param aRule
+     *            the package rule the scenario runs
+     * @param aPrimary
+     *            the scenario's primary dataset (the one the rule is evaluated on)
+     * @param aDataset
+     *            the dataset the column is missing from (the primary, or another block)
+     * @param aColumn
+     *            the column (a wildcard template as written)
+     * @return the class, or null
+     */
+    public static @Nullable String classify(String aId, Rule aRule, String aPrimary,
+            String aDataset, String aColumn)
+    {
+        String primary = aPrimary.toUpperCase(Locale.ROOT);
+        String ds = aDataset.toUpperCase(Locale.ROOT);
+        boolean isPrimary = primary.equals(ds);
+        boolean template = isWildcardName(aColumn);
+        String col = template ? aColumn : aColumn.toUpperCase(Locale.ROOT);
+        String prefix = prefixOf(primary);
+        Set<String> guaranteed = upper(FoldCapability.guaranteedPresent(aRule, prefix));
+        Map<String, Subject> subjects = subjects(aId, aRule);
+        Set<String> aonMembers = new TreeSet<>();
+        Set<String> aonGuaranteed = new TreeSet<>();
+        String want = isPrimary ? col : ds + "." + col;
+        for (Subject s : subjects.values())
+        {
+            List<String> resolved = resolve(s.members(), prefix);
+            // a template column (plan A reads a Required TRTxxP) binds the concrete names it
+            // matches (a Check naming TRT01P), and a PAT subject binds the concrete columns
+            boolean hit = resolved.stream()
+                    .anyMatch(m -> m.equalsIgnoreCase(want)
+                            || (s.kind() == Kind.PAT && !template && matches(m, col))
+                            || (template && s.kind() != Kind.PAT && matches(col, m)));
+            boolean guard = resolved.stream().anyMatch(guaranteed::contains);
+            if (s.kind() == Kind.AON)
+            {
+                (guard ? aonGuaranteed : aonMembers).addAll(resolved);
+            }
+            if (hit && !guard)
+            {
+                return "SUBJECT " + s.kind() + " " + s.subject();
+            }
+        }
+        RuleReadSurface surface = RuleReadSurface.of(aRule, null, primary, primary);
+        RuleReadSurface.View view = isPrimary ? surface.primary() : surface.other(ds);
+        Set<Source> sources = view.sourcesOf(col, null);
+        if (sources.isEmpty() && !guaranteed.contains(want.toUpperCase(Locale.ROOT)))
+        {
+            return null;
+        }
+        return classOf(want.toUpperCase(Locale.ROOT), sources, guaranteed, aonGuaranteed,
+                aonMembers).token();
+    }
+
+
+    /** The non-route class of one name by its provenance (first match wins). */
+    static NonRoute classOf(String aName, Set<Source> aSources, Set<String> aGuaranteed,
+            Set<String> aAonGuaranteed, Set<String> aAonMembers)
+    {
+        if (aAonGuaranteed.contains(aName))
+        {
+            return NonRoute.AON_GUARANTEED;
+        }
+        if (aGuaranteed.contains(aName))
+        {
+            return NonRoute.GUARANTEED;
+        }
+        if (aAonMembers.contains(aName))
+        {
+            return NonRoute.AON_MEMBER;
+        }
+        if (aSources.contains(Source.REQ_NONE))
+        {
+            return NonRoute.NONE_ENTRY;
+        }
+        if (aSources.contains(Source.MATCH_KEY) || aSources.contains(Source.REQ_ALL_OR_NONE))
+        {
+            return NonRoute.JOIN_KEY;
+        }
+        if (aSources.contains(Source.PRECONDITION))
+        {
+            return NonRoute.PRECONDITION;
+        }
+        if (aSources.contains(Source.FOREIGN))
+        {
+            return NonRoute.FOREIGN;
+        }
+        if (aSources.contains(Source.SUPP_MERGE))
+        {
+            return NonRoute.SUPP_MERGE;
+        }
+        if (aSources.contains(Source.GROUPING))
+        {
+            return NonRoute.GROUPING;
+        }
+        if (aSources.contains(Source.OUTPUT) || aSources.contains(Source.KEEP_ROW))
+        {
+            return NonRoute.OUTPUT;
+        }
+        if (aSources.contains(Source.MESSAGE))
+        {
+            return NonRoute.MESSAGE_ONLY;
+        }
+        if (aSources.contains(Source.METADATA_LIST))
+        {
+            return NonRoute.METADATA_LIST;
+        }
+        return NonRoute.SCHEMA;
+    }
+
+
+    /** The rule's {@code Requirements} as the gate overload reads them. */
+    static JsonNode gateTree(Rule aRule)
+    {
+        ObjectNode n = JSON.createObjectNode();
+        if (aRule.getRequirements() != null)
+        {
+            n.set("Requirements", JSON.valueToTree(aRule.getRequirements()));
+        }
+        return n;
+    }
+
+
+    /**
+     * The variable wildcard prefix of a dataset NAME, where no table is at hand: the engine's own
+     * ({@link DatasetIdentity#variableWildcardPrefix}: the code, {@code ""} on a SUPP / SQ dataset)
+     * — except an associated-persons dataset {@code AP--}, whose variables carry the parent
+     * domain's prefix ({@code APMH} reads {@code MHTERM}), which the engine reads from the table's
+     * {@code AP} suffix.
+     *
+     * @param aDataset
+     *            the dataset name or code
+     * @return the prefix, {@code ""} when none
+     */
+    static String prefixOf(String aDataset)
+    {
+        String ds = aDataset.toUpperCase(Locale.ROOT);
+        if (ds.length() == 4 && ds.startsWith("AP"))
+        {
+            return ds.substring(2);
+        }
+        return Objects.requireNonNullElse(DatasetIdentity.variableWildcardPrefix(null, ds), "");
+    }
+
+
+    static List<String> resolve(List<String> aMembers, String aPrefix)
+    {
+        List<String> out = new ArrayList<>();
+        for (String m : aMembers)
+        {
+            ScopeVariableEntry e = ScopeVariableEntry.parse(m);
+            if (e.isQualified() && e.qualifier() != null)
+            {
+                String fp = prefixOf(e.qualifier());
+                out.add(e.qualifier().toUpperCase(Locale.ROOT) + "."
+                        + PresenceFold.resolved(e.variable(), fp));
+            }
+            else
+            {
+                out.add(isWildcardName(m) ? m : PresenceFold.resolved(m, aPrefix));
+            }
+        }
+        return out;
+    }
+
+
+    private static Set<String> upper(Collection<String> aNames)
+    {
+        Set<String> out = new TreeSet<>();
+        aNames.forEach(n -> out.add(n.toUpperCase(Locale.ROOT)));
+        return out;
+    }
+
+    // ---- coverage -----------------------------------------------------------------------------
+
+
+    private static void coverage(ScenarioIn aIn,
+            Map<String, Map<String, Map<String, Rule>>> aPackages,
+            Map<String, Map<String, Map<String, Subject>>> aSubjects,
+            Map<String, Map<String, Acc>> aAccs, Legitimacy aLegit, List<Cover> aCovers,
+            SortedMap<String, Integer> aStats)
+    {
+        RuleTestScenario s = aIn.scenario();
+        Map<String, Map<String, Rule>> family = aPackages.get(aIn.family());
+        if (family == null)
+        {
+            aStats.merge("scenarios of a family without packages", 1, Integer::sum);
+            return;
+        }
+        List<String> holding = new ArrayList<>();
+        family.forEach((k, v) ->
+        {
+            if (v.containsKey(s.getCoreId()))
+            {
+                holding.add(k);
+            }
+        });
+        Rule rule = ScenarioRuleSelector.resolveIn(family, s);
+        String pkgKey = ScenarioRuleSelector.packageKey(s, holding);
+        if (rule == null || pkgKey == null)
+        {
+            aStats.merge("scenarios whose rule the selector does not resolve", 1, Integer::sum);
+            return;
+        }
+        if (s.getExpect() == RuleTestScenario.Verdict.SKIPPED)
+        {
+            aStats.merge("scenarios skipped (gate evidence only)", 1, Integer::sum);
+            return;
+        }
+        aStats.merge("scenarios executing", 1, Integer::sum);
+        OverlayDataTable primary = s.primaryTable();
+        Map<String, Subject> subjects = aSubjects.getOrDefault(s.getCoreId(), Map.of()).get(pkgKey);
+        if (primary == null || subjects == null)
+        {
+            aStats.merge("executing scenarios without a primary block", 1, Integer::sum);
+            return;
+        }
+        String code = ScenarioRunner.engineDomainOf(primary, s.resolver()).toUpperCase(Locale.ROOT);
+        String prefix = Objects
+                .requireNonNullElse(DatasetIdentity.variableWildcardPrefix(primary, code), "");
+        Rule spec = RuleSpecialiser.specialise(rule, primary, code);
+        if (spec == null)
+        {
+            return;
+        }
+        Set<String> guaranteed = upper(FoldCapability.guaranteedPresent(rule, prefix));
+        Set<String> columns = columnsOf(primary);
+        if (rule.isSuppMergeEnabled())
+        {
+            columns.addAll(suppQualifiers(s, code));
+        }
+        String structure = isAdam(packageName(pkgKey)) ? structureOf(primary) : null;
+        List<Rule> runs = List.of(spec);
+        boolean template = WildcardExpander.isTemplate(spec);
+        if (template)
+        {
+            ExpansionResult x = WildcardExpander.tryExpand(spec, primary.getMetaData());
+            runs = x instanceof ExpansionResult.Expanded e ? e.rules() : List.of();
+        }
+        Map<String, Acc> accs = aAccs.get(s.getCoreId());
+        Set<String> wildcards = wildcardNames(rule);
+        for (Subject sub : subjects.values())
+        {
+            if (sub.kind() == Kind.CMP)
+            {
+                continue;
+            }
+            if (sub.onlyAt() != null && !sub.onlyAt().equals(code))
+            {
+                continue;
+            }
+            Acc acc = accs.get(sub.key());
+            List<String> resolved = resolve(sub.members(), prefix);
+            if (resolved.stream().anyMatch(guaranteed::contains))
+            {
+                continue;
+            }
+            for (Rule run : runs)
+            {
+                List<String> concrete = resolved;
+                if (sub.kind() == Kind.PAT)
+                {
+                    String c = concreteName(run, sub.subject(), wildcards);
+                    if (c == null)
+                    {
+                        continue;
+                    }
+                    concrete = List.of(c);
+                }
+                State st = stateOf(sub, concrete, columns, s, prefix);
+                if (st == null)
+                {
+                    continue;
+                }
+                Legit l = legitOf(aLegit, pkgKey, code, structure, concrete, sub.kind() == Kind.PAT,
+                        st);
+                boolean live = live(sub, st, run, primary, prefix, concrete, s);
+                Cover cv = new Cover(sub.rule(), sub.kind(), sub.subject(), st, aIn.file(), pkgKey,
+                        code, l, live, s.getExpect().token());
+                aCovers.add(cv);
+                (st == State.PRESENT ? acc.presentCovers : acc.absentCovers).add(cv);
+                if (sub.kind() != Kind.PAT || !template)
+                {
+                    break; // one state per scenario for a non-wildcard subject
+                }
+            }
+        }
+    }
+
+
+    /**
+     * The concrete column an expansion bound a wildcard name to: the expanded rule's read and
+     * presence names matched back to the pattern.
+     */
+    static @Nullable String concreteName(Rule aExpanded, String aWildcard, Set<String> aAll)
+    {
+        Set<String> names = new LinkedHashSet<>();
+        Set<String> computed = new LinkedHashSet<>();
+        List<Expr> walked = new ArrayList<>(PresenceFold.roots(aExpanded));
+        if (aExpanded.getCompiledBindings() != null)
+        {
+            aExpanded.getCompiledBindings().forEach(b -> walked.add(b.expression()));
+        }
+        for (Expr e : walked)
+        {
+            names.addAll(FoldCapability.readColumnNames(e));
+            presenceWalk(e, names, computed);
+        }
+        for (String n : names)
+        {
+            String b = bare(n);
+            if (matches(aWildcard, b) && aAll.stream().noneMatch(o -> !o.equals(aWildcard)
+                    && matches(o, b) && specificity(o) > specificity(aWildcard)))
+            {
+                return b.toUpperCase(Locale.ROOT);
+            }
+        }
+        return null;
+    }
+
+
+    private static int specificity(String aWildcard)
+    {
+        return aWildcard.replaceAll("xx|zz|y|w|\\*", "").length();
+    }
+
+
+    /** The state of a subject in a scenario, or null when it has none there. */
+    static @Nullable State stateOf(Subject aSub, List<String> aConcrete, Set<String> aColumns,
+            RuleTestScenario aScenario, String aPrefix)
+    {
+        return switch (aSub.kind())
+        {
+        case DOT ->
+        {
+            ScopeVariableEntry e = ScopeVariableEntry.parse(aConcrete.getFirst());
+            Set<String> foreign = foreignColumns(aScenario, Objects.requireNonNull(e.qualifier()));
+            if (foreign == null)
+            {
+                yield null;
+            }
+            yield foreign.contains(e.variable().toUpperCase(Locale.ROOT)) ? State.PRESENT
+                    : State.ABSENT;
+        }
+        case AON ->
+        {
+            int present = 0;
+            for (String m : aConcrete)
+            {
+                ScopeVariableEntry q = ScopeVariableEntry.parse(m);
+                if (q.isQualified() && q.qualifier() != null
+                        && foreignColumns(aScenario, q.qualifier()) == null)
+                {
+                    yield null; // no block of the member's dataset: dataset presence, no state
+                }
+                if (has(m, aColumns, aScenario))
+                {
+                    present++;
+                }
+            }
+            yield present == aConcrete.size() ? State.PRESENT : present == 0 ? State.ABSENT : null;
+        }
+        case ANY ->
+        {
+            boolean here = has(aConcrete.getFirst(), aColumns, aScenario);
+            if (!here)
+            {
+                yield State.ABSENT;
+            }
+            if (!aSub.unread())
+            {
+                yield State.PRESENT;
+            }
+            // I5: an unread member's PRESENT state is live only as the sole present member of at
+            // least one of its groups (dropping it then turns the run into a skip)
+            for (List<String> g : aSub.groups())
+            {
+                boolean alone = true;
+                for (String m : resolve(g, aPrefix))
+                {
+                    if (!m.equalsIgnoreCase(aConcrete.getFirst()) && has(m, aColumns, aScenario))
+                    {
+                        alone = false;
+                    }
+                }
+                if (alone)
+                {
+                    yield State.PRESENT;
+                }
+            }
+            yield null;
+        }
+        default ->
+        {
+            yield has(aConcrete.getFirst(), aColumns, aScenario) ? State.PRESENT : State.ABSENT;
+        }
+        };
+    }
+
+
+    private static boolean has(String aName, Set<String> aColumns, RuleTestScenario aScenario)
+    {
+        ScopeVariableEntry e = ScopeVariableEntry.parse(aName);
+        if (e.isQualified() && e.qualifier() != null)
+        {
+            Set<String> f = foreignColumns(aScenario, e.qualifier());
+            return f != null && f.contains(e.variable().toUpperCase(Locale.ROOT));
+        }
+        return aColumns.contains(aName.toUpperCase(Locale.ROOT));
+    }
+
+
+    private static @Nullable Set<String> foreignColumns(RuleTestScenario aScenario, String aDataset)
+    {
+        for (OverlayDataTable t : aScenario.getDatasets())
+        {
+            if (aDataset.equalsIgnoreCase(t.getMetaData().getName()))
+            {
+                return columnsOf(t);
+            }
+        }
+        return null;
+    }
+
+
+    static Set<String> columnsOf(IDataTable aTable)
+    {
+        Set<String> out = new TreeSet<>();
+        for (int i = 0; i < aTable.getMetaData().getColumnCount(); i++)
+        {
+            out.add(aTable.getMetaData().getColumn(i).getName().toUpperCase(Locale.ROOT));
+        }
+        return out;
+    }
+
+
+    /** The qualifiers a scenario's SUPP block delivers to the primary (QNAM values). */
+    private static Set<String> suppQualifiers(RuleTestScenario aScenario, String aCode)
+    {
+        Set<String> out = new TreeSet<>();
+        for (OverlayDataTable t : aScenario.getDatasets())
+        {
+            String n = t.getMetaData().getName().toUpperCase(Locale.ROOT);
+            if (!n.equals("SUPP" + aCode) && !n.equals("SUPPQUAL"))
+            {
+                continue;
+            }
+            int q = -1;
+            for (int i = 0; i < t.getMetaData().getColumnCount(); i++)
+            {
+                if ("QNAM".equalsIgnoreCase(t.getMetaData().getColumn(i).getName()))
+                {
+                    q = i;
+                }
+            }
+            if (q < 0)
+            {
+                continue;
+            }
+            for (long r = 0; r < t.getRowCount(); r++)
+            {
+                Object v = t.getValue(r, q);
+                if (v != null && !v.toString().isBlank())
+                {
+                    out.add(v.toString().trim().toUpperCase(Locale.ROOT));
+                }
+            }
+        }
+        return out;
+    }
+
+
+    private static @Nullable String structureOf(OverlayDataTable aPrimary)
+    {
+        String declared = ScenarioDeclaredScopeProvider.effectiveDeclaredStructure(aPrimary);
+        List<String> structures = declared != null
+                ? AdamDataStructureDetector.structureSet(declared)
+                : AdamStructureContext.detectAll(aPrimary.getMetaData(), null, null);
+        return structures.isEmpty() || AdamDataStructureDetector.OTHER.equals(structures.getFirst())
+                ? null
+                : structures.getFirst();
+    }
+
+    // ---- liveness (I5) ------------------------------------------------------------------------
+
+
+    /**
+     * Whether a state is live in a scenario (I5): a {@code DOT} subject and an unread gate subject
+     * are live by the stated exceptions; every other subject is folded on the roots the scenario's
+     * run level evaluates, the scenario's primary columns with their own values, the subject as it
+     * is and flipped.
+     */
+    static boolean live(Subject aSub, State aState, Rule aRun, IDataTable aPrimary, String aPrefix,
+            List<String> aConcrete, RuleTestScenario aScenario)
+    {
+        if (aSub.kind() == Kind.DOT || aSub.unread())
+        {
+            return true;
+        }
+        List<Expr> roots = rootsAt(aRun, aScenario.getRunLevel());
+        if (roots.isEmpty())
+        {
+            return true; // zero roots: live, never masked (RV-RC M3)
+        }
+        Set<String> local = new TreeSet<>();
+        aConcrete.stream().filter(m -> m.indexOf('.') < 0)
+                .forEach(m -> local.add(m.toUpperCase(Locale.ROOT)));
+        if (local.isEmpty())
+        {
+            return true;
+        }
+        Set<String> supplied = suppliedForeign(aScenario);
+        List<List<Verdict>> variants = new ArrayList<>();
+        variants.add(
+                folds(aRun, roots, table(aPrimary, Set.of(), Set.of(), false), aPrefix, supplied));
+        if (aState == State.PRESENT)
+        {
+            variants.add(
+                    folds(aRun, roots, table(aPrimary, local, Set.of(), false), aPrefix, supplied));
+        }
+        else
+        {
+            variants.add(
+                    folds(aRun, roots, table(aPrimary, Set.of(), local, false), aPrefix, supplied));
+            variants.add(
+                    folds(aRun, roots, table(aPrimary, Set.of(), local, true), aPrefix, supplied));
+        }
+        return !PresenceFold.masked(variants);
+    }
+
+
+    /** {@code Q.X} for every column X of every block Q of the scenario, upper case. */
+    static Set<String> suppliedForeign(RuleTestScenario aScenario)
+    {
+        Set<String> out = new TreeSet<>();
+        for (OverlayDataTable t : aScenario.getDatasets())
+        {
+            String q = t.getMetaData().getName().toUpperCase(Locale.ROOT);
+            columnsOf(t).forEach(c -> out.add(q + "." + c));
+        }
+        return out;
+    }
+
+
+    /** Whether a leaf reads a supplied foreign column. */
+    static boolean readsSupplied(Expr aLeaf, Set<String> aSupplied)
+    {
+        for (String n : FoldCapability.readColumnNames(aLeaf))
+        {
+            if (n.indexOf('.') > 0 && aSupplied.contains(n.toUpperCase(Locale.ROOT)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    /** The Check roots a run level evaluates ({@code RuleRunner}: level ≤ threshold). */
+    static List<Expr> rootsAt(Rule aSpec, @Nullable Severity aRunLevel)
+    {
+        Map<Severity, Expr> levels = aSpec.getCheckLevelExprs();
+        if (levels == null)
+        {
+            return PresenceFold.roots(aSpec);
+        }
+        Severity threshold = aRunLevel == null ? Severity.WARNING : aRunLevel;
+        List<Expr> out = new ArrayList<>();
+        levels.forEach((level, e) ->
+        {
+            if (level.compareTo(threshold) <= 0)
+            {
+                out.add(e);
+            }
+        });
+        return out;
+    }
+
+
+    /**
+     * The roots folded on one census table: every leaf the context cannot decide stands in
+     * ({@link PresenceFold#standIn}: a library gate, a binding read, a failing fold) — and a leaf
+     * reading a foreign column {@code Q.X} the scenario supplies (block {@code Q} carrying
+     * {@code X}): the census context joins only the gate's qualified columns
+     * ({@link FoldCapability#censusContext}), so it would read the supplied column absent and
+     * decide the leaf; one the scenario does not supply reads the not-supplied value, as the run.
+     */
+    private static List<Verdict> folds(Rule aSpec, List<Expr> aRoots, IDataTable aTable,
+            String aPrefix, Set<String> aSupplied)
+    {
+        EvaluationContext ctx = PresenceFold.context(aSpec, aTable, aPrefix);
+        List<Verdict> out = new ArrayList<>();
+        for (Expr root : aRoots)
+        {
+            Verdict v;
+            try
+            {
+                Expr r = PresenceFold.standIn(root, leaf -> readsSupplied(leaf, aSupplied)
+                        || PresenceFold.foldFails(leaf, ctx));
+                v = BroadcastFold.fold(r, ctx, false, false);
+            }
+            catch (RuntimeException e)
+            {
+                v = Verdict.UNKNOWN; // a leaf the census context cannot decide
+            }
+            out.add(v);
+        }
+        return out;
+    }
+
+
+    /**
+     * A census table over the scenario's primary: its columns with their own values, minus
+     * {@code aDrop}, plus {@code aAdd} (all blank, or non-blank), plus the stand-in.
+     */
+    static IDataTable table(IDataTable aPrimary, Set<String> aDrop, Set<String> aAdd,
+            boolean aAddNonBlank)
+    {
+        int rows = (int) Math.max(MIN_ROWS, aPrimary.getRowCount());
+        MockTable t = PresenceFold.table(aPrimary.getMetaData().getName(), rows);
+        for (int c = 0; c < aPrimary.getMetaData().getColumnCount(); c++)
+        {
+            String name = aPrimary.getMetaData().getColumn(c).getName();
+            if (aDrop.contains(name.toUpperCase(Locale.ROOT))
+                    || PresenceFold.STAND_IN.equalsIgnoreCase(name))
+            {
+                continue;
+            }
+            String[] cells = new String[rows];
+            for (int r = 0; r < rows; r++)
+            {
+                Object v = r < aPrimary.getRowCount() ? aPrimary.getValue(r, c) : null;
+                cells[r] = v == null ? "" : v.toString();
+            }
+            t.col(name, cells);
+        }
+        for (String a : aAdd)
+        {
+            String[] cells = new String[rows];
+            java.util.Arrays.fill(cells, aAddNonBlank ? "a" : "");
+            t.col(a, cells);
+        }
+        return t.build();
+    }
+
+    // ---- the tree -----------------------------------------------------------------------------
+
+
+    /**
+     * Every scenario under the suites root ({@code Files.walk}, the factories' own filter: a
+     * {@code .cdt} file with the shebang), its family the first path segment.
+     *
+     * @param aRoot
+     *            the {@code ruletestsuites/} root
+     * @param aFailures
+     *            receives {@code file: reason} for a file that does not parse
+     * @return the scenarios, sorted by path
+     * @throws IOException
+     *             when the tree cannot be walked
+     */
+    public static List<ScenarioIn> scenarios(Path aRoot, List<String> aFailures) throws IOException
+    {
+        List<Path> files;
+        try (Stream<Path> walk = Files.walk(aRoot))
+        {
+            files = walk.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".cdt")).sorted().toList();
+        }
+        List<ScenarioIn> out = new ArrayList<>();
+        for (Path p : files)
+        {
+            String text = Files.readString(p, StandardCharsets.UTF_8);
+            if (!RuleTestCdt.hasShebang(text))
+            {
+                continue;
+            }
+            String rel = aRoot.relativize(p).toString().replace('\\', '/');
+            try
+            {
+                out.add(new ScenarioIn(rel.substring(0, rel.indexOf('/')), rel,
+                        RuleTestCdt.load(p)));
+            }
+            catch (IOException | RuntimeException e)
+            {
+                aFailures.add(rel + ": " + e.getMessage());
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * The model exception list.
+     *
+     * @param aFile
+     *            {@code route-model-exceptions.tsv}
+     * @return the rows (header and blank lines skipped)
+     * @throws IOException
+     *             when it cannot be read
+     */
+    public static List<ModelExclusion> exceptions(Path aFile) throws IOException
+    {
+        List<ModelExclusion> out = new ArrayList<>();
+        if (!Files.exists(aFile))
+        {
+            return out;
+        }
+        for (String line : Files.readAllLines(aFile, StandardCharsets.UTF_8))
+        {
+            if (line.isBlank() || line.startsWith("#") || line.startsWith("product\t"))
+            {
+                continue;
+            }
+            String[] c = line.split("\t", -1);
+            out.add(new ModelExclusion(c[0], c[1], c[2], c.length > 3 ? c[3] : ""));
+        }
+        return out;
+    }
+
+
+    /** The store view over our metadata store ({@link MetadataStoreFixture}). */
+    public static Store storeView()
+    {
+        Function<String, Library> libraries = ReachClassifier.storeLibraries();
+        StoreMetadataProviderFactory factory = MetadataStoreFixture.factory().orElseThrow(
+                () -> new IllegalStateException("no metadata store: set CDISC_PICKLE_CACHE_DIR"));
+        Map<String, Optional<MetadataProvider>> adam = new TreeMap<>();
+        return new Store()
+        {
+
+            @Override
+            public Library library(String aPackageName)
+            {
+                return libraries.apply(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                String version = aPackageName.substring(aPackageName.lastIndexOf(' ') + 1)
+                        .replace('.', '-');
+                Optional<MetadataProvider> p = adam.computeIfAbsent(version,
+                        v -> factory.forAdam("adamig", v, List.of(), List.of(), List.of()));
+                return p.map(x -> x.getRequiredVariablesForStructure(aStructure, List.of()))
+                        .orElse(null);
+            }
+        };
+    }
+
+
+    /**
+     * Runs the census on the module tree and writes the roster and the triage TSV.
+     *
+     * @param args
+     *            {@code <roster.tsv> <triage.tsv>}
+     * @throws IOException
+     *             when the tree cannot be read or a file written
+     */
+    public static void main(String[] args) throws IOException
+    {
+        long t0 = System.nanoTime();
+        Path module = CorpusPaths.moduleDir();
+        Map<String, Map<String, Map<String, Rule>>> packages = new TreeMap<>();
+        for (String family : List.of("cdisc", "corej", "draft", "fda", "pmda"))
+        {
+            packages.put(family, ScenarioRuleSelector.loadPackages(CorpusPaths.rules(), family));
+        }
+        List<String> failures = new ArrayList<>();
+        List<ScenarioIn> scenarios = scenarios(
+                module.resolve("src/test/resources/net/cumba/corej/core/ruletestsuites"), failures);
+        long t1 = System.nanoTime();
+        Result r = run(new Inputs(packages, scenarios, storeView(), exceptions(module.resolve(
+                "src/test/resources/net/cumba/corej/core/census/route-model-exceptions.tsv"))));
+        long t2 = System.nanoTime();
+        List<String> lines = new ArrayList<>();
+        r.roster().forEach(x -> lines.add(x.tsv()));
+        // LF on every platform (PlatformLineEndingGuardTest)
+        Files.writeString(Path.of(args[0]), String.join("\n", lines) + "\n",
+                StandardCharsets.UTF_8);
+        List<String> tri = new ArrayList<>();
+        r.covers().forEach(x -> tri.add(x.tsv()));
+        Files.writeString(Path.of(args[1]), String.join("\n", tri) + "\n", StandardCharsets.UTF_8);
+        if (args.length > 3)
+        {
+            List<String> wh = new ArrayList<>();
+            r.where().forEach((k, v) -> wh.add(k + "\t" + v));
+            Files.writeString(Path.of(args[3]), String.join("\n", wh) + "\n",
+                    StandardCharsets.UTF_8);
+        }
+        if (args.length > 2)
+        {
+            List<String> nr = new ArrayList<>();
+            r.nonRoute()
+                    .forEach((k, v) -> nr.add(k.replace('|', '\t') + "\t" + String.join(",", v)));
+            Files.writeString(Path.of(args[2]), String.join("\n", nr) + "\n",
+                    StandardCharsets.UTF_8);
+        }
+        System.out.println("[route-census] scenarios " + scenarios.size() + ", parse failures "
+                + failures.size() + ", roster " + r.roster().size() + ", covers "
+                + r.covers().size() + ", load " + (t1 - t0) / 1_000_000 + " ms, census "
+                + (t2 - t1) / 1_000_000 + " ms");
+        r.stats().forEach((k, v) -> System.out.println("  " + k + " = " + v));
+        failures.stream().limit(20).forEach(f -> System.out.println("  PARSE " + f));
+        r.unreached().forEach(u -> System.out.println("  UNREACHED " + u));
+    }
+}

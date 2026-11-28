@@ -26,6 +26,7 @@ import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.metadata.MetadataLibraryProvider;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
 import net.cumba.corej.core.rulespec.MetadataStoreFixture;
+import net.cumba.datatable.testkit.MockTable;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,9 +45,10 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>{@link Reach#INERT} — no IG-shaped finding can move: our metadata store's IG table of that
  * package lacks the domain, or lacks a {@code Requirements.Variables.All} variable <b>and</b> the
- * model's class table lacks it for the domain's class (else a sponsor may add it as a permissible
- * class variable and the leg is live). A rule without {@code Requirements} is INERT only where the
- * domain itself is absent;</li>
+ * model's walk of the domain's class lacks it ({@link #modelAdmitted}: the class's variables and
+ * the general observations' Identifiers and Timing — else a sponsor may add it, SDTMIG 3.4 section
+ * 2.5, and the leg is live). A rule without {@code Requirements} is INERT only where the domain
+ * itself is absent;</li>
  * <li>{@link Reach#GROUNDED} — a decision row cites an authority at that version for the reach
  * ({@code grounds}: {@code <set key>|<package>|<dataset>} → citation);</li>
  * <li>{@link Reach#LIVE} — neither. ⛔ A general member's gained leg (a class / {@code ALL} /
@@ -139,6 +141,30 @@ public final class ReachClassifier
         default @Nullable String core(String aDomain, String aVariable)
         {
             return null;
+        }
+
+
+        /**
+         * The SDTM model's walk of one observation class for {@code aDomain}, as the store serves
+         * it to the engine ({@link MetadataProvider#getStandardModelVariablesForClass}: the model
+         * the IG's {@code modelHref} names, {@code --} substituted with the dataset's code): name →
+         * its model role ({@code Identifier}, {@code Topic}, {@code Timing}, {@code … Qualifier}).
+         * The class {@code GENERAL OBSERVATIONS} walks the Identifier and Timing variables every
+         * general-observation dataset may carry (SDTMIG 3.4 section 2.5) — the route census's model
+         * rule ({@code PLAN-corej-route-coverage} RC-C17). ⚠ {@link #classVariables} answers
+         * nothing on the store (its harness fallback is empty there), which is why this method
+         * exists beside it.
+         *
+         * @param aDomain
+         *            the dataset
+         * @param aClass
+         *            the normalised class ({@code FINDINGS}, {@code GENERAL OBSERVATIONS}, …)
+         * @return name → role, empty when the store serves no walk (an ADaM or CDASH package, a
+         *         class the model does not carry)
+         */
+        default Map<String, String> modelVariables(String aDomain, String aClass)
+        {
+            return Map.of();
         }
     }
 
@@ -234,18 +260,50 @@ public final class ReachClassifier
                     "no Requirements: INERT only where the domain is absent");
         }
         String cls = aLibrary.classOf(aDomain);
-        Set<String> classVars = cls == null ? Set.of() : aLibrary.classVariables(cls);
+        Set<String> admitted = modelAdmitted(aLibrary, aDomain, cls);
         for (String v : aRequired)
         {
-            String generic = v.length() > 2 && v.startsWith(aDomain) ? "--" + v.substring(2) : v;
-            if (!aLibrary.variables(aDomain).contains(v) && !classVars.contains(generic))
+            if (!aLibrary.variables(aDomain).contains(v)
+                    && !admitted.contains(v.toUpperCase(Locale.ROOT)))
             {
                 return new Leg(aSetKey, aPkg, aDomain, false, Reach.INERT, v + " is neither in the "
-                        + aDomain + " table nor the " + cls + " class table at " + aPkg);
+                        + aDomain + " table nor the model's " + cls + " walk at " + aPkg);
             }
         }
         return new Leg(aSetKey, aPkg, aDomain, false, Reach.LIVE,
                 "the domain and every required variable exist at " + aPkg);
+    }
+
+
+    /**
+     * The variables the SDTM model lets a sponsor add to {@code aDomain} (SDTMIG 3.4 section 2.5):
+     * the model's walk of the dataset's own class and the general observations' Identifiers and
+     * Timing, {@code --} substituted ({@link Library#modelVariables}). Until RV-RC1 M2 this read
+     * {@link Library#classVariables}, which our store answers with nothing — so every leg whose
+     * Requirements named a model variable the IG table lacks read INERT, the dangerous direction (a
+     * widening that gains a live leg).
+     */
+    static Set<String> modelAdmitted(Library aLibrary, String aDomain, @Nullable String aClass)
+    {
+        Set<String> out = new TreeSet<>();
+        String cls = net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses
+                .normalise(aClass);
+        if (cls == null)
+        {
+            return out;
+        }
+        out.addAll(aLibrary.modelVariables(aDomain, cls).keySet());
+        aLibrary.modelVariables(aDomain,
+                net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses.GENERAL_OBSERVATIONS)
+                .forEach((n, role) ->
+                {
+                    String r = role.toUpperCase(Locale.ROOT);
+                    if ("IDENTIFIER".equals(r) || "TIMING".equals(r))
+                    {
+                        out.add(n);
+                    }
+                });
+        return out;
     }
 
 
@@ -395,6 +453,31 @@ public final class ReachClassifier
                 Set<String> out = new TreeSet<>();
                 Objects.requireNonNull(p).getModelVariablesForClass(aClass)
                         .forEach(v -> Optional.ofNullable(v.get("name")).ifPresent(out::add));
+                return out;
+            }
+
+
+            @Override
+            public Map<String, String> modelVariables(String aDomain, String aClass)
+            {
+                if (p == null)
+                {
+                    return Map.of();
+                }
+                List<Map<String, String>> walk = p.getStandardModelVariablesForClass(
+                        MockTable.of().name(aDomain).col("DOMAIN", aDomain).build(), null, aClass);
+                Map<String, String> out = new TreeMap<>();
+                if (walk != null)
+                {
+                    for (Map<String, String> v : walk)
+                    {
+                        String name = v.get("name");
+                        if (name != null)
+                        {
+                            out.put(name.toUpperCase(Locale.ROOT), String.valueOf(v.get("role")));
+                        }
+                    }
+                }
                 return out;
             }
         };

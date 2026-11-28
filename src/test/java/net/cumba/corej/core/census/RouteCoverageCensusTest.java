@@ -1,0 +1,875 @@
+package net.cumba.corej.core.census;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import net.cumba.corej.authoring.AuthoredRuleAssembler;
+import net.cumba.corej.core.CorpusPaths;
+import net.cumba.corej.core.census.ReachClassifier.Library;
+import net.cumba.corej.core.census.RouteCoverageCensus.Cover;
+import net.cumba.corej.core.census.RouteCoverageCensus.Inputs;
+import net.cumba.corej.core.census.RouteCoverageCensus.Kind;
+import net.cumba.corej.core.census.RouteCoverageCensus.Legit;
+import net.cumba.corej.core.census.RouteCoverageCensus.Legitimacy;
+import net.cumba.corej.core.census.RouteCoverageCensus.ModelExclusion;
+import net.cumba.corej.core.census.RouteCoverageCensus.Result;
+import net.cumba.corej.core.census.RouteCoverageCensus.Route;
+import net.cumba.corej.core.census.RouteCoverageCensus.ScenarioIn;
+import net.cumba.corej.core.census.RouteCoverageCensus.State;
+import net.cumba.corej.core.census.RouteCoverageCensus.Store;
+import net.cumba.corej.core.census.RouteCoverageCensus.Subject;
+import net.cumba.corej.core.model.Rule;
+import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRuleSelector;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The route census ({@code PLAN-corej-route-coverage} section 3 (a); controls K1–K9, K16, K18–K20
+ * of section 3 (e)), on synthetic rules loaded by the authoring assembler, scenarios parsed by the
+ * engine's own {@link RuleTestCdt}, and a stub store — written red-first against a stub census that
+ * returns no subject and no state (lane SA-RC, rule round 2026-11-SA).
+ */
+class RouteCoverageCensusTest
+{
+
+    private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
+
+    private static final String SDTM = "SDTMIG 3.4";
+
+    private static final String ADAM = "ADAMIG 1.3";
+
+    // ---- the stub store -----------------------------------------------------------------------
+
+    /** A store over hand-written tables: package → dataset → variable → core. */
+    static final class StubStore implements Store
+    {
+
+        final Map<String, Map<String, Map<String, String>>> cores = new TreeMap<>();
+
+        final Map<String, Map<String, String>> classes = new TreeMap<>();
+
+        final Map<String, Map<String, String>> model = new TreeMap<>();
+
+        final Map<String, List<String>> adam = new TreeMap<>();
+
+        StubStore dataset(String aPkg, String aDataset, String aClass, String... aVarCore)
+        {
+            Map<String, String> m = cores.computeIfAbsent(aPkg, k -> new TreeMap<>())
+                    .computeIfAbsent(aDataset, k -> new LinkedHashMap<>());
+            for (int i = 0; i < aVarCore.length; i += 2)
+            {
+                m.put(aVarCore[i], aVarCore[i + 1]);
+            }
+            classes.computeIfAbsent(aPkg, k -> new TreeMap<>()).put(aDataset, aClass);
+            return this;
+        }
+
+
+        StubStore model(String aPkg, String aDataset, String aClass, String... aNameRole)
+        {
+            Map<String, String> m = model.computeIfAbsent(aPkg + "|" + aDataset + "|" + aClass,
+                    k -> new TreeMap<>());
+            for (int i = 0; i < aNameRole.length; i += 2)
+            {
+                m.put(aNameRole[i], aNameRole[i + 1]);
+            }
+            return this;
+        }
+
+
+        StubStore adam(String aPkg, String aStructure, String... aRequired)
+        {
+            adam.put(aPkg + "|" + aStructure, List.of(aRequired));
+            return this;
+        }
+
+
+        @Override
+        public Library library(String aPackageName)
+        {
+            Map<String, Map<String, String>> tables = cores.getOrDefault(aPackageName, Map.of());
+            return new Library()
+            {
+
+                @Override
+                public boolean known()
+                {
+                    return !tables.isEmpty();
+                }
+
+
+                @Override
+                public boolean defines(String aDomain)
+                {
+                    return tables.containsKey(aDomain);
+                }
+
+
+                @Override
+                public Set<String> variables(String aDomain)
+                {
+                    return tables.getOrDefault(aDomain, Map.of()).keySet();
+                }
+
+
+                @Override
+                public @Nullable String classOf(String aDomain)
+                {
+                    return classes.getOrDefault(aPackageName, Map.of()).get(aDomain);
+                }
+
+
+                @Override
+                public Set<String> classVariables(String aClass)
+                {
+                    return Set.of();
+                }
+
+
+                @Override
+                public Set<String> domains()
+                {
+                    return tables.keySet();
+                }
+
+
+                @Override
+                public @Nullable String core(String aDomain, String aVariable)
+                {
+                    return tables.getOrDefault(aDomain, Map.of()).get(aVariable);
+                }
+
+
+                @Override
+                public Map<String, String> modelVariables(String aDomain, String aClass)
+                {
+                    return model.getOrDefault(aPackageName + "|" + aDomain + "|" + aClass,
+                            Map.of());
+                }
+            };
+        }
+
+
+        @Override
+        public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+        {
+            return adam.get(aPackageName + "|" + aStructure);
+        }
+    }
+
+    // ---- synthetic rules and scenarios --------------------------------------------------------
+
+    /** A loaded synthetic rule at one standard version. */
+    static Rule rule(String aId, String aStandard, String aVersion, String aScope,
+            String aRequirements, String aCheck, String aExtra)
+        throws IOException
+    {
+        String org = aId.substring(0, aId.indexOf('-'));
+        JsonNode tree = YAML.readTree("Core:\n  Id: \"" + aId + "\"\n  Status: \"Published\"\n"
+                + "  Version: \"1\"\nDescription: \"synthetic\"\nSeverity: \"Warning\"\n"
+                + "Executability: \"Fully Executable\"\nScope:\n" + aScope + aRequirements
+                + "Check:\n  expression: >-\n    " + aCheck + "\n"
+                + "Outcome:\n  Message: \"synthetic\"\n" + aExtra + "Standards:\n- Organization: \""
+                + org + "\"\n  Standards:\n  - Name: \"" + aStandard + "\"\n    Version: \""
+                + aVersion + "\"\n    References:\n    - Origin: \"COREJ Conformance Rules\"\n"
+                + "      Rule_Identifier:\n        Id: \"" + aId + "\"\n        Version: \"1\"\n"
+                + "      Version: \"1.0\"\n");
+        return MergeEquivalenceArm.load(tree, AuthoredRuleAssembler.standardsOf(tree).getFirst(),
+                aId);
+    }
+
+
+    static String domains(String... aDomains)
+    {
+        StringBuilder b = new StringBuilder("  Domains:\n    Include:\n");
+        for (String d : aDomains)
+        {
+            b.append("    - \"").append(d).append("\"\n");
+        }
+        return b.toString();
+    }
+
+
+    /** A scenario: {@code #test} line, an optional {@code #library}, then CDT blocks. */
+    static ScenarioIn scenario(String aFamily, String aFile, String aId, String aExpect,
+            String aDomain, @Nullable String aLibrary, String aBlocks)
+    {
+        String text = "#!RuleTest\n#test " + aId + " expect=" + aExpect + " domain=" + aDomain
+                + "\n" + (aLibrary == null ? "" : "#library " + aLibrary + "\n") + aBlocks;
+        try
+        {
+            return new ScenarioIn(aFamily, aFamily + "/" + aId + "/" + aFile,
+                    RuleTestCdt.parse(text, aFile, null));
+        }
+        catch (RuntimeException e)
+        {
+            throw new IllegalStateException("scenario " + aFile + " does not parse:\n" + text, e);
+        }
+    }
+
+
+    /** One CDT block: {@code dataset NAME}, char columns, rows of {@code |}-joined cells. */
+    static String block(String aName, List<String> aColumns, String... aRows)
+    {
+        StringBuilder b = new StringBuilder("dataset ").append(aName).append('\n');
+        aColumns.forEach(c -> b.append("col ").append(c).append(" type=Char\n"));
+        b.append("---\n");
+        for (String r : aRows)
+        {
+            b.append(r).append('\n');
+        }
+        return b.append("---\n\n").toString();
+    }
+
+
+    static Result run(Map<String, Map<String, Map<String, Rule>>> aPackages,
+            List<ScenarioIn> aScenarios, Store aStore, List<ModelExclusion> aExceptions)
+    {
+        return RouteCoverageCensus.run(new Inputs(aPackages, aScenarios, aStore, aExceptions));
+    }
+
+
+    static Map<String, Map<String, Map<String, Rule>>> packages(String aFamily, String aPkgKey,
+            Rule... aRules)
+    {
+        Map<String, Rule> byId = new TreeMap<>();
+        for (Rule r : aRules)
+        {
+            byId.put(r.getCore().getId(), r);
+        }
+        Map<String, Map<String, Rule>> pk = new TreeMap<>();
+        pk.put(aPkgKey, byId);
+        Map<String, Map<String, Map<String, Rule>>> out = new TreeMap<>();
+        out.put(aFamily, pk);
+        return out;
+    }
+
+
+    static @Nullable Route route(Result aResult, String aRule, Kind aKind, String aSubject,
+            State aState)
+    {
+        String key = String.join("|", aRule, aKind.name(), aSubject, aState.name());
+        return aResult.roster().stream().filter(r -> r.key().equals(key)).findFirst().orElse(null);
+    }
+
+
+    static Route must(Result aResult, String aRule, Kind aKind, String aSubject, State aState)
+    {
+        Route r = route(aResult, aRule, aKind, aSubject, aState);
+        assertNotNull(r, "no roster row " + aRule + "|" + aKind + "|" + aSubject + "|" + aState
+                + " in " + aResult.roster());
+        return r;
+    }
+
+
+    /** An SDTMIG 3.4 AE (Events) with C and D permissible, STUDYID / USUBJID required. */
+    static StubStore aeStore()
+    {
+        return new StubStore().dataset(SDTM, "AE", "Events", "STUDYID", "Req", "USUBJID", "Req",
+                "AETERM", "Req", "C", "Perm", "D", "Perm", "A", "Perm");
+    }
+
+    private static final List<String> AE_BASE = List.of("STUDYID", "USUBJID", "AETERM");
+
+    // ---- K1 / K2: a skip never covers an Any member's ABSENT (RV-MFX2 H1) ---------------------
+
+    private static Rule anyRule() throws IOException
+    {
+        return rule("COREJ-SDTM-9981", "SDTMIG", "3.4", domains("AE"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"C\"\n    - \"D\"\n",
+                "C == \"x\" or D == \"y\"", "");
+    }
+
+
+    private static List<ScenarioIn> k1Scenarios()
+    {
+        String lib = "standard=sdtmig version=3-4";
+        List<ScenarioIn> s = new ArrayList<>();
+        s.add(scenario("corej", "skip-AE.cdt", "COREJ-SDTM-9981", "skipped", "AE", lib,
+                block("AE", AE_BASE, "S | 1 | t")));
+        s.add(scenario("corej", "both-AE.cdt", "COREJ-SDTM-9981", "violation", "AE", lib, block(
+                "AE", List.of("STUDYID", "USUBJID", "AETERM", "C", "D"), "S | 1 | t | x | y")));
+        return s;
+    }
+
+
+    @Test
+    void k1_aSkipWithTheMemberAbsentDoesNotCoverItsAbsentState() throws IOException
+    {
+        Result r = run(packages("corej", "sdtmig-3-4", anyRule()), k1Scenarios(), aeStore(),
+                List.of());
+        Route c = must(r, "COREJ-SDTM-9981", Kind.ANY, "C", State.ABSENT);
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED, c.demand(), c.toString());
+        assertEquals(RouteCoverageCensus.Coverage.UNCOVERED, c.coverage(), c.toString());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                must(r, "COREJ-SDTM-9981", Kind.ANY, "C", State.PRESENT).coverage());
+    }
+
+
+    @Test
+    void k2_anExecutingScenarioWithTheMemberAbsentAndAnotherPresentCoversIt() throws IOException
+    {
+        List<ScenarioIn> s = new ArrayList<>(k1Scenarios());
+        s.add(scenario("corej", "d-only-AE.cdt", "COREJ-SDTM-9981", "violation", "AE",
+                "standard=sdtmig version=3-4",
+                block("AE", List.of("STUDYID", "USUBJID", "AETERM", "D"), "S | 1 | t | y")));
+        Result r = run(packages("corej", "sdtmig-3-4", anyRule()), s, aeStore(), List.of());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                must(r, "COREJ-SDTM-9981", Kind.ANY, "C", State.ABSENT).coverage());
+    }
+
+    // ---- K3: the quoted presence spelling names a subject (RV-MFX2 M2) ------------------------
+
+
+    @Test
+    void k3_aQuotedPresenceArgumentIsASubject() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9982", "SDTMIG", "3.4", domains("AE"), "", "var_exists(\"C\")",
+                "");
+        Map<String, Subject> s = RouteCoverageCensus.subjects("COREJ-SDTM-9982", rule);
+        assertTrue(s.containsKey("COL|C"), s.toString());
+        assertTrue(s.get("COL|C").reasons().contains(RouteCoverageCensus.Reason.PRESENCE));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), aeStore(), List.of());
+        assertNotNull(route(r, "COREJ-SDTM-9982", Kind.COL, "C", State.PRESENT));
+    }
+
+    // ---- K4 / K5: wildcard seeding (RV-MFX2 M1, RV-RC L2) -------------------------------------
+
+    private static final String ADSL_SCOPE = "  Data_Structures:\n    Include:\n"
+            + "    - \"SUBJECT LEVEL ANALYSIS DATASET\"\n";
+
+    private static final String XX = "wildcards:\n  xx:\n    min: 1\n    max: 99\n";
+
+    private static StubStore adamStore()
+    {
+        return new StubStore().adam(ADAM, "SUBJECT LEVEL ANALYSIS DATASET", "STUDYID", "USUBJID",
+                "TRTxxP");
+    }
+
+
+    @Test
+    void k4i_twoPatternsWithTheSameGroupsEachSeedAndRealiseTheOthersAbsence() throws IOException
+    {
+        Rule rule = rule("CDISC-AD9964", "ADaMIG", "1.3", ADSL_SCOPE, "",
+                "var_exists(\"TRTxxAN\") and not var_exists(\"TRTxxA\")", XX);
+        assertTrue(RouteCoverageCensus.patternCanBeAbsent("TRTxxAN", List.of("TRTxxAN", "TRTxxA")));
+        assertTrue(RouteCoverageCensus.patternCanBeAbsent("TRTxxA", List.of("TRTxxAN", "TRTxxA")));
+        String lib = "standard=adamig version=1-3";
+        List<ScenarioIn> s = List.of(
+                scenario("cdisc", "an-only-ADSL.cdt", "CDISC-AD9964", "violation", "ADSL", lib,
+                        block("ADSL", List.of("STUDYID", "USUBJID", "TRT01AN"), "S | 1 | 1")),
+                scenario("cdisc", "a-only-ADSL.cdt", "CDISC-AD9964", "noViolation", "ADSL", lib,
+                        block("ADSL", List.of("STUDYID", "USUBJID", "TRT01A"), "S | 1 | A")),
+                scenario("cdisc", "both-ADSL.cdt", "CDISC-AD9964", "noViolation", "ADSL", lib,
+                        block("ADSL", List.of("STUDYID", "USUBJID", "TRT01A", "TRT01AN"),
+                                "S | 1 | A | 1")));
+        Result r = run(packages("cdisc", "adamig-1-3", rule), s, adamStore(), List.of());
+        Route aAbsent = must(r, "CDISC-AD9964", Kind.PAT, "TRTxxA", State.ABSENT);
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED, aAbsent.demand());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED, aAbsent.coverage(),
+                "TRT01A absent is realised by TRT01AN's tuple, live");
+        // TRT01AN absent occurs only beside TRT01A, where the Check is FALSE either way: masked
+        assertEquals(RouteCoverageCensus.Coverage.MASKED_ONLY,
+                must(r, "CDISC-AD9964", Kind.PAT, "TRTxxAN", State.ABSENT).coverage());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                must(r, "CDISC-AD9964", Kind.PAT, "TRTxxAN", State.PRESENT).coverage());
+    }
+
+
+    @Test
+    void k4ii_onlyTheUnionCoveringNameSeedsAndItsAbsenceIsTheExpansionGate() throws IOException
+    {
+        List<String> names = List.of("TRTxxP", "TRTxxA", "TRxxPGy");
+        assertTrue(RouteCoverageCensus.patternCanBeAbsent("TRTxxP", names));
+        assertTrue(RouteCoverageCensus.patternCanBeAbsent("TRTxxA", names));
+        assertFalse(RouteCoverageCensus.patternCanBeAbsent("TRxxPGy", names),
+                "Step 5's cross-join of TRTxxP and TRTxxA cannot cover y");
+        Rule rule = rule("CDISC-AD9965", "ADaMIG", "1.3", ADSL_SCOPE, "",
+                "not empty(TRxxPGy) and empty(TRTxxP) and empty(TRTxxA)",
+                "wildcards:\n  xx:\n    min: 1\n    max: 99\n  y:\n    min: 1\n    max: 9\n");
+        List<ScenarioIn> s = List.of(scenario("cdisc", "g-only-ADSL.cdt", "CDISC-AD9965",
+                "violation", "ADSL", "standard=adamig version=1-3",
+                block("ADSL", List.of("STUDYID", "USUBJID", "TR01PG1"), "S | 1 | G")));
+        Result r = run(packages("cdisc", "adamig-1-3", rule), s, adamStore(), List.of());
+        assertEquals(RouteCoverageCensus.Demand.EXPANSION_GATE,
+                must(r, "CDISC-AD9965", Kind.PAT, "TRxxPGy", State.ABSENT).demand());
+        List<Cover> covers = r.covers().stream()
+                .filter(c -> c.state() == State.ABSENT && c.kind() == Kind.PAT).toList();
+        assertTrue(covers.stream().anyMatch(c -> c.subject().equals("TRTxxP")), covers.toString());
+        assertTrue(covers.stream().anyMatch(c -> c.subject().equals("TRTxxA")), covers.toString());
+    }
+
+
+    @Test
+    void k5_aSinglePatternsAbsenceIsTheExpansionGate() throws IOException
+    {
+        Rule rule = rule("CDISC-AD9966", "ADaMIG", "1.3", ADSL_SCOPE, "", "not empty(*FL)", "");
+        Result r = run(packages("cdisc", "adamig-1-3", rule), List.of(), adamStore(), List.of());
+        assertEquals(RouteCoverageCensus.Demand.EXPANSION_GATE,
+                must(r, "CDISC-AD9966", Kind.PAT, "*FL", State.ABSENT).demand());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "CDISC-AD9966", Kind.PAT, "*FL", State.PRESENT).demand());
+    }
+
+    // ---- K6: a cover counts only on a legitimate (dataset, version) of its own (RV-MFX2 M3) ---
+
+
+    @Test
+    void k6_aDmWithoutUsubjidDoesNotCoverUsubjidAbsenceWhichIsDemandedOnTs() throws IOException
+    {
+        StubStore store = new StubStore()
+                .dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req", "USUBJID", "Req")
+                .dataset(SDTM, "TS", "Trial Design", "STUDYID", "Req", "TSPARMCD", "Req");
+        Rule rule = rule("COREJ-SDTM-9983", "SDTMIG", "3.4", domains("DM", "TS"), "",
+                "not empty(USUBJID) and STUDYID == \"S\"", "");
+        List<ScenarioIn> s = List
+                .of(scenario("corej", "no-usubjid-DM.cdt", "COREJ-SDTM-9983", "noViolation", "DM",
+                        "standard=sdtmig version=3-4", block("DM", List.of("STUDYID"), "S")));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), s, store, List.of());
+        Route u = must(r, "COREJ-SDTM-9983", Kind.COL, "USUBJID", State.ABSENT);
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED, u.demand(), "legitimate on TS");
+        assertEquals(RouteCoverageCensus.Coverage.ILLEGIT_ONLY, u.coverage(),
+                "USUBJID is Required in DM");
+    }
+
+    // ---- K7: All_Or_None is one unit (RV-MFX2 M5, RV-RC L5) -----------------------------------
+
+
+    @Test
+    void k7_anAllOrNoneGroupHasPresentAndAbsentButNoPartialState() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9984", "SDTMIG", "3.4", domains("AE"),
+                "Requirements:\n  Variables:\n    All_Or_None:\n    - - \"C\"\n      - \"D\"\n",
+                "C == D", "");
+        String lib = "standard=sdtmig version=3-4";
+        List<ScenarioIn> s = List.of(
+                scenario("corej", "c-only-AE.cdt", "COREJ-SDTM-9984", "noViolation", "AE", lib,
+                        block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C"), "S | 1 | t | x")),
+                scenario("corej", "both-AE.cdt", "COREJ-SDTM-9984", "violation", "AE", lib,
+                        block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C", "D"),
+                                "S | 1 | t | x | y")),
+                scenario("corej", "neither-AE.cdt", "COREJ-SDTM-9984", "noViolation", "AE", lib,
+                        block("AE", AE_BASE, "S | 1 | t")));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), s, aeStore(), List.of());
+        assertNotNull(route(r, "COREJ-SDTM-9984", Kind.AON, "C+D", State.PRESENT));
+        assertTrue(r.covers().stream().noneMatch(c -> c.file().endsWith("c-only-AE.cdt")),
+                "a partial group realises no state");
+        assertTrue(r.covers().stream().anyMatch(c -> c.file().endsWith("both-AE.cdt")
+                && c.state() == State.PRESENT && c.kind() == Kind.AON));
+        assertTrue(r.covers().stream().anyMatch(c -> c.file().endsWith("neither-AE.cdt")
+                && c.state() == State.ABSENT && c.kind() == Kind.AON));
+        assertTrue(r.roster().stream().noneMatch(x -> x.kind() == Kind.COL),
+                "a live group's members route with the group");
+    }
+
+
+    @Test
+    void k7_aGroupWithAGuaranteedMemberIsNoUnitAndItsFreeMemberIsGuaranteed() throws IOException
+    {
+        StubStore store = aeStore().dataset(SDTM, "DM", "Special-Purpose", "A", "Perm");
+        Rule rule = rule("COREJ-SDTM-9985", "SDTMIG", "3.4", domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"A\"\n    All_Or_None:\n"
+                        + "    - - \"A\"\n      - \"DM.A\"\n",
+                "DM.A == A", "");
+        assertTrue(RouteCoverageCensus.subjects("COREJ-SDTM-9985", rule).containsKey("AON|A+DM.A"),
+                "the group is a subject before the per-dataset removal");
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), store, List.of());
+        assertTrue(r.roster().stream().noneMatch(x -> x.rule().equals("COREJ-SDTM-9985")),
+                "no subject: " + r.roster());
+        assertEquals(1, r.stats().get("subjects guaranteed on every reached dataset (no subject)"),
+                r.stats().toString());
+        assertEquals(Set.of("AON-GUARANTEED"), r.nonRoute().get("COREJ-SDTM-9985|A"));
+    }
+
+    // ---- K8 / K9: liveness (I5; RV-RC M2) ------------------------------------------------------
+
+
+    @Test
+    void k8_aStateAnotherPresenceLeafDecidesIsMasked() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9986", "SDTMIG", "3.4", domains("AE"), "",
+                "var_exists(A) and not empty(C)", "");
+        List<ScenarioIn> s = List.of(scenario("corej", "c-no-a-AE.cdt", "COREJ-SDTM-9986",
+                "noViolation", "AE", "standard=sdtmig version=3-4",
+                block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C"), "S | 1 | t | x")));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), s, aeStore(), List.of());
+        assertEquals(RouteCoverageCensus.Coverage.MASKED_ONLY,
+                must(r, "COREJ-SDTM-9986", Kind.COL, "C", State.PRESENT).coverage());
+    }
+
+
+    @Test
+    void k9_aLibraryGateStandsInSoTheStateBehindItIsLive() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9987", "SDTMIG", "3.4", domains("AE"), "",
+                "define_available() and not empty(C)", "");
+        List<ScenarioIn> s = List.of(scenario("corej", "c-AE.cdt", "COREJ-SDTM-9987", "violation",
+                "AE", "standard=sdtmig version=3-4",
+                block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C"), "S | 1 | t | x")));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), s, aeStore(), List.of());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                must(r, "COREJ-SDTM-9987", Kind.COL, "C", State.PRESENT).coverage(),
+                "the provider-less fold would decide define_available() FALSE (K9's red arm)");
+    }
+
+    // ---- K16: the harness's own selector picks the package (RV-MFX2 L1) -----------------------
+
+
+    @Test
+    void k16_anUndeclaredScenarioRunsUnderTheSelectorsPackage() throws IOException
+    {
+        Rule r32 = rule("COREJ-SDTM-9988", "SDTMIG", "3.2", domains("AE"), "", "not empty(C)", "");
+        Rule r34 = rule("COREJ-SDTM-9988", "SDTMIG", "3.4", domains("AE"), "", "not empty(C)", "");
+        Map<String, Map<String, Map<String, Rule>>> pk = packages("corej", "sdtmig-3-4", r34);
+        pk.get("corej").put("sdtmig-3-2", Map.of("COREJ-SDTM-9988", r32));
+        ScenarioIn s = scenario("corej", "undeclared-AE.cdt", "COREJ-SDTM-9988", "violation", "AE",
+                null, block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C"), "S | 1 | t | x"));
+        StubStore store = aeStore();
+        store.dataset("SDTMIG 3.2", "AE", "Events", "STUDYID", "Req", "C", "Perm");
+        Result r = run(pk, List.of(s), store, List.of());
+        String expected = ScenarioRuleSelector.packageKey(s.scenario(),
+                List.of("sdtmig-3-2", "sdtmig-3-4"));
+        assertEquals("sdtmig-3-4", expected);
+        assertTrue(r.covers().stream().allMatch(c -> c.pkg().equals(expected)),
+                r.covers().toString());
+        assertFalse(r.covers().isEmpty());
+    }
+
+    // ---- K18: the §2.5 / SENDIG model rule (RV-RC H1, CL-RC L3) -------------------------------
+
+
+    @Test
+    void k18_theModelRuleAdmitsTimingAndOwnClassQualifiersMinusTheExceptions()
+    {
+        StubStore store = new StubStore()
+                .dataset(SDTM, "VS", "Findings", "VSTESTCD", "Req", "VSORRES", "Exp")
+                .model(SDTM, "VS", "GENERAL OBSERVATIONS", "USUBJID", "Identifier", "VSSTDTC",
+                        "Timing", "VSENDTC", "Timing")
+                .model(SDTM, "VS", "FINDINGS", "VSPOS", "Record Qualifier", "VSTESTCD", "Topic")
+                .dataset("SENDIG 3.1.1", "EX", "Interventions", "EXTRT", "Req")
+                .model("SENDIG 3.1.1", "EX", "INTERVENTIONS", "EXPRESP", "Variable Qualifier")
+                .dataset("CDASHIG 2.3", "VS", "Findings", "VSTESTCD", "HR")
+                .model("CDASHIG 2.3", "VS", "GENERAL OBSERVATIONS", "VSSTDTC", "Timing");
+        List<ModelExclusion> ex = List.of(
+                new ModelExclusion("sendig-3-1-1", "*", "--PRESP", "SENDIG 3.1.1 p242 l40"),
+                new ModelExclusion("sdtmig-3-4", "VS", "VSENDTC", "planted (K18)"));
+        Legitimacy l = new Legitimacy(store, ex);
+        assertEquals(Legit.LEGIT,
+                l.legit("sdtmig-3-4", "VS", null, List.of("VSSTDTC"), false, State.PRESENT),
+                "a Timing variable VS does not define");
+        assertEquals(Legit.LEGIT,
+                l.legit("sdtmig-3-4", "VS", null, List.of("VSPOS"), false, State.PRESENT),
+                "a Findings qualifier");
+        assertEquals(Legit.UNDEFINED,
+                l.legit("sdtmig-3-4", "VS", null, List.of("VSSER"), false, State.PRESENT),
+                "an Events qualifier on a Findings dataset");
+        assertEquals(Legit.UNDEFINED,
+                l.legit("sendig-3-1-1", "EX", null, List.of("EXPRESP"), false, State.PRESENT),
+                "SENDIG Appendix E");
+        assertEquals(Legit.UNDEFINED,
+                l.legit("sdtmig-3-4", "VS", null, List.of("VSENDTC"), false, State.PRESENT),
+                "the planted exception row");
+        assertEquals(Legit.UNDEFINED,
+                l.legit("cdashig-2-3", "VS", null, List.of("VSSTDTC"), false, State.PRESENT),
+                "no model rule in CDASHIG");
+        assertEquals(Legit.REQUIRED,
+                l.legit("sdtmig-3-4", "VS", null, List.of("VSORRES"), false, State.ABSENT),
+                "Expected");
+        assertEquals(Legit.REQUIRED,
+                l.legit("cdashig-2-3", "VS", null, List.of("VSTESTCD"), false, State.ABSENT),
+                "Highly Recommended");
+        assertEquals(Legit.UNKNOWN,
+                l.legit("sdtmig-3-4", "XX", null, List.of("XXX"), false, State.ABSENT),
+                "a dataset the store does not list");
+    }
+
+
+    /**
+     * RV-RC1 L3: ADaM ABSENT — a concrete name is Required when the structure's list names it or a
+     * Required template matches it (TRT01P by TRTxxP); a wildcard name only when the list names the
+     * same template ("all hits mandatory"); a pattern that merely matches one Required name (*P)
+     * also expands to Permissible names and stays legitimate.
+     */
+    @Test
+    void adamAbsenceIsRequiredOnlyWhenEveryNameThePatternCanTakeIsRequired()
+    {
+        Legitimacy l = new Legitimacy(adamStore(), List.of());
+        String adsl = "SUBJECT LEVEL ANALYSIS DATASET";
+        assertEquals(Legit.REQUIRED,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("TRT01P"), false, State.ABSENT));
+        assertEquals(Legit.REQUIRED,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("TRTxxP"), true, State.ABSENT));
+        assertEquals(Legit.LEGIT,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("*P"), true, State.ABSENT));
+        assertEquals(Legit.REQUIRED,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("USUBJID"), false, State.ABSENT));
+        assertEquals(Legit.LEGIT,
+                l.legit("adamig-1-3", "ADSL", adsl, List.of("SAFFL"), false, State.ABSENT));
+        assertEquals(Legit.UNKNOWN,
+                l.legit("adamig-1-3", "ADXX", null, List.of("SAFFL"), false, State.ABSENT));
+    }
+
+
+    /**
+     * K18's pin: the names our store serves for the model walks the rule reads — VS's Findings
+     * qualifiers and the general observations' Identifiers and Timing at SDTMIG 3.4 — by exact
+     * identity (count and sha256 of the sorted {@code name|role} lines).
+     */
+    @Test
+    void k18_theStoresModelWalksArePinned()
+    {
+        Library lib = ReachClassifier.storeLibraries().apply(SDTM);
+        Map<String, String> go = lib.modelVariables("VS", "GENERAL OBSERVATIONS");
+        Map<String, String> findings = lib.modelVariables("VS", "FINDINGS");
+        assertEquals("Timing", go.get("VSSTDTC"));
+        assertEquals("Identifier", go.get("USUBJID"));
+        assertFalse(findings.containsKey("VSSER"));
+        assertEquals(61, go.size(), go.toString());
+        assertEquals(130, findings.size(), findings.toString());
+        assertEquals(GO_SHA256, sha(go));
+        assertEquals(FINDINGS_SHA256, sha(findings));
+        assertTrue(lib.classVariables("Findings").isEmpty(),
+                "classVariables serves nothing on the store (why modelVariables exists)");
+    }
+
+    /** sha256 of the SDTMIG 3.4 VS GENERAL OBSERVATIONS walk ({@code name|role} lines). */
+    static final String GO_SHA256 = "8474b12f1e942c5d3789bb276f1e617dc2ae68f268f525d67eb59a81eddac872";
+
+    /** sha256 of the SDTMIG 3.4 VS FINDINGS walk. */
+    static final String FINDINGS_SHA256 = "3bfcf530c9d4d7bf740e4c4c5a90b1402ac164f7852c60d403f83459686d901b";
+
+    static String sha(Map<String, String> aWalk)
+    {
+        List<String> lines = new ArrayList<>();
+        new TreeMap<>(aWalk).forEach((k, v) -> lines.add(k + "|" + v));
+        try
+        {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(String.join("\n", lines).getBytes(StandardCharsets.UTF_8)));
+        }
+        catch (NoSuchAlgorithmException e)
+        {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // ---- K19: the checkConditions() fallback; zero roots is live (RV-RC M3) -------------------
+
+
+    @Test
+    void k19_aRuleTheCompilerDeclinedHasRootsAndZeroRootsIsLive() throws IOException
+    {
+        Rule ad0304 = ScenarioRuleSelector.loadPackages(CorpusPaths.rules(), "cdisc")
+                .get("adamig-1-3").get("CDISC-AD0304");
+        assertNotNull(ad0304, "CDISC-AD0304 in the cdisc adamig-1-3 package");
+        assertTrue(ad0304.getCheckExpr() == null && ad0304.getCheckLevelExprs() == null,
+                "CDISC-AD0304 has no compiled Check (the fallback is what this control proves)");
+        assertFalse(RouteCoverageCensus.rootsAt(ad0304, null).isEmpty());
+        Rule none = new Rule();
+        assertTrue(PresenceFold.roots(none).isEmpty(), "a rule with no condition has no root");
+        Subject c = new Subject("COREJ-SDTM-9989", Kind.COL, "C", List.of("C"),
+                Set.of(RouteCoverageCensus.Reason.READ), List.of());
+        assertTrue(
+                RouteCoverageCensus.live(c, State.PRESENT, none,
+                        net.cumba.datatable.testkit.MockTable.of().name("AE").col("C", "x").build(),
+                        "AE", List.of("C"),
+                        scenario("corej", "x-AE.cdt", "COREJ-SDTM-9989", "violation", "AE", null,
+                                block("AE", List.of("C"), "x")).scenario()),
+                "no root at all is live, never masked");
+    }
+
+    // ---- K20: an unread Any member's PRESENT is live only as the sole present member ----------
+
+
+    @Test
+    void k20_anUnreadAnyMemberPresentBesideAnotherHasNoStateAloneItIsPresent() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9990", "SDTMIG", "3.4", domains("AE"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"C\"\n    - \"D\"\n",
+                "not var_exists(\"A\")", "");
+        String lib = "standard=sdtmig version=3-4";
+        List<ScenarioIn> beside = List.of(scenario("corej", "both-AE.cdt", "COREJ-SDTM-9990",
+                "violation", "AE", lib, block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "C", "D"), "S | 1 | t | x | y")));
+        Result r1 = run(packages("corej", "sdtmig-3-4", rule), beside, aeStore(), List.of());
+        assertEquals(RouteCoverageCensus.Coverage.UNCOVERED,
+                must(r1, "COREJ-SDTM-9990", Kind.ANY, "C", State.PRESENT).coverage(),
+                "beside D, dropping C changes nothing: no state");
+        List<ScenarioIn> alone = List.of(scenario("corej", "c-AE.cdt", "COREJ-SDTM-9990",
+                "violation", "AE", lib,
+                block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C"), "S | 1 | t | x")));
+        Result r2 = run(packages("corej", "sdtmig-3-4", rule), alone, aeStore(), List.of());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                must(r2, "COREJ-SDTM-9990", Kind.ANY, "C", State.PRESENT).coverage());
+    }
+
+    // ---- a package the store does not hold: its subjects stay visible (I6, I7) ----------------
+
+
+    @Test
+    void aRuleOfAPackageTheStoreDoesNotHoldKeepsItsSubjectsAsUnknownStore() throws IOException
+    {
+        Rule rule = rule("DRAFT-999001", "SDTMIG", "3.4",
+                "  Classes:\n    Include:\n    - \"RELATIONSHIP\"\n", "", "not empty(IDVAR)", "");
+        Map<String, Map<String, Map<String, Rule>>> pk = packages("draft", "tig-sdtm-1-0", rule);
+        Result r = run(pk, List.of(), new StubStore(), List.of());
+        assertEquals(1, r.unreached().size(), r.unreached().toString());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_UNKNOWN_STORE,
+                must(r, "DRAFT-999001", Kind.COL, "IDVAR", State.PRESENT).demand());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_UNKNOWN_STORE,
+                must(r, "DRAFT-999001", Kind.COL, "IDVAR", State.ABSENT).demand());
+    }
+
+    // ---- RV-RC1 L4: a reader pointed at the evaluated dataset is a route; no Precondition ------
+
+
+    @Test
+    void aForeignReaderPointedAtTheDatasetItselfReadsARouteOnThatDatasetAlone() throws IOException
+    {
+        StubStore store = aeStore().dataset(SDTM, "DS", "Events", "STUDYID", "Req", "USUBJID",
+                "Req", "DSTERM", "Req", "DSCAT", "Perm");
+        Rule rule = rule("COREJ-SDTM-9992", "SDTMIG", "3.4", domains("AE", "DS"), "",
+                "record_count(domain=\"DS\", group=[USUBJID], filter=(DSCAT == \"X\")) > 1", "");
+        Subject s = RouteCoverageCensus.subjects("COREJ-SDTM-9992", rule).get("COL|DSCAT");
+        assertNotNull(s, "DSCAT read on DS by a reader pointed at DS");
+        assertEquals("DS", s.onlyAt());
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), store, List.of());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "COREJ-SDTM-9992", Kind.COL, "DSCAT", State.ABSENT).demand());
+        assertTrue(
+                r.where().get("COREJ-SDTM-9992|COL|DSCAT|ABSENT").contains("sdtmig-3-4|DS")
+                        && !r.where().get("COREJ-SDTM-9992|COL|DSCAT|ABSENT").contains("|AE"),
+                "states on DS alone: " + r.where());
+    }
+
+
+    /**
+     * RV-RC1 L4: the census routes the Check's and the bindings' reads; a Precondition's reads
+     * would decide presence too (I1, a dataset-level gate: FALSE skips the run) but are not walked.
+     * Every Precondition the packages carry today is the loader's injected
+     * {@code library_available()} gate, which reads no column — this pins that: a Precondition that
+     * reads or names a column is red until the census routes it.
+     */
+    @Test
+    void everyPreconditionReadsNoColumnSoNoneNeedsRouting()
+    {
+        List<String> carriers = new ArrayList<>();
+        List<String> reading = new ArrayList<>();
+        for (String family : List.of("cdisc", "corej", "draft", "fda", "pmda"))
+        {
+            ScenarioRuleSelector.loadPackages(CorpusPaths.rules(), family)
+                    .forEach((k, rules) -> rules.forEach((id, rule) ->
+                    {
+                        net.cumba.corej.core.expr.ast.Expr pre = rule.getPreconditionExpr();
+                        if (pre == null)
+                        {
+                            return;
+                        }
+                        carriers.add(id);
+                        Set<String> names = new java.util.TreeSet<>(
+                                net.cumba.corej.core.expr.eval.FoldCapability.readColumnNames(pre));
+                        Set<String> computed = new java.util.TreeSet<>();
+                        RouteCoverageCensus.presenceWalk(pre, names, computed);
+                        names.addAll(computed);
+                        if (!names.isEmpty())
+                        {
+                            reading.add(id + "@" + k + " " + names);
+                        }
+                    }));
+        }
+        assertFalse(carriers.isEmpty(), "the corpus carries injected library gates (present)");
+        assertEquals(List.of(), reading, "a Precondition reads a column: route its reads in"
+                + " RouteCoverageCensus.subjects and fold it with the roots before it ships");
+    }
+
+
+    /**
+     * RV-RC1 L1: every row of the model exception list removes a name the model rule would admit on
+     * some dataset in its scope at its product (a dataset of that code, of that class, or — for
+     * {@code *} — any general-observation dataset the store holds): a dead row is red.
+     */
+    @Test
+    void everyExceptionRowRemovesANameTheModelWouldAdmit() throws IOException
+    {
+        java.nio.file.Path file = CorpusPaths.moduleDir().resolve(
+                "src/test/resources/net/cumba/corej/core/census/route-model-exceptions.tsv");
+        List<ModelExclusion> rows = RouteCoverageCensus.exceptions(file);
+        assertFalse(rows.isEmpty());
+        Store store = RouteCoverageCensus.storeView();
+        Legitimacy open = new Legitimacy(store, List.of());
+        List<String> dead = new ArrayList<>();
+        for (ModelExclusion e : rows)
+        {
+            String pkg = RouteCoverageCensus.packageName(e.product());
+            Library lib = store.library(pkg);
+            String scope = e.scope().toUpperCase(java.util.Locale.ROOT);
+            boolean removes = false;
+            for (String ds : lib.domains())
+            {
+                String cls = net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses
+                        .normalise(lib.classOf(ds));
+                boolean inScope = "*".equals(scope)
+                        ? cls != null
+                                && net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses
+                                        .isDetectable(cls)
+                        : scope.equals(ds) || scope.equals(cls);
+                if (inScope && open.additions(e.product(), pkg, ds).containsKey(
+                        PresenceFold.resolved(e.variable(), RouteCoverageCensus.prefixOf(ds))))
+                {
+                    removes = true;
+                    break;
+                }
+            }
+            if (!removes)
+            {
+                dead.add(String.join("\t", e.product(), e.scope(), e.variable()));
+            }
+        }
+        assertEquals(List.of(), dead, "exception rows that remove nothing (dead)");
+    }
+
+    // ---- the plan-A bond (guard assertion (8), F13) -------------------------------------------
+
+
+    @Test
+    void classifyBindsEveryReadColumnToASubjectOrANonRouteClass() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9991", "SDTMIG", "3.4", domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"--TERM\"\n    None:\n"
+                        + "    - \"AEOCCUR\"\n",
+                "not empty(--SCAT) and AETERM != DM.ARMCD and not var_exists(\"TRT01P\")", "");
+        assertEquals("SUBJECT COL --SCAT",
+                RouteCoverageCensus.classify("COREJ-SDTM-9991", rule, "AE", "AE", "AESCAT"));
+        assertEquals("GUARANTEED",
+                RouteCoverageCensus.classify("COREJ-SDTM-9991", rule, "AE", "AE", "AETERM"));
+        assertEquals("NONE-ENTRY",
+                RouteCoverageCensus.classify("COREJ-SDTM-9991", rule, "AE", "AE", "AEOCCUR"));
+        assertEquals("SUBJECT DOT DM.ARMCD",
+                RouteCoverageCensus.classify("COREJ-SDTM-9991", rule, "AE", "DM", "ARMCD"));
+        assertEquals("SUBJECT COL TRT01P",
+                RouteCoverageCensus.classify("COREJ-SDTM-9991", rule, "AE", "AE", "TRTxxP"),
+                "a template column binds the concrete name it matches");
+        assertEquals(null,
+                RouteCoverageCensus.classify("COREJ-SDTM-9991", rule, "AE", "AE", "AEDECOD"),
+                "a column the rule does not read is unbound");
+        assertEquals("AE", RouteCoverageCensus.prefixOf("APAE"), "AP-- reads its parent's prefix");
+        assertEquals("", RouteCoverageCensus.prefixOf("SUPPAE"));
+    }
+}
