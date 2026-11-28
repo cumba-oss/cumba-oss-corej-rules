@@ -1,0 +1,116 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7096"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an animal outside a toxicokinetic set (TX TKDESC\
+  \ not equal to 'NON-TK', in any letter case) has a post-baseline value of a test\
+  \ (a record dated after DM.RFSTDTC whose --STAT is not 'NOT DONE') and no baseline\
+  \ record of that test (--BLFL equal to 'Y') in the domain, while more than half\
+  \ of the animals of its set (DM.SETCD) with a post-baseline value of the test have\
+  \ one; the finding is on the animal's post-baseline record of the test with the\
+  \ largest --SEQ."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "--SEQ"
+    - "--TESTCD"
+    - "--DTC"
+    - "--BLFL:C"
+    - "DM.RFSTDTC"
+    - "DM.SETCD"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$tk_sets"
+  expression: "distinct(SETCD, domain=\"TX\", filter=(TXPARMCD == \"TKDESC\" and upper(TXVAL)\
+    \ != \"NON-TK\"))"
+- name: "$subject_baseline_records"
+  expression: "record_count(domain=\"--\", filter=(--BLFL == \"Y\"), group=[USUBJID,\
+    \ --TESTCD, --CAT, --SPEC, --METHOD], keep_missings=true)"
+- name: "$last_post_baseline_seq"
+  expression: "max(--SEQ, domain=\"--\", filter=(date(--DTC) > date(min_date(RFSTDTC,\
+    \ domain=\"DM\", group=[USUBJID])) and --STAT != \"NOT DONE\"), group=[USUBJID,\
+    \ --TESTCD, --CAT, --SPEC, --METHOD], keep_missings=true)"
+- name: "$post_baseline_set_subjects"
+  expression: "distinct(USUBJID, filter=(date(--DTC) > date(DM.RFSTDTC) and --STAT\
+    \ != \"NOT DONE\"), group=[--TESTCD, --CAT, --SPEC, --METHOD, DM.SETCD], keep_missings=true)"
+- name: "$baselined_post_baseline_set_subjects"
+  expression: "distinct(USUBJID, filter=(date(--DTC) > date(DM.RFSTDTC) and --STAT\
+    \ != \"NOT DONE\" and record_count(domain=\"--\", filter=(--BLFL == \"Y\"), group=[USUBJID,\
+    \ --TESTCD, --CAT, --SPEC, --METHOD], keep_missings=true) > 0), group=[--TESTCD,\
+    \ --CAT, --SPEC, --METHOD, DM.SETCD], keep_missings=true)"
+Check:
+  expression: >-
+    DM.SETCD not in $tk_sets and date(--DTC) > date(DM.RFSTDTC) and --STAT != "NOT DONE" and --SEQ
+    == $last_post_baseline_seq and $subject_baseline_records == 0 and
+    (count($baselined_post_baseline_set_subjects) * 2) > count($post_baseline_set_subjects)
+Outcome:
+  Message: "The animal has a post-baseline value of this test but no baseline record\
+    \ of it (--BLFL equal to \"Y\") in the domain, while most animals of its set with\
+    \ post-baseline values of the test have one; flag the animal's baseline record\
+    \ of the test, or provide the missing baseline record."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--BLFL"
+  Plain_Text: "Where more than half of the animals of a set (DM.SETCD) with a post-baseline\
+    \ value of a test (a record dated after the animal's RFSTDTC, --STAT not NOT DONE)\
+    \ have a baseline record of it (--BLFL = \"Y\") in the domain, every animal of\
+    \ that set with a post-baseline value of the test has one; toxicokinetic sets\
+    \ (TX TKDESC other than NON-TK) excepted."
+  Severity: "Warning"
+  Rationale: "The SENDIG twin of COREJ-SDTM-7256: a test the study baselines for most\
+    \ animals of a set is one the protocol measures before dosing, so an animal of\
+    \ that set with post-baseline values and no baseline record of the test is a value,\
+    \ or a flag, missing from its data. The owner agreed the rule on 2026-11-23 in\
+    \ the form \"A test that has at least one baseline and one post baseline value\
+    \ for one subject should have a baseline for any subject it has a post baseline\
+    \ value\", the floor, and narrowed it on 2026-11-28 to tests baselined for a majority\
+    \ of their post-baseline subjects. Groups of a nonclinical study are dosed and\
+    \ sampled differently, so the majority is judged per set; toxicokinetic sets are\
+    \ left out, because their animals are sampled for toxicokinetic analysis and often\
+    \ have post-dose values only. SENDIG has no screen-failure or not-treated arm\
+    \ codes, so there is no subject exception."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7096"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7096"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7096"
+        Version: "1"
+      Version: "1.0"

@@ -205,7 +205,10 @@ class JoinKeyDeclarationLintTest
     // Q607); re-derived from the run.
     // 321 -> 322 (rule round 2026-11-SA, lane SA-CIG): the keyed DR entry of COREJ-SDTM-4221
     // [USUBJID, SPDEVID], declaring its keys
-    private static final int EXPECTED_ORDINARY = 322; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 322 -> 324 (rule round 2026-11-SA, landing lane LND-W2b, unit IB): the keyed DM entries of
+    // the new COREJ-SDTM-7256 and COREJ-SEND-7096 [USUBJID], each declaring its key (USUBJID in
+    // All, All_Or_None [USUBJID, DM.USUBJID]); re-derived from the run.
+    private static final int EXPECTED_ORDINARY = 324; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

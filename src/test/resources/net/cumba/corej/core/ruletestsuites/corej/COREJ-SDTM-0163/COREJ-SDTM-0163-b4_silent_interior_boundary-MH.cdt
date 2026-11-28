@@ -1,0 +1,43 @@
+#!RuleTest
+#test COREJ-SDTM-0163 expect=noViolation domain=MH
+#note "INT-2 2026-11-28 (rule round 2026-11-SA, intake B4 (c), owner ruling): an interior boundary (element 1 ends and element 2 starts on 2020-01-15) is not judged: neither EPOCH SCREENING nor TREATMENT is reported; subject S1-02, whose boundary is timed (T09:30), has a date-only MHSTDTC on that day and stays silent (it compares equal at the coarser precision, so it does not tell the overlap from ==); subjects S1-03 and S1-04, whose first element ends on a partial SEENDTC (2020-01, a month; 2020, a year) that may denote 2020-01-15, stay silent - the two shapes that separate date_overlaps from ==; a date strictly inside element 2 with its own value is the conformant row; pin derived from the ruled Check before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHSTDTC type=Char
+col EPOCH type=Char
+---
+S1 | MH | S1-01 | 1 | 2020-01-15 | SCREENING
+S1 | MH | S1-01 | 2 | 2020-01-15 | TREATMENT
+S1 | MH | S1-01 | 3 | 2020-01-20 | TREATMENT
+S1 | MH | S1-02 | 4 | 2020-01-15 | SCREENING
+S1 | MH | S1-03 | 5 | 2020-01-15 | SCREENING
+S1 | MH | S1-04 | 6 | 2020-01-15 | SCREENING
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01-01 | 2020-01-15 | SCREENING | 1
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-15 | 2020-02-12 | TREATMENT | 2
+S1 | SE | S1-02 | 1 | SCRN | Screening | 2020-01-01T08:00 | 2020-01-15T09:30 | SCREENING | 1
+S1 | SE | S1-02 | 2 | TRT | Treatment | 2020-01-15T09:30 | 2020-02-12T10:00 | TREATMENT | 2
+S1 | SE | S1-03 | 1 | SCRN | Screening | 2020-01-01 | 2020-01 | SCREENING | 1
+S1 | SE | S1-03 | 2 | TRT | Treatment | 2020-01-15 | 2020-02-12 | TREATMENT | 2
+S1 | SE | S1-04 | 1 | SCRN | Screening | 2020-01-01 | 2020 | SCREENING | 1
+S1 | SE | S1-04 | 2 | TRT | Treatment | 2020-01-15 | 2020-02-12 | TREATMENT | 2
+---

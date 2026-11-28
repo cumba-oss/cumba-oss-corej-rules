@@ -1,0 +1,151 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7256"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject has a post-baseline value of a test (a\
+  \ record dated after DM.RFSTDTC whose --STAT is not 'NOT DONE') and no baseline\
+  \ record of that test (--BLFL or --LOBXFL equal to 'Y') in the domain, while more\
+  \ than half of the subjects with a post-baseline value of the test have one; subjects\
+  \ whose ARMCD is 'SCRNFAIL' or 'NOTASSGN' or whose ACTARMCD is 'NOTTRT' (in any\
+  \ letter case), or whose ARMCD is empty with ARMNRS populated, or whose ACTARMCD\
+  \ is empty with ARMNRS populated other than 'UNPLANNED TREATMENT', are neither counted\
+  \ nor reported, and the finding is on the subject's post-baseline record of the\
+  \ test with the largest --SEQ."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+    - "FINDINGS ABOUT"
+  Domains:
+    Exclude:
+    - "QS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "--SEQ"
+    - "--TESTCD"
+    - "--DTC"
+    - "DM.RFSTDTC"
+    Any:
+    - "--BLFL:C"
+    - "--LOBXFL:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$excepted_subjects"
+  expression: "distinct(USUBJID, domain=\"DM\", filter=(upper(ARMCD) in [\"SCRNFAIL\"\
+    , \"NOTASSGN\"] or upper(ACTARMCD) == \"NOTTRT\" or (empty(ARMCD) and not empty(ARMNRS))\
+    \ or (empty(ACTARMCD) and not empty(ARMNRS) and upper(ARMNRS) != \"UNPLANNED TREATMENT\"\
+    )))"
+- name: "$subject_baseline_records"
+  expression: "record_count(domain=\"--\", filter=(--BLFL == \"Y\" or --LOBXFL ==\
+    \ \"Y\"), group=[USUBJID, --TESTCD, --CAT, --SPEC, --METHOD, --OBJ], keep_missings=true)"
+- name: "$last_post_baseline_seq"
+  expression: "max(--SEQ, domain=\"--\", filter=(date(--DTC) > date(min_date(RFSTDTC,\
+    \ domain=\"DM\", group=[USUBJID])) and --STAT != \"NOT DONE\"), group=[USUBJID,\
+    \ --TESTCD, --CAT, --SPEC, --METHOD, --OBJ], keep_missings=true)"
+- name: "$post_baseline_subjects"
+  expression: "distinct(USUBJID, domain=\"--\", filter=(date(--DTC) > date(min_date(RFSTDTC,\
+    \ domain=\"DM\", group=[USUBJID])) and --STAT != \"NOT DONE\" and USUBJID not\
+    \ in $excepted_subjects), group=[--TESTCD, --CAT, --SPEC, --METHOD, --OBJ], keep_missings=true)"
+- name: "$baselined_post_baseline_subjects"
+  expression: "distinct(USUBJID, domain=\"--\", filter=(date(--DTC) > date(min_date(RFSTDTC,\
+    \ domain=\"DM\", group=[USUBJID])) and --STAT != \"NOT DONE\" and USUBJID not\
+    \ in $excepted_subjects and record_count(filter=(--BLFL == \"Y\" or --LOBXFL ==\
+    \ \"Y\"), group=[USUBJID, --TESTCD, --CAT, --SPEC, --METHOD, --OBJ], keep_missings=true)\
+    \ > 0), group=[--TESTCD, --CAT, --SPEC, --METHOD, --OBJ], keep_missings=true)"
+Check:
+  expression: >-
+    USUBJID not in $excepted_subjects and date(--DTC) > date(DM.RFSTDTC) and --STAT != "NOT DONE"
+    and --SEQ == $last_post_baseline_seq and $subject_baseline_records == 0 and
+    (count($baselined_post_baseline_subjects) * 2) > count($post_baseline_subjects)
+Outcome:
+  Message: "The subject has a post-baseline value of this test but no baseline record\
+    \ of it (--BLFL or --LOBXFL equal to \"Y\") in the domain, while most subjects\
+    \ with post-baseline values of the test have one; flag the subject's baseline\
+    \ record of the test, or provide the missing baseline record."
+Source:
+  Class: "FINDINGS, FINDINGS ABOUT"
+  Domain: "ALL except QS"
+  Variable: "--BLFL, --LOBXFL"
+  Plain_Text: "Where more than half of the subjects with a post-baseline value of\
+    \ a test (a record dated after the subject's RFSTDTC, --STAT not NOT DONE) have\
+    \ a baseline record of it (--BLFL or --LOBXFL = \"Y\") in the domain, every subject\
+    \ with a post-baseline value of that test has one; subjects not assigned to an\
+    \ arm or not treated (ARMCD SCRNFAIL / NOTASSGN, ACTARMCD NOTTRT, or, from SDTMIG\
+    \ 3.3, an empty ARMCD with ARMNRS populated, or an empty ACTARMCD with ARMNRS\
+    \ populated other than UNPLANNED TREATMENT) are outside the rule."
+  Severity: "Warning"
+  Rationale: "A test the study baselines for most of its subjects is one the protocol\
+    \ measures at baseline, so a subject with post-baseline values of it and no baseline\
+    \ record of it is a value missing, or a flag missing, from that subject's data:\
+    \ no change from baseline can be computed for that subject. The owner agreed the\
+    \ rule on 2026-11-23 in the form \"A test that has at least one baseline and one\
+    \ post baseline value for one subject should have a baseline for any subject it\
+    \ has a post baseline value\", and that form is the floor; on 2026-11-28 the owner\
+    \ narrowed it to tests baselined for a majority of their post-baseline subjects,\
+    \ because tests collected only when present (morphology findings, conditional\
+    \ instrument items) have a baseline for few subjects by design, and left QS out\
+    \ of scope for the same reason. The post-baseline anchor is the subject's RFSTDTC,\
+    \ the reference start, SDTMIG 3.4 p. 63:16–17 \"Usually equivalent to date/time\
+    \ when subject was first exposed to study treatment.\"; the --LOBXFL the rule\
+    \ reads is itself defined against RFXSTDTC (SDTMIG 3.4 p. 330:93, \"Operationally\
+    \ derived indicator used to identify the last non-missing value prior to RFXSTDTC.\"\
+    ), the two coinciding where RFSTDTC is the first exposure. The subject exceptions\
+    \ are those of FDA-SD0006, compared in any letter case, with the SDTMIG 3.3 /\
+    \ 3.4 shape of the same subjects."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7256"
+        Version: "1"
+      Version: "1.0"

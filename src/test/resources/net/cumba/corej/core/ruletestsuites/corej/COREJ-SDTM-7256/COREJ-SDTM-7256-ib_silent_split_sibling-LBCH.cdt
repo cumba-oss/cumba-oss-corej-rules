@@ -1,0 +1,49 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=noViolation domain=LBCH
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: a split LB domain (LBCH, LBHE; DOMAIN = LB in both, SDTMIG 3.4 section 4.1.7): S1-C's ALB baseline is in the sibling LBHE, its post-baseline ALB record in LBCH; the domain is judged as a whole -> C has a baseline, silent. A per-dataset reading would report C in LBCH."
+#library-ref standard=sdtmig version=3-4
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A
+S1 | DM | S1-B | 2020-01-10 | A | A
+S1 | DM | S1-C | 2020-01-10 | A | A
+---
+
+dataset LBCH class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBBLFL type=Char
+col LBDTC type=Char
+---
+S1 | LB | S1-A | 1 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-A | 2 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-B | 3 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-B | 4 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-C | 5 | ALB | Albumin | 40 |  | 2020-02-05
+---
+
+dataset LBHE class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBBLFL type=Char
+col LBDTC type=Char
+---
+S1 | LB | S1-C | 1 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-A | 2 | CREAT | Creatinine | 40 |  | 2020-02-05
+---
