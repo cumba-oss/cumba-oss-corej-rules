@@ -29,6 +29,7 @@ import net.cumba.corej.core.census.RouteCoverageCensus.State;
 import net.cumba.corej.core.census.RouteCoverageCensus.Subject;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
 import net.cumba.corej.core.expr.ast.Expr;
+import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.VariableRequirement;
 import net.cumba.corej.core.ruletestsuites.CorpusScenarioHarness;
@@ -131,9 +132,38 @@ public final class RouteScenarioWriter
      *            the primary dataset
      * @param pkgKey
      *            the package the file runs under
+     * @param mates
+     *            the {@code kind|subject} keys of the {@code Any} members put present so the gate
+     *            runs the rule (an ANY ABSENT's group-mate; BUILD's members of unmet groups): the
+     *            one other change a TOGGLE may carry, named in the worksheet (RV-RCW2 M4)
+     * @param followers
+     *            the {@code kind|subject} keys of the other members of an ANY target's groups:
+     *            their state follows the target's (an unread member is PRESENT only alone), so a
+     *            TOGGLE's vector check leaves them out
      */
     public record Written(Mode mode, String name, String family, String text, String worksheet,
-            @Nullable String source, String dataset, String pkgKey)
+            @Nullable String source, String dataset, String pkgKey, Set<String> mates,
+            Set<String> followers)
+    {
+
+        /** Copies the sets. */
+        public Written
+        {
+            mates = Set.copyOf(mates);
+            followers = Set.copyOf(followers);
+        }
+    }
+
+
+    /**
+     * A text after the gate completion, with the {@code Any} members it put present.
+     *
+     * @param text
+     *            the text
+     * @param mates
+     *            the {@code kind|subject} keys put present
+     */
+    record Gated(String text, Set<String> mates)
     {
     }
 
@@ -207,7 +237,7 @@ public final class RouteScenarioWriter
         State other = aReq.state() == State.PRESENT ? State.ABSENT : State.PRESENT;
         boolean forceBuild = sub.kind() == Kind.ANY && sub.unread()
                 && aReq.state() == State.PRESENT;
-        Cover source = forceBuild ? null : source(aReq, route, other, aCensus, legit, aText);
+        Cover source = forceBuild ? null : source(aReq, route, other, aCensus, legit, aText, sub);
         Written w = source == null ? build(aReq, route, sub, aIn, aCensus, legit)
                 : toggle(aReq, route, sub, source, aIn, aCensus, legit, aText);
         check(aReq, route, w, aIn, aCensus, aParse);
@@ -274,7 +304,8 @@ public final class RouteScenarioWriter
      * The TOGGLE source (section 3 (d) 1), or null when none qualifies.
      */
     static @Nullable Cover source(Request aReq, Route aRoute, State aOther, Result aCensus,
-            RouteCoverageCensus.Legitimacy aLegit, Function<String, String> aText)
+            RouteCoverageCensus.Legitimacy aLegit, Function<String, String> aText,
+            @Nullable Subject aSub)
     {
         List<Cover> all = aCensus.covers();
         List<Cover> candidates = new ArrayList<>();
@@ -290,7 +321,7 @@ public final class RouteScenarioWriter
             {
                 continue;
             }
-            if (aReq.source() == null && !legitHere(aLegit, aRoute, c, aReq.state()))
+            if (aReq.source() == null && !legitHere(aLegit, aRoute, c, aReq.state(), aCensus))
             {
                 continue;
             }
@@ -303,9 +334,46 @@ public final class RouteScenarioWriter
                 candidates.add(c);
             }
         }
-        candidates.sort(
-                Comparator.comparingInt((Cover c) -> rank(c, aText)).thenComparing(Cover::file));
+        candidates.sort(Comparator.comparingInt((Cover c) -> mateNeeded(c, aRoute, aSub, aText))
+                .thenComparingInt(c -> rank(c, aText)).thenComparing(Cover::file));
         return candidates.isEmpty() ? null : candidates.getFirst();
+    }
+
+
+    /**
+     * 1 when an ANY ABSENT toggle of the cover's file would leave one of the member's groups
+     * without a present member (the TOGGLE then needs a gate-mate, RV-RCW2 M4), else 0 — a source
+     * that needs none differs from the written file in exactly the target state.
+     */
+    private static int mateNeeded(Cover aCover, Route aRoute, @Nullable Subject aSub,
+            Function<String, String> aText)
+    {
+        if (aSub == null || aSub.kind() != Kind.ANY || aRoute.state() != State.ABSENT)
+        {
+            return 0;
+        }
+        String text = aText.apply(aCover.file());
+        String primary = CdtText.primary(text);
+        if (primary == null)
+        {
+            return 1;
+        }
+        Set<String> cols = columnsOf(text, primary);
+        String prefix = RouteCoverageCensus.prefixOf(aCover.dataset());
+        Set<String> own = new TreeSet<>();
+        RouteCoverageCensus.resolve(aSub.members(), prefix)
+                .forEach(m -> own.add(m.toUpperCase(Locale.ROOT)));
+        for (List<String> g : aSub.groups())
+        {
+            boolean met = RouteCoverageCensus.resolve(g, prefix).stream()
+                    .map(m -> m.toUpperCase(Locale.ROOT))
+                    .anyMatch(m -> !own.contains(m) && (m.indexOf('.') > 0 || cols.contains(m)));
+            if (!met)
+            {
+                return 1;
+            }
+        }
+        return 0;
     }
 
 
@@ -319,16 +387,43 @@ public final class RouteScenarioWriter
     }
 
 
-    /** Whether the target state is legitimate on the cover's own (dataset, package). */
+    /**
+     * Whether the target state is legitimate on the cover's own (dataset, package) — for a
+     * DEMANDED-TARGET route: whether that pair is one where the demand saw the state FIRE (RV-RCW2
+     * L7: a TOGGLE elsewhere would not count, and the state check would refuse it).
+     */
     private static boolean legitHere(RouteCoverageCensus.Legitimacy aLegit, Route aRoute,
-            Cover aCover, State aTarget)
+            Cover aCover, State aTarget, Result aCensus)
     {
+        if (aRoute.demand() == Demand.DEMANDED_TARGET)
+        {
+            return pairs(aCensus, aRoute.key(), "TARGET")
+                    .contains(aCover.pkg() + "|" + aCover.dataset());
+        }
         List<String> resolved = RouteCoverageCensus.resolve(
                 List.of(aRoute.members().split(",", -1)),
                 RouteCoverageCensus.prefixOf(aCover.dataset()));
         Legit l = RouteCoverageCensus.legitOf(aLegit, aCover.pkg(), aCover.dataset(), null,
                 resolved, aRoute.kind() == Kind.PAT, aTarget);
-        return l == Legit.LEGIT || l == Legit.UNKNOWN || aRoute.demand() == Demand.DEMANDED_TARGET;
+        return l == Legit.LEGIT || l == Legit.UNKNOWN;
+    }
+
+
+    /** The (package|dataset) pairs the demand saw give a route a legitimacy ({@code where}). */
+    static Set<String> pairs(Result aCensus, String aKey, String aLegit)
+    {
+        Set<String> out = new TreeSet<>();
+        for (String part : aCensus.where().getOrDefault(aKey, "").split(" ", -1))
+        {
+            if (part.startsWith(aLegit + "="))
+            {
+                for (String pair : part.substring(aLegit.length() + 1).split(",", -1))
+                {
+                    out.add(pair.indexOf('>') > 0 ? pair.substring(0, pair.indexOf('>')) : pair);
+                }
+            }
+        }
+        return out;
     }
 
     // ---- TOGGLE and BUILD ----------------------------------------------------------------------
@@ -344,13 +439,21 @@ public final class RouteScenarioWriter
                 RouteCoverageCensus.prefixOf(aSource.dataset()));
         String flipped = flip(text, aSub, resolved, aReq.state(), primary, aReq);
         Rule rule = rule(aIn, aReq.rule(), aSource.pkg());
-        String completed = complete(flipped, rule, aSub, aReq.state(), primary, aSource.dataset(),
-                aSource.pkg(), aCensus, aLegit, aRoute);
+        Gated gated = new Gated(flipped, Set.of());
+        if (aSub.kind() == Kind.ANY && aReq.state() == State.ABSENT)
+        {
+            gated = gate(flipped, rule, resolved, RouteCoverageCensus.prefixOf(aSource.dataset()),
+                    primary, aLegit, RouteCoverageCensus.packageName(aSource.pkg()),
+                    aSource.dataset(), false);
+        }
+        String completed = complete(gated.text(), rule, aSub, aReq.state(), primary,
+                aSource.dataset(), aSource.pkg(), aCensus, aLegit, aRoute);
         String name = name(aReq, aSub, resolved, primary);
         String out = prelude(completed, aReq, name, aSource.file(), text);
         return new Written(Mode.TOGGLE, name, family(aIn, aReq.rule()), out,
-                worksheet(aRoute, rule, Mode.TOGGLE, aSource.file(), text, aSource.pkg(), primary),
-                aSource.file(), primary, aSource.pkg());
+                worksheet(aRoute, rule, Mode.TOGGLE, aSource.file(), text, aSource.pkg(), primary,
+                        gated.mates()),
+                aSource.file(), primary, aSource.pkg(), gated.mates(), followers(aSub));
     }
 
 
@@ -403,10 +506,8 @@ public final class RouteScenarioWriter
             t = next;
         }
         t = flip(t, aSub, resolved, aReq.state(), primary, aReq);
-        if (aSub.kind() == Kind.ANY && aReq.state() == State.ABSENT)
-        {
-            t = gateMate(t, aSub, resolved, prefix, primary, aLegit, pkg, ds);
-        }
+        Gated gated = gate(t, rule, resolved, prefix, primary, aLegit, pkg, ds, true);
+        t = gated.text();
         String completed = complete(t, rule, aSub, aReq.state(), primary, ds, pkgKey, aCensus,
                 aLegit, aRoute);
         completed = CdtText.drop(completed, primary, n -> n.equals(PresenceFold.STAND_IN)) == null
@@ -419,8 +520,8 @@ public final class RouteScenarioWriter
                 + "\n#library standard=" + std[0] + " version=" + std[1] + "\n";
         String out = prelude(head + completed, aReq, name, null, "");
         return new Written(Mode.BUILD, name, family(aIn, aReq.rule()), out,
-                worksheet(aRoute, rule, Mode.BUILD, null, "", pkgKey, primary), null, primary,
-                pkgKey);
+                worksheet(aRoute, rule, Mode.BUILD, null, "", pkgKey, primary, gated.mates()), null,
+                primary, pkgKey, gated.mates(), followers(aSub));
     }
 
 
@@ -456,31 +557,137 @@ public final class RouteScenarioWriter
     }
 
 
-    /** A member of the subject's Any group put present, so the gate runs the rule without it. */
-    private static String gateMate(String aText, Subject aSub, List<String> aResolved,
-            String aPrefix, String aPrimary, RouteCoverageCensus.Legitimacy aLegit, String aPkg,
-            String aDataset)
+    /**
+     * The gate completion (RV-RCW2 M4): with {@code aAllNames}, every non-qualified name the gate
+     * guarantees ({@code Requirements.Variables.All}) the primary block lacks is added — such a
+     * name is never a route subject; then one member of every {@code Any} group the block leaves
+     * without a present member, never the target's own (a member the dataset defines first). The
+     * members put present are returned as mates.
+     */
+    static Gated gate(String aText, Rule aRule, List<String> aResolved, String aPrefix,
+            String aPrimary, RouteCoverageCensus.Legitimacy aLegit, String aPkg, String aDataset,
+            boolean aAllNames)
     {
-        Map<String, String> cores = aLegit.cores(aPkg, aDataset);
-        for (List<String> g : aSub.groups())
+        String text = aText;
+        if (aAllNames)
         {
-            List<String> members = RouteCoverageCensus.resolve(g, aPrefix);
-            List<String> cols = CdtText.columns(CdtText.lines(aText),
-                    Objects.requireNonNull(CdtText.block(CdtText.lines(aText), aPrimary)));
-            if (members.stream().anyMatch(m -> cols.stream().anyMatch(m::equalsIgnoreCase)))
+            for (String n : new TreeSet<>(FoldCapability.guaranteedPresent(aRule, aPrefix)))
             {
-                continue;
-            }
-            for (String m : members)
-            {
-                if (!aResolved.contains(m) && (cores == null || cores.containsKey(m)))
+                if (n.indexOf('.') < 0 && !RouteCoverageCensus.isWildcardName(n)
+                        && !columnsOf(text, aPrimary).contains(n.toUpperCase(Locale.ROOT)))
                 {
-                    String next = CdtText.add(aText, aPrimary, "col " + m + " type=Char", VALUE);
-                    return next == null ? aText : next;
+                    String next = CdtText.add(text, aPrimary,
+                            "col " + n.toUpperCase(Locale.ROOT) + " type=Char", VALUE);
+                    text = next == null ? text : next;
                 }
             }
         }
-        return aText;
+        Set<String> mates = new TreeSet<>();
+        VariableRequirement vr = aRule.effectiveVariableRequirement();
+        if (vr == null || vr.getAnyGroups() == null)
+        {
+            return new Gated(text, mates);
+        }
+        Map<String, String> cores = aLegit.partial(aPkg, aDataset) ? null
+                : aLegit.cores(aPkg, aDataset);
+        Set<String> own = new TreeSet<>();
+        aResolved.forEach(m -> own.add(m.toUpperCase(Locale.ROOT)));
+        for (List<String> g : vr.getAnyGroups())
+        {
+            List<String> authored = g.stream().map(RouteCoverageCensus::bare).toList();
+            List<String> members = RouteCoverageCensus.resolve(authored, aPrefix);
+            Set<String> cols = columnsOf(text, aPrimary);
+            if (members.stream()
+                    .anyMatch(m -> m.indexOf('.') > 0 || cols.contains(m.toUpperCase(Locale.ROOT))))
+            {
+                continue;
+            }
+            int pick = -1;
+            for (int i = 0; i < members.size() && pick < 0; i++)
+            {
+                String m = members.get(i).toUpperCase(Locale.ROOT);
+                if (!own.contains(m) && !RouteCoverageCensus.isWildcardName(m)
+                        && (cores == null || cores.containsKey(m)))
+                {
+                    pick = i;
+                }
+            }
+            for (int i = 0; i < members.size() && pick < 0; i++)
+            {
+                String m = members.get(i).toUpperCase(Locale.ROOT);
+                if (!own.contains(m) && !RouteCoverageCensus.isWildcardName(m))
+                {
+                    pick = i;
+                }
+            }
+            if (pick >= 0)
+            {
+                String next = CdtText.add(text, aPrimary,
+                        "col " + members.get(pick).toUpperCase(Locale.ROOT) + " type=Char", VALUE);
+                if (next != null)
+                {
+                    text = next;
+                    mates.add(Kind.ANY + "|" + authored.get(pick));
+                }
+            }
+        }
+        return new Gated(text, mates);
+    }
+
+
+    /** The other members of an ANY subject's groups, as {@code ANY|<authored>}. */
+    static Set<String> followers(Subject aSub)
+    {
+        Set<String> out = new TreeSet<>();
+        if (aSub.kind() == Kind.ANY)
+        {
+            aSub.groups().forEach(g -> g.forEach(m ->
+            {
+                String b = RouteCoverageCensus.bare(m);
+                if (!b.equals(aSub.subject()))
+                {
+                    out.add(Kind.ANY + "|" + b);
+                }
+            }));
+        }
+        return out;
+    }
+
+
+    private static Set<String> columnsOf(String aText, String aPrimary)
+    {
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aPrimary);
+        Set<String> out = new TreeSet<>();
+        if (b != null)
+        {
+            CdtText.columns(lines, b).forEach(c -> out.add(c.toUpperCase(Locale.ROOT)));
+        }
+        return out;
+    }
+
+
+    /**
+     * Whether the rule's gate runs on the written primary block (the one gate implementation,
+     * {@code MessageTokenCensus.requirements}): null when it does, else why not (RV-RCW2 M4 — the
+     * census decides "executing" from the declared verdict, never from the gate).
+     *
+     * @param aRule
+     *            the package rule
+     * @param aText
+     *            the written text
+     * @param aPrimary
+     *            the primary dataset
+     * @return null, or the refusal
+     */
+    static @Nullable String gateProblem(Rule aRule, String aText, String aPrimary)
+    {
+        Set<String> cols = columnsOf(aText, aPrimary);
+        String verdict = MessageTokenCensus.requirements(RouteCoverageCensus.gateTree(aRule), cols,
+                aPrimary);
+        return "Y".equals(verdict) ? null
+                : "the written " + aPrimary + " block would skip at the rule's gate (Requirements"
+                        + " unmet on " + cols + ")";
     }
 
 
@@ -823,7 +1030,7 @@ public final class RouteScenarioWriter
 
 
     private static String worksheet(Route aRoute, Rule aRule, Mode aMode, @Nullable String aSource,
-            String aSourceText, String aPkgKey, String aPrimary)
+            String aSourceText, String aPkgKey, String aPrimary, Set<String> aMates)
     {
         StringBuilder b = new StringBuilder();
         b.append("route ").append(aRoute.key()).append(" (").append(aRoute.demand().token())
@@ -838,6 +1045,10 @@ public final class RouteScenarioWriter
                         : "All " + vr.getAll() + " Any " + vr.getAnyGroups() + " All_Or_None "
                                 + vr.getAllOrNoneGroups())
                 .append('\n');
+        if (!aMates.isEmpty())
+        {
+            b.append("gate mates put present ").append(aMates).append('\n');
+        }
         b.append("authority OWED (the catalog Ground for COREJ, the sheet row otherwise)\n");
         b.append("source pins\n");
         pins(aSourceText).forEach(p -> b.append("  ").append(p).append('\n'));
@@ -881,6 +1092,11 @@ public final class RouteScenarioWriter
             {
                 one.put(fam.getKey(), pk);
             }
+        }
+        String gate = gateProblem(rule(aIn, aReq.rule(), aW.pkgKey()), aW.text(), aW.dataset());
+        if (gate != null)
+        {
+            throw new Refused("state-vector check of " + aW.name() + ": " + gate);
         }
         Result r = RouteCoverageCensus
                 .run(new Inputs(one, List.of(new ScenarioIn(aW.family(), rel, scenario)),
@@ -936,6 +1152,14 @@ public final class RouteScenarioWriter
         if (aW.mode() == Mode.TOGGLE && aW.source() != null)
         {
             Map<String, Set<State>> source = vector(aAll, aW.source(), aRoute.rule(), target);
+            // a gate-mate is the one other change a TOGGLE may carry (RV-RCW2 M4), named
+            Set<String> exempt = new TreeSet<>(aW.mates());
+            exempt.addAll(aW.followers());
+            exempt.forEach(m ->
+            {
+                source.remove(aRoute.rule() + "|" + m);
+                written.remove(aRoute.rule() + "|" + m);
+            });
             if (!source.equals(written))
             {
                 out.add("another subject changed state: source " + source + ", written " + written);

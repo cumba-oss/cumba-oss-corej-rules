@@ -190,6 +190,111 @@ class RouteScenarioWriterTest
 
 
     /**
+     * RV-RCW2 M4, BUILD: the written file passes the rule's gate — a non-mandatory {@code All} name
+     * is added, and one member of an {@code Any} group no route state puts present.
+     */
+    @Test
+    void m4_aBuildAddsTheAllNamesAndAMemberOfEveryUnmetAnyGroup() throws IOException
+    {
+        Rule all = RouteCoverageCensusTest.rule("COREJ-SDTM-9976", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"Z\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        Written w = write(
+                new Request("COREJ-SDTM-9976", Kind.COL, "C", State.PRESENT, null, null, null), all,
+                store(), Map.of());
+        assertEquals(Mode.BUILD, w.mode());
+        assertTrue(w.text().contains("col Z type=Char"), "the All name: " + w.text());
+        Rule any = RouteCoverageCensusTest.rule("COREJ-SDTM-9977", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"P\"\n    - \"Q\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        Written w2 = write(
+                new Request("COREJ-SDTM-9977", Kind.COL, "C", State.PRESENT, null, null, null), any,
+                store(), Map.of());
+        assertTrue(w2.text().contains("col P type=Char"),
+                "a member of the unmet group: " + w2.text());
+        assertEquals(java.util.Set.of("ANY|P"), w2.mates());
+        assertTrue(w2.worksheet().contains("gate mates put present [ANY|P]"), w2.worksheet());
+        assertNull(RouteScenarioWriter.gateProblem(all, w.text(), "AE"));
+        String lacking = "#!RuleTest\n#test COREJ-SDTM-9976 expect=noViolation domain=AE\n"
+                + "dataset AE\ncol C type=Char\n---\nx\n---\n";
+        String why = RouteScenarioWriter.gateProblem(all, lacking, "AE");
+        assertNotNull(why);
+        assertTrue(why.contains("would skip at the rule's gate"), why);
+    }
+
+
+    /**
+     * RV-RCW2 M4, TOGGLE: an ANY member's ABSENT toggled from a source where it is its group's only
+     * present member gets a group-mate (the one other change, named) — and a source needing none is
+     * preferred.
+     */
+    @Test
+    void m4_anAnyAbsentToggleGetsAGroupMate() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9978", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"P\"\n    - \"Q\"\n",
+                "AETERM == \"bad\" and empty(P)", "");
+        String src = "corej/COREJ-SDTM-9978/COREJ-SDTM-9978-valid-AE.cdt";
+        Map<String, String> texts = Map.of(src,
+                text("COREJ-SDTM-9978", "noViolation", "",
+                        RouteCoverageCensusTest.block("AE",
+                                List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "P"),
+                                "S | 1 | bad | e | f | p")));
+        Written w = write(
+                new Request("COREJ-SDTM-9978", Kind.ANY, "P", State.ABSENT, null, null, null), rule,
+                store(), texts);
+        assertEquals(Mode.TOGGLE, w.mode());
+        assertFalse(w.text().contains("col P "), w.text());
+        assertTrue(w.text().contains("col Q type=Char"), "the group-mate: " + w.text());
+        assertEquals(java.util.Set.of("ANY|Q"), w.mates());
+        String both = "corej/COREJ-SDTM-9978/COREJ-SDTM-9978-z-AE.cdt";
+        Map<String, String> two = new TreeMap<>(texts);
+        two.put(both,
+                text("COREJ-SDTM-9978", "noViolation", "",
+                        RouteCoverageCensusTest.block("AE",
+                                List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "P", "Q"),
+                                "S | 1 | bad | e | f | p | q")));
+        Written w2 = write(
+                new Request("COREJ-SDTM-9978", Kind.ANY, "P", State.ABSENT, null, null, null), rule,
+                store(), two);
+        assertEquals(both, w2.source(), "the source that needs no mate, though later by name");
+        assertEquals(java.util.Set.of(), w2.mates());
+    }
+
+
+    /**
+     * RV-RCW2 L7: a DEMANDED-TARGET route's TOGGLE source is taken only on a (dataset, package)
+     * where the demand saw the state fire.
+     */
+    @Test
+    void l7_aTargetToggleIsTakenOnAFiringDataset() throws IOException
+    {
+        StubStore store = store().dataset(SDTM, "CM", "Interventions", "STUDYID", "Req", "USUBJID",
+                "Req", "CMTRT", "Req", "E", "Exp");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9979", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE", "CM"), "",
+                "not var_exists(E) and var_exists(AETERM) or var_exists(E) and STUDYID == \"x\"",
+                "");
+        String cm = "corej/COREJ-SDTM-9979/COREJ-SDTM-9979-a-CM.cdt";
+        String ae = "corej/COREJ-SDTM-9979/COREJ-SDTM-9979-b-AE.cdt";
+        Map<String, String> texts = new TreeMap<>();
+        texts.put(cm,
+                "#!RuleTest\n#test COREJ-SDTM-9979 expect=noViolation domain=CM\n" + LIB
+                        + RouteCoverageCensusTest.block("CM",
+                                List.of("STUDYID", "USUBJID", "CMTRT", "E"), "S | 1 | t | e"));
+        texts.put(ae, text("COREJ-SDTM-9979", "noViolation", "", RouteCoverageCensusTest.block("AE",
+                List.of("STUDYID", "USUBJID", "AETERM", "E", "F"), "S | 1 | t | e | f")));
+        Written w = write(
+                new Request("COREJ-SDTM-9979", Kind.COL, "E", State.ABSENT, null, null, null), rule,
+                store, texts);
+        assertEquals(ae, w.source(), "the firing dataset, not the first file");
+    }
+
+
+    /**
      * A rule that reads the variable cursor gets no completion: an added column is an evaluation.
      */
     @Test
@@ -222,7 +327,7 @@ class RouteScenarioWriterTest
         Route route = new Route("R-1", Kind.COL, "C", State.PRESENT, "C",
                 RouteCoverageCensus.Demand.DEMANDED, RouteCoverageCensus.Coverage.UNCOVERED);
         Written w = new Written(Mode.TOGGLE, "R-1-route_present_C-AE.cdt", "corej", "", "",
-                "corej/R-1/src-AE.cdt", "AE", "sdtmig-3-4");
+                "corej/R-1/src-AE.cdt", "AE", "sdtmig-3-4", java.util.Set.of(), java.util.Set.of());
         String rel = "corej/R-1/R-1-route_present_C-AE.cdt";
         Cover target = new Cover("R-1", Kind.COL, "C", State.PRESENT, rel, "sdtmig-3-4", "AE",
                 Legit.LEGIT, true, "noViolation");
@@ -312,7 +417,7 @@ class RouteScenarioWriterTest
         assertEquals("R1", RouteSensitivity.slice("R-1|COL|X|PRESENT"));
         assertEquals("R1", RouteSensitivity.slice("R-1|ANY|X|ABSENT"));
         assertEquals("LATER", RouteSensitivity.slice("R-1|COL|X|ABSENT"));
-        assertEquals("NO-PRIMARY", RouteSensitivity.outcome(null));
+        assertEquals("NO-PRIMARY", RouteSensitivity.outcome(null, java.util.Set.of()));
     }
 
 
