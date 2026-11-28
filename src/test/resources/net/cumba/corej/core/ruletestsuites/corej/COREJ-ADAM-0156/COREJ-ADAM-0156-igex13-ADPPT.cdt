@@ -1,11 +1,11 @@
 #!RuleTest
 #test COREJ-ADAM-0156 expect=skipped domain=ADPPT
-#note "IG-example stamp: scenarios/igex-bases/ADPPT-1.3.body (sha256 18852e52aec2) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADPPT-1.3.body (sha256 30797ec40086) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/igex-bases/ADPPT-1.3.overrides.tsv): the example prints none, or not all, of what this rule needs (Template did not match any columns in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
 #expect-skip-reason "Template did not match any columns in dataset"
-# ADaMIG-PopPK 1.0 §6 (Example: One Subject, Single Dose), Example 1 adppt.xpt, pp. 18-30 (four column segments joined by Row); stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (3862/3865).
+# ADaMIG-PopPK 1.0 §6 (Example: One Subject, Single Dose), Example 1 adppt.xpt, pp. 18-30 (four column segments joined by Row); stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (3862/3865). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaMIG-PopPK 1.0 product its example comes from (product=adam/adam-poppk-1-0).
 # All 87 printed columns and 45 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty. Corrections: row 1 TRTP 'TEST DRUG 100 mg' -> 'TEST DRUG 100 mg Single Dose'; row 2 TRTP 'Single Dose TEST DRUG 100 mg' -> 'TEST DRUG 100 mg Single Dose'; row 3 TRTP 'Single Dose TEST DRUG 100 mg Single Dose' -> 'TEST DRUG 100 mg Single Dose'; row 1 ARM 'TEST 1 DRUG 100 mg Single Dose' -> 'TEST DRUG 100 mg Single Dose'; row 1 ARMN '' -> '1'
-#library-ref standard=adamig version=1-3
+#library-ref standard=adamig version=1-3 product=adam/adam-poppk-1-0
 #runLevel Info
 dataset ADPPT structure=BDS subclass=POPPK
 col PROJID type=Char label="Project Identifier"
@@ -48,7 +48,7 @@ col BLQFL type=Char label="Below Lower Limit of Quant Flag"
 col BLQFN type=Num label="Below Lower Limit of Quant Flag (N)"
 col ALQFL type=Char label="Above the Upper Limit of Quant Flag"
 col ALQFN type=Num label="Above the Upper Limit of Quant Flag (N)"
-col DOSEA type=Num label="Actual Treatment Dose"
+col DOSEA type=Num label="Actual Treatment Dose (unit)"
 col DOSEP type=Num label="Planned Treatment Dose"
 col AMT type=Num label="Actual Amount of Dose Received (unit)"
 col DOSETDD type=Num label="Total Daily Amt of Dose Received (unit)"
