@@ -3431,7 +3431,7 @@ reported.
 
 `ds_label([[x,] level])` → **value**
 
-The dataset's label; available at every level
+The dataset's label; available at every level. Read right-trimmed only, as [`var_label`](#var_label): a leading blank is kept
 
 At `DATA` an argument names the dataset read (`ds_label("DM", "DATA")`), resolved through the study's datasets like every dataset-naming read; a dataset the study lacks answers a missing. (Until 2026-10-01 the argument was ignored at `DATA` and the evaluated dataset answered.)
 
@@ -4918,7 +4918,7 @@ Check:
 
 `var_label([x,] [level])` → **value**
 
-The variable's label; available at every level
+The variable's label; available at every level. The label is read right-trimmed only — a trailing blank is dropped, a leading blank kept — so an exact label comparison sees a leading blank as a difference (rule round 2026-11-SA); a whitespace-only label is missing
 
 | parameter | type | required | description |
 |---|---|---|---|
