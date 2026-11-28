@@ -1,0 +1,341 @@
+package net.cumba.corej.core.census;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import net.cumba.corej.core.census.RouteCoverageCensus.Cover;
+import net.cumba.corej.core.census.RouteCoverageCensus.Inputs;
+import net.cumba.corej.core.census.RouteCoverageCensus.Kind;
+import net.cumba.corej.core.census.RouteCoverageCensus.Legit;
+import net.cumba.corej.core.census.RouteCoverageCensus.Result;
+import net.cumba.corej.core.census.RouteCoverageCensus.Route;
+import net.cumba.corej.core.census.RouteCoverageCensus.ScenarioIn;
+import net.cumba.corej.core.census.RouteCoverageCensus.State;
+import net.cumba.corej.core.census.RouteCoverageCensusTest.StubStore;
+import net.cumba.corej.core.census.RouteScenarioWriter.Mode;
+import net.cumba.corej.core.census.RouteScenarioWriter.Refused;
+import net.cumba.corej.core.census.RouteScenarioWriter.Request;
+import net.cumba.corej.core.census.RouteScenarioWriter.Written;
+import net.cumba.corej.core.model.Rule;
+import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
+import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The route scenario writer ({@code PLAN-corej-route-coverage} section 3 (d) 2, phase P3): TOGGLE
+ * and BUILD, completion minus every route column (K13), an unread {@code Any} member's PRESENT as a
+ * BUILD with its group-mates absent (K20), no completion for a cursor rule, and the state-vector
+ * check — on planted rules over a stub store, never the corpus.
+ */
+class RouteScenarioWriterTest
+{
+
+    private static final String SDTM = "SDTMIG 3.4";
+
+    private static final String LIB = "#library standard=sdtmig version=3-4\n";
+
+    /** AE: three Required identifiers, C / P / Q / Z Permissible, E and F Expected. */
+    private static StubStore store()
+    {
+        return new StubStore().dataset(SDTM, "AE", "Events", "STUDYID", "Req", "USUBJID", "Req",
+                "AETERM", "Req", "C", "Perm", "P", "Perm", "Q", "Perm", "Z", "Perm", "E", "Exp",
+                "F", "Exp");
+    }
+
+
+    private static String text(String aId, String aExpect, String aPins, String aBlock)
+    {
+        return "#!RuleTest\n#test " + aId + " expect=" + aExpect + " domain=AE\n" + aPins + LIB
+                + aBlock;
+    }
+
+
+    /** The writer over planted inputs: the census run first, as main runs it. */
+    private static Written write(Request aReq, Rule aRule, StubStore aStore,
+            Map<String, String> aTexts)
+    {
+        List<ScenarioIn> scenarios = new ArrayList<>();
+        aTexts.forEach(
+                (f, t) -> scenarios.add(new ScenarioIn("corej", f, RuleTestCdt.parse(t, f, null))));
+        Inputs in = new Inputs(RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", aRule),
+                scenarios, aStore, List.of());
+        Result r = RouteCoverageCensus.run(in);
+        Function<String, String> texts = aTexts::get;
+        BiFunction<String, String, RuleTestScenario> parse = (t, f) -> RuleTestCdt.parse(t, f,
+                null);
+        return RouteScenarioWriter.write(aReq, in, r, texts, parse);
+    }
+
+    // ---- TOGGLE --------------------------------------------------------------------------------
+
+    private static final String TOGGLE_ID = "COREJ-SDTM-9970";
+
+    private static Rule toggleRule() throws IOException
+    {
+        return RouteCoverageCensusTest.rule(TOGGLE_ID, "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "AETERM == \"bad\" and empty(C)", "");
+    }
+
+
+    /**
+     * A TOGGLE differs from its source in exactly the target state: the member added, the source's
+     * pins and notes dropped, the route clause written with {@code predicted OWED}, a missing
+     * Expected column completed — and the file passes the census's own state check.
+     */
+    @Test
+    void aToggleFlipsTheTargetOnlyStripsThePinsAndCompletesTheMandatoryColumns() throws IOException
+    {
+        String src = "corej/" + TOGGLE_ID + "/" + TOGGLE_ID + "-invalid-AE.cdt";
+        Map<String, String> texts = new TreeMap<>();
+        texts.put(src,
+                text(TOGGLE_ID, "violation",
+                        "#expectViolationCount 1\n#expectViolationAt row=1\n#note \"bad term\"\n",
+                        RouteCoverageCensusTest.block("AE",
+                                List.of("STUDYID", "USUBJID", "AETERM", "F"), "S | 1 | bad | f")));
+        Written w = write(new Request(TOGGLE_ID, Kind.COL, "C", State.PRESENT, null, null, null),
+                toggleRule(), store(), texts);
+        assertEquals(Mode.TOGGLE, w.mode());
+        assertEquals(src, w.source());
+        assertEquals(TOGGLE_ID + "-route_present_C-AE.cdt", w.name());
+        assertTrue(w.text().contains("col C type=Char"), w.text());
+        assertTrue(w.text().contains("col E type=Char"),
+                "the Expected E is completed: " + w.text());
+        assertFalse(w.text().contains("#expectViolation"),
+                "pins are the derivation's: " + w.text());
+        assertFalse(w.text().contains("bad term"), "the source's note is dropped");
+        assertTrue(w.text().contains("#note \"route: PRESENT C (subject C, COL); source " + src
+                + " pins 1 at rows 1; predicted OWED\""), w.text());
+        assertTrue(w.worksheet().contains("#expectViolationAt row=1"), w.worksheet());
+    }
+
+
+    /**
+     * K13 (RV-MFX2 H2): completion never sets a route column present — a source lacking another
+     * route's mandatory column, or a target ABSENT that is mandatory on the source's dataset, is
+     * refused rather than written.
+     */
+    @Test
+    void k13_completionThatWouldFlipARouteIsRefused() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9971", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "AETERM == \"bad\" and empty(C) and empty(F)", "");
+        String src = "corej/COREJ-SDTM-9971/COREJ-SDTM-9971-invalid-AE.cdt";
+        Map<String, String> texts = Map.of(src,
+                text("COREJ-SDTM-9971", "violation", "", RouteCoverageCensusTest.block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "E"), "S | 1 | bad | e")));
+        Refused r = assertThrows(Refused.class, () -> write(
+                new Request("COREJ-SDTM-9971", Kind.COL, "C", State.PRESENT, src, null, null), rule,
+                store(), texts));
+        assertTrue(r.getMessage().contains("would set the route column F present"), r.getMessage());
+        // the target ABSENT mandatory on the source's dataset (Expected E in AE), legitimate only
+        // on CM: completion would re-add it
+        StubStore store = store().dataset(SDTM, "CM", "Interventions", "STUDYID", "Req", "USUBJID",
+                "Req", "CMTRT", "Req", "E", "Perm");
+        Rule two = RouteCoverageCensusTest.rule("COREJ-SDTM-9972", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE", "CM"), "",
+                "not empty(E) and STUDYID == \"S\"", "");
+        String src2 = "corej/COREJ-SDTM-9972/COREJ-SDTM-9972-valid-AE.cdt";
+        Map<String, String> texts2 = Map.of(src2,
+                text("COREJ-SDTM-9972", "violation", "", RouteCoverageCensusTest.block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "E", "F"), "S | 1 | t | e | f")));
+        Refused r2 = assertThrows(Refused.class, () -> write(
+                new Request("COREJ-SDTM-9972", Kind.COL, "E", State.ABSENT, src2, null, null), two,
+                store, texts2));
+        assertTrue(r2.getMessage().contains("would re-add the target E"), r2.getMessage());
+    }
+
+
+    /**
+     * K20 (RV-RC M1): an unread {@code Any} member's PRESENT is always a BUILD with every other
+     * member of its groups absent — even where a source in the other state exists (P absent, Q
+     * present: its TOGGLE would carry two members, and P would have no state).
+     */
+    @Test
+    void k20_anUnreadAnyMembersPresentIsABuildWithItsGroupMatesAbsent() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9973", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"P\"\n    - \"Q\"\n",
+                "not var_exists(\"Z\")", "");
+        String src = "corej/COREJ-SDTM-9973/COREJ-SDTM-9973-valid-AE.cdt";
+        Map<String, String> texts = Map.of(src,
+                text("COREJ-SDTM-9973", "violation", "",
+                        RouteCoverageCensusTest.block("AE",
+                                List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "Q"),
+                                "S | 1 | t | e | f | q")));
+        Written w = write(
+                new Request("COREJ-SDTM-9973", Kind.ANY, "P", State.PRESENT, null, null, null),
+                rule, store(), texts);
+        assertEquals(Mode.BUILD, w.mode());
+        assertNull(w.source());
+        assertTrue(w.text().contains("col P type=Char"), w.text());
+        assertFalse(w.text().contains("col Q "), "its group-mate absent: " + w.text());
+        assertFalse(w.text().contains("col Z "), "the other subject absent (not mandatory)");
+        assertTrue(w.text().contains("col STUDYID type=Char"), "completed: " + w.text());
+        assertTrue(w.text().contains("#library standard=sdtmig version=3-4"), w.text());
+        assertFalse(w.text().contains(PresenceFold.STAND_IN), "the BUILD seed column is gone");
+    }
+
+
+    /**
+     * A rule that reads the variable cursor gets no completion: an added column is an evaluation.
+     */
+    @Test
+    void aCursorRuleIsNotCompleted() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9974", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "AETERM == \"bad\" and empty(C) and var_label(\"AETERM\") == \"x\"", "");
+        assertTrue(RouteScenarioWriter.scansNames(rule));
+        assertFalse(RouteScenarioWriter.scansNames(toggleRule()));
+        String src = "corej/COREJ-SDTM-9974/COREJ-SDTM-9974-invalid-AE.cdt";
+        Map<String, String> texts = Map.of(src,
+                text("COREJ-SDTM-9974", "violation", "", RouteCoverageCensusTest.block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "F"), "S | 1 | bad | f")));
+        Written w = write(
+                new Request("COREJ-SDTM-9974", Kind.COL, "C", State.PRESENT, src, null, null), rule,
+                store(), texts);
+        assertTrue(w.text().contains("col C type=Char"), w.text());
+        assertFalse(w.text().contains("col E "), "no completion for a cursor rule: " + w.text());
+    }
+
+
+    /**
+     * The state-vector check: the target must be realised and counting, every other subject in a
+     * legitimate state and — a TOGGLE — in the source's state.
+     */
+    @Test
+    void theStateVectorCheckNamesEveryDifference()
+    {
+        Route route = new Route("R-1", Kind.COL, "C", State.PRESENT, "C",
+                RouteCoverageCensus.Demand.DEMANDED, RouteCoverageCensus.Coverage.UNCOVERED);
+        Written w = new Written(Mode.TOGGLE, "R-1-route_present_C-AE.cdt", "corej", "", "",
+                "corej/R-1/src-AE.cdt", "AE", "sdtmig-3-4");
+        String rel = "corej/R-1/R-1-route_present_C-AE.cdt";
+        Cover target = new Cover("R-1", Kind.COL, "C", State.PRESENT, rel, "sdtmig-3-4", "AE",
+                Legit.LEGIT, true, "noViolation");
+        Cover xNow = new Cover("R-1", Kind.COL, "X", State.ABSENT, rel, "sdtmig-3-4", "AE",
+                Legit.LEGIT, true, "noViolation");
+        Cover xSource = new Cover("R-1", Kind.COL, "X", State.PRESENT, "corej/R-1/src-AE.cdt",
+                "sdtmig-3-4", "AE", Legit.LEGIT, true, "noViolation");
+        assertEquals(List.of(), RouteScenarioWriter.vectorProblems(
+                route, w, List
+                        .of(target,
+                                new Cover("R-1", Kind.COL, "X", State.PRESENT, rel, "sdtmig-3-4",
+                                        "AE", Legit.LEGIT, true, "noViolation")),
+                List.of(xSource), rel));
+        List<String> flipped = RouteScenarioWriter.vectorProblems(route, w, List.of(target, xNow),
+                List.of(xSource), rel);
+        assertTrue(flipped.stream().anyMatch(p -> p.contains("another subject changed state")),
+                flipped.toString());
+        Cover masked = new Cover("R-1", Kind.COL, "C", State.PRESENT, rel, "sdtmig-3-4", "AE",
+                Legit.LEGIT, false, "noViolation");
+        assertTrue(RouteScenarioWriter.vectorProblems(route, w, List.of(masked), List.of(), rel)
+                .stream().anyMatch(p -> p.contains("is not realised live")));
+        Cover illegit = new Cover("R-1", Kind.COL, "X", State.ABSENT, rel, "sdtmig-3-4", "AE",
+                Legit.REQUIRED, true, "noViolation");
+        assertTrue(RouteScenarioWriter
+                .vectorProblems(route, w, List.of(target, illegit), List.of(), rel).stream()
+                .anyMatch(p -> p.contains("illegitimate shape")));
+    }
+
+
+    /** The route clause names the source's pins as the plan's clause reads: n at rows r,…. */
+    @Test
+    void theRouteClauseSummarisesTheSourcePins()
+    {
+        assertEquals("2 at rows 2,3", RouteScenarioWriter.pinSummary("#expectViolationCount 2\n"
+                + "#expectViolationAt row=2 ETCD=TRT01\n#expectViolationAt row=3 ETCD=REC\n"));
+        assertEquals("1", RouteScenarioWriter.pinSummary("#expectViolationCount 1\n"));
+        assertEquals("0", RouteScenarioWriter.pinSummary("#test X expect=noViolation domain=AE\n"));
+    }
+
+
+    /** Names: the subject's concrete spelling at the dataset; a wildcard's first expansion. */
+    @Test
+    void namesUseTheConcreteSpelling()
+    {
+        assertEquals("TRT01A", RouteScenarioWriter.concrete("TRTxxA"));
+        assertEquals("TR01PG1", RouteScenarioWriter.concrete("TRxxPGy"));
+        assertNull(RouteScenarioWriter.concrete("*FL"));
+        Request req = new Request("R-1", Kind.DOT, "DM.ARMCD", State.ABSENT, null, null, null);
+        RouteCoverageCensus.Subject dot = new RouteCoverageCensus.Subject("R-1", Kind.DOT,
+                "DM.ARMCD", List.of("DM.ARMCD"), java.util.Set.of(), List.of());
+        assertEquals("R-1-route_absent_DM_ARMCD-AE.cdt",
+                RouteScenarioWriter.name(req, dot, List.of("DM.ARMCD"), "AE"));
+        RouteCoverageCensus.Subject aon = new RouteCoverageCensus.Subject("R-1", Kind.AON,
+                "STUDYID+DM.STUDYID", List.of("STUDYID", "DM.STUDYID"), java.util.Set.of(),
+                List.of());
+        assertEquals("R-1-route_present_aon_STUDYID-AE.cdt",
+                RouteScenarioWriter.name(new Request("R-1", Kind.AON, "STUDYID+DM.STUDYID",
+                        State.PRESENT, null, null, null), aon, List.of("STUDYID", "DM.STUDYID"),
+                        "AE"));
+    }
+
+
+    /**
+     * The sensitivity mutation (RouteSensitivity, RC-C11 / I8): PRESENT drops the members (a
+     * wildcard name every column it matches, a qualified one in its block), ABSENT adds them
+     * non-blank, a PAT ABSENT has no name to add; the slice of a reopened route.
+     */
+    @Test
+    void theSensitivityMutationDropsPresentAndAddsAbsent()
+    {
+        String t = "#!RuleTest\n#test R-1 expect=noViolation domain=ADSL\ndataset ADSL\n"
+                + "col TRT01A type=Char\ncol TRT02A type=Char\ncol AGE type=Num\n---\na | b | 1\n---\n"
+                + "dataset DM\ncol ARMCD type=Char\n---\nA\n---\n";
+        assertEquals("#!RuleTest\n#test R-1 expect=noViolation domain=ADSL\ndataset ADSL\n"
+                + "col AGE type=Num\n---\n1\n---\ndataset DM\ncol ARMCD type=Char\n---\nA\n---\n",
+                RouteSensitivity.mutate(t, Kind.PAT, List.of("TRTxxA"), State.PRESENT, "ADSL"));
+        assertEquals("#!RuleTest\n#test R-1 expect=noViolation domain=ADSL\ndataset ADSL\n"
+                + "col TRT01A type=Char\ncol TRT02A type=Char\ncol AGE type=Num\n---\na | b | 1\n---\n"
+                + "dataset DM\n---\n\n---\n",
+                RouteSensitivity.mutate(t, Kind.DOT, List.of("DM.ARMCD"), State.PRESENT, "ADSL"));
+        String added = RouteSensitivity.mutate(t, Kind.COL, List.of("SEX"), State.ABSENT, "ADSL");
+        assertNotNull(added);
+        assertTrue(added.contains("col SEX type=Char\n---\na | b | 1 | X\n"), added);
+        assertNull(RouteSensitivity.mutate(t, Kind.PAT, List.of("TRTxxP"), State.ABSENT, "ADSL"));
+        assertNull(RouteSensitivity.mutate(t, Kind.COL, List.of("SEX"), State.PRESENT, "ADSL"),
+                "nothing to drop");
+        assertEquals("R1", RouteSensitivity.slice("R-1|COL|X|PRESENT"));
+        assertEquals("R1", RouteSensitivity.slice("R-1|ANY|X|ABSENT"));
+        assertEquals("LATER", RouteSensitivity.slice("R-1|COL|X|ABSENT"));
+        assertEquals("NO-PRIMARY", RouteSensitivity.outcome(null));
+    }
+
+
+    /** The text edits keep every other byte: a quoted cell stays one cell, the . row stays. */
+    @Test
+    void theTextEditsKeepEveryOtherLine()
+    {
+        String t = "#!RuleTest\n#test R-1 expect=noViolation domain=AE\ndataset AE\n"
+                + "col A type=Char\ncol B type=Char\n---\n\"x|y\" | b\n.\n# a comment\n---\n";
+        String dropped = CdtText.drop(t, "AE", n -> n.equals("B"));
+        assertNotNull(dropped);
+        assertEquals("#!RuleTest\n#test R-1 expect=noViolation domain=AE\ndataset AE\n"
+                + "col A type=Char\n---\n\"x|y\"\n.\n# a comment\n---\n", dropped);
+        String added = CdtText.add(t, "AE", "col C type=Char", "c");
+        assertEquals("#!RuleTest\n#test R-1 expect=noViolation domain=AE\ndataset AE\n"
+                + "col A type=Char\ncol B type=Char\ncol C type=Char\n---\n\"x|y\" | b | c\n.\n"
+                + "# a comment\n---\n", added);
+        assertNull(CdtText.add(t, "AE", "col a type=Char", "c"), "already there");
+        assertNull(CdtText.drop(t, "DM", n -> true), "no such block");
+        assertEquals("AE", CdtText.primary(t));
+        String set = CdtText.set(t, "AE", "B", "z", List.of(1));
+        assertNotNull(set);
+        assertTrue(set.contains("\"x|y\" | z\n"), set);
+        assertNull(CdtText.set(t, "AE", "B", "z", List.of(3)), "row out of range");
+    }
+}
