@@ -101,7 +101,12 @@ class IndexGroupAnchorLintTest
     // 167 -> 168 (meta PLAN-corej-adam-residuals U-ADAE2, rule round 2026-11-SA, lane SA-ADR):
     // COREJ-ADAM-1210, the named SEVGRyN / RELGRyN / TOXGGRyN presence rule at ADaMIG 1.0 (each
     // disjunct anchored by its own positive var_exists); re-derived from the run.
-    private static final int EXPECTED_POPULATION = 168;
+    // 168 -> 172 (meta PLAN-corej-q80-neighbour-triage P3-B lane A, rule round 2026-11-SA, landing
+    // lane LND-Q80, 2026-11-28): the new ADaM value rules COREJ-ADAM-2095, 2098, 2100 and 2101
+    // (index-group templates: *CATy / SHIFTy / MCRITyML, *GRy, TRTxxP / TRTxxA (N)), each disjunct
+    // anchored (the anchor assertion stayed green); the mixed sub-population unchanged at 24;
+    // measured from the census at bbdac87ea and here, re-derived from the run.
+    private static final int EXPECTED_POPULATION = 172;
 
     /**
      * Of {@link #EXPECTED_POPULATION}, the rules whose wildcard names carry DIFFERENT index-group

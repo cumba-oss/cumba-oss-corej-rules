@@ -578,7 +578,12 @@ class GuardPositionLintTest
     // its own base, meta PLAN-corej-adam-residuals U-ADAE2): the domain= reads of ADSL and AE by
     // COREJ-ADAM-1215 (every SDTM AE record of an ADSL subject has an ADAE record) join bucket (c);
     // re-derived from the run (generated/derivation/guard-position.tsv).
-    private static final int DOMAIN_CALL_ONLY_RULES = 387; // + cat-c +3 // round merge: + cat-a
+    // 387 -> 384 (rule round 2026-11-SA, landing lane LND-Q80, 2026-11-28): the TA reads of
+    // COREJ-SDTM-1133, 1134 and 1135, withdrawn by the SA-COV landing (Q608 - Q610), leave bucket
+    // (c) - the only rows generated/derivation/guard-position.tsv drops; measured 384 at the round
+    // head bbdac87ea before the Q80 landing and 384 after it (Q80 moves none); re-derived from the
+    // run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 384; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1356,7 +1361,11 @@ class GuardPositionLintTest
         // 104 -> 98 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24):
         // the naive-reading leaves of the members the per-domain copy merge removed (R-4.33); the
         // pre-merge tree minus the removed ids measures the same 98; measured from the run.
-        assertEquals(98, naive, "the naive reading's leaf count moved");
+        // 98 -> 101 (rule round 2026-11-SA, landing lane LND-Q80, 2026-11-28): the SA-COV landing
+        // (1133 - 1135 withdrawn, 4814 - 4816 new, the TA reads) - measured 101 at the round head
+        // bbdac87ea before the Q80 landing and 101 after it (Q80 moves none); the kept and spurious
+        // assertions below unchanged; measured from the run.
+        assertEquals(101, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

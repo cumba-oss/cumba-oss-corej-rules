@@ -156,7 +156,11 @@ class WildcardUniversalAbsenceLintTest
     // 185 -> 186 (meta PLAN-corej-adam-residuals U-ADAE2, rule round 2026-11-SA, lane SA-ADR):
     // COREJ-ADAM-1210 (the named *GRyN / *GRy pairs at ADaMIG 1.0), each disjunct with its positive
     // anchor (the anchor assertion stayed green); re-derived from the run.
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 186; // 140 -> 170, COREJ landing
+    // 186 -> 192 (meta PLAN-corej-q80-neighbour-triage P3-B lane A, rule round 2026-11-SA, landing
+    // lane LND-Q80, 2026-11-28): the new ADaM value rules COREJ-ADAM-2094, 2095, 2096, 2098, 2100
+    // and 2101, each with its positive anchor (the anchor assertion stayed green); measured from
+    // the census at bbdac87ea and here, re-derived from the run.
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 192; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 
