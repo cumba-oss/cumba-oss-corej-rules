@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3333 expect=violation domain=DD
+# INT-3 2026-11-28 (intake B11 (a)) PIN, derived from the Check and SENDIG 3.1 §4.3.6 before the run: DDTESTCD is a Topic variable bound to the non-extensible DDTESTCD codelist (C89966; its one term DEATHD); §4.3.6 (*Use of Combined Terms for Qualifier Variables*) exempts a combination only in a qualifier variable, so DEATHD/DEATHD is reported; DEATHD is a term -> 1. Red-first: before the split every variable's combination of terms was exempted.
+#expectViolationCount 1
+#expectViolationAt row=1
+#library-ref standard=sendig version=3-1 ct=sendct-2025-09-26
+dataset DD
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DDSEQ type=Num
+col DDTESTCD type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DDSTRESC type=Char
+---
+S1 | DD | S1-001 | 1 | DEATHD/DEATHD | Death Diagnosis | SYSTEMIC: Amyloidosis | Amyloidosis
+S1 | DD | S1-002 | 1 | DEATHD | Death Diagnosis | SYSTEMIC: Amyloidosis | Amyloidosis
+---

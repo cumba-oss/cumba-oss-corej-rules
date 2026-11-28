@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-7097 expect=noViolation domain=MI
+# INT-3 2026-11-28 (intake B11 (a)) PIN, derived before the run: the conformant twin of b11_fires_lat_slash_30 (only the delimiter differs). A synthetic Library makes MILAT non-extensible (every SEND CT package our store holds makes LAT extensible, where the rule never reads it): LEFT;RIGHT is a semicolon combination of its terms on --LAT, the combination SENDIG 3.0 §4.3.6.2 describes -> 0.
+#library standard=sendig version=3-0
+#library variable-metadata MI MILAT role="Variable Qualifier" codelist=LAT codelist_extensible=false codelist_coded_values="[\"LEFT\",\"RIGHT\",\"BILATERAL\"]"
+dataset MI
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MILAT type=Char
+---
+S1 | MI | S1-001 | 1 | MIEXAM | LEFT;RIGHT
+S1 | MI | S1-001 | 2 | MIEXAM | LEFT
+---

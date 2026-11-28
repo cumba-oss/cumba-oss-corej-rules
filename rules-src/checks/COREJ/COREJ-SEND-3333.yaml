@@ -6,7 +6,8 @@ Core:
   Version: "1"
 Description: "Raise an error when a variable bound to a non-extensible SEND controlled\
   \ terminology codelist is populated with a value that is not a term of that codelist\
-  \ and not a slash- or semicolon-delimited combination of its terms."
+  \ and, for a qualifier variable, not a slash- or semicolon-delimited combination\
+  \ of its terms."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -18,9 +19,10 @@ Bindings:
 Check:
   expression: >-
     var_codelist_extensible("LIBRARY") == false and not empty($coded_values) and not empty(value())
-    and value() not in $coded_values and not (contains(value(), ";") and contains_all($coded_values,
-    split_by(value(), ";"))) and not (contains(value(), "/") and contains_all($coded_values,
-    split_by(value(), "/")))
+    and value() not in $coded_values and not (var_role("LIBRARY") in ["Grouping Qualifier",
+    "Record Qualifier", "Result Qualifier", "Synonym Qualifier", "Variable Qualifier"] and
+    (contains(value(), ";") and contains_all($coded_values, split_by(value(), ";")) or
+    contains(value(), "/") and contains_all($coded_values, split_by(value(), "/"))))
 Outcome:
   Message: "The value is not a term of the non-extensible SEND controlled terminology\
     \ codelist bound to this variable; a non-extensible codelist admits no sponsor\
@@ -31,8 +33,9 @@ Outcome:
 Source:
   Domain: "ALL"
   Plain_Text: "A variable bound to a non-extensible SEND codelist holds, when populated,\
-    \ a term of that codelist — or a combination of its terms delimited by \"/\" or\
-    \ \";\" (§4.3.6)."
+    \ a term of that codelist — or, for a qualifier variable, a combination of its\
+    \ terms delimited by \"/\" or \";\" (§4.3.6, Use of Combined Terms for Qualifier\
+    \ Variables)."
   Severity: "Error"
   Rationale: "The SEND _GENERAL CT entry (Q102 (a)): every SEND domain's codelist\
     \ binding is accounted here. §4.3.1: \"The SEND CT indicates whether a particular\
@@ -41,22 +44,23 @@ Source:
     \ and its case is COREJ-SEND-3319 / COREJ-SEND-3320's. §4.3.6 lets a value combine\
     \ terms (/ for one concept, ; for several): a combination whose every part is\
     \ a term is not reported here (its parts are COREJ-SEND-3337 / COREJ-SEND-3339's).\
-    \ \"U\" / \"NA\" on a Y/N variable (§4.3.5, COREJ-SEND-3336) are terms of the\
-    \ NY codelist (C66742) itself. Bound CT only (owner 2026-10-12): the codelist\
-    \ and its terms are read from the Library product and the CT package the run binds;\
-    \ a run that binds no CT package gets no coded values, and the not empty(...)\
-    \ guard leaves the rule inert (no finding, never a self-selected package)."
+    \ The exemption reaches qualifier variables only (intake B11 (a), owner 2026-11-28):\
+    \ §4.3.6 is titled Use of Combined Terms for Qualifier Variables at SENDIG 3.1\
+    \ and 3.1.1, so the combination is exempted where the Library gives the variable\
+    \ a qualifier role (Grouping, Record, Result, Synonym or Variable Qualifier —\
+    \ the five qualifier roles the SENDIG products carry); a Topic, Identifier or\
+    \ Timing variable bound to a non-extensible codelist (e.g. DDTESTCD, C89966) that\
+    \ holds a combination of terms is reported. SENDIG 3.0 is its own rule, COREJ-SEND-7097:\
+    \ its §4.3.6 describes only / for --SPEC (§4.3.6.1) and ; for --LAT / --DIR /\
+    \ --PORTOT (§4.3.6.2). \"U\" / \"NA\" on a Y/N variable (§4.3.5, COREJ-SEND-3336)\
+    \ are terms of the NY codelist (C66742) itself. Bound CT only (owner 2026-10-12):\
+    \ the codelist and its terms are read from the Library product and the CT package\
+    \ the run binds; a run that binds no CT package gets no coded values, and the\
+    \ not empty(...) guard leaves the rule inert (no finding, never a self-selected\
+    \ package)."
 Standards:
 - Organization: "COREJ"
   Standards:
-  - Name: "SENDIG"
-    Version: "3.0"
-    References:
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-SEND-3333"
-        Version: "1"
-      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:

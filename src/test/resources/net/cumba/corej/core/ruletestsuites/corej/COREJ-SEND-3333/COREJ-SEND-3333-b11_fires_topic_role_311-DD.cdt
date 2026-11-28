@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-3333 expect=violation domain=DD
+# INT-3 2026-11-28 (intake B11 (a)) PIN, derived before the run: the planted arm of the twin pair with b11_silent_qualifier_role_311 (only the Library role differs). A synthetic Library gives DDTESTCD the role Topic and a non-extensible codelist [DEATHD, OTHERD]: DEATHD;OTHERD combines terms in a non-qualifier variable -> 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+#library standard=sendig version=3-1-1
+#library variable-metadata DD DDTESTCD role="Topic" codelist=DDTESTCD codelist_extensible=false codelist_coded_values="[\"DEATHD\",\"OTHERD\"]"
+dataset DD
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DDSEQ type=Num
+col DDTESTCD type=Char
+---
+S1 | DD | S1-001 | 1 | DEATHD;OTHERD
+S1 | DD | S1-002 | 1 | OTHERD
+---
