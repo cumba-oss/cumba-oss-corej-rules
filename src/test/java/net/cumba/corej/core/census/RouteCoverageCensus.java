@@ -415,6 +415,31 @@ public final class RouteCoverageCensus
     }
 
 
+    /**
+     * One row of the structure supplement ({@code route-structure-supplement.tsv}, ADaM supplement
+     * ruling (a), owner 2026-11-28): a Required / Expected core the IG TEXT gives a dataset or an
+     * ADaM structure our store serves no list for. NOT CDISC Library content — the store remains
+     * the only source of that; a row is read only where the store lists nothing.
+     *
+     * @param product
+     *            the package stem ({@code adamig-1-3}, {@code sdtmig-3-4})
+     * @param scope
+     *            an ADaM structure token, a dataset code, or {@code AP--} (every associated-persons
+     *            dataset without rows of its own)
+     * @param variable
+     *            the variable ({@code --} for a prefixed one; {@code *} on a {@code NONE} row)
+     * @param core
+     *            {@code Req}, {@code Exp}, {@code NONE} (no Required variable) or {@code DEFERRED}
+     *            (a candidate, never applied)
+     * @param source
+     *            the IG citation (document, page, line; the quote is in the internal evidence)
+     */
+    public record Supplement(String product, String scope, String variable, String core,
+            String source)
+    {
+    }
+
+
     /** The store view the census decides legitimacy with (injected: a control passes its own). */
     public interface Store
     {
@@ -469,10 +494,31 @@ public final class RouteCoverageCensus
      *            the store view
      * @param exceptions
      *            the model exception list
+     * @param supplement
+     *            the structure supplement ({@link Supplement})
      */
     public record Inputs(Map<String, Map<String, Map<String, Rule>>> packages,
-            List<ScenarioIn> scenarios, Store store, List<ModelExclusion> exceptions)
+            List<ScenarioIn> scenarios, Store store, List<ModelExclusion> exceptions,
+            List<Supplement> supplement)
     {
+
+        /**
+         * The inputs without a structure supplement.
+         *
+         * @param packages
+         *            family → package key → id → rule
+         * @param scenarios
+         *            the scenarios
+         * @param store
+         *            the store view
+         * @param exceptions
+         *            the model exception list
+         */
+        public Inputs(Map<String, Map<String, Map<String, Rule>>> packages,
+                List<ScenarioIn> scenarios, Store store, List<ModelExclusion> exceptions)
+        {
+            this(packages, scenarios, store, exceptions, List.of());
+        }
     }
 
 
@@ -975,7 +1021,24 @@ public final class RouteCoverageCensus
 
         private final Map<String, Optional<Set<String>>> adam = new TreeMap<>();
 
+        /** {@code PACKAGE|DATASET} → variable → core: the supplement's applied SDTM / SEND rows. */
+        private final Map<String, Map<String, String>> suppDatasets = new TreeMap<>();
+
+        /** {@code PACKAGE|STRUCTURE} → the supplement's Required names (empty: a NONE row). */
+        private final Map<String, Set<String>> suppStructures = new TreeMap<>();
+
+        /**
+         * The {@code package|dataset} keys whose cores came from the supplement (a partial list).
+         */
+        private final Set<String> partial = new TreeSet<>();
+
         Legitimacy(Store aStore, List<ModelExclusion> aExceptions)
+        {
+            this(aStore, aExceptions, List.of());
+        }
+
+
+        Legitimacy(Store aStore, List<ModelExclusion> aExceptions, List<Supplement> aSupplement)
         {
             store = aStore;
             for (ModelExclusion e : aExceptions)
@@ -983,6 +1046,39 @@ public final class RouteCoverageCensus
                 exceptions.computeIfAbsent(e.product().toLowerCase(Locale.ROOT),
                         k -> new ArrayList<>()).add(e);
             }
+            for (Supplement r : aSupplement)
+            {
+                String key = packageName(r.product()) + "|" + r.scope().toUpperCase(Locale.ROOT);
+                String core = r.core().toUpperCase(Locale.ROOT);
+                if ("DEFERRED".equals(core))
+                {
+                    continue; // a candidate: the dataset / structure stays store-unknown
+                }
+                if (isAdam(packageName(r.product())))
+                {
+                    Set<String> req = suppStructures.computeIfAbsent(key, k -> new TreeSet<>());
+                    if ("REQ".equals(core))
+                    {
+                        req.add(r.variable());
+                    }
+                }
+                else
+                {
+                    suppDatasets.computeIfAbsent(key, k -> new TreeMap<>())
+                            .put(r.variable().toUpperCase(Locale.ROOT), core);
+                }
+            }
+        }
+
+
+        /**
+         * Whether the cores of a dataset came from the structure supplement, which lists only the
+         * mandatory variables: a name it does not list is unknown there, never undefined.
+         */
+        boolean partial(String aPkg, String aDataset)
+        {
+            cores(aPkg, aDataset);
+            return partial.contains(aPkg + "|" + aDataset);
         }
 
 
@@ -1028,6 +1124,26 @@ public final class RouteCoverageCensus
                         String c = lib.core(table, v);
                         m.put(v.toUpperCase(Locale.ROOT),
                                 c == null ? "" : c.toUpperCase(Locale.ROOT));
+                    }
+                }
+                else if (lib.known())
+                {
+                    // the store lists nothing for the dataset: the structure supplement's rows, its
+                    // own, else (an associated-persons dataset) the generic AP-- rows
+                    Map<String, String> rows = suppDatasets.get(aPkg + "|" + aDataset);
+                    if (rows == null && aDataset.length() == 4 && aDataset.startsWith("AP"))
+                    {
+                        rows = suppDatasets.get(aPkg + "|AP--");
+                    }
+                    if (rows != null)
+                    {
+                        m = new TreeMap<>();
+                        String prefix = prefixOf(aDataset);
+                        for (Map.Entry<String, String> r : rows.entrySet())
+                        {
+                            m.put(PresenceFold.resolved(r.getKey(), prefix), r.getValue());
+                        }
+                        partial.add(key);
                     }
                 }
                 cores.put(key, m);
@@ -1102,8 +1218,11 @@ public final class RouteCoverageCensus
             {
                 List<String> req = store.adamRequired(aPkg, aStructure);
                 // as the store writes them: a template keeps its lower-case markers (TRTxxP), so
-                // it stays a pattern a concrete name can match
-                return req == null ? Optional.empty() : Optional.of(Set.copyOf(req));
+                // it stays a pattern a concrete name can match; a structure the store serves no
+                // list for takes the supplement's (an empty set: a NONE row)
+                Set<String> supp = suppStructures.get(aPkg + "|" + aStructure);
+                return req != null ? Optional.of(Set.copyOf(req))
+                        : supp != null ? Optional.of(Set.copyOf(supp)) : Optional.empty();
             }).orElse(null);
         }
 
@@ -1183,18 +1302,23 @@ public final class RouteCoverageCensus
                 return Legit.LEGIT;
             }
             Map<String, String> add = additions(aPkgKey, pkg, aDataset);
+            boolean unknown = false;
             for (String m : aMembers)
             {
                 boolean defined = aPattern
                         ? Stream.concat(c.keySet().stream(), add.keySet().stream()).anyMatch(
                                 v -> matches(m, v))
                         : c.containsKey(m) || add.containsKey(m);
-                if (!defined)
+                if (!defined && partial(pkg, aDataset))
+                {
+                    unknown = true; // the supplement lists the mandatory names only
+                }
+                else if (!defined)
                 {
                     return Legit.UNDEFINED;
                 }
             }
-            return Legit.LEGIT;
+            return unknown ? Legit.UNKNOWN : Legit.LEGIT;
         }
     }
 
@@ -1307,7 +1431,7 @@ public final class RouteCoverageCensus
      */
     public static Result run(Inputs aIn)
     {
-        Legitimacy legit = new Legitimacy(aIn.store(), aIn.exceptions());
+        Legitimacy legit = new Legitimacy(aIn.store(), aIn.exceptions(), aIn.supplement());
         SortedMap<String, Integer> stats = new TreeMap<>();
         SortedMap<String, Set<String>> nonRoute = new TreeMap<>();
         Map<String, Map<String, Acc>> accs = new TreeMap<>();
@@ -1586,7 +1710,7 @@ public final class RouteCoverageCensus
                 if (abs == Legit.LEGIT && s.kind() == Kind.ANY)
                 {
                     Map<String, String> c = aLegit.cores(aPkg, ds);
-                    if (c != null)
+                    if (c != null && !aLegit.partial(aPkg, ds))
                     {
                         Set<String> without = new TreeSet<>(c.keySet());
                         without.removeAll(resolved);
@@ -1869,7 +1993,8 @@ public final class RouteCoverageCensus
         VariableRequirement vr = aRule.effectiveVariableRequirement();
         if (vr != null && vr.getAnyGroups() != null)
         {
-            Map<String, String> cores = isAdam(aPkg) ? null : aLegit.cores(aPkg, aDataset);
+            Map<String, String> cores = isAdam(aPkg) || aLegit.partial(aPkg, aDataset) ? null
+                    : aLegit.cores(aPkg, aDataset);
             for (List<String> g : vr.getAnyGroups())
             {
                 List<String> members = upper(
@@ -2540,6 +2665,70 @@ public final class RouteCoverageCensus
     }
 
 
+    /**
+     * The structure supplement.
+     *
+     * @param aFile
+     *            {@code route-structure-supplement.tsv}
+     * @return the rows ({@code #} comments, the header and blank lines skipped)
+     * @throws IOException
+     *             when it cannot be read
+     */
+    public static List<Supplement> supplement(Path aFile) throws IOException
+    {
+        List<Supplement> out = new ArrayList<>();
+        if (!Files.exists(aFile))
+        {
+            return out;
+        }
+        for (String line : Files.readAllLines(aFile, StandardCharsets.UTF_8))
+        {
+            if (line.isBlank() || line.startsWith("#") || line.startsWith("product\t"))
+            {
+                continue;
+            }
+            String[] c = line.split("\t", -1);
+            if (c.length != 5)
+            {
+                throw new IllegalArgumentException(
+                        aFile + ": a supplement row has " + c.length + " fields, 5 owed: " + line);
+            }
+            out.add(new Supplement(c[0], c[1], c[2], c[3], c[4]));
+        }
+        return out;
+    }
+
+
+    /**
+     * The supplement rows the store makes dead: an SDTM / SEND row whose dataset the store lists,
+     * an ADaM row whose structure the store serves a Required list for — the supplement only fills
+     * what the store lacks, so such a row is never read and must go.
+     *
+     * @param aStore
+     *            the store view
+     * @param aRows
+     *            the supplement
+     * @return the dead rows, in input order
+     */
+    public static List<Supplement> shadowed(Store aStore, List<Supplement> aRows)
+    {
+        List<Supplement> out = new ArrayList<>();
+        for (Supplement r : aRows)
+        {
+            String pkg = packageName(r.product());
+            String scope = r.scope().toUpperCase(Locale.ROOT);
+            boolean dead = isAdam(pkg) ? aStore.adamRequired(pkg, scope) != null
+                    : !scope.endsWith("--") && aStore.library(pkg).known()
+                            && aStore.library(pkg).defines(scope);
+            if (dead)
+            {
+                out.add(r);
+            }
+        }
+        return out;
+    }
+
+
     /** The store view over our metadata store ({@link MetadataStoreFixture}). */
     public static Store storeView()
     {
@@ -2592,8 +2781,10 @@ public final class RouteCoverageCensus
         List<ScenarioIn> scenarios = scenarios(
                 module.resolve("src/test/resources/net/cumba/corej/core/ruletestsuites"), failures);
         long t1 = System.nanoTime();
-        Result r = run(new Inputs(packages, scenarios, storeView(), exceptions(module.resolve(
-                "src/test/resources/net/cumba/corej/core/census/route-model-exceptions.tsv"))));
+        Path census = module.resolve("src/test/resources/net/cumba/corej/core/census");
+        Result r = run(new Inputs(packages, scenarios, storeView(),
+                exceptions(census.resolve("route-model-exceptions.tsv")),
+                supplement(census.resolve("route-structure-supplement.tsv"))));
         long t2 = System.nanoTime();
         List<String> lines = new ArrayList<>();
         r.roster().forEach(x -> lines.add(x.tsv()));

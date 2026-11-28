@@ -499,6 +499,70 @@ class RouteCoverageCensusTest
                 "fires only for some values: not definite");
     }
 
+    // ---- the structure supplement (ADaM supplement ruling (a), owner 2026-11-28) ---------------
+
+
+    /**
+     * The structure supplement fills, from the IG text, the mandatory cores of a dataset or an ADaM
+     * structure the store serves no list for — and nothing else: a name it does not list stays
+     * unknown (never undefined), a DEFERRED row is never applied, a NONE row means no Required
+     * variable, and a row for a dataset / structure the store lists is dead ({@code shadowed}).
+     */
+    @Test
+    void theStructureSupplementFillsOnlyWhatTheStoreLacks() throws IOException
+    {
+        StubStore store = aeStore().adam(ADAM, "SUBJECT LEVEL ANALYSIS DATASET", "STUDYID");
+        Rule du = rule("COREJ-SDTM-9994", "SDTMIG", "3.4", domains("DU"), "",
+                "not empty(DUSEQ) and not empty(DUXX)", "");
+        Rule md = rule("COREJ-ADAM-9995", "ADaMIG", "1.3",
+                "  Data_Structures:\n    Include:\n    - \"MEDICAL DEVICE BASIC DATA STRUCTURE\"\n",
+                "", "not empty(SPDEVID) and PARAM == \"x\"", "");
+        Rule other = rule("COREJ-ADAM-9996", "ADaMIG", "1.3",
+                "  Data_Structures:\n    Include:\n    - \"ADAM OTHER\"\n", "",
+                "not empty(STUDYID) and PARAM == \"x\"", "");
+        Rule dl = rule("COREJ-ADAM-9997", "ADaMIG", "1.3",
+                "  Data_Structures:\n    Include:\n    - \"DEVICE LEVEL ANALYSIS DATASET\"\n", "",
+                "not empty(DEVSDT) and PARAM == \"x\"", "");
+        List<RouteCoverageCensus.Supplement> supp = List.of(
+                new RouteCoverageCensus.Supplement("sdtmig-3-4", "DU", "--SEQ", "Req", "s"),
+                new RouteCoverageCensus.Supplement("sdtmig-3-4", "AE", "C", "Exp", "s"),
+                new RouteCoverageCensus.Supplement("adamig-1-3",
+                        "MEDICAL DEVICE BASIC DATA STRUCTURE", "SPDEVID", "Req", "s"),
+                new RouteCoverageCensus.Supplement("adamig-1-3", "ADAM OTHER", "*", "NONE", "s"),
+                new RouteCoverageCensus.Supplement("adamig-1-3", "DEVICE LEVEL ANALYSIS DATASET",
+                        "DEVSDT", "DEFERRED", "s"),
+                new RouteCoverageCensus.Supplement("adamig-1-3", "SUBJECT LEVEL ANALYSIS DATASET",
+                        "USUBJID", "Req", "s"));
+        Map<String, Map<String, Map<String, Rule>>> pk = packages("corej", "sdtmig-3-4", du);
+        pk.get("corej").put("adamig-1-3", new TreeMap<>(
+                Map.of("COREJ-ADAM-9995", md, "COREJ-ADAM-9996", other, "COREJ-ADAM-9997", dl)));
+        Result without = RouteCoverageCensus.run(new Inputs(pk, List.of(), store, List.of()));
+        Result with = RouteCoverageCensus.run(new Inputs(pk, List.of(), store, List.of(), supp));
+        RouteCoverageCensus.Demand unknown = RouteCoverageCensus.Demand.DEMANDED_UNKNOWN_STORE;
+        assertEquals(unknown,
+                must(without, "COREJ-SDTM-9994", Kind.COL, "DUSEQ", State.ABSENT).demand());
+        assertEquals(RouteCoverageCensus.Demand.NOT_LEGIT_REQUIRED,
+                must(with, "COREJ-SDTM-9994", Kind.COL, "DUSEQ", State.ABSENT).demand(),
+                "--SEQ resolved at DU: Required by the supplement");
+        assertEquals(unknown,
+                must(with, "COREJ-SDTM-9994", Kind.COL, "DUXX", State.PRESENT).demand(),
+                "a name the supplement does not list stays unknown, never undefined");
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(with, "COREJ-SDTM-9994", Kind.COL, "DUXX", State.ABSENT).demand());
+        assertEquals(unknown,
+                must(without, "COREJ-ADAM-9995", Kind.COL, "SPDEVID", State.ABSENT).demand());
+        assertEquals(RouteCoverageCensus.Demand.NOT_LEGIT_REQUIRED,
+                must(with, "COREJ-ADAM-9995", Kind.COL, "SPDEVID", State.ABSENT).demand());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(with, "COREJ-ADAM-9996", Kind.COL, "STUDYID", State.ABSENT).demand(),
+                "a NONE row: ADAM OTHER has no Required variable");
+        assertEquals(unknown,
+                must(with, "COREJ-ADAM-9997", Kind.COL, "DEVSDT", State.ABSENT).demand(),
+                "a DEFERRED row is never applied");
+        assertEquals(List.of(supp.get(1), supp.get(5)), RouteCoverageCensus.shadowed(store, supp),
+                "a row for a dataset / structure the store lists is dead");
+    }
+
     // ---- K7: All_Or_None is one unit (RV-MFX2 M5, RV-RC L5) -----------------------------------
 
 
