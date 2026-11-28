@@ -708,12 +708,21 @@ public final class RuleReadSurface
 
 
     /**
-     * {@code find_vars(e)}: a literal entry is read as the gate parses it (a name, a pattern, a
-     * qualified entry on its dataset). A {@code $}-binding argument resolves through the binding,
-     * as {@link #presence} leaves it to the binding's walk: the binding's literal parts in order,
-     * each computed part any text ({@code concat("ADSL.PxxS", printf("%d", ASPER))} reads
-     * {@code ADSL} names {@code PxxS<n>}, RV-MFXP2 M1) — a leading {@code DS.} is the dataset it
-     * reads. An argument with no literal part may name any column of the evaluated dataset.
+     * {@code find_vars(e)}: a literal entry is read as the gate parses it ({@link #name}: a name, a
+     * pattern {@code *X} / {@code /re/}, a marker template, {@code --X}, a {@code ${…}} name, a
+     * qualified {@code DS.VAR} on its dataset). A {@code $}-binding argument resolves through the
+     * binding, as {@link #presence} leaves it to the binding's walk (RV-MFXP2 M1, CL-MFXP2):
+     * <ul>
+     * <li>a binding that is one string literal is that entry, parsed the same way;</li>
+     * <li>a {@code concat} is its parts in order, each computed part any text: the dataset is the
+     * part before the first {@code .} — its literal, else ANY other dataset when it is computed (so
+     * {@code concat($ds, ".VAR")} reads {@code VAR} wherever it may be, never nothing) — and the
+     * variable part is parsed as an entry when it is all literal, else matched literal fragment by
+     * fragment ({@code concat("ADSL.PxxS", printf("%d", ASPER))} reads {@code ADSL} names
+     * {@code PxxS<n>});</li>
+     * <li>an argument with no literal part may name ANY column, of the evaluated dataset and of
+     * every other one.</li>
+     * </ul>
      */
     private void findVars(Expr aArg)
     {
@@ -733,26 +742,66 @@ public final class RuleReadSurface
             }
             shape = bound == null ? aArg : bound;
         }
-        List<String> parts = new ArrayList<>();
+        List<@Nullable String> parts = new ArrayList<>();
         literalParts(shape, parts);
-        if (parts.stream().noneMatch(x -> x != null))
+        if (parts.stream().allMatch(x -> x == null))
         {
             pattern(PRIMARY, new NamePattern(String.valueOf(aArg), null, null, Source.COMPUTED));
+            pattern(ANY_OTHER, new NamePattern(String.valueOf(aArg), null, null, Source.COMPUTED));
             return;
         }
-        String target = PRIMARY;
-        if (parts.getFirst() != null)
+        if (parts.size() == 1)
         {
-            String first = parts.getFirst();
-            int dot = first.indexOf('.');
-            if (dot > 0)
+            name(java.util.Objects.requireNonNull(parts.getFirst()), Source.PRESENCE);
+            return;
+        }
+        // split the dataset part off at the first '.' of a literal part
+        String target = PRIMARY;
+        List<@Nullable String> variable = new ArrayList<>();
+        boolean split = false;
+        boolean computedDataset = false;
+        for (String part : parts)
+        {
+            if (!split && part != null && part.indexOf('.') >= 0)
             {
-                target = first.substring(0, dot).toUpperCase(Locale.ROOT);
-                parts.set(0, first.substring(dot + 1));
+                int dot = part.indexOf('.');
+                String head = part.substring(0, dot);
+                if (computedDataset)
+                {
+                    target = ANY_OTHER;
+                }
+                else if (!head.isEmpty())
+                {
+                    target = head.toUpperCase(Locale.ROOT);
+                }
+                else
+                {
+                    target = ANY_OTHER;
+                }
+                split = true;
+                variable.clear();
+                variable.add(part.substring(dot + 1));
+                continue;
             }
+            if (!split && part == null)
+            {
+                computedDataset = true;
+            }
+            variable.add(part);
+        }
+        if (!split)
+        {
+            target = PRIMARY;
+            variable = parts;
+        }
+        if (variable.stream().allMatch(x -> x != null))
+        {
+            add(target, String.join("", variable.stream().map(String::valueOf).toList()),
+                    Source.PRESENCE);
+            return;
         }
         StringBuilder re = new StringBuilder();
-        for (String part : parts)
+        for (String part : variable)
         {
             if (part == null)
             {
@@ -778,7 +827,7 @@ public final class RuleReadSurface
      * The text shape of a computed name: a string literal is itself, a {@code concat} its arguments
      * in order, anything else one computed part ({@code null}).
      */
-    private static void literalParts(Expr aExpr, List<String> aOut)
+    private static void literalParts(Expr aExpr, List<@Nullable String> aOut)
     {
         if (aExpr instanceof Expr.Lit lit && lit.value() instanceof String s)
         {

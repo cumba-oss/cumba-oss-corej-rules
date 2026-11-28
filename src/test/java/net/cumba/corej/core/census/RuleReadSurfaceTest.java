@@ -331,4 +331,78 @@ class RuleReadSurfaceTest
         assertEquals(Set.of(), RuleReadSurface.of(plain, table, "ADAE", "ADAE")
                 .scopeDetectorReads(List.of("AETERM")));
     }
+
+
+    private static RuleReadSurface boundFindVars(String aBinding)
+    {
+        Rule r = rule("COREJ-SDTM-9105", "SDTMIG", "3.4", "AE",
+                "Bindings:\n- name: \"$e\"\n  expression: \"" + aBinding + "\"\n",
+                "count(find_vars($e)) == 0", "");
+        return RuleReadSurface.of(r, null, "AE", "AE");
+    }
+
+
+    /**
+     * A bound literal goes through the same entry parse as a literal argument (CL-MFXP2): a glob, a
+     * regex, a {@code --} name, a {@code ${…}} name, a qualified {@code DS.VAR} on DS; a computed
+     * dataset part reads the variable on every other dataset; no literal part reads every name.
+     */
+    @Test
+    void aBoundFindVarsLiteralIsParsedLikeAnEntry()
+    {
+        View glob = boundFindVars("\\\"*FL\\\"").primary();
+        assertTrue(glob.reads("SAFFL"), glob.toString());
+        assertFalse(glob.reads("AESEQ"));
+        View regex = boundFindVars("\\\"/^AE.*TERM$/\\\"").primary();
+        assertTrue(regex.reads("AETERM"), regex.toString());
+        assertFalse(regex.reads("CMTERM"));
+        View dashes = boundFindVars("\\\"--DECOD\\\"").primary();
+        assertTrue(dashes.reads("AEDECOD"), dashes.toString());
+        assertFalse(dashes.reads("AETERM"));
+        View dollar = boundFindVars("\\\"AE${n}FL\\\"").primary();
+        assertTrue(dollar.reads("AE1FL"), dollar.toString());
+        assertFalse(dollar.reads("AESEQ"));
+        RuleReadSurface qualified = boundFindVars("\\\"DM.ARMCD\\\"");
+        assertTrue(qualified.other("DM").reads("ARMCD"), qualified.other("DM").toString());
+        assertFalse(qualified.primary().reads("ARMCD"));
+        RuleReadSurface computedDataset = boundFindVars("concat(DOMVAR, \\\".ARMCD\\\")");
+        assertTrue(computedDataset.other("DM").reads("ARMCD"),
+                computedDataset.other("DM").toString());
+        assertFalse(computedDataset.other("DM").reads("ARM"));
+        RuleReadSurface none = boundFindVars("upper(AETERM)");
+        assertTrue(none.primary().readsEveryName(), none.primary().toString());
+        assertTrue(none.other("DM").readsEveryName(), none.other("DM").toString());
+    }
+
+
+    /**
+     * The detector's fallback: when no single candidate restores the scope verdict (either of two
+     * names detects ADVERSE EVENT), every candidate is read.
+     */
+    @Test
+    void theScopeDetectorReadsEveryCandidateWhenNoSingleOneRestoresTheVerdict()
+    {
+        String text = """
+                #!RuleTest
+                #test COREJ-ADAM-9106 expect=skipped domain=ADAE
+                #library-ref standard=adamig version=1-3
+                dataset ADAE structure=OCCDS
+                col STUDYID type=Char
+                col USUBJID type=Char
+                col AESEQ type=Num
+                ---
+                ABC | ABC-001 | 1
+                ---
+                """;
+        var table = net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt.parse(text, "x.cdt", null)
+                .primaryTable();
+        Rule scoped = rule("COREJ-ADAM-9106", "ADaMIG", "1.3", "ADAE", """
+                  Subclasses:
+                    Include:
+                    - "ADVERSE EVENT"
+                """, "not empty(AESEQ)", "");
+        assertEquals(Set.of("AETERM", "AEDECOD", "AESER"),
+                RuleReadSurface.of(scoped, table, "ADAE", "ADAE")
+                        .scopeDetectorReads(List.of("AETERM", "AEDECOD", "AESER")));
+    }
 }

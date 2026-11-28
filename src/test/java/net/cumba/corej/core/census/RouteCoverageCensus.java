@@ -1865,7 +1865,17 @@ public final class RouteCoverageCensus
     }
 
 
-    /** The non-route class of one name by its provenance (first match wins). */
+    /**
+     * The non-route class of one name by its provenance (first match wins).
+     *
+     * <p>
+     * {@link Source#SCOPE_DETECTOR} has no class here, on purpose: this census builds its read
+     * surfaces WITHOUT a table ({@link #classify}: a rule's reads per dataset, not per scenario),
+     * so {@link RuleReadSurface#scopeDetectorReads} never runs for it and the source cannot reach
+     * this method. The detector read is scenario-level — what an undeclared ADaM block's columns
+     * make the structure / subclass detector decide — and plan A's census adds it (CL-MFXP2 L1).
+     * </p>
+     */
     static NonRoute classOf(String aName, Set<Source> aSources, Set<String> aGuaranteed,
             Set<String> aAonGuaranteed, Set<String> aAonMembers)
     {
@@ -1890,7 +1900,7 @@ public final class RouteCoverageCensus
         {
             return NonRoute.JOIN_KEY;
         }
-        if (aSources.contains(Source.PRECONDITION) || aSources.contains(Source.SCOPE_DETECTOR))
+        if (aSources.contains(Source.PRECONDITION))
         {
             return NonRoute.PRECONDITION;
         }
