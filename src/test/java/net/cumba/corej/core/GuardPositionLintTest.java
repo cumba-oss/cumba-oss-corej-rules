@@ -583,7 +583,11 @@ class GuardPositionLintTest
     // (c) - the only rows generated/derivation/guard-position.tsv drops; measured 384 at the round
     // head bbdac87ea before the Q80 landing and 384 after it (Q80 moves none); re-derived from the
     // run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 384; // + cat-c +3 // round merge: + cat-a
+    // 384 -> 385 (rule round 2026-11-SA, landing lane LND-W2b, unit IB): the domain="TX" read of
+    // the new COREJ-SEND-7096 ($tk_sets, the toxicokinetic sets) joins bucket (c) - the only row
+    // generated/derivation/guard-position.tsv adds; COREJ-SDTM-7256's DM reads are qualified
+    // Requirements entries (bucket a); re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 385; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

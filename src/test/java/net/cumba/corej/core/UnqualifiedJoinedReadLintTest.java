@@ -264,8 +264,12 @@ class UnqualifiedJoinedReadLintTest
     // the SA-CIG landing): the new companion-IG rule COREJ-SDTM-4221 joins DR (keys USUBJID,
     // SPDEVID) in its two packages rules-corej-sdtmig-md-1-0 / -1-1; it reads no bare joined
     // column (FLAGS 0); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 298, "SDTM", 564,
-            "SEND", 270);
+    // SDTM 564 -> 569, SEND 270 -> 273 (rule round 2026-11-SA, landing lane LND-W2b, unit IB): the
+    // new COREJ-SDTM-7256 joins DM (key USUBJID) in its five SDTMIG packages 3.1.2 - 3.4, the new
+    // COREJ-SEND-7096 in its three SENDIG packages 3.0 - 3.1.1; neither reads a bare joined column
+    // (FLAGS 0, candidates unchanged); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 298, "SDTM", 569,
+            "SEND", 273);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the
