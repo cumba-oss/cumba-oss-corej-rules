@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-4800 expect=noViolation domain=VS
+#note "INT-2 2026-11-28 (FOLD-INT2b, review CL-INT2): L-B (i): an open middle element with a partial start (2020-01 / empty SEENDTC) before an element starting on 2020-01-15; VSDTC 2020-01-15 with EPOCH SCREENING (the first element's) stays silent: the open element does not start definitely after the date, so it may end there and the second element is not taken for a first element; pin derived from the ruled Check before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset VS class="FINDINGS" label="Vital Signs"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSDTC type=Char
+col EPOCH type=Char
+---
+S1 | VS | S1-01 | 1 | 2020-01-15 | SCREENING
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01 |  | SCREENING | 1
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-15 | 2020-02-12 | TREATMENT | 2
+---

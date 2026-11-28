@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=skipped domain=QS
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: QS is out of the rule's scope (owner 2026-11-28: instrument items are collected conditionally): the shape of ib_fires_missing_baseline in QS is withheld by the scope gate before the Check runs."
+#library-ref standard=sdtmig version=3-4
+#expect-skip-reason "domain QS matches Scope.Domains.Exclude entry QS"
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A
+S1 | DM | S1-B | 2020-01-10 | A | A
+S1 | DM | S1-C | 2020-01-10 | A | A
+---
+
+dataset QS class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+col QSTEST type=Char
+col QSCAT type=Char
+col QSORRES type=Char
+col QSBLFL type=Char
+col QSDTC type=Char
+---
+S1 | QS | S1-A | 1 | NPITM04 | Agitation | NPI-X | ABSENT | Y | 2020-01-05
+S1 | QS | S1-A | 2 | NPITM04 | Agitation | NPI-X | ABSENT |  | 2020-02-05
+S1 | QS | S1-B | 3 | NPITM04 | Agitation | NPI-X | ABSENT | Y | 2020-01-05
+S1 | QS | S1-B | 4 | NPITM04 | Agitation | NPI-X | ABSENT |  | 2020-02-05
+S1 | QS | S1-C | 5 | NPITM04 | Agitation | NPI-X | ABSENT |  | 2020-02-05
+---

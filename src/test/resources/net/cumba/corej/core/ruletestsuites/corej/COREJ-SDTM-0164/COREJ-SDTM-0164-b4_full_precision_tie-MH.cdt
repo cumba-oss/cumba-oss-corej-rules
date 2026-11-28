@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-0164 expect=violation domain=MH
+#note "INT-2 2026-11-28 (rule round 2026-11-SA, intake B4 (c), owner ruling): full-precision ties on timed SE dates: row 1 equals the first element's SESTDTC (2020-01-01T08:00) to the minute with TAETORD 2 (the second element's) and fires; row 2 equals the interior boundary 2020-01-15T09:30 to the minute with TAETORD 1 (the earlier element's) and stays silent (the boundary is not assigned at any precision: the carriers' half-open reading is not ported); row 3 is row 1's conformant twin (TAETORD 1); pin derived from the ruled Check before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHDTC type=Char
+col TAETORD type=Num
+---
+S1 | MH | S1-01 | 1 | 2020-01-01T08:00 | 2
+S1 | MH | S1-01 | 2 | 2020-01-15T09:30 | 1
+S1 | MH | S1-02 | 3 | 2020-01-01T08:00 | 1
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01-01T08:00 | 2020-01-15T09:30 | SCREENING | 1
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-15T09:30 | 2020-02-12T10:00 | TREATMENT | 2
+S1 | SE | S1-02 | 1 | SCRN | Screening | 2020-01-01T08:00 | 2020-01-15T09:30 | SCREENING | 1
+S1 | SE | S1-02 | 2 | TRT | Treatment | 2020-01-15T09:30 | 2020-02-12T10:00 | TREATMENT | 2
+---

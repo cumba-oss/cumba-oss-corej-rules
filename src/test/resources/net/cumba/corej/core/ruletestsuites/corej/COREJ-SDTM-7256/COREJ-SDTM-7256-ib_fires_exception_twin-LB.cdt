@@ -1,0 +1,46 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=violation domain=LB
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: twin of ib_silent_exceptions: S1-D is an ordinary treated subject (ARMCD A) -> its post-baseline ALB record (row 9) is reported; S1-E and S1-F stay excepted -> one finding."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=9
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A
+S1 | DM | S1-B | 2020-01-10 | A | A
+S1 | DM | S1-C | 2020-01-10 | A | A
+S1 | DM | S1-G | 2020-01-10 | A | A
+S1 | DM | S1-D | 2020-01-10 | A | A
+S1 | DM | S1-E | 2020-01-10 | NOTASSGN | A
+S1 | DM | S1-F | 2020-01-10 | A | nottrt
+---
+
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBBLFL type=Char
+col LBDTC type=Char
+---
+S1 | LB | S1-A | 1 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-A | 2 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-B | 3 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-B | 4 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-C | 5 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-C | 6 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-G | 7 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-G | 8 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-D | 9 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-E | 10 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-F | 11 | ALB | Albumin | 40 |  | 2020-02-05
+---
