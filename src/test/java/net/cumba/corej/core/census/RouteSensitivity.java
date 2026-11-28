@@ -13,7 +13,9 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import net.cumba.cdisc.metadata.store.standards.WildcardPattern;
 import net.cumba.corej.core.CorpusPaths;
@@ -174,12 +176,14 @@ public final class RouteSensitivity
 
 
     /**
-     * The run outcome under the permanent arm's criterion ({@link Criterion#I8}).
+     * The run outcome under the permanent arm's criterion ({@link Criterion#I8}): how the run
+     * ended, the finding count and each finding's row and level — nothing else.
      *
      * @param aEvaluation
      *            the evaluation, or null (no primary block)
      * @param aSubject
-     *            the mutated subject's column names (upper case), whose printed values are left out
+     *            the mutated subject's column names (upper case); unused by I8, which prints no
+     *            value at all
      * @return the outcome signature
      */
     public static String outcome(@Nullable ScenarioEvaluation aEvaluation, Set<String> aSubject)
@@ -190,8 +194,10 @@ public final class RouteSensitivity
 
     /**
      * The run outcome of an evaluation (RV-RC M1): how it ended (stopped, not run, executed /
-     * skipped, errored), the finding count and every finding row — its row, subject, sequence,
-     * keys, level and, as the criterion says, its printed values.
+     * skipped, errored) and the finding count, then per finding — under {@link Criterion#I8} /
+     * {@link Criterion#I8_CONSTANT} its row and level only; under the report-only LENIENT / SUBJECT
+     * its row, subject, sequence, keys, level and printed values (SUBJECT without the subject's
+     * bare-named ones).
      *
      * @param aEvaluation
      *            the evaluation, or null (no primary block)
@@ -262,6 +268,11 @@ public final class RouteSensitivity
      *            the primary block's dataset
      * @return the mutated text, or null when no member could be mutated (a {@code PAT} ABSENT: no
      *         concrete name to add; a member already in the other state)
+     *         <p>
+     *         The one-off pass adds an ABSENT subject through {@link #absentVariants} instead (the
+     *         constant, per-row distinct, blank and each Check literal, typed by the gate); this
+     *         method is the guard's {@code drop} and the constant case.
+     *         </p>
      */
     public static @Nullable String mutate(String aText, Kind aKind, List<String> aResolved,
             State aState, String aPrimary)
@@ -553,37 +564,64 @@ public final class RouteSensitivity
             return new Trial(Map.of(), Unmeasured.UNLOADABLE);
         }
         Set<String> subject = columns(resolved);
-        Map<Criterion, Boolean> changed = new java.util.EnumMap<>(Criterion.class);
-        for (Criterion c : Criterion.values())
+        ScenarioEvaluation mine = own;
+        List<Supplier<@Nullable Function<Criterion, String>>> others = new ArrayList<>();
+        for (String m : mutations)
         {
-            changed.put(c, false);
-        }
-        boolean ran = false;
-        for (int i = 0; i < mutations.size() && !changed.get(Criterion.I8); i++)
-        {
-            ScenarioEvaluation other;
-            try
+            others.add(() ->
             {
-                other = CorpusScenarioHarness.evaluate(aRule,
-                        CorpusScenarioHarness.parse(mutations.get(i), aFile), aFile);
-            }
-            catch (RuntimeException e)
+                try
+                {
+                    ScenarioEvaluation e = CorpusScenarioHarness.evaluate(aRule,
+                            CorpusScenarioHarness.parse(m, aFile), aFile);
+                    return c -> outcome(e, subject, c);
+                }
+                catch (RuntimeException ex)
+                {
+                    return null; // thrown: this variant measures nothing
+                }
+            });
+        }
+        Map<Criterion, Boolean> changed = compare(c -> outcome(mine, subject, c), others);
+        return changed.isEmpty() ? new Trial(Map.of(), Unmeasured.MUTATED_UNRUNNABLE)
+                : new Trial(changed, null);
+    }
+
+
+    /**
+     * One cover's comparison over its mutations (CL2-RCW2 L1): every criterion but
+     * {@link Criterion#I8_CONSTANT} is compared on every variant that runs, as I8 is; I8_CONSTANT
+     * on the constant (the first) alone. A variant that throws measures nothing — so a criterion no
+     * variant measured is ABSENT from the result (unmeasured), never "unchanged". The variants run
+     * lazily and stop once I8 moved (every other criterion keeps I8's finding rows, so it moved
+     * too).
+     *
+     * @param aOwn
+     *            criterion → the file's own outcome
+     * @param aOthers
+     *            per mutation, its outcome by criterion — or null when it threw
+     * @return the measured criteria → whether the outcome changed
+     */
+    static Map<Criterion, Boolean> compare(Function<Criterion, String> aOwn,
+            List<Supplier<@Nullable Function<Criterion, String>>> aOthers)
+    {
+        Map<Criterion, Boolean> changed = new java.util.EnumMap<>(Criterion.class);
+        for (int i = 0; i < aOthers.size() && !Boolean.TRUE.equals(changed.get(Criterion.I8)); i++)
+        {
+            Function<Criterion, String> other = aOthers.get(i).get();
+            if (other == null)
             {
                 continue;
             }
-            ran = true;
             for (Criterion c : Criterion.values())
             {
-                // LENIENT, SUBJECT and I8-CONSTANT compare the constant mutation only (as
-                // reported before); I8 is SENSITIVE when ANY value variant moves the outcome
-                if (c == Criterion.I8 || i == 0)
+                if (c != Criterion.I8_CONSTANT || i == 0)
                 {
-                    boolean moved = !outcome(own, subject, c).equals(outcome(other, subject, c));
-                    changed.merge(c, moved, Boolean::logicalOr);
+                    changed.merge(c, !aOwn.apply(c).equals(other.apply(c)), Boolean::logicalOr);
                 }
             }
         }
-        return ran ? new Trial(changed, null) : new Trial(Map.of(), Unmeasured.MUTATED_UNRUNNABLE);
+        return changed;
     }
 
 
@@ -868,6 +906,7 @@ public final class RouteSensitivity
             covers.sort((x, y) -> x.file().compareTo(y.file()));
             int ran = 0;
             Map<Criterion, Boolean> changed = new java.util.EnumMap<>(Criterion.class);
+            Map<Criterion, Integer> ranBy = new java.util.EnumMap<>(Criterion.class);
             Unmeasured reason = null;
             for (Cover c : covers)
             {
@@ -903,14 +942,16 @@ public final class RouteSensitivity
                     continue;
                 }
                 ran++;
-                t.changed().forEach((k, v) -> changed.merge(k, v, Boolean::logicalOr));
+                t.changed().forEach((k, v) ->
+                {
+                    changed.merge(k, v, Boolean::logicalOr);
+                    ranBy.merge(k, 1, Integer::sum);
+                });
             }
             StringBuilder line = new StringBuilder();
             for (Criterion c : Criterion.values())
             {
-                Verdict v = ran == 0 ? Verdict.NOT_RUN
-                        : Boolean.TRUE.equals(changed.get(c)) ? Verdict.SENSITIVE
-                                : Verdict.INSENSITIVE_ONLY;
+                Verdict v = verdict(ranBy.getOrDefault(c, 0), changed.get(c));
                 line.append(v.token()).append('\t');
             }
             line.append(ran).append('\t')
@@ -920,6 +961,24 @@ public final class RouteSensitivity
             out.put(r.key(), line.toString());
         }
         return out;
+    }
+
+
+    /**
+     * A route's verdict under one criterion: NOT-RUN when no tried cover measured it (CL2-RCW2 L1:
+     * a criterion whose variants all threw is unmeasured, never "unchanged"), else SENSITIVE when
+     * one changed, else INSENSITIVE-ONLY.
+     *
+     * @param aMeasured
+     *            the covers that measured the criterion
+     * @param aChanged
+     *            whether one of them changed, or null
+     * @return the verdict
+     */
+    static Verdict verdict(int aMeasured, @Nullable Boolean aChanged)
+    {
+        return aMeasured == 0 ? Verdict.NOT_RUN
+                : Boolean.TRUE.equals(aChanged) ? Verdict.SENSITIVE : Verdict.INSENSITIVE_ONLY;
     }
 
 

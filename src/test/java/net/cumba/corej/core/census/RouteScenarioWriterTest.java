@@ -503,6 +503,57 @@ class RouteScenarioWriterTest
 
 
     /**
+     * CL2-RCW2 L1: a mutation that throws measures nothing — the report-only criteria are compared
+     * on every variant that runs, as I8 is; I8-CONSTANT on the constant alone, so a thrown constant
+     * leaves it unmeasured (NOT-RUN), never "unchanged".
+     */
+    @Test
+    void l1_aThrownVariantMeasuresNothing()
+    {
+        Function<RouteSensitivity.Criterion, String> own = c -> "EXECUTED n=1";
+        Function<RouteSensitivity.Criterion, String> moved = c -> "EXECUTED n=0";
+        Function<RouteSensitivity.Criterion, String> same = c -> "EXECUTED n=1";
+        Map<RouteSensitivity.Criterion, Boolean> thrownFirst = RouteSensitivity.compare(own,
+                List.of(() -> null, () -> moved));
+        assertEquals(
+                Map.of(RouteSensitivity.Criterion.LENIENT, true, RouteSensitivity.Criterion.SUBJECT,
+                        true, RouteSensitivity.Criterion.I8, true),
+                thrownFirst, "I8-CONSTANT is unmeasured: its constant threw");
+        assertEquals(RouteSensitivity.Verdict.NOT_RUN, RouteSensitivity.verdict(0,
+                thrownFirst.get(RouteSensitivity.Criterion.I8_CONSTANT)));
+        Map<RouteSensitivity.Criterion, Boolean> later = RouteSensitivity.compare(own,
+                List.of(() -> same, () -> moved));
+        assertEquals(true, later.get(RouteSensitivity.Criterion.LENIENT),
+                "the report-only criteria see every variant, as I8 does");
+        assertEquals(false, later.get(RouteSensitivity.Criterion.I8_CONSTANT));
+        assertEquals(Map.of(), RouteSensitivity.compare(own, List.of(() -> null)),
+                "nothing ran: nothing measured");
+        assertEquals(RouteSensitivity.Verdict.INSENSITIVE_ONLY, RouteSensitivity.verdict(1, false));
+        assertEquals(RouteSensitivity.Verdict.SENSITIVE, RouteSensitivity.verdict(2, true));
+    }
+
+
+    /**
+     * CL2-RCW2 L3: an engine run that executed with an execution error is refused unless the
+     * written file declares {@code executionError} (hand-built through the runner seam: the corpus
+     * harness produced no EXECUTED ERRORED run for a written file).
+     */
+    @Test
+    void l3_anUndeclaredExecutionErrorIsRefused() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9951", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.EvalOutcome errored = new net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.EvalOutcome(
+                false, true, true, List.of(), 0, false, null, null);
+        Refused r = assertThrows(Refused.class, () -> write(
+                new Request("COREJ-SDTM-9951", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, store(), Map.of(), (rl, s, rel) -> errored));
+        assertTrue(r.getMessage().contains("an execution error the file does not declare"),
+                r.getMessage());
+    }
+
+
+    /**
      * The sensitivity mutation (RouteSensitivity, RC-C11 / I8): PRESENT drops the members (a
      * wildcard name every column it matches, a qualified one in its block), ABSENT adds them
      * non-blank, a PAT ABSENT has no name to add; the slice of a reopened route.

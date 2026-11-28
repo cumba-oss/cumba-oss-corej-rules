@@ -1198,11 +1198,16 @@ public final class RouteScenarioWriter
             throw new Refused("the written file cannot be run: " + e.getMessage(), e);
         }
         boolean errorExpected = scenario.getExpect() == RuleTestScenario.Verdict.EXECUTION_ERROR;
-        if (run == null || (!run.executed() && !(errorExpected && run.errored())))
+        // an errored run is refused unless the file declares executionError (CL2-RCW2 L3), and a
+        // non-executed one unless it errored as declared
+        if (run == null || (run.errored() && !errorExpected)
+                || (!run.executed() && !(errorExpected && run.errored())))
         {
             throw new Refused("state-vector check of " + aW.name() + ": the engine does not run"
-                    + " the rule on the written file (" + (run == null ? "out of scope or stopped"
-                            : "skipped: " + run.notExecutedReason())
+                    + " the rule on the written file ("
+                    + (run == null ? "out of scope or stopped"
+                            : run.errored() ? "an execution error the file does not declare"
+                                    : "skipped: " + run.notExecutedReason())
                     + ")");
         }
         Result r = RouteCoverageCensus
