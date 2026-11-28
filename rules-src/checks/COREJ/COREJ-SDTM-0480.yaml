@@ -4,53 +4,118 @@ Core:
   Id: "COREJ-SDTM-0480"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the EX dataset contains EXLAT and does not contain\
-  \ EXLOC."
+Description: "Raise an error when an Interventions, Events or Findings dataset contains\
+  \ --LAT, --DIR or --PORTOT and does not contain --LOC (a Findings dataset: contains\
+  \ neither --LOC nor --SPEC)."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "EX"
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
 Check:
   expression: >-
-    var_exists("EXLAT") and not var_exists("EXLOC")
+    (var_exists("--LAT") or var_exists("--DIR") or var_exists("--PORTOT")) and not
+    var_exists("--LOC") and not (ds_class() in ["FINDINGS", "FINDINGS ABOUT"] and
+    var_exists("--SPEC"))
 Outcome:
-  Message: "The dataset carries EXLAT but not EXLOC; EXLAT is a qualifier further\
-    \ detailing the laterality of the anatomical location, so a dataset that carries\
-    \ EXLAT must also carry EXLOC."
+  Message: "The dataset carries --LAT, --DIR or --PORTOT but not --LOC (a Findings\
+    \ dataset: neither --LOC nor --SPEC); these are Variable Qualifiers of --LOC,\
+    \ only meaningful in the context of the anatomical location (in Findings, the\
+    \ location or specimen) they further detail, so a dataset that carries one of\
+    \ them must also carry it."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXLAT, EXLOC"
-  Plain_Text: "An EX dataset that carries EXLAT also carries EXLOC, the anatomical\
-    \ location the laterality qualifies."
+  Class: "Interventions, Events, Findings"
+  Domain: "ALL"
+  Variable: "--LAT, --DIR, --PORTOT, --LOC, --SPEC"
+  Plain_Text: "An Interventions, Events or Findings dataset that carries --LAT, --DIR\
+    \ or --PORTOT also carries --LOC, the anatomical location they qualify — a Findings\
+    \ dataset --LOC or --SPEC, the location or specimen."
   Severity: "Error"
-  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
-    \ defined through another presupposes that variable's presence, not its value\
-    \ on each record): EXLAT is a Qualifier for anatomical location further detailing\
-    \ laterality of the intervention administration: an EX dataset that carries EXLAT\
-    \ and no EXLOC column carries a laterality with nothing to qualify — one finding\
-    \ per dataset, whether EXLAT is populated or not. The record-level co-population\
-    \ is its own rule (Q-SDTM-DOM, 2026-11-23: re-shaped from not empty(EXLAT) and\
-    \ empty(EXLOC); the owner's amended Q80 method): Q80 grounds the presence only;\
-    \ the value check — a populated EXLAT with an empty EXLOC on its record — is the\
-    \ class form COREJ-SDTM-2506 / 3890 / 3891 (the SDTMIG 3.4 / 3.3 / 3.2 legs),\
-    \ which judges this domain from the same landing on (the domain leaves their Domains.Exclude),\
-    \ on its own content sentence: the SDTM model's Variable Qualifier sentence (Variable\
-    \ Qualifiers are used to further modify or describe a specific variable within\
-    \ an observation and are only meaningful in the context of the variable they qualify,\
-    \ SDTM 1.2–2.0 §2.1; SDTMIG 3.4 p. 11:32–33), with the model's --LAT row naming\
-    \ the qualifier a Variable Qualifier of --LOC — the CG-Q5 content sentence, at\
-    \ its rung. Roles: the dataset's column list the SUBJECT, read by var_exists."
+  Rationale: "One class-wide presence rule (intake B6 (a), owner 2026-11-28; the P51\
+    \ A3 merge doctrine: one check, one id). The SDTM model gives --LAT, --DIR and\
+    \ --PORTOT the Role Variable Qualifier of --LOC in each general observation class\
+    \ that defines them, and its §2.1 makes a variable qualifier only meaningful in\
+    \ the context of the variable they qualify. Each IG is read at its own model version:\
+    \ SDTMIG 3.1.3 at SDTM 1.3, which defines the three in the Findings class only;\
+    \ SDTMIG 3.2 / 3.3 / 3.4 at SDTM 1.4 / 1.7 / 2.0, which define them in the Interventions,\
+    \ Events and Findings classes (SDTMIG 3.1.2's SDTM 1.2 defines none: no leg).\
+    \ The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable defined\
+    \ through another presupposes that variable's presence, not its value on each\
+    \ record): a dataset that carries one of the three and not the variable it qualifies\
+    \ carries a qualifier with nothing to qualify — one finding per dataset, whether\
+    \ the qualifier is populated or not. Findings: --LOC or --SPEC (Q129, owner 2026-10-21,\
+    \ kept by the VS / PE / CV / MK / NV / MO slices): the Findings definitions read\
+    \ Qualifier for anatomical location or specimen (SDTM 1.3, 1.4, 1.7) and the SDTM\
+    \ 2.0 Findings Role names --LOC; --SPEC, so a Findings dataset (FINDINGS ABOUT\
+    \ included) that carries --SPEC in place of --LOC is not reported; the class is\
+    \ the one Scope.Classes matches, read by ds_class() at the DATA level. In Interventions\
+    \ and Events the Role and the definition name the anatomical location alone. The\
+    \ merge (R1: the smallest id of the set survives, so COREJ-SDTM-0480 emits the\
+    \ rule): the class legs are COREJ-SDTM-7257 (SDTMIG 3.2–3.4, Interventions, Events,\
+    \ Findings) and COREJ-SDTM-7258 (SDTMIG 3.1.3, Findings); the per-domain presence\
+    \ slices feed it — 0480 / 0481 (EX), 0560 (EC) with 1015 (PR), 0631 (VS) with\
+    \ 0810 (PE), 2809 (CV), 2820 (MK), 2831 (NV) and 3144 (MO). AP reach (as COREJ-SDTM-0632):\
+    \ an associated-persons dataset takes its parent domain's class and, by SDTMIG-AP\
+    \ 1.0 §2.1 (7257's Ground item), the general assumptions of the SDTMIG, so it\
+    \ is judged as the subject's dataset is (the 3.2–3.4 legs; SDTMIG-AP binds no\
+    \ 3.1.x). The record-level co-population is its own rule (CG-Q5): a populated\
+    \ --LAT, --DIR or --PORTOT with an empty --LOC on its record is COREJ-SDTM-2506\
+    \ (--LAT), 2197 (--DIR), 1540 (--PORTOT) and 2678 (MB / MI); Q80 grounds the presence\
+    \ only here. Roles: the dataset's column list the SUBJECT, read by var_exists;\
+    \ the class by ds_class()."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    Scope:
+      Classes:
+        Include:
+        - "FINDINGS"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7258"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0480"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0481"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0560"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0631"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1015"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3144"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7257"
         Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -61,11 +126,106 @@ Standards:
         Id: "COREJ-SDTM-0480"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0481"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0560"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0631"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0810"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1015"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2809"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2820"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2831"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3144"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7257"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0480"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0481"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0560"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0631"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0810"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1015"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2809"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2820"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2831"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7257"
         Version: "1"
       Version: "1.0"

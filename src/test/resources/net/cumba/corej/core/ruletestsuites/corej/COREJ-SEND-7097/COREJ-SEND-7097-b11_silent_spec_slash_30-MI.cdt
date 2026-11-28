@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-7097 expect=noViolation domain=MI
+# INT-3 2026-11-28 (intake B11 (a)) PIN, derived before the run: the conformant twin of b11_fires_spec_semicolon_30 (only the delimiter differs). A synthetic Library makes MISPEC non-extensible (SENDIG 3.0 §4.3.6.1: the SPEC codelist is extensible, where the rule never reads it): TESTIS/EPIDIDYMIS is the slash combination §4.3.6.1 describes for --SPEC -> 0.
+#library standard=sendig version=3-0
+#library variable-metadata MI MISPEC role="Record Qualifier" codelist=SPEC codelist_extensible=false codelist_coded_values="[\"TESTIS\",\"EPIDIDYMIS\"]"
+dataset MI
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MISPEC type=Char
+---
+S1 | MI | S1-001 | 1 | MIEXAM | TESTIS/EPIDIDYMIS
+S1 | MI | S1-001 | 2 | MIEXAM | TESTIS
+---

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-7097 expect=violation domain=DM
+# INT-3 2026-11-28 (intake B11 (a)) PIN, derived from the Check and SENDIG 3.0 §4.3.6 before the run: SEX (non-extensible SEX codelist, a Record Qualifier) holds two combinations of its own terms, M;F and M/F; SENDIG 3.0 describes a combination only for --SPEC (/) and --LAT / --DIR / --PORTOT (;), so both are reported; M is a term -> 2. Red-first: COREJ-SEND-3333 exempted both at SENDIG 3.0.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#library-ref standard=sendig version=3-0 ct=sendct-2025-09-26
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col SEX type=Char
+---
+S1 | DM | S1-001 | 001 | M;F
+S1 | DM | S1-002 | 002 | M/F
+S1 | DM | S1-003 | 003 | M
+---

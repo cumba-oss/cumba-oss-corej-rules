@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-7097 expect=violation domain=MI
+# INT-3 2026-11-28 (intake B11 (a)) PIN, derived before the run: the planted arm of the twin pair with b11_silent_spec_slash_30. A synthetic Library makes MISPEC non-extensible: TESTIS;EPIDIDYMIS joins two terms with a semicolon, which SENDIG 3.0 describes only for --LAT / --DIR / --PORTOT (§4.3.6.2) -> 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+#library standard=sendig version=3-0
+#library variable-metadata MI MISPEC role="Record Qualifier" codelist=SPEC codelist_extensible=false codelist_coded_values="[\"TESTIS\",\"EPIDIDYMIS\"]"
+dataset MI
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MISPEC type=Char
+---
+S1 | MI | S1-001 | 1 | MIEXAM | TESTIS;EPIDIDYMIS
+S1 | MI | S1-001 | 2 | MIEXAM | TESTIS
+---
