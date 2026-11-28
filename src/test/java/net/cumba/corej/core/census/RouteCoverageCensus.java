@@ -1912,7 +1912,6 @@ public final class RouteCoverageCensus
     }
 
 
-    /** The rule's {@code Requirements} as the gate overload reads them. */
     /**
      * RC-Q1 (a+), owner 2026-11-28: whether an illegitimate state DEFINITELY FIRES the rule on one
      * reached (dataset, package) — RV-RC1 H1's {@code DEMANDED-TARGET} test. The census table is
@@ -2051,6 +2050,7 @@ public final class RouteCoverageCensus
     }
 
 
+    /** The rule's {@code Requirements} as the gate overload reads them. */
     static JsonNode gateTree(Rule aRule)
     {
         ObjectNode n = JSON.createObjectNode();
