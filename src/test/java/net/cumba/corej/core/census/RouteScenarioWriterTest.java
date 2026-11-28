@@ -78,6 +78,20 @@ class RouteScenarioWriterTest
         return RouteScenarioWriter.write(aReq, in, r, texts, parse);
     }
 
+
+    /** As {@link #write(Request, Rule, StubStore, Map)}, with a planted engine run. */
+    private static Written write(Request aReq, Rule aRule, StubStore aStore,
+            Map<String, String> aTexts, RouteScenarioWriter.Runner aRunner)
+    {
+        List<ScenarioIn> scenarios = new ArrayList<>();
+        aTexts.forEach(
+                (f, t) -> scenarios.add(new ScenarioIn("corej", f, RuleTestCdt.parse(t, f, null))));
+        Inputs in = new Inputs(RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", aRule),
+                scenarios, aStore, List.of());
+        return RouteScenarioWriter.write(aReq, in, RouteCoverageCensus.run(in), aTexts::get,
+                (t, f) -> RuleTestCdt.parse(t, f, null), aRunner);
+    }
+
     // ---- TOGGLE --------------------------------------------------------------------------------
 
     private static final String TOGGLE_ID = "COREJ-SDTM-9970";
@@ -223,6 +237,32 @@ class RouteScenarioWriterTest
         String why = RouteScenarioWriter.gateProblem(all, lacking, "AE");
         assertNotNull(why);
         assertTrue(why.contains("would skip at the rule's gate"), why);
+    }
+
+
+    /**
+     * CL-RCW2 M4-residual: a BUILD for a rule whose gate types a name numeric
+     * ({@code All: [AVAL:N]}) writes it as a numeric column with a numeric value — a character
+     * {@code X} fails the engine's type gate and the rule skips — and the state check runs the
+     * written file through the engine itself, refusing a file it does not execute.
+     */
+    @Test
+    void m4_aTypedGateEntryIsWrittenWithItsTypeAndTheEngineRunsTheFile() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9954", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"AVAL:N\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        Written w = write(
+                new Request("COREJ-SDTM-9954", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, store(), Map.of());
+        assertEquals(Mode.BUILD, w.mode());
+        assertTrue(w.text().contains("col AVAL type=Num"),
+                "typed as the gate demands: " + w.text());
+        Refused r = assertThrows(Refused.class, () -> write(
+                new Request("COREJ-SDTM-9954", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, store(), Map.of(), (rl, s, rel) -> null));
+        assertTrue(r.getMessage().contains("the engine does not run the rule"), r.getMessage());
     }
 
 
@@ -429,6 +469,36 @@ class RouteScenarioWriterTest
                 "a filler the gate names would make it pass where the mutation alone fails");
         assertEquals(RouteSensitivity.Unmeasured.PAT_STAR,
                 RouteSensitivity.keepAColumn(t, plain, Kind.PAT, List.of("*"), "AE").failure());
+    }
+
+
+    /**
+     * CL-RCW2 M1-a / M3-a: an ABSENT subject is added with the constant, a distinct value per row,
+     * blank and each literal the Check compares against (a {@code :N} entry numeric); a bare
+     * {@code *} template's concrete columns are the stems whose {@code N} sibling the file has.
+     */
+    @Test
+    void theAbsentVariantsAndTheStarStemsAreConcrete() throws IOException
+    {
+        String t = "#!RuleTest\n#test COREJ-SDTM-9953 expect=violation domain=AE\n" + LIB
+                + "dataset AE\ncol AVISIT type=Char\ncol AVISITN type=Num\ncol STUDYID type=Char\n"
+                + "---\nV1 | 1 | S\nV2 | 2 | S\n---\n";
+        Rule ne = RouteCoverageCensusTest.rule("COREJ-SDTM-9953", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"AVISITN:N\"\n",
+                "C != \"Y\" and AVISITN != 7", "");
+        List<String> v = RouteSensitivity.absentVariants(t, ne, List.of("C"), "AE", "AE");
+        assertEquals(4, v.size(), v.toString());
+        assertTrue(v.get(0).contains("col C type=Char\n---\nV1 | 1 | S | X\nV2 | 2 | S | X\n"),
+                v.get(0));
+        assertTrue(v.get(1).contains("V1 | 1 | S | X1\nV2 | 2 | S | X2\n"), v.get(1));
+        assertTrue(v.get(2).contains("V1 | 1 | S | \n"), v.get(2));
+        assertTrue(v.get(3).contains("V1 | 1 | S | Y\n"), "the Check's literal: " + v.get(3));
+        assertEquals(java.util.Set.of("AVISITN"), RouteSensitivity.numericNames(ne, "AE"));
+        Rule star = RouteCoverageCensusTest.rule("COREJ-SDTM-9952", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "var_exists(\"*N\") and not var_exists(\"*\")", "");
+        assertEquals(List.of("AVISIT"), RouteSensitivity.stems(t, "AE", star));
     }
 
 

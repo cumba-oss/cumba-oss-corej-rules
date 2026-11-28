@@ -307,6 +307,46 @@ public final class CdtText
 
 
     /**
+     * Adds a column to a block, after its last {@code col} line, with a value per data row (the
+     * values cycled; the all-missing row stays {@code .}).
+     *
+     * @param aText
+     *            the scenario text
+     * @param aDataset
+     *            the block's dataset
+     * @param aColLine
+     *            the column's {@code col} line
+     * @param aValues
+     *            the cells, the n-th data row taking {@code aValues[n mod size]}
+     * @return the edited text, or null when the block is missing or already has the column
+     */
+    public static @Nullable String addEach(String aText, String aDataset, String aColLine,
+            List<String> aValues)
+    {
+        List<String> lines = lines(aText);
+        Block b = block(lines, aDataset);
+        String name = colName(aColLine);
+        if (b == null || aValues.isEmpty()
+                || columns(lines, b).stream().anyMatch(n -> n.equalsIgnoreCase(name)))
+        {
+            return null;
+        }
+        for (int n = 0; n < b.rows().size(); n++)
+        {
+            int r = b.rows().get(n);
+            String row = lines.get(r);
+            if (!row.trim().equals(ALL_MISSING))
+            {
+                lines.set(r, row.stripTrailing() + " | " + aValues.get(n % aValues.size()));
+            }
+        }
+        int at = b.cols().isEmpty() ? b.header() + 1 : b.cols().getLast() + 1;
+        lines.add(at, aColLine);
+        return String.join("\n", lines);
+    }
+
+
+    /**
      * Sets one column's cell in the given data rows of a block.
      *
      * @param aText

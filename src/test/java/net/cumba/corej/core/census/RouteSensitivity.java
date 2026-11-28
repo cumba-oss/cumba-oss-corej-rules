@@ -26,8 +26,10 @@ import net.cumba.corej.core.census.RouteCoverageCensus.State;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
 import net.cumba.corej.core.exec.Violation;
 import net.cumba.corej.core.expr.ast.Expr;
+import net.cumba.corej.core.expr.eval.ColumnTypeGate;
 import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.model.Rule;
+import net.cumba.corej.core.model.VariableRequirement;
 import net.cumba.corej.core.ruletestsuites.CorpusScenarioHarness;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRuleSelector;
@@ -43,11 +45,13 @@ import org.jspecify.annotations.Nullable;
  * the same, empty, findings, but another outcome).
  *
  * <p>
- * The outcome criterion ({@link Criterion}): the permanent arm ({@code RouteSensitivityGuardTest})
- * and the register both compare with the mutated subject's OWN printed values left out (RV-RCW2 H1:
- * the engine prints every column the Check reads, so a {@code set} that leaves the subject's leaf
- * true still changed the printed value and read as sensitive); every other part of the finding,
- * other columns' values included, stays in.
+ * The outcome criterion ({@link Criterion#I8}) is the plan's own, I8: <em>"Every new PRESENT file
+ * carries a permanent sensitivity arm whose criterion is the run outcome — execution state and
+ * finding rows — not the findings alone"</em>: how the run ended, the finding count and each
+ * finding's row and level — no printed value, no subject or sequence field, through which the
+ * mutated subject's own value would leak (RV-RCW2 H1, CL-RCW2 H1-residual: the engine prints every
+ * column the Check reads, qualified or not). The permanent arm ({@code RouteSensitivityGuardTest})
+ * and the register both use it; the other criteria are measured only to be reported.
  * </p>
  *
  * <p>
@@ -79,6 +83,9 @@ public final class RouteSensitivity
     /** The files' own evaluations the pass keeps at most (they hold their result tables). */
     static final int OWN_CACHE = 512;
 
+    /** The literals of the Check an ABSENT mutation tries at most, per type. */
+    static final int LITERALS = 6;
+
     /** The value an ABSENT subject is added with (non-blank). */
     static final String ADDED = "X";
 
@@ -86,15 +93,26 @@ public final class RouteSensitivity
     public enum Criterion
     {
 
-        /** Everything, the mutated subject's own printed values included (the SA-RC P0 pass). */
+        /**
+         * Everything, every printed value included (the SA-RC P0 pass) — reported only, on the
+         * constant ABSENT value.
+         */
         LENIENT,
         /**
-         * Everything but the mutated subject's own printed values (RV-RCW2 H1): the permanent arm's
-         * and the register's criterion.
+         * Everything but the mutated subject's own bare-named printed values (RV-RCW2 H1) —
+         * reported only: it leaks the subject through qualified keys, wildcard keys, the finding's
+         * subject / sequence fields and derived values (CL-RCW2 H1-residual).
          */
         SUBJECT,
-        /** The execution state and the finding rows' identity only, no printed value at all. */
-        FINDINGS_ONLY;
+        /** {@link #I8} on the constant ABSENT value alone — reported only (CL-RCW2 M1-a). */
+        I8_CONSTANT,
+        /**
+         * The plan's own criterion (I8: the RUN OUTCOME — <em>execution state and finding
+         * rows</em>): how the run ended, the finding count and each finding's row and level; no
+         * printed value, no subject or sequence field. The permanent arm's and the register's
+         * criterion; an ABSENT route is SENSITIVE when any value variant moves it.
+         */
+        I8;
 
         /** The token. */
         public String token()
@@ -156,7 +174,7 @@ public final class RouteSensitivity
 
 
     /**
-     * The run outcome under the permanent arm's criterion ({@link Criterion#SUBJECT}).
+     * The run outcome under the permanent arm's criterion ({@link Criterion#I8}).
      *
      * @param aEvaluation
      *            the evaluation, or null (no primary block)
@@ -166,7 +184,7 @@ public final class RouteSensitivity
      */
     public static String outcome(@Nullable ScenarioEvaluation aEvaluation, Set<String> aSubject)
     {
-        return outcome(aEvaluation, aSubject, Criterion.SUBJECT);
+        return outcome(aEvaluation, aSubject, Criterion.I8);
     }
 
 
@@ -203,18 +221,20 @@ public final class RouteSensitivity
                 .append(o.errored() ? " ERRORED" : "").append(" n=").append(o.totalCount());
         for (Violation v : o.violations())
         {
-            Map<String, String> values = new TreeMap<>();
-            if (aCriterion != Criterion.FINDINGS_ONLY)
+            if (aCriterion == Criterion.I8 || aCriterion == Criterion.I8_CONSTANT)
             {
-                v.getValues().forEach((k, x) ->
-                {
-                    if (aCriterion == Criterion.LENIENT
-                            || !aSubject.contains(k.toUpperCase(Locale.ROOT)))
-                    {
-                        values.put(k, x);
-                    }
-                });
+                b.append(" | row=").append(v.getRow()).append(" level=").append(v.getLevel());
+                continue;
             }
+            Map<String, String> values = new TreeMap<>();
+            v.getValues().forEach((k, x) ->
+            {
+                if (aCriterion == Criterion.LENIENT
+                        || !aSubject.contains(k.toUpperCase(Locale.ROOT)))
+                {
+                    values.put(k, x);
+                }
+            });
             b.append(" | row=").append(v.getRow()).append(" subject=").append(v.getUsubjid())
                     .append(" seq=").append(v.getSeq()).append(" keys=")
                     .append(new TreeMap<>(v.getKeys())).append(" level=").append(v.getLevel())
@@ -446,27 +466,54 @@ public final class RouteSensitivity
         {
             return new Trial(Map.of(), Unmeasured.UNLOADABLE);
         }
-        List<String> resolved = RouteCoverageCensus.resolve(
-                List.of(aRoute.members().split(",", -1)),
-                RouteCoverageCensus.prefixOf(aCover.dataset()));
-        String mutated = mutate(text, aRoute.kind(), resolved, aRoute.state(), primary);
-        if (mutated == null)
+        String prefix = RouteCoverageCensus.prefixOf(aCover.dataset());
+        List<String> resolved = RouteCoverageCensus
+                .resolve(List.of(aRoute.members().split(",", -1)), prefix);
+        Kind kind = aRoute.kind();
+        if (kind == Kind.PAT && aRoute.state() == State.PRESENT
+                && resolved.stream().anyMatch(m -> m.trim().equals("*")))
         {
-            return new Trial(Map.of(),
-                    aRoute.kind() == Kind.PAT && aRoute.state() == State.ABSENT
-                            ? Unmeasured.PAT_ABSENT
-                            : Unmeasured.NO_COLUMN);
-        }
-        String ownText = null;
-        if (aRoute.state() == State.PRESENT && noColumn(mutated, primary))
-        {
-            Filled f = keepAColumn(text, aRule, aRoute.kind(), resolved, primary);
-            if (f.failure() != null)
+            // a bare * is a stem template beside *N / *C (CL-RCW2 M3-a): its concrete columns are
+            // the stems whose N / C sibling the file carries
+            resolved = stems(text, primary, aRule);
+            if (resolved.isEmpty())
             {
-                return new Trial(Map.of(), f.failure());
+                return new Trial(Map.of(), Unmeasured.PAT_STAR);
             }
-            ownText = f.own();
-            mutated = Objects.requireNonNull(f.mutated());
+            kind = Kind.COL;
+        }
+        List<String> mutations = new ArrayList<>();
+        String ownText = null;
+        if (aRoute.state() == State.PRESENT)
+        {
+            String mutated = mutate(text, kind, resolved, State.PRESENT, primary);
+            if (mutated == null)
+            {
+                return new Trial(Map.of(), Unmeasured.NO_COLUMN);
+            }
+            if (noColumn(mutated, primary))
+            {
+                Filled f = keepAColumn(text, aRule, kind, resolved, primary);
+                if (f.failure() != null)
+                {
+                    return new Trial(Map.of(), f.failure());
+                }
+                ownText = f.own();
+                mutated = Objects.requireNonNull(f.mutated());
+            }
+            mutations.add(mutated);
+        }
+        else
+        {
+            if (kind == Kind.PAT)
+            {
+                return new Trial(Map.of(), Unmeasured.PAT_ABSENT);
+            }
+            mutations.addAll(absentVariants(text, aRule, resolved, primary, prefix));
+            if (mutations.isEmpty())
+            {
+                return new Trial(Map.of(), Unmeasured.NO_COLUMN);
+            }
         }
         if (aOwn.size() > OWN_CACHE)
         {
@@ -475,44 +522,312 @@ public final class RouteSensitivity
         ScenarioEvaluation own;
         try
         {
-            String filled = ownText;
-            own = filled != null
-                    ? CorpusScenarioHarness.evaluate(aRule,
-                            CorpusScenarioHarness.parse(filled, aFile), aFile)
-                    : aOwn.computeIfAbsent(aCover.file(), k ->
-                    {
-                        try
-                        {
-                            RuleTestScenario s = CorpusScenarioHarness.load(aFile);
-                            return CorpusScenarioHarness.evaluate(aRule, s, aFile);
-                        }
-                        catch (IOException e)
-                        {
-                            throw new java.io.UncheckedIOException(e);
-                        }
-                    });
+            ScenarioEvaluation plain = aOwn.computeIfAbsent(aCover.file(), k ->
+            {
+                try
+                {
+                    RuleTestScenario s = CorpusScenarioHarness.load(aFile);
+                    return CorpusScenarioHarness.evaluate(aRule, s, aFile);
+                }
+                catch (IOException e)
+                {
+                    throw new java.io.UncheckedIOException(e);
+                }
+            });
+            own = plain;
+            if (ownText != null)
+            {
+                own = CorpusScenarioHarness.evaluate(aRule,
+                        CorpusScenarioHarness.parse(ownText, aFile), aFile);
+                // the filler's third refusal (CL-RCW2 L-a): the cover's own outcome with the
+                // filler equals its outcome without it, every printed value included
+                if (!outcome(own, Set.of(), Criterion.LENIENT)
+                        .equals(outcome(plain, Set.of(), Criterion.LENIENT)))
+                {
+                    return new Trial(Map.of(), Unmeasured.FILLER_READ);
+                }
+            }
         }
         catch (RuntimeException e)
         {
             return new Trial(Map.of(), Unmeasured.UNLOADABLE);
         }
-        ScenarioEvaluation other;
-        try
-        {
-            other = CorpusScenarioHarness.evaluate(aRule,
-                    CorpusScenarioHarness.parse(mutated, aFile), aFile);
-        }
-        catch (RuntimeException e)
-        {
-            return new Trial(Map.of(), Unmeasured.MUTATED_UNRUNNABLE);
-        }
         Set<String> subject = columns(resolved);
         Map<Criterion, Boolean> changed = new java.util.EnumMap<>(Criterion.class);
         for (Criterion c : Criterion.values())
         {
-            changed.put(c, !outcome(own, subject, c).equals(outcome(other, subject, c)));
+            changed.put(c, false);
         }
-        return new Trial(changed, null);
+        boolean ran = false;
+        for (int i = 0; i < mutations.size() && !changed.get(Criterion.I8); i++)
+        {
+            ScenarioEvaluation other;
+            try
+            {
+                other = CorpusScenarioHarness.evaluate(aRule,
+                        CorpusScenarioHarness.parse(mutations.get(i), aFile), aFile);
+            }
+            catch (RuntimeException e)
+            {
+                continue;
+            }
+            ran = true;
+            for (Criterion c : Criterion.values())
+            {
+                // LENIENT, SUBJECT and I8-CONSTANT compare the constant mutation only (as
+                // reported before); I8 is SENSITIVE when ANY value variant moves the outcome
+                if (c == Criterion.I8 || i == 0)
+                {
+                    boolean moved = !outcome(own, subject, c).equals(outcome(other, subject, c));
+                    changed.merge(c, moved, Boolean::logicalOr);
+                }
+            }
+        }
+        return ran ? new Trial(changed, null) : new Trial(Map.of(), Unmeasured.MUTATED_UNRUNNABLE);
+    }
+
+
+    /**
+     * The concrete stem columns of a bare {@code *} template in a block: every column X whose
+     * sibling X + suffix the file carries, for each suffix of the rule's other leading-{@code *}
+     * wildcard names ({@code *N} → AVISIT beside AVISITN).
+     *
+     * @param aText
+     *            the text
+     * @param aPrimary
+     *            the primary dataset
+     * @param aRule
+     *            the rule
+     * @return the stems, in column order
+     */
+    static List<String> stems(String aText, String aPrimary, Rule aRule)
+    {
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aPrimary);
+        if (b == null)
+        {
+            return List.of();
+        }
+        List<String> cols = new ArrayList<>();
+        CdtText.columns(lines, b).forEach(c -> cols.add(c.toUpperCase(Locale.ROOT)));
+        List<String> suffixes = new ArrayList<>();
+        for (String w : RouteCoverageCensus.wildcardNames(aRule))
+        {
+            if (w.startsWith("*") && w.length() > 1 && w.indexOf('*', 1) < 0)
+            {
+                suffixes.add(w.substring(1).toUpperCase(Locale.ROOT));
+            }
+        }
+        List<String> out = new ArrayList<>();
+        for (String c : cols)
+        {
+            if (suffixes.stream().anyMatch(s -> cols.contains(c + s)) && !out.contains(c))
+            {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * The ABSENT mutations of a subject (CL-RCW2 M1-a): its columns added with, in turn, the
+     * constant {@value #ADDED} (numeric {@code 1} for a {@code :N} gate entry), a distinct value
+     * per row, each literal the Check compares against (strings for a character column, numbers for
+     * a numeric one; at most {@value #LITERALS}), and blank — so a {@code !=} leaf or a key list
+     * the constant cannot tell from absence still moves. The first is the constant.
+     *
+     * @param aText
+     *            the text
+     * @param aRule
+     *            the rule
+     * @param aResolved
+     *            the resolved members
+     * @param aPrimary
+     *            the primary dataset
+     * @param aPrefix
+     *            the variable prefix
+     * @return the mutated texts, the constant one first (empty when no member could be added)
+     */
+    static List<String> absentVariants(String aText, Rule aRule, List<String> aResolved,
+            String aPrimary, String aPrefix)
+    {
+        Set<String> numeric = numericNames(aRule, aPrefix);
+        List<String> strings = new ArrayList<>();
+        List<String> numbers = new ArrayList<>();
+        literals(aRule, strings, numbers);
+        List<String> out = new ArrayList<>();
+        for (int v = 0; v < 3 + LITERALS; v++)
+        {
+            String t = aText;
+            boolean any = false;
+            for (String m : aResolved)
+            {
+                ScopeVariableEntry e = ScopeVariableEntry.parse(m);
+                String ds = e.isQualified() && e.qualifier() != null ? e.qualifier() : aPrimary;
+                String var = (e.isQualified() ? e.variable() : m).toUpperCase(Locale.ROOT);
+                boolean num = numeric.contains(var);
+                List<String> lits = num ? numbers : strings;
+                List<String> values;
+                if (v == 0)
+                {
+                    values = List.of(num ? "1" : ADDED);
+                }
+                else if (v == 1)
+                {
+                    values = new ArrayList<>();
+                    for (int n = 1; n <= 99; n++)
+                    {
+                        values.add(num ? String.valueOf(n) : ADDED + n);
+                    }
+                }
+                else if (v == 2)
+                {
+                    values = List.of("");
+                }
+                else if (v - 3 < lits.size())
+                {
+                    values = List.of(quoted(lits.get(v - 3)));
+                }
+                else
+                {
+                    continue;
+                }
+                String next = CdtText.addEach(t, ds,
+                        "col " + var + " type=" + (num ? "Num" : "Char"), values);
+                if (next != null)
+                {
+                    t = next;
+                    any = true;
+                }
+            }
+            if (any && !out.contains(t))
+            {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+
+    /** A cell for a literal: quoted when it has spaces or a pipe, as the .cdt grammar wants. */
+    private static String quoted(String aValue)
+    {
+        return aValue.isBlank() || aValue.contains("|") || !aValue.equals(aValue.trim())
+                || aValue.contains("  ") ? "\"" + aValue.replace("\"", "") + "\"" : aValue;
+    }
+
+
+    /**
+     * The names the rule's gate types numeric ({@code :N} / {@code :Num} entries of All, Any,
+     * All_Or_None and None), resolved at the prefix, upper case — written as {@code type=Num}
+     * columns with numeric values (CL-RCW2 M4-residual / L-d).
+     *
+     * @param aRule
+     *            the rule
+     * @param aPrefix
+     *            the variable prefix
+     * @return the names
+     */
+    public static Set<String> numericNames(Rule aRule, String aPrefix)
+    {
+        Set<String> out = new TreeSet<>();
+        VariableRequirement vr = aRule.effectiveVariableRequirement();
+        if (vr == null)
+        {
+            return out;
+        }
+        List<String> raw = new ArrayList<>();
+        if (vr.getAll() != null)
+        {
+            raw.addAll(vr.getAll());
+        }
+        if (vr.getNone() != null)
+        {
+            raw.addAll(vr.getNone());
+        }
+        if (vr.getAnyGroups() != null)
+        {
+            vr.getAnyGroups().forEach(raw::addAll);
+        }
+        if (vr.getAllOrNoneGroups() != null)
+        {
+            vr.getAllOrNoneGroups().forEach(raw::addAll);
+        }
+        for (String r : raw)
+        {
+            ScopeVariableEntry e = ScopeVariableEntry.parse(r);
+            if (e.requiredKind() == ColumnTypeGate.Kind.NUMERIC)
+            {
+                out.add(PresenceFold.resolved(e.variable(), aPrefix));
+            }
+        }
+        return out;
+    }
+
+
+    /** The string and number literals the rule's roots and bindings compare against, in order. */
+    static void literals(Rule aRule, List<String> aStrings, List<String> aNumbers)
+    {
+        List<Expr> walk = new ArrayList<>(PresenceFold.roots(aRule));
+        if (aRule.getCompiledBindings() != null)
+        {
+            aRule.getCompiledBindings().forEach(b -> walk.add(b.expression()));
+        }
+        walk.forEach(e -> literals(e, aStrings, aNumbers));
+    }
+
+
+    private static void literals(Expr aExpr, List<String> aStrings, List<String> aNumbers)
+    {
+        switch (aExpr)
+        {
+        case Expr.Lit l ->
+        {
+            if (l.kind() == Expr.LitKind.STRING && l.value() instanceof String v
+                    && aStrings.size() < LITERALS && !aStrings.contains(v))
+            {
+                aStrings.add(v);
+            }
+            else if (l.kind() == Expr.LitKind.NUMBER && l.value() instanceof Double d
+                    && aNumbers.size() < LITERALS)
+            {
+                String n = new java.math.BigDecimal(d.toString()).stripTrailingZeros()
+                        .toPlainString();
+                if (!aNumbers.contains(n))
+                {
+                    aNumbers.add(n);
+                }
+            }
+            else if (l.value() instanceof List<?> list)
+            {
+                list.forEach(x ->
+                {
+                    if (x instanceof Expr e)
+                    {
+                        literals(e, aStrings, aNumbers);
+                    }
+                });
+            }
+        }
+        case Expr.Call c ->
+        {
+            c.args().forEach(a -> literals(a, aStrings, aNumbers));
+            c.kwargs().values().forEach(a -> literals(a, aStrings, aNumbers));
+        }
+        case Expr.Binary b ->
+        {
+            literals(b.left(), aStrings, aNumbers);
+            literals(b.right(), aStrings, aNumbers);
+        }
+        case Expr.And a -> a.parts().forEach(x -> literals(x, aStrings, aNumbers));
+        case Expr.Or o -> o.parts().forEach(x -> literals(x, aStrings, aNumbers));
+        case Expr.Not n -> literals(n.inner(), aStrings, aNumbers);
+        case Expr.Ref ignored ->
+        {
+            // a column, no literal
+        }
+        }
     }
 
 
@@ -527,7 +842,7 @@ public final class RouteSensitivity
      *            family → package key → id → rule
      * @param aSuites
      *            the {@code ruletestsuites/} root
-     * @return route identity → {@code <LENIENT> <SUBJECT> <FINDINGS-ONLY> <ran> <reason>} (tab
+     * @return route identity → {@code <LENIENT> <SUBJECT> <I8-CONSTANT> <I8> <ran> <reason>} (tab
      *         separated; the reason {@code -} unless every verdict is NOT-RUN)
      */
     public static SortedMap<String, String> pass(Result aCensus,
@@ -635,13 +950,13 @@ public final class RouteSensitivity
      *
      * @param args
      *            {@code <measurement.tsv> <route-reopened-covers.tsv> <route-unmeasured-covers.tsv>
-     *            [LENIENT|SUBJECT|FINDINGS_ONLY]} (default {@code SUBJECT}, the permanent arm's)
+     *            [LENIENT|SUBJECT|I8_CONSTANT|I8]} (default {@code I8}, the permanent arm's)
      * @throws IOException
      *             when the tree cannot be read or a file written
      */
     public static void main(String[] args) throws IOException
     {
-        Criterion chosen = args.length > 3 ? Criterion.valueOf(args[3]) : Criterion.SUBJECT;
+        Criterion chosen = args.length > 3 ? Criterion.valueOf(args[3]) : Criterion.I8;
         Path module = CorpusPaths.moduleDir();
         Map<String, Map<String, Map<String, Rule>>> packages = new TreeMap<>();
         for (String family : List.of("cdisc", "corej", "draft", "fda", "pmda"))
@@ -667,11 +982,11 @@ public final class RouteSensitivity
             String route = k.replace('|', '\t');
             if (f[column(chosen)].equals(Verdict.INSENSITIVE_ONLY.token()))
             {
-                reopened.add(route + "\t" + slice(k) + "\t" + f[3]);
+                reopened.add(route + "\t" + slice(k) + "\t" + f[4]);
             }
             if (f[0].equals(Verdict.NOT_RUN.token()))
             {
-                unmeasured.add(route + "\t" + f[4]);
+                unmeasured.add(route + "\t" + f[5]);
             }
             for (Criterion c : Criterion.values())
             {
@@ -686,10 +1001,11 @@ public final class RouteSensitivity
         String header = "# The covered routes whose every tried cover keeps its run outcome with the"
                 + " subject mutated:\n# reopened as PENDING (PLAN-corej-route-coverage RC-C11 (a),"
                 + " owner 2026-11-28). Generated by\n# RouteSensitivity.main, the one-off pass (up to "
-                + COVERS_PER_ROUTE + " counting covers per route, PRESENT dropped / ABSENT added"
-                + " non-blank), criterion " + chosen.token()
-                + ";\n# frozen like the cut and drained"
-                + " by added -route_ files (RouteCoverageGuardTest assertion (2)).\n"
+                + COVERS_PER_ROUTE + " counting covers per route; PRESENT dropped, ABSENT added"
+                + " with the constant,\n# per-row distinct, blank and each Check literal),"
+                + " criterion " + chosen.token() + "; frozen like the cut, drained by added\n"
+                + "# -route_ files. Read by RouteCoverageGuardTest's corpus test from P2"
+                + " (assertions (2) / (3)); nothing reads it before.\n"
                 + "rule\tkind\tsubject\tstate\tslice\tcovers_tried\n";
         Files.writeString(Path.of(args[1]),
                 header + String.join("\n", reopened) + (reopened.isEmpty() ? "" : "\n"),
@@ -697,12 +1013,11 @@ public final class RouteSensitivity
         String uheader = "# The covered routes the one-off sensitivity pass could not measure"
                 + " (RC-C11 (a), RV-RCW2 M2): they stay\n# COVERED, visibly unmeasured, with the"
                 + " reason. PAT-ABSENT is by design (no concrete name to add: the expansion is the\n"
-                + "# engine's); PAT-STAR is by design (a bare * subject names every column: its other"
-                + " state is a block with no\n# column, and no filler stays unread; a drop of a"
-                + " block's only column otherwise keeps the unread filler " + FILLER
-                + "); the others name what the mutation met. Generated by"
-                + " RouteSensitivity.main; frozen and pinned by\n# count (RouteCoverageGuardTest"
-                + " assertion (3)).\nrule\tkind\tsubject\tstate\treason\n";
+                + "# engine's). PAT-STAR: a bare * template with no stem column in a tried cover;"
+                + " FILLER-READ: a single-column\n# drop whose filler " + FILLER + " is read, named"
+                + " by the gate or moves the cover's own outcome. Frozen; read by\n"
+                + "# RouteCoverageGuardTest's corpus test from P2 (assertion (3)); nothing reads it"
+                + " before.\nrule\tkind\tsubject\tstate\treason\n";
         Files.writeString(Path.of(args[2]),
                 uheader + String.join("\n", unmeasured) + (unmeasured.isEmpty() ? "" : "\n"),
                 StandardCharsets.UTF_8);

@@ -35,6 +35,8 @@ import net.cumba.corej.core.model.VariableRequirement;
 import net.cumba.corej.core.ruletestsuites.CorpusScenarioHarness;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRuleSelector;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.EvalOutcome;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.ScenarioEvaluation;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -223,6 +225,67 @@ public final class RouteScenarioWriter
     public static Written write(Request aReq, Inputs aIn, Result aCensus,
             Function<String, String> aText, BiFunction<String, String, RuleTestScenario> aParse)
     {
+        return write(aReq, aIn, aCensus, aText, aParse, RouteScenarioWriter::runInCorpus);
+    }
+
+    /**
+     * The engine run the state-vector check refuses a skipping file with: the rule, the written
+     * scenario, its path relative to the suites root → the run's outcome.
+     */
+    @FunctionalInterface
+    public interface Runner
+    {
+
+        /**
+         * Runs a written scenario.
+         *
+         * @param aRule
+         *            the rule
+         * @param aScenario
+         *            the parsed written file
+         * @param aRel
+         *            its path relative to the suites root
+         * @return the outcome, or null when the scope or a stop kept the rule from running
+         */
+        @Nullable
+        EvalOutcome run(Rule aRule, RuleTestScenario aScenario, String aRel);
+    }
+
+    /** The corpus's own harness: the engine run the factories make (its gate included). */
+    static @Nullable EvalOutcome runInCorpus(Rule aRule, RuleTestScenario aScenario, String aRel)
+    {
+        ScenarioEvaluation e = CorpusScenarioHarness.evaluate(aRule, aScenario,
+                CorpusPaths.moduleDir()
+                        .resolve("src/test/resources/net/cumba/corej/core/ruletestsuites")
+                        .resolve(aRel));
+        return e == null ? null : e.outcome();
+    }
+
+
+    /**
+     * Writes one route scenario, refusing a written file the engine does not execute.
+     *
+     * @param aReq
+     *            the route
+     * @param aIn
+     *            the census inputs
+     * @param aCensus
+     *            the census result over them
+     * @param aText
+     *            a scenario's text by its path relative to the suites root
+     * @param aParse
+     *            parses a written text as the factories would (text, relative path) → scenario
+     * @param aRunner
+     *            the engine run of the written file
+     * @return the written scenario
+     * @throws Refused
+     *             as {@link #write(Request, Inputs, Result, Function, BiFunction)}, and when the
+     *             written file does not execute
+     */
+    public static Written write(Request aReq, Inputs aIn, Result aCensus,
+            Function<String, String> aText, BiFunction<String, String, RuleTestScenario> aParse,
+            Runner aRunner)
+    {
         String key = String.join("|", aReq.rule(), aReq.kind().name(), aReq.subject(),
                 aReq.state().name());
         Route route = aCensus.roster().stream().filter(r -> r.key().equals(key)).findFirst()
@@ -240,7 +303,7 @@ public final class RouteScenarioWriter
         Cover source = forceBuild ? null : source(aReq, route, other, aCensus, legit, aText, sub);
         Written w = source == null ? build(aReq, route, sub, aIn, aCensus, legit)
                 : toggle(aReq, route, sub, source, aIn, aCensus, legit, aText);
-        check(aReq, route, w, aIn, aCensus, aParse);
+        check(aReq, route, w, aIn, aCensus, aParse, aRunner);
         return w;
     }
 
@@ -437,8 +500,10 @@ public final class RouteScenarioWriter
         String primary = Objects.requireNonNullElse(CdtText.primary(text), aSource.dataset());
         List<String> resolved = RouteCoverageCensus.resolve(aSub.members(),
                 RouteCoverageCensus.prefixOf(aSource.dataset()));
-        String flipped = flip(text, aSub, resolved, aReq.state(), primary, aReq);
         Rule rule = rule(aIn, aReq.rule(), aSource.pkg());
+        Set<String> numeric = RouteSensitivity.numericNames(rule,
+                RouteCoverageCensus.prefixOf(aSource.dataset()));
+        String flipped = flip(text, aSub, resolved, aReq.state(), primary, aReq, numeric);
         Gated gated = new Gated(flipped, Set.of());
         if (aSub.kind() == Kind.ANY && aReq.state() == State.ABSENT)
         {
@@ -492,6 +557,7 @@ public final class RouteScenarioWriter
         // every other route subject ABSENT unless mandatory (completion cannot add a route
         // column, so a mandatory one is put PRESENT here, as the plan's BUILD declares)
         Set<String> mandatory = mandatory(aLegit, pkg, ds, structure);
+        Set<String> numeric = RouteSensitivity.numericNames(rule, prefix);
         String t = text;
         for (Subject o : subjects(aIn, aReq.rule(), pkgKey))
         {
@@ -501,11 +567,11 @@ public final class RouteScenarioWriter
             }
             List<String> om = RouteCoverageCensus.resolve(o.members(), prefix);
             boolean req = om.stream().anyMatch(m -> mandatory.contains(m.toUpperCase(Locale.ROOT)));
-            String next = req ? flip(t, o, om, State.PRESENT, primary, aReq)
-                    : flip(t, o, om, State.ABSENT, primary, aReq);
+            String next = req ? flip(t, o, om, State.PRESENT, primary, aReq, numeric)
+                    : flip(t, o, om, State.ABSENT, primary, aReq, numeric);
             t = next;
         }
-        t = flip(t, aSub, resolved, aReq.state(), primary, aReq);
+        t = flip(t, aSub, resolved, aReq.state(), primary, aReq, numeric);
         Gated gated = gate(t, rule, resolved, prefix, primary, aLegit, pkg, ds, true);
         t = gated.text();
         String completed = complete(t, rule, aSub, aReq.state(), primary, ds, pkgKey, aCensus,
@@ -568,6 +634,7 @@ public final class RouteScenarioWriter
             String aPrimary, RouteCoverageCensus.Legitimacy aLegit, String aPkg, String aDataset,
             boolean aAllNames)
     {
+        Set<String> numeric = RouteSensitivity.numericNames(aRule, aPrefix);
         String text = aText;
         if (aAllNames)
         {
@@ -576,8 +643,9 @@ public final class RouteScenarioWriter
                 if (n.indexOf('.') < 0 && !RouteCoverageCensus.isWildcardName(n)
                         && !columnsOf(text, aPrimary).contains(n.toUpperCase(Locale.ROOT)))
                 {
-                    String next = CdtText.add(text, aPrimary,
-                            "col " + n.toUpperCase(Locale.ROOT) + " type=Char", VALUE);
+                    String name = n.toUpperCase(Locale.ROOT);
+                    String next = CdtText.add(text, aPrimary, colLine(name, numeric),
+                            cell(name, numeric));
                     text = next == null ? text : next;
                 }
             }
@@ -622,8 +690,9 @@ public final class RouteScenarioWriter
             }
             if (pick >= 0)
             {
-                String next = CdtText.add(text, aPrimary,
-                        "col " + members.get(pick).toUpperCase(Locale.ROOT) + " type=Char", VALUE);
+                String name = members.get(pick).toUpperCase(Locale.ROOT);
+                String next = CdtText.add(text, aPrimary, colLine(name, numeric),
+                        cell(name, numeric));
                 if (next != null)
                 {
                     text = next;
@@ -651,6 +720,23 @@ public final class RouteScenarioWriter
             }));
         }
         return out;
+    }
+
+
+    /**
+     * A {@code col} line with the type the gate demands (CL-RCW2 M4-residual: a {@code :N} entry
+     * gets a numeric column — a non-blank character one fails the engine's type gate).
+     */
+    static String colLine(String aName, Set<String> aNumeric)
+    {
+        return "col " + aName + " type=" + (aNumeric.contains(aName) ? "Num" : "Char");
+    }
+
+
+    /** The cell a written column carries: {@code 1} for a numeric one, else {@value #VALUE}. */
+    static String cell(String aName, Set<String> aNumeric)
+    {
+        return aNumeric.contains(aName) ? "1" : VALUE;
     }
 
 
@@ -693,7 +779,7 @@ public final class RouteScenarioWriter
 
     /** Puts a subject in a state: PRESENT adds every member, ABSENT drops every member. */
     static String flip(String aText, Subject aSub, List<String> aResolved, State aState,
-            String aPrimary, Request aReq)
+            String aPrimary, Request aReq, Set<String> aNumeric)
     {
         String text = aText;
         for (String m : aResolved)
@@ -720,9 +806,9 @@ public final class RouteScenarioWriter
                 {
                     throw new Refused("no " + ds + " block to put " + m + " in");
                 }
-                String next = CdtText.add(text, ds,
-                        "col " + concrete.toUpperCase(Locale.ROOT) + " type=Char",
-                        Objects.requireNonNullElse(aReq.value(), VALUE));
+                String name = concrete.toUpperCase(Locale.ROOT);
+                String next = CdtText.add(text, ds, colLine(name, aNumeric),
+                        Objects.requireNonNullElse(aReq.value(), cell(name, aNumeric)));
                 text = next == null ? text : next;
             }
         }
@@ -850,7 +936,8 @@ public final class RouteScenarioWriter
                         + " (mandatory on " + aDataset + " at " + aPkgKey + ", another route of "
                         + aRoute.rule() + "): choose another source or build it");
             }
-            String next = CdtText.add(text, aPrimary, "col " + m + " type=Char", VALUE);
+            Set<String> numeric = RouteSensitivity.numericNames(aRule, prefix);
+            String next = CdtText.add(text, aPrimary, colLine(m, numeric), cell(m, numeric));
             text = next == null ? text : next;
         }
         return text;
@@ -1065,7 +1152,7 @@ public final class RouteScenarioWriter
      * The state-vector check: the census's own state function on the written file.
      */
     static void check(Request aReq, Route aRoute, Written aW, Inputs aIn, Result aCensus,
-            BiFunction<String, String, RuleTestScenario> aParse)
+            BiFunction<String, String, RuleTestScenario> aParse, Runner aRunner)
     {
         String rel = aW.family() + "/" + aReq.rule() + "/" + aW.name();
         RuleTestScenario scenario;
@@ -1093,10 +1180,30 @@ public final class RouteScenarioWriter
                 one.put(fam.getKey(), pk);
             }
         }
-        String gate = gateProblem(rule(aIn, aReq.rule(), aW.pkgKey()), aW.text(), aW.dataset());
+        Rule rule = rule(aIn, aReq.rule(), aW.pkgKey());
+        String gate = gateProblem(rule, aW.text(), aW.dataset());
         if (gate != null)
         {
             throw new Refused("state-vector check of " + aW.name() + ": " + gate);
+        }
+        // the engine's own gate (CL-RCW2 M4-residual): the census re-implementation errs toward
+        // "runs" (types, None, All_Or_None, wildcards), the unsafe direction for a refusal
+        EvalOutcome run;
+        try
+        {
+            run = aRunner.run(rule, scenario, rel);
+        }
+        catch (RuntimeException e)
+        {
+            throw new Refused("the written file cannot be run: " + e.getMessage(), e);
+        }
+        boolean errorExpected = scenario.getExpect() == RuleTestScenario.Verdict.EXECUTION_ERROR;
+        if (run == null || (!run.executed() && !(errorExpected && run.errored())))
+        {
+            throw new Refused("state-vector check of " + aW.name() + ": the engine does not run"
+                    + " the rule on the written file (" + (run == null ? "out of scope or stopped"
+                            : "skipped: " + run.notExecutedReason())
+                    + ")");
         }
         Result r = RouteCoverageCensus
                 .run(new Inputs(one, List.of(new ScenarioIn(aW.family(), rel, scenario)),
