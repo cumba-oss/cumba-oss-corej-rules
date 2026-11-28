@@ -1043,13 +1043,11 @@ public final class ScenarioReqColumnCensus
                 : AdamDataStructureDetector.detectAll(name, before, null, false);
         List<String> sAfter = declared != null ? sBefore
                 : AdamDataStructureDetector.detectAll(name, after, null, false);
-        if (!sBefore.equals(sAfter))
-        {
-            return true;
-        }
-        return !subDeclared
+        boolean structureMoves = !sBefore.equals(sAfter);
+        boolean subclassMoves = !subDeclared
                 && !AdamSubclassDetector.resolve(name, sBefore, before, List.of(), false).equals(
                         AdamSubclassDetector.resolve(name, sAfter, after, List.of(), false));
+        return structureMoves || subclassMoves;
     }
 
 
