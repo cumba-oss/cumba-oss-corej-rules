@@ -22,7 +22,6 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
-import net.cumba.cdisc.metadata.store.standards.AdamSubclassDetector;
 import net.cumba.corej.core.exec.AdamSourceDomain;
 import net.cumba.corej.core.exec.AdamStructureContext;
 import net.cumba.corej.core.exec.CdashPlacement;
@@ -502,6 +501,9 @@ public final class ScenarioReqColumnCensus
             Set<String> have = columnsByDataset.get(ds);
             RuleReadSurface.View view = surface(rule, aScenario, primary ? t : primaryOf(aScenario),
                     primaryName).view(ds, primary);
+            SortedSet<String> detector = primary && expected.how.startsWith("adam:")
+                    ? detectorReads(rule, t, code, primaryName, expected, have, view, cause, ds)
+                    : new TreeSet<>();
             List<Gap> gaps = new ArrayList<>();
             for (Map.Entry<Kind, Map<String, String>> e : expected.sets.entrySet())
             {
@@ -525,8 +527,7 @@ public final class ScenarioReqColumnCensus
                 {
                     String core = e.getValue().get(m);
                     SortedSet<RuleReadSurface.Source> src = sources(view, m, core);
-                    if (primary && expected.how.startsWith("adam:")
-                            && detectorReads(rule, t, have, m))
+                    if (detector.contains(m))
                     {
                         src.add(RuleReadSurface.Source.SCOPE_DETECTOR);
                     }
@@ -1016,38 +1017,37 @@ public final class ScenarioReqColumnCensus
 
 
     /**
-     * Whether the presence of a missing name moves the ADaM structure or subclass the detector
-     * resolves for an undeclared dataset, for a rule scoped by {@code Data_Structures} /
-     * {@code Subclasses} (CL-A L4, MFX-P2: COREJ-ADAM-0741 / PMDA-AD0258 — an {@code AETERM} pad
-     * made {@code ADVERSE EVENT} detected and the rule ran). A declared axis never moves.
+     * The scope-detector reads of an ADaM primary block
+     * ({@link RuleReadSurface#scopeDetectorReads}, one surface, RV-MFXP2 L1): its would-be unread
+     * names — missing, withheld by nothing, read by no other source, no pattern — added TOGETHER,
+     * as the padding harness pads them (CL-A L4, MFX-P2: COREJ-ADAM-0741 / PMDA-AD0258 — an
+     * {@code AETERM} pad made {@code ADVERSE EVENT} detected and the rule ran). The surface is
+     * built fresh on this block's table (the cached surfaces are keyed without one).
      */
-    static boolean detectorReads(Rule aRule, OverlayDataTable aTable, Set<String> aHave,
-            String aMissing)
+    private static SortedSet<String> detectorReads(Rule aRule, OverlayDataTable aTable,
+            String aCode, String aPrimaryName, Expected aExpected, Set<String> aHave,
+            RuleReadSurface.View aView, List<String> aCause, String aDataset)
     {
         Scope scope = aRule.getScope();
         if (scope == null || (scope.getDataStructures() == null && scope.getSubclasses() == null))
         {
-            return false;
+            return new TreeSet<>();
         }
-        String declared = ScenarioDeclaredScopeProvider.effectiveDeclaredStructure(aTable);
-        boolean subDeclared = !ScenarioDeclaredScopeProvider.declaredSubclasses(aTable).isEmpty();
-        if (declared != null && subDeclared)
+        SortedSet<String> candidates = new TreeSet<>();
+        for (Map.Entry<Kind, Map<String, String>> e : aExpected.sets.entrySet())
         {
-            return false;
+            for (String name : e.getValue().keySet())
+            {
+                if (!present(name, aHave) && namePattern(name) == null
+                        && !withheld(aCause, name, aDataset, aCode, true)
+                        && sources(aView, name, e.getValue().get(name)).isEmpty())
+                {
+                    candidates.add(name);
+                }
+            }
         }
-        String name = aTable.getMetaData().getName();
-        List<String> before = new ArrayList<>(aHave);
-        List<String> after = new ArrayList<>(aHave);
-        after.add(aMissing);
-        List<String> sBefore = declared != null ? AdamDataStructureDetector.structureSet(declared)
-                : AdamDataStructureDetector.detectAll(name, before, null, false);
-        List<String> sAfter = declared != null ? sBefore
-                : AdamDataStructureDetector.detectAll(name, after, null, false);
-        boolean structureMoves = !sBefore.equals(sAfter);
-        boolean subclassMoves = !subDeclared
-                && !AdamSubclassDetector.resolve(name, sBefore, before, List.of(), false).equals(
-                        AdamSubclassDetector.resolve(name, sAfter, after, List.of(), false));
-        return structureMoves || subclassMoves;
+        return RuleReadSurface.of(aRule, aTable, aCode, aPrimaryName)
+                .scopeDetectorReads(candidates);
     }
 
 

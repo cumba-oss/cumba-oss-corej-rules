@@ -266,4 +266,69 @@ class RuleReadSurfaceTest
                 null, "AE", "AE");
         assertTrue(s.other("DM").reads("ARMCD"));
     }
+
+
+    /**
+     * A computed {@code find_vars} argument resolves through its binding (RV-MFXP2 M1): the
+     * binding's literal parts in order, a computed part any text, a leading {@code ADSL.} the
+     * dataset it reads — never every column of the evaluated one.
+     */
+    @Test
+    void aComputedFindVarsArgumentResolvesThroughItsBinding()
+    {
+        Rule r = rule("COREJ-ADAM-9102", "ADaMIG", "1.3", "ADEFF", """
+                Bindings:
+                - name: "$p_s"
+                  expression: "concat(\\"ADSL.PxxS\\", printf(\\"%d\\", ASPER))"
+                """, "not empty(ASPER) and count(find_vars($p_s)) == 0", "");
+        RuleReadSurface s = RuleReadSurface.of(r, null, "ADEFF", "ADEFF");
+        assertFalse(s.primary().reads("PARAM"), s.primary().toString());
+        assertFalse(s.primary().readsEveryName());
+        assertTrue(s.primary().reads("ASPER"));
+        assertTrue(s.other("ADSL").sourcesOf("P01S1", null).contains(Source.PRESENCE),
+                s.other("ADSL").toString());
+        assertFalse(s.other("ADSL").reads("TRT01P"));
+    }
+
+
+    /**
+     * The scope detector (CL-A L4, RV-MFXP2 L1): on an undeclared-subclass OCCDS dataset of a rule
+     * scoped to subclass ADVERSE EVENT, adding AETERM (with the other candidates, together) moves
+     * the scope verdict, so AETERM is read; AESER alone does not; a surface without its table, or a
+     * rule without such a scope, reads none.
+     */
+    @Test
+    void theScopeDetectorReadsWhatMovesTheScopeVerdict()
+    {
+        String text = """
+                #!RuleTest
+                #test COREJ-ADAM-9103 expect=skipped domain=ADAE
+                #library-ref standard=adamig version=1-3
+                dataset ADAE structure=OCCDS
+                col STUDYID type=Char
+                col USUBJID type=Char
+                col AESEQ type=Num
+                col AEBODSYS type=Char
+                ---
+                ABC | ABC-001 | 1 | Nervous system disorders
+                ---
+                """;
+        var table = net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt.parse(text, "x.cdt", null)
+                .primaryTable();
+        Rule scoped = rule("COREJ-ADAM-9103", "ADaMIG", "1.3", "ADAE", """
+                Scope:
+                  Subclasses:
+                    Include:
+                    - "ADVERSE EVENT"
+                """.replace("Scope:\n", ""), "not empty(AESEQ)", "");
+        assertEquals(Set.of("AETERM"), RuleReadSurface.of(scoped, table, "ADAE", "ADAE")
+                .scopeDetectorReads(List.of("AETERM", "AESER")));
+        assertEquals(Set.of(), RuleReadSurface.of(scoped, table, "ADAE", "ADAE")
+                .scopeDetectorReads(List.of("AESER")));
+        assertEquals(Set.of(), RuleReadSurface.of(scoped, null, "ADAE", "ADAE")
+                .scopeDetectorReads(List.of("AETERM")));
+        Rule plain = rule("COREJ-ADAM-9104", "ADaMIG", "1.3", "ADAE", "", "not empty(AESEQ)", "");
+        assertEquals(Set.of(), RuleReadSurface.of(plain, table, "ADAE", "ADAE")
+                .scopeDetectorReads(List.of("AETERM")));
+    }
 }

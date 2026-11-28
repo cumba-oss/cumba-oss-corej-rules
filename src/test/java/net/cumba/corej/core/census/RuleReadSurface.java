@@ -14,8 +14,11 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
+import net.cumba.cdisc.metadata.store.standards.AdamSubclassDetector;
 import net.cumba.corej.core.exec.DatasetIdentity;
 import net.cumba.corej.core.exec.RuleSpecialiser;
+import net.cumba.corej.core.exec.ScopeMatcher;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
 import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
@@ -32,7 +35,9 @@ import net.cumba.corej.core.model.ExpansionDirective;
 import net.cumba.corej.core.model.MatchDataset;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.VariableRequirement;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioDeclaredScopeProvider;
 import net.cumba.datatable.IDataTable;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -142,10 +147,10 @@ public final class RuleReadSurface
          */
         GROUP_KEY,
         /**
-         * A column whose presence moves the ADaM structure or subclass the detector resolves for an
-         * undeclared dataset, for a rule scoped by {@code Data_Structures} / {@code Subclasses}
-         * (CL-A L4): never collected here — the surface holds no column inventory — but added by
-         * {@link ScenarioReqColumnCensus}, which asks the detector with and without the name.
+         * A column whose presence moves the rule's scope verdict through the ADaM structure /
+         * subclass detector of an undeclared dataset, for a rule scoped by {@code Data_Structures}
+         * / {@code Subclasses} (CL-A L4): asked of a surface built with its table, for the names a
+         * caller would add ({@link #scopeDetectorReads}).
          */
         SCOPE_DETECTOR,
         /** A wildcard capture or a regex entry (a pattern). */
@@ -334,6 +339,13 @@ public final class RuleReadSurface
 
     private final String datasetName;
 
+    /** The compiled bindings by name ({@code $x}), for a computed {@code find_vars} argument. */
+    private final Map<String, Expr> bindings = new LinkedHashMap<>();
+
+    private @Nullable Rule rule;
+
+    private @Nullable IDataTable table;
+
     private RuleReadSurface(String aPrefix, boolean aSuppMerge, String aDatasetName)
     {
         prefix = aPrefix;
@@ -382,6 +394,8 @@ public final class RuleReadSurface
         s.selfNames.add(aDomainCode.toUpperCase(Locale.ROOT));
         s.selfNames.add(aDatasetName.toUpperCase(Locale.ROOT));
         Rule spec = RuleSpecialiser.specialise(aRule, aTable, aDomainCode);
+        s.rule = aRule;
+        s.table = aTable;
         s.collect(spec == null ? aRule : spec);
         return s;
     }
@@ -465,6 +479,10 @@ public final class RuleReadSurface
     private void collect(Rule aRule)
     {
         List<Expr> roots = new ArrayList<>();
+        if (aRule.getCompiledBindings() != null)
+        {
+            aRule.getCompiledBindings().forEach(b -> bindings.put(b.name(), b.expression()));
+        }
         if (aRule.getCheckLevelExprs() != null)
         {
             roots.addAll(aRule.getCheckLevelExprs().values());
@@ -691,18 +709,166 @@ public final class RuleReadSurface
 
     /**
      * {@code find_vars(e)}: a literal entry is read as the gate parses it (a name, a pattern, a
-     * qualified entry on its dataset); a computed one may name any column.
+     * qualified entry on its dataset). A {@code $}-binding argument resolves through the binding,
+     * as {@link #presence} leaves it to the binding's walk: the binding's literal parts in order,
+     * each computed part any text ({@code concat("ADSL.PxxS", printf("%d", ASPER))} reads
+     * {@code ADSL} names {@code PxxS<n>}, RV-MFXP2 M1) — a leading {@code DS.} is the dataset it
+     * reads. An argument with no literal part may name any column of the evaluated dataset.
      */
     private void findVars(Expr aArg)
     {
         if (aArg instanceof Expr.Lit lit && lit.value() instanceof String s)
         {
             name(s, Source.PRESENCE);
+            return;
+        }
+        Expr shape = aArg;
+        if (aArg instanceof Expr.Ref r && r.kind() == OperandKind.OPERATION_REF)
+        {
+            Expr bound = bindings.get(r.name());
+            if (bound == null)
+            {
+                bound = bindings
+                        .get(r.name().startsWith("$") ? r.name().substring(1) : "$" + r.name());
+            }
+            shape = bound == null ? aArg : bound;
+        }
+        List<String> parts = new ArrayList<>();
+        literalParts(shape, parts);
+        if (parts.stream().noneMatch(x -> x != null))
+        {
+            pattern(PRIMARY, new NamePattern(String.valueOf(aArg), null, null, Source.COMPUTED));
+            return;
+        }
+        String target = PRIMARY;
+        if (parts.getFirst() != null)
+        {
+            String first = parts.getFirst();
+            int dot = first.indexOf('.');
+            if (dot > 0)
+            {
+                target = first.substring(0, dot).toUpperCase(Locale.ROOT);
+                parts.set(0, first.substring(dot + 1));
+            }
+        }
+        StringBuilder re = new StringBuilder();
+        for (String part : parts)
+        {
+            if (part == null)
+            {
+                re.append(".*");
+            }
+            else if (!part.isEmpty())
+            {
+                Pattern marker = WildcardExpander.scopeVariableWildcardPattern(part);
+                String m = marker == null ? Pattern.quote(part) : marker.pattern();
+                // a marker pattern is anchored for a whole name; here it is one part of it
+                m = m.startsWith("^") ? m.substring(1) : m;
+                re.append(
+                        m.endsWith("$") && !m.endsWith("\\$") ? m.substring(0, m.length() - 1) : m);
+            }
+        }
+        Pattern regex = Pattern.compile(re.toString(), Pattern.CASE_INSENSITIVE);
+        pattern(target, new NamePattern(String.valueOf(aArg), regex, null, Source.PRESENCE));
+        pattern(target, new NamePattern(String.valueOf(aArg), regex, null, Source.COMPUTED));
+    }
+
+
+    /**
+     * The text shape of a computed name: a string literal is itself, a {@code concat} its arguments
+     * in order, anything else one computed part ({@code null}).
+     */
+    private static void literalParts(Expr aExpr, List<String> aOut)
+    {
+        if (aExpr instanceof Expr.Lit lit && lit.value() instanceof String s)
+        {
+            aOut.add(s);
+        }
+        else if (aExpr instanceof Expr.Call c && "concat".equals(c.name()))
+        {
+            c.args().forEach(a -> literalParts(a, aOut));
         }
         else
         {
-            pattern(PRIMARY, new NamePattern(String.valueOf(aArg), null, null, Source.COMPUTED));
+            aOut.add(null);
         }
+    }
+
+    // ---- the scope detector (CL-A L4, RV-MFXP2 L1) ---------------------------------------------
+
+
+    /**
+     * The names whose presence moves the rule's SCOPE VERDICT on the evaluated dataset through the
+     * ADaM structure / subclass detector ({@link Source#SCOPE_DETECTOR}): the candidates are added
+     * TOGETHER, as the padding harness adds them; when the verdict
+     * ({@link ScopeMatcher#describeDataStructureMismatch} and
+     * {@link ScopeMatcher#describeSubclassMismatch}) changes, the names whose removal alone
+     * restores it are the reads, else every candidate is. A declared structure and subclass never
+     * move; a rule without a {@code Data_Structures} / {@code Subclasses} scope, or a surface built
+     * without its table, reads none.
+     *
+     * @param aCandidates
+     *            the names to add (upper case)
+     * @return the detector reads, sorted
+     */
+    public SortedSet<String> scopeDetectorReads(Collection<String> aCandidates)
+    {
+        SortedSet<String> out = new TreeSet<>();
+        Rule r = rule;
+        IDataTable t = table;
+        if (r == null || t == null || aCandidates.isEmpty() || r.getScope() == null
+                || (r.getScope().getDataStructures() == null
+                        && r.getScope().getSubclasses() == null))
+        {
+            return out;
+        }
+        String declared = t instanceof OverlayDataTable o
+                ? ScenarioDeclaredScopeProvider.effectiveDeclaredStructure(o)
+                : null;
+        List<String> declaredSub = t instanceof OverlayDataTable o
+                ? ScenarioDeclaredScopeProvider.declaredSubclasses(o)
+                : List.of();
+        if (declared != null && !declaredSub.isEmpty())
+        {
+            return out;
+        }
+        List<String> base = new ArrayList<>();
+        DatasetIdentity.datasetColumnNames(t).forEach(c -> base.add(c.toUpperCase(Locale.ROOT)));
+        List<String> all = new ArrayList<>(base);
+        aCandidates.forEach(c -> all.add(c.toUpperCase(Locale.ROOT)));
+        String name = t.getMetaData().getName();
+        boolean before = inScope(r, name, base, declared, declaredSub);
+        if (before == inScope(r, name, all, declared, declaredSub))
+        {
+            return out;
+        }
+        for (String c : aCandidates)
+        {
+            List<String> without = new ArrayList<>(all);
+            without.remove(c.toUpperCase(Locale.ROOT));
+            if (inScope(r, name, without, declared, declaredSub) == before)
+            {
+                out.add(c.toUpperCase(Locale.ROOT));
+            }
+        }
+        if (out.isEmpty())
+        {
+            aCandidates.forEach(c -> out.add(c.toUpperCase(Locale.ROOT)));
+        }
+        return out;
+    }
+
+
+    private static boolean inScope(Rule aRule, @Nullable String aName, List<String> aColumns,
+            @Nullable String aDeclared, List<String> aDeclaredSub)
+    {
+        List<String> structures = aDeclared != null
+                ? AdamDataStructureDetector.structureSet(aDeclared)
+                : AdamDataStructureDetector.detectAll(aName, aColumns, null, false);
+        List<String> subclasses = !aDeclaredSub.isEmpty() ? aDeclaredSub
+                : AdamSubclassDetector.resolve(aName, structures, aColumns, List.of(), false);
+        return ScopeMatcher.describeDataStructureMismatch(aRule, structures) == null
+                && ScopeMatcher.describeSubclassMismatch(aRule, structures, subclasses) == null;
     }
 
 

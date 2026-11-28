@@ -1890,7 +1890,7 @@ public final class RouteCoverageCensus
         {
             return NonRoute.JOIN_KEY;
         }
-        if (aSources.contains(Source.PRECONDITION))
+        if (aSources.contains(Source.PRECONDITION) || aSources.contains(Source.SCOPE_DETECTOR))
         {
             return NonRoute.PRECONDITION;
         }

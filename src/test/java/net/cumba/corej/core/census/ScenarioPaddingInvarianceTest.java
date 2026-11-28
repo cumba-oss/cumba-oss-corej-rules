@@ -275,4 +275,53 @@ class ScenarioPaddingInvarianceTest
         assertNotEquals(ScenarioPaddingInvariance.sample(eligible, a, k),
                 ScenarioPaddingInvariance.sample(eligible, "2" + a.substring(1), k));
     }
+
+
+    /**
+     * The DOMAIN pad is the domain the ENGINE is handed (RV-MFXP2 L5): a DOMAIN-less split member a
+     * {@code #define-xml} declares {@code LB} is padded {@code LB}, never its file name
+     * {@code LBCH} (MFX-P2: COREJ-SDTM-3403); a scenario without a DOMAIN pad is returned as given.
+     */
+    @Test
+    void theDomainPadIsTheEnginesDomain(@TempDir Path aRoot) throws IOException
+    {
+        Path define = aRoot.resolve("corej/X/x-define.xml");
+        Files.createDirectories(define.getParent());
+        try (var in = ScenarioPaddingInvarianceTest.class
+                .getResourceAsStream("/net/cumba/corej/core/ruletestsuites/corej/COREJ-SDTM-3403/"
+                        + "COREJ-SDTM-3403-declared-member-define.xml"))
+        {
+            Files.copy(java.util.Objects.requireNonNull(in), define);
+        }
+        String text = """
+                #!RuleTest
+                #test COREJ-SDTM-9301 expect=noViolation domain=LBCH
+                #library-ref standard=sdtmig version=3-4
+                #define-xml x-define.xml
+                dataset LBCH class="FINDINGS"
+                col STUDYID type=Char
+                col USUBJID type=Char
+                col LBSEQ type=Num
+                ---
+                S1 | S1-01 | 1
+                ---
+                """;
+        Path file = aRoot.resolve("corej/X/x-LBCH.cdt");
+        Files.writeString(file, text);
+        RunEnvironment env = new RunEnvironment(
+                RunEnvironment.StoreAvailability.unavailable("none", "no store needed", false),
+                null, SidecarResolver.rootedAt(aRoot));
+        var scenario = net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt.parse(text,
+                file.toString(), env.sidecars().includeResolver(file));
+        Map<String, Map<String, Pad>> pads = Map.of("LBCH",
+                Map.of("DOMAIN", new Pad("Char", "LBCH"), "LBTESTCD", new Pad("Char", "ALB")));
+        Map<String, Map<String, Pad>> engine = ScenarioPaddingInvariance.engineDomains(scenario,
+                file, env, pads);
+        assertEquals(new Pad("Char", "LB"), engine.get("LBCH").get("DOMAIN"));
+        assertEquals(new Pad("Char", "ALB"), engine.get("LBCH").get("LBTESTCD"));
+        Map<String, Map<String, Pad>> noDomain = Map.of("LBCH",
+                Map.of("LBTESTCD", new Pad("Char", "ALB")));
+        assertEquals(noDomain,
+                ScenarioPaddingInvariance.engineDomains(scenario, file, env, noDomain));
+    }
 }
