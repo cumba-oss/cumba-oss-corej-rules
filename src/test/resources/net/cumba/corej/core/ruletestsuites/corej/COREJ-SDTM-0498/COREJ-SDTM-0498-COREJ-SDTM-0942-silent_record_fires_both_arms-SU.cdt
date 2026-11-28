@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0498 expect=noViolation domain=SU
+# Q80 RE-PIN (meta PLAN-corej-q80-neighbour-triage, lane SA-Q80b/S1, 2026-11-27; pin derived before the run): the presence form reads the column list only — the dataset carries VISITNUM, so silent; was expect=violation count 2 (the record form read Assumption 4a, a column statement, per record). The record with VISITNUM empty is COREJ-SDTM-7251's finding now (WARNING).
+#note "VISITNUM present; row 1 VISIT without VISITNUM, row 2 VISITDY without VISITNUM"
+# PIN (lane S08-SU-PR, written before the run): row 1 VISIT arm, row 2 VISITDY arm, row 3 has VISITNUM -> 2 (INFO; #runLevel Info).
+#runLevel Info
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+---
+1234 | SU | 1234005 | 1 | COFFEE |  | SCREENING | 
+1234 | SU | 1234005 | 2 | TEA |  |  | 8
+1234 | SU | 1234005 | 3 | COFFEE | 2 | WEEK 1 | 8
+---

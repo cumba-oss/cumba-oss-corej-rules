@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2098"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of an OCCDS dataset, SEVGRyN, RELGRyN\
+  \ or TOXGGRyN is populated, its grouping (SEVGRy, RELGRy or TOXGGRy) of the same\
+  \ index is present in the dataset, and the grouping is empty on the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(SEVGRyN) and var_exists("SEVGRy") and empty(SEVGRy) or not empty(RELGRyN) and
+    var_exists("RELGRy") and empty(RELGRy) or not empty(TOXGGRyN) and var_exists("TOXGGRy") and
+    empty(TOXGGRy)
+Outcome:
+  Message: "A grouping code (SEVGRyN, RELGRyN or TOXGGRyN) is populated on this record\
+    \ but its grouping (SEVGRy, RELGRy or TOXGGRy) is empty; the numeric variable\
+    \ is the code of its grouping on the same record, so it cannot be populated where\
+    \ the grouping is empty."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "SEVGRyN/SEVGRy, RELGRyN/RELGRy, TOXGGRyN/TOXGGRy"
+  Plain_Text: "Where an OCCDS dataset contains one of these grouping codes and its\
+    \ grouping of the same index, a populated code must have its grouping populated\
+    \ on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entries COREJ-ADAM-0688\
+    \ and 0694 (meta PLAN-corej-q80-neighbour-triage, the amended Q80 method, CLOSE-OUT\
+    \ §D.3; precedent COREJ-ADAM-2077 / 2079). Each OCCDS cell defines the numeric\
+    \ variable as the code of its grouping (\"Code SEVGRy to numeric\"), and §3.1.6\
+    \ reads that reference on the same record: a code of an empty grouping codes nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2098"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2098"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2098"
+        Version: "1"
+      Version: "1.0"

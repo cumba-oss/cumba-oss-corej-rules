@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2099 expect=violation domain=ADAE
+# 2099 firing arm (G-S, ADaMIG 1-2): row 1 DOSEON + DOSEU -> silent; row 2 DOSEU populated, DOSEON and DOSCUMA empty -> reported; row 3 DOSCUMA + DOSEU -> silent; row 4 all empty -> silent. RED-FIRST: a new rule. (meta PLAN-corej-q80-neighbour-triage P3-B, lane SA-Q80b/A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col DOSEON type=Num
+col DOSCUMA type=Num
+col DOSEU type=Char
+---
+S1 | S1-001 | HEADACHE | Headache | 10 |  | mg
+S1 | S1-001 | NAUSEA | Nausea |  |  | mg
+S1 | S1-001 | RASH | Rash |  | 200 | mg
+S1 | S1-001 | COUGH | Cough |  |  | 
+---

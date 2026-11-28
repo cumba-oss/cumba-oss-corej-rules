@@ -4,40 +4,51 @@ Core:
   Id: "COREJ-CDASH-1225"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when --TOX is populated and --TOXGR is empty on the same\
-  \ record."
+Description: "Raise an error when the LB dataset contains LBTOX and does not contain\
+  \ LBTOXGR."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "CE"
     - "LB"
-Requirements:
-  Variables:
-    All:
-    - "--TOX"
-    - "--TOXGR"
 Check:
   expression: >-
-    not empty(--TOX) and empty(--TOXGR)
+    var_exists("LBTOX") and not var_exists("LBTOXGR")
 Outcome:
-  Message: "--TOX is populated but --TOXGR is empty; --TOX is the description of the\
-    \ toxicity that --TOXGR quantifies, so the grade should be recorded with it."
-  Message_Folded: "--TOXGR not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: --TOX is populated but --TOXGR is\
-    \ empty; --TOX is the description of the toxicity that --TOXGR quantifies, so\
-    \ the grade should be recorded with it."
+  Message: "The dataset carries LBTOX but not LBTOXGR; LBTOX is the description of\
+    \ the toxicity quantified by LBTOXGR, so a dataset that carries LBTOX must also\
+    \ carry LBTOXGR."
 Source:
-  Class: "Events, Findings"
-  Domain: "CE, LB"
-  Variable: "--TOXGR"
-  Plain_Text: "Where the dataset carries both fields and --TOX is populated on a record,\
-    \ --TOXGR is populated on that record."
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTOX, LBTOXGR"
+  Plain_Text: "An LB dataset that carries LBTOX also carries LBTOXGR, the grade that\
+    \ quantifies the toxicity LBTOX describes."
   Severity: "Error"
-  Rationale: "--TOX is defined as the description of the toxicity --TOXGR grades,\
-    \ so a description recorded without its grade leaves the graded toxicity half-collected.\
-    \ The third quote lets a sponsor leave toxicity grades off the CRF, so the rule\
-    \ runs only where the dataset carries the --TOXGR field."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): LBTOX is \"A description of toxicity quantified by LBTOXGR\"\
+    , so an LB dataset that carries LBTOX and no LBTOXGR column carries a description\
+    \ with no grade field to quantify it — one finding per dataset, whether LBTOX\
+    \ is populated or not, the form of the SDTMIG twin COREJ-SDTM-0731. Owner-ruled\
+    \ 2026-11-28 (meta PLAN-corej-q80-neighbour-triage QN-D5 (1); re-shaped from not\
+    \ empty(--TOX) and empty(--TOXGR)): the record-level co-population is not carried\
+    \ in LB — no sentence of CDASHIG 2.0–2.3 or of the CDASH Model Findings --TOX\
+    \ / --TOXGR rows states that a populated LBTOX needs LBTOXGR on its record (searched:\
+    \ the LB LBTOX / LBTOXGR rows and assumptions at 2.0–2.3, the Model Findings rows\
+    \ 1.0–1.3). The CDASH texts permit either field's absence — the LBTOXGR note at\
+    \ CDASHIG 2.3 p. 316:195–198: \"This is commonly used in oncology trials but sponsors\
+    \ may not collect these toxicity grades on CRFs.\", and the CDASH Model Findings\
+    \ rows, CDASH-MODEL 1.3 §4.3 p. 38:100–101: \"Sponsors may choose not to collect\
+    \ --TOX.\" and CDASH-MODEL 1.3 p. 38:117–118: \"Sponsors may choose not to collect\
+    \ --TOXGR.\" — and Q501 (\"O = may be absent\", 2026-11-04) read an absent LBTOXGR\
+    \ as out of this rule's scope. The presence form reports it nonetheless, because\
+    \ the owner ruled so for this field over that reading of Q501 (QN-D5 (1), 2026-11-28)\
+    \ (Q501 was not named in the ruled row; the veto line was put to the owner 2026-11-28);\
+    \ no sentence states that a dataset without LBTOXGR must leave LBTOX off. The\
+    \ CE leg, which the CDASH Model Events --TOX row grounds on the record, stands\
+    \ as COREJ-CDASH-4606 again (un-merged, QN-D5 (2)). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,22 +60,12 @@ Standards:
         Id: "COREJ-CDASH-1225"
         Version: "2"
       Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-4606"
-        Version: "2"
-      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1225"
-        Version: "2"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-4606"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -75,21 +76,11 @@ Standards:
         Id: "COREJ-CDASH-1225"
         Version: "2"
       Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-4606"
-        Version: "2"
-      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1225"
-        Version: "2"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-4606"
         Version: "2"
       Version: "1.0"

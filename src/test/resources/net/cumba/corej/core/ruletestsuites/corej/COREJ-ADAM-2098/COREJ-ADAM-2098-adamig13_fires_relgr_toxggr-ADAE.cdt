@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-2098 expect=violation domain=ADAE
+# 2098 reach: RELGR1N (row 2) and TOXGGR2N (row 3) populated beside an empty grouping -> 2 reported; row 1 both pairs populated -> silent. (meta PLAN-corej-q80-neighbour-triage P3-B, lane SA-Q80b/A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col RELGR1 type=Char
+col RELGR1N type=Num
+col TOXGGR2 type=Char
+col TOXGGR2N type=Num
+---
+S1 | S1-001 | HEADACHE | Headache | RELATED | 1 | GRADE 1-2 | 1
+S1 | S1-001 | NAUSEA | Nausea |  | 1 | GRADE 1-2 | 1
+S1 | S1-001 | RASH | Rash | RELATED | 1 |  | 2
+---

@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-1536 expect=violation domain=PP
+#note "F-S1 (meta PLAN-corej-q80-neighbour-triage, lane SA-Q80b/E, 2026-11-27) sensitivity arm of the moved SENDIG 3.0 leg: PP carries PPSTINT and PPRFTDTC (both populated) and no PPTPTREF column -> one finding for the dataset (presence form). RED-FIRST: the base PP form accepted PPRFTDTC (silent) and COREJ-SEND-1536 bound no SENDIG 3.0. Pin derived before the run."
+#library standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+dataset PP
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPSTINT  type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-1 | 1 | PT0H | 2008-04-08T09:00
+S1 | PP | S1-1 | 2 | PT12H | 2008-04-08T09:00
+---

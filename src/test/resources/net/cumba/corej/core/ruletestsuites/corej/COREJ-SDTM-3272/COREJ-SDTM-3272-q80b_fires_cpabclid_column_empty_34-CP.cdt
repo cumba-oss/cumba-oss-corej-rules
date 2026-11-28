@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-3272 expect=violation domain=CP
+#note "Q80b sensitivity arm (meta PLAN-corej-q80-neighbour-triage, lane SA-Q80b/S2, 2026-11-27): the presence form - CP carries the CPABCLID column (empty on every record) and no CPBDAGNT column -> one finding for the dataset. RED-FIRST: the record form (not empty(CPABCLID) and empty(CPBDAGNT)) is silent here. Pin derived before the run."
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPORRES type=Char
+col CPABCLID type=Char
+---
+S1 | CP | S1-01 | 1 | LYM | Lymphocytes | 1710 | 
+S1 | CP | S1-01 | 2 | MONO | Monocytes | 394 | 
+---

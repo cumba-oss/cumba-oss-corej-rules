@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-2096 expect=violation domain=ADLB
+# 2096 firing arm (G-S, ADaMIG 1-1): row 1 ANL01FL Y / ANL01FN 1 -> silent; row 2 both empty -> silent; row 3 ANL01FN 1 beside an empty ANL01FL -> reported. RED-FIRST: a new rule. (meta PLAN-corej-q80-neighbour-triage P3-B, lane SA-Q80b/A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col ANL01FL type=Char
+col ANL01FN type=Num
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | Y | 1
+S1 | S1-001 | ALT | ALT (U/L) | 11 |  | 
+S1 | S1-001 | ALT | ALT (U/L) | 12 |  | 1
+---

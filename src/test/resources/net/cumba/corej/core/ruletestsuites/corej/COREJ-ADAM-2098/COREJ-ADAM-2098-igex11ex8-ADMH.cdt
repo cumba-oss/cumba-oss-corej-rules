@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-ADAM-2098 expect=skipped domain=ADMH
+#note "IG-example stamp: scenarios/igex-bases/ADMH-1.1-ex8.body (sha256 0da149da0c04) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADMH-1.1-ex8.overrides.tsv): the example prints none of the columns the rule's variable template reads, so the engine does not run it on this base (Template did not match any columns in dataset); vacuous here, not a defect; its firing and silent hand cases carry it (meta PLAN-corej-q80-neighbour-triage P3-B, lane SA-Q80b/A, rule round 2026-11-SA, 2026-11-27).
+#expect-skip-reason "Template did not match any columns in dataset"
+# ADaMIG-OCCDS 1.0 §11.3 (Example 8: MH pre-specified events), Sample ADaM Data, p. 49; stamped at ADaMIG 1.1 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (57/57).
+# All 10 printed columns and 9 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-1
+#runLevel Info
+dataset ADMH structure=OCCDS
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHCAT type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+col MHSTDTC type=Char
+col MHENDTC type=Char
+col MHENRTPT type=Char
+col MHENTPT type=Char
+---
+ABC-001 | 6 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+ABC-002 | 1 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+ABC-003 | 1 | DIABETES MELLITUS | DIABETES HISTORY | Y | Y | 2001-03 |  | ONGOING | SCREENING
+ABC-004 | 3 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+ABC-005 | 4 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+ABC-006 | 6 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+ABC-007 | 5 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+ABC-008 | 6 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+ABC-009 | 1 | DIABETES MELLITUS | DIABETES HISTORY | Y | N |  |  |  | 
+---

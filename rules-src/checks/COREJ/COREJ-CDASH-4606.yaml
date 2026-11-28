@@ -1,0 +1,117 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4606"
+  Status: "Published"
+  Version: "2"
+Description: "Raise a warning when --TOX is populated and --TOXGR is empty on the\
+  \ same record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+    - "DS"
+    - "DV"
+    - "HO"
+    - "MH"
+    - "SA"
+Requirements:
+  Variables:
+    All:
+    - "--TOX"
+    - "--TOXGR"
+Check:
+  expression: >-
+    not empty(--TOX) and empty(--TOXGR)
+Outcome:
+  Message: "--TOX is populated but --TOXGR is empty; --TOX describes the toxicity\
+    \ that --TOXGR grades (typically a CTCAE term) and, where used, is populated from\
+    \ the grade, so the grade is recorded with it."
+  Message_Folded: "--TOXGR not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --TOX is populated but --TOXGR is\
+    \ empty; --TOX describes the toxicity that --TOXGR grades (typically a CTCAE term)\
+    \ and, where used, is populated from the grade, so the grade is recorded with\
+    \ it."
+Source:
+  Class: "Events"
+  Domain: "AE, CE, DS, DV, HO, MH, SA"
+  Variable: "--TOXGR"
+  Plain_Text: "Where an Events dataset carries both fields and --TOX is populated\
+    \ on a record, --TOXGR is populated on that record."
+  Severity: "Warning"
+  Rationale: "The CDASH Model's Events --TOX row, at the Model each CDASHIG version\
+    \ names as its own (1.0–1.3), makes --TOX the decode of --TOXGR: \"If used, --TOX\
+    \ would be populated with the decoded value from --TOXGR\". A --TOX recorded with\
+    \ no --TOXGR on its record has no grade for it to be the decode of (decode ⇒ code,\
+    \ read from the derivation). The CE CETOX definitions (\"A description of toxicity\
+    \ quantified by CETOXGR\"), kept as each version's first item, name the pair in\
+    \ CE. The CDISC texts give the description two readings, both cited: the CE note\
+    \ (CDASHIG 2.3 p. 181:189–194: \"This would typically be the text description\
+    \ quantified by CETOXGR (e.g., HYPERCALCEMIA, HYPOCALCEMIA)\") makes it a toxicity\
+    \ term such as a CTCAE term, and the Model note's own example (CDASH-MODEL 1.3\
+    \ p. 29:93–98, a HYPERTENSION grade 1 populating --TOX with the CTCAE text of\
+    \ that grade) makes it the grade's decode; the message names the described toxicity,\
+    \ which both readings share. The rule reaches every Events domain through the\
+    \ class row, the sentence a sponsor-added --TOX / --TOXGR there follows (CDASHIG\
+    \ 2.3 p. 7:28–30: \"Implementers can add appropriate variables to their CDASHIG\
+    \ domain using the associated General Observation class within the CDASH Model.\"\
+    , the same sentence at CDASHIG 2.2 p. 6:28–30, 2.1 p. 6:34–35 and 2.0 §2.1 ¶8;\
+    \ the precedent of COREJ-CDASH-4607, U6-AUTH3 / RV-U6AUTH2-confirm L3); the Events\
+    \ domains are AE, CE, DS, DV, HO and MH at CDASHIG 2.0–2.3 and SA at CDASHIG 2.3\
+    \ only; CE is the one Events domain whose table defines both fields, so its CETOX\
+    \ definitions and note are the Ground's domain items, and the gate on both columns\
+    \ keeps a domain without them out. Owner-ruled 2026-11-28 (meta PLAN-corej-q80-neighbour-triage\
+    \ QN-D5 (2)): the record form is kept for the Events leg on the Model note, at\
+    \ that note's rung, while the LB leg of COREJ-CDASH-1225 takes the presence form\
+    \ at its own; one check per rung is one id each (R-4.33, Q607), so this entry\
+    \ is un-merged from 1225 and emits its rule again under the id it carried before\
+    \ the merge (its set's smallest, and only, id: R1). The other direction of the\
+    \ pair (a grade asks for its decoded description) is COREJ-CDASH-6733. The rule\
+    \ runs only where the dataset carries both fields; a --TOXGR empty on every record\
+    \ is reported once. Roles: --TOXGR the SUBJECT, gated (2-2), argued per domain\
+    \ group: in CE, CETOXGR is core O (the Q501 D1-override of the former 1225 row);\
+    \ in AE, AETOXGR is R/C (CDASHIG 2.3 p. 162:56, 2.2 p. 127:54, 2.1 p. 142:178,\
+    \ 2.0 §8.2.2 t1r22c12) and its note lets an AE CRF carry AESEV instead (CDASHIG\
+    \ 2.3 p. 162:70–72: \"Either AESEV or AETOXGR must appear on the CRF\"; the same\
+    \ at 2.2 p. 127:67–68, 2.1 p. 142:184–186, 2.0 §8.2.2 t1r22c18), so an AE dataset\
+    \ without AETOXGR is not this rule's violation; in DS, DV, HO, MH and SA no --TOXGR\
+    \ is defined, so it is present only where the sponsor adds it through the class\
+    \ row. --TOX the TRIGGER, read by a positive leaf and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4606"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4606"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4606"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4606"
+        Version: "2"
+      Version: "1.0"

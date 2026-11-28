@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-0725 expect=noViolation domain=EX
+# Q80N RE-PIN (meta PLAN-corej-q80-neighbour-triage, lane SA-Q80b/E, 2026-11-27; pin derived before the run): the presence form reads the column list only - the dataset carries EXTPTREF, so silent; was expect=violation (the record form reported a populated EXTPTNUM beside an empty EXTPTREF, which no SENDIG 3.0 sentence states: a named gap).
+#note "EXTPTNUM without EXTPTREF"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTPTNUM type=Num
+col EXTPTREF type=Char
+---
+ABC | EX | A1 | 1 | 1 | 
+ABC | EX | A1 | 2 | 2 | PREVIOUS DOSE
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-2700 expect=violation domain=IS
+#note "Q80b sensitivity arm (meta PLAN-corej-q80-neighbour-triage, lane SA-Q80b/S2, 2026-11-27): the presence form - IS carries the ISCNDAGT column (empty on every record) and no ISTSTCND column -> one finding for the dataset. RED-FIRST: the record form (not empty(--CNDAGT) and empty(--TSTCND)) is silent here. Pin derived before the run."
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset IS class="FINDINGS" label="Immunogenicity Specimen Assessments"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ISSEQ type=Num
+col ISTESTCD type=Char
+col ISTEST type=Char
+col ISORRES type=Char
+col ISCNDAGT type=Char
+---
+S1 | IS | S1-01 | 1 | IFNGSPSC | Interferon Gamma Spot Count | 12 | 
+S1 | IS | S1-01 | 2 | IFNGSPSC | Interferon Gamma Spot Count | 15 | 
+---

@@ -4,48 +4,58 @@ Core:
   Id: "COREJ-CDASH-3432"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when DVDECOD is OTHER and DVTERM is empty in a dataset\
-  \ that collects DVTERM."
-Severity: "Warning"
+Description: "Raise an error when --DECOD is OTHER and --TERM is empty in a dataset\
+  \ that collects --TERM."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "DV"
+    - "HO"
 Requirements:
   Variables:
     All:
-    - "DVDECOD"
-    - "DVTERM"
+    - "--DECOD"
+    - "--TERM"
 Check:
   expression: >-
-    upper(DVDECOD) == "OTHER" and empty(DVTERM)
+    upper(--DECOD) == "OTHER" and empty(--TERM)
 Outcome:
-  Message: "DVDECOD is OTHER but DVTERM is empty; where the CRF collects a Specify,\
-    \ Other description of a codelist item, DVTERM stores the detailed descriptive\
+  Message: "--DECOD is OTHER but --TERM is empty; where the CRF collects a Specify,\
+    \ Other description of a codelist item, --TERM stores the detailed descriptive\
     \ text."
-  Message_Folded: "DVTERM not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: DVDECOD is OTHER but DVTERM is empty;\
-    \ where the CRF collects a Specify, Other description of a codelist item, DVTERM\
+  Message_Folded: "--TERM not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --DECOD is OTHER but --TERM is empty;\
+    \ where the CRF collects a Specify, Other description of a codelist item, --TERM\
     \ stores the detailed descriptive text."
 Source:
   Class: "Events"
-  Domain: "DV"
-  Variable: "DVTERM"
-  Plain_Text: "In a dataset that collects DVTERM, a record whose DVDECOD is \"OTHER\"\
-    \ has DVTERM populated."
-  Severity: "Warning"
-  Rationale: "An \"Other\" picked from the deviation codelist names no deviation;\
-    \ the Specify, Other text in DVTERM is what records it, and the example CRF asks\
-    \ the site to record the deviation when it is not listed (the second quote). Where\
-    \ the CRF asks no Specify question, DVTERM is not collected and the dataset is\
-    \ not judged; one that carries DVTERM empty on every record is reported once.\
-    \ The value is compared without regard to case."
+  Domain: "DV, HO"
+  Variable: "--TERM"
+  Plain_Text: "In a dataset that collects --TERM, a record whose --DECOD is \"OTHER\"\
+    \ has --TERM populated."
+  Severity: "Error"
+  Rationale: "An \"Other\" picked from a sponsor codelist names nothing; the Specify,\
+    \ Other text in --TERM is what records it. In DV the DVDECOD note stores that\
+    \ text in DVTERM and the DV Example 1 CRF asks the site to record the deviation\
+    \ when it is not listed; in HO the HOTERM completion instruction asks the site\
+    \ to specify an \"Other\" encounter and the HOTERM note lets that text be stored\
+    \ in HOTERM (the HO sub-cites). One check for both domains (Q607 R1) — except\
+    \ the CDASHIG 2.0 DV leg, which is COREJ-CDASH-6732 at its own rung (Severity)\
+    \ ( FOLD-C, review RV-P3B-CDASH M-2: the HO value rule drafted as its own id joins\
+    \ this one). Where the CRF asks no Specify question, --TERM is not collected for\
+    \ it and the dataset is not judged (HO: \"may be used to store\"); one that carries\
+    \ --TERM empty on every record is reported once. The value is compared without\
+    \ regard to case."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "CDASHIG"
     Version: "2.0"
+    Scope:
+      Domains:
+        Include:
+        - "HO"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:

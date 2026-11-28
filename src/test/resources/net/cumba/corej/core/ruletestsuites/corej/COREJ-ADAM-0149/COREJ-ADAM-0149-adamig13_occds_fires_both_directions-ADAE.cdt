@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-0149 expect=violation domain=ADAE
+# 0149 OCCDS reach (route of COREJ-ADAM-2008, the OCCDS 1.1 treatment pointer): row 2 TRTP without TRTPN, row 3 TRTPN without TRTP -> reported; rows 1 and 4 -> silent. RED-FIRST: OCCDS was out of Scope. (meta PLAN-corej-q80-neighbour-triage P3-B, lane SA-Q80b/A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col TRTP type=Char
+col TRTPN type=Num
+---
+S1 | S1-001 | HEADACHE | Headache | Drug A | 1
+S1 | S1-001 | NAUSEA | Nausea | Drug A | 
+S1 | S1-001 | RASH | Rash |  | 1
+S1 | S1-001 | COUGH | Cough |  | 
+---

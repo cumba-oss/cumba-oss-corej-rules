@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6732"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DVDECOD is OTHER and DVTERM is empty in a dataset\
+  \ that collects DVTERM."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DV"
+Requirements:
+  Variables:
+    All:
+    - "DVDECOD"
+    - "DVTERM"
+Check:
+  expression: >-
+    upper(DVDECOD) == "OTHER" and empty(DVTERM)
+Outcome:
+  Message: "DVDECOD is OTHER but DVTERM is empty; where the CRF collects a Specify,\
+    \ Other description of a codelist item, DVTERM stores the detailed descriptive\
+    \ text."
+  Message_Folded: "DVTERM not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: DVDECOD is OTHER but DVTERM is empty;\
+    \ where the CRF collects a Specify, Other description of a codelist item, DVTERM\
+    \ stores the detailed descriptive text."
+Source:
+  Class: "Events"
+  Domain: "DV"
+  Variable: "DVTERM"
+  Plain_Text: "In a dataset that collects DVTERM, a record whose DVDECOD is \"OTHER\"\
+    \ has DVTERM populated."
+  Severity: "Warning"
+  Rationale: "An \"Other\" picked from the deviation codelist names no deviation;\
+    \ the Specify, Other text in DVTERM is what records it. The same check as COREJ-CDASH-3432\
+    \ (its DV legs at CDASHIG 2.1–2.3 and its HO legs), kept as its own rule because\
+    \ its rung differs and the wording confirms it (Q607 R3, the keep arm): at CDASHIG\
+    \ 2.0 the DVDECOD row's \"should be used to store\" is DV's only sentence. Where\
+    \ the CRF asks no Specify question, DVTERM is not collected and the dataset is\
+    \ not judged; one that carries DVTERM empty on every record is reported once.\
+    \ The value is compared without regard to case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6732"
+        Version: "1"
+      Version: "1.0"

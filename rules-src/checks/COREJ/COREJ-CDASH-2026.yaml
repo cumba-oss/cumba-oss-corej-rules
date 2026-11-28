@@ -4,79 +4,45 @@ Core:
   Id: "COREJ-CDASH-2026"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --EVALID is populated and --EVAL is empty or absent."
+Description: "Raise an error when the dataset contains OEEVALID and does not contain\
+  \ OEEVAL."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "FA"
     - "OE"
-    - "TR"
-    - "TU"
-Requirements:
-  Variables:
-    All:
-    - "--EVALID"
 Check:
   expression: >-
-    not empty(--EVALID) and empty(--EVAL)
+    var_exists("OEEVALID") and not var_exists("OEEVAL")
 Outcome:
-  Message: "--EVALID is populated but --EVAL is empty; the evaluator identifier distinguishes\
-    \ evaluators with the same role recorded in --EVAL."
-  Message_Folded: "--EVAL absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: --EVALID is populated but\
-    \ --EVAL is empty; the evaluator identifier distinguishes evaluators with the\
-    \ same role recorded in --EVAL."
+  Message: "The dataset carries OEEVALID but not OEEVAL; OEEVALID distinguishes evaluators\
+    \ with the same role recorded in OEEVAL, so a dataset that carries OEEVALID must\
+    \ also carry OEEVAL."
 Source:
-  Class: "Findings, Findings About"
-  Domain: "FA, OE, TR, TU"
-  Variable: "--EVAL"
-  Plain_Text: "Where --EVALID is populated, --EVAL is populated on the same record."
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OEEVALID, OEEVAL"
+  Plain_Text: "An OE dataset that carries OEEVALID also carries OEEVAL, the evaluator\
+    \ role whose evaluators the identifier distinguishes."
   Severity: "Error"
-  Rationale: "The evaluator identifier tells apart evaluators who share the role recorded\
-    \ in --EVAL; without a role on the record there is no role whose evaluators it\
-    \ could distinguish. A dataset with --EVALID and no --EVAL column at all is reported\
-    \ once for the dataset. A dataset that carries --EVAL empty on every record is\
-    \ reported once as well."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): OEEVALID is \"An identifier used to distinguish multiple evaluators\
+    \ with the same role recorded in OEEVAL\", so a dataset that carries OEEVALID\
+    \ and no OEEVAL column carries identifiers with no role to distinguish within\
+    \ — one finding per dataset, whether OEEVALID is populated or not. The record-level\
+    \ co-population is not carried (F-C1, meta PLAN-corej-q80-neighbour-triage, re-shaped\
+    \ from not empty(--EVALID) and empty(--EVAL)): no sentence of CDASHIG 2.2–2.3\
+    \ or of the CDASH Model states that a populated OEEVALID needs OEEVAL on its record\
+    \ — searched twice (the OE OEEVAL / OEEVALID rows and assumptions, the Model Findings\
+    \ --EVALID row, a definition too). The FA, TR and TU legs that carried the record\
+    \ form on their own sentences (\"used in conjunction with FAEVAL\"; \"must be\
+    \ collected or defaulted\") are the record rule COREJ-CDASH-2241; another domain's\
+    \ assumption names its own variables and does not reach OE. Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:
-  - Name: "CDASHIG"
-    Version: "2.0"
-    Scope:
-      Domains:
-        Include:
-        - "FA"
-    References:
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2241"
-        Version: "2"
-      Version: "1.0"
-  - Name: "CDASHIG"
-    Version: "2.1"
-    Scope:
-      Domains:
-        Include:
-        - "FA"
-        - "TR"
-        - "TU"
-    References:
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2241"
-        Version: "2"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2610"
-        Version: "1"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2639"
-        Version: "1"
-      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
     References:
@@ -85,41 +51,11 @@ Standards:
         Id: "COREJ-CDASH-2026"
         Version: "1"
       Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2241"
-        Version: "2"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2610"
-        Version: "1"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2639"
-        Version: "1"
-      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-2026"
-        Version: "1"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2241"
-        Version: "2"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2610"
-        Version: "1"
-      Version: "1.0"
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-CDASH-2639"
         Version: "1"
       Version: "1.0"

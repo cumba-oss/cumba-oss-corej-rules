@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-7251 expect=violation domain=EX
+#note "Fold FOLD-S1 (RV-P3B-SDTM LOW-2), lane SA-Q80b/S1 2026-11-27, pin derived before the run: the Interventions reach - an EX dataset carrying VISITNUM with row 2 empty -> 1 at row 2."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | 1 | WEEK 1
+S1 | EX | S1-001 | 2 | DRUG A |   | UNSCHEDULED
+---

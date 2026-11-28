@@ -4,37 +4,39 @@ Core:
   Id: "COREJ-SDTM-4020"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TSVALCD is populated and TSVCDREF is empty or absent\
-  \ on the TS record."
+Description: "Raise an error when the TS dataset contains TSVALCD and does not contain\
+  \ TSVCDREF."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "TS"
-Requirements:
-  Variables:
-    All:
-    - "TSVALCD"
 Check:
   expression: >-
-    not empty(TSVALCD) and empty(TSVCDREF)
+    var_exists("TSVALCD") and not var_exists("TSVCDREF")
 Outcome:
-  Message: "TSVALCD is populated but TSVCDREF is empty; TSVCDREF is the name of the\
-    \ reference terminology from which TSVALCD is taken."
-  Message_Folded: "TSVCDREF absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: TSVALCD is populated\
-    \ but TSVCDREF is empty; TSVCDREF is the name of the reference terminology from\
-    \ which TSVALCD is taken."
+  Message: "The dataset carries TSVALCD but not TSVCDREF; TSVCDREF is the name of\
+    \ the reference terminology from which TSVALCD is taken, so a dataset that carries\
+    \ TSVALCD must also carry TSVCDREF."
 Source:
   Class: "Trial Design"
   Domain: "TS"
-  Variable: "TSVCDREF"
-  Plain_Text: "Where TSVALCD is populated, TSVCDREF is populated."
+  Variable: "TSVALCD, TSVCDREF"
+  Plain_Text: "A TS dataset that carries TSVALCD also carries TSVCDREF, the reference\
+    \ terminology the code is taken from."
   Severity: "Error"
-  Rationale: "A code means something only in its terminology, which TSVCDREF names;\
-    \ COREJ-SDTM-1407 pairs TSVCDVER with TSVCDREF. Roles: TSVALCD the TRIGGER, gated\
-    \ (2-2); TSVCDREF the SUBJECT, read ungated by an empty leaf (verdict 2-1, Message\
-    \ folded)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5): a code\
+    \ means something only in its terminology, which TSVCDREF names (the reference\
+    \ terminology from which TSVALCD is taken), so a TS dataset that carries TSVALCD\
+    \ and no TSVCDREF column carries codes of no named terminology — one finding per\
+    \ dataset; COREJ-SDTM-1407 pairs TSVCDVER with TSVCDREF the same way. The record-level\
+    \ dependency is not carried: no sentence of SDTMIG 3.4 or of the SDTM model states\
+    \ that a populated TSVALCD needs TSVCDREF on its record — searched: the TS assumptions\
+    \ (3.4 p. 418:51–419:52; item 9 says when TSVALCD has a value, not that TSVCDREF\
+    \ follows); the TS Example 3 note (p. 422:9–10, only the case where both are empty);\
+    \ the SDTM 2.0 TSVALCD / TSVCDREF rows (p. 59:100–119, cited in TSVCDREF, a definition).\
+    \ No publisher rule carries the record test (Equivalences: none): a named gap\
+    \ (§D.1). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

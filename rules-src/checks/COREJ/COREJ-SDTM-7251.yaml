@@ -1,0 +1,107 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7251"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITNUM is empty on a record of an Interventions,\
+  \ Events or Findings dataset that carries VISITNUM."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+Check:
+  expression: >-
+    empty(VISITNUM)
+Outcome:
+  Message: "VISITNUM is empty on this record; VISITNUM should generally be populated,\
+    \ even for unplanned visits."
+  Message_Folded: "VISITNUM not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: VISITNUM is empty on this record;\
+    \ VISITNUM should generally be populated, even for unplanned visits."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "VISITNUM"
+  Plain_Text: "In a dataset of the Interventions, Events or Findings class that carries\
+    \ VISITNUM, every record carries a value in VISITNUM, an unplanned visit's record\
+    \ included."
+  Severity: "Warning"
+  Rationale: "§4.4.5 / §4.1.4.5 (Clinical Encounters and Visits) states the content\
+    \ of VISITNUM at every version: under the unplanned-visit bullets, VISITNUM should\
+    \ generally be populated, even for unplanned visits, as it is expected in many\
+    \ Findings domains, as described above — the section's opening paragraph, which\
+    \ speaks of all domains based on the 3 general observation classes, hence the\
+    \ class scope (Interventions, Events, Findings; Findings About is reached through\
+    \ Findings). It is a value statement about the variable on the record, not a column\
+    \ statement, so the record form; the column's presence is the Core reporters'\
+    \ (VISITNUM Exp in many Findings datasets) and, for VISIT / VISITDY carried without\
+    \ VISITNUM, COREJ-SDTM-0498 (EX, SU: Assumption 4a, a column statement) — the\
+    \ two P3 routes (0498, COREJ-SDTM-0660) share this one class-wide value rule (merge\
+    \ doctrine: one rule per check, never per-domain copies). The section's planned-visit\
+    \ bullets are COREJ-SDTM-2248 (VISIT ⇔ VISITNUM one-to-one) and the TV / SV rules.\
+    \ The trial-design and special-purpose datasets (TV, SV, SE) are out of scope:\
+    \ VISITNUM is Req there, its emptiness the Core reporters'. The sentence speaks\
+    \ of visits, planned and unplanned; SV's assumption extends it to encounters outside\
+    \ a planned visit: such an encounter may or may not be described as a \"visit.\"\
+    , but should generally be treated as a visit if data from the encounter are included\
+    \ in any domain for which VISITNUM is included (a record with a missing value\
+    \ for VISITNUM is generally less useful than a record with VISITNUM populated;\
+    \ if the occasion is considered a visit, a value of VISITNUM must be assigned)\
+    \ — the Ground's SV items. So SV does not allow a record with VISITNUM missing;\
+    \ the residual over-report is an encounter the sponsor does not treat as a visit,\
+    \ which the hedge generally leaves open in both §4.4.5 and SV (Executability).\
+    \ Walked: the IG's §4.4.5 lb.xpt sample rows (VISITNUM 2, 3, 3.1 on every row)\
+    \ — no finding. Roles: VISITNUM the SUBJECT (2-2, gated by Requirements; folded\
+    \ where it is empty on every record)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7251"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7251"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7251"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7251"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7251"
+        Version: "1"
+      Version: "1.0"

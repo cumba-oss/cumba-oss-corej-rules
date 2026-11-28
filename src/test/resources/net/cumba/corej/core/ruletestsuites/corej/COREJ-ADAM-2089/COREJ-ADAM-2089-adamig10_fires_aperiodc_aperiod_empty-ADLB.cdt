@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-2089 expect=violation domain=ADLB
+# G-ADAM-2 / 2089 firing arm (ADaMIG 1-0): row 1 both populated -> silent; row 2 APERIODC populated, APERIOD empty -> reported; row 3 both empty -> silent. RED-FIRST: a new rule. (meta PLAN-corej-q80-neighbour-triage row 10, lane SA-Q80/P3-A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PARAM type=Char
+col AVAL type=Num
+col APERIOD type=Num
+col APERIODC type=Char
+---
+S1 | S1-001 | ALT | ALT (U/L) | 10 | 1 | PERIOD 01
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  | PERIOD 01
+S1 | S1-001 | ALT | ALT (U/L) | 10 |  | 
+---

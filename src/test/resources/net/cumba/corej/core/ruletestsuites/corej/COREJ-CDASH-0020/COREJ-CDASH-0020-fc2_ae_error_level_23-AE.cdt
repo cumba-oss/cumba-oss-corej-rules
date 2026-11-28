@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-0020 expect=violation domain=AE
+#note "F-C2 rung arm (meta PLAN-corej-q80-neighbour-triage, rule round 2026-11-SA, lane SA-Q80b/C, 2026-11-27): the records of fires_occur_not_prespecified_23 in a run at level Error; the rule is ERROR since F-C2 (Q607 R3 / Q134, the AEPRESP 'Null for spontaneously reported events' half unhedged), so row 2 (AEOCCUR N, AEPRESP empty) is reported. RED-FIRST: the pre-F-C2 0020 is WARNING and is not evaluated at Error. Pin derived before the run."
+#runLevel Error
+#library standard=cdashig version=2-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AEOCCUR type=Char
+col AEPRESP type=Char
+---
+S1 | 01 | 001 | HYPERTENSION | Y | Y
+S1 | 01 | 001 | DIZZINESS | N | 
+S1 | 01 | 001 | RASH |  | 
+---
