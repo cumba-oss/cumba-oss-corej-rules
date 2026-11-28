@@ -203,7 +203,9 @@ class JoinKeyDeclarationLintTest
     // 322 -> 321 (rule round 2026-11-CG worklist 1.1, lane W1, 2026-11-26): the keyed DM entry of
     // COREJ-ADAM-2070 leaves with its merge into COREJ-ADAM-2044, which keeps its own (R-4.33,
     // Q607); re-derived from the run.
-    private static final int EXPECTED_ORDINARY = 321; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 321 -> 322 (rule round 2026-11-SA, lane SA-CIG): the keyed DR entry of COREJ-SDTM-4221
+    // [USUBJID, SPDEVID], declaring its keys
+    private static final int EXPECTED_ORDINARY = 322; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was
