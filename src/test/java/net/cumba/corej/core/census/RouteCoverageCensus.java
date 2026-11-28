@@ -43,6 +43,11 @@ import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.gen.WildcardExpander;
 import net.cumba.corej.core.gen.WildcardExpander.ExpansionResult;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
+import net.cumba.corej.core.model.CheckCondition;
+import net.cumba.corej.core.model.CheckConditionAll;
+import net.cumba.corej.core.model.CheckConditionAny;
+import net.cumba.corej.core.model.CheckConditionExpression;
+import net.cumba.corej.core.model.CheckConditionNot;
 import net.cumba.corej.core.model.CompiledBinding;
 import net.cumba.corej.core.model.ExpansionDirective;
 import net.cumba.corej.core.model.MatchDataset;
@@ -1547,10 +1552,10 @@ public final class RouteCoverageCensus
 
     /**
      * The demand class of one state (section 3 (a) 2), from the legitimacy the reached (dataset,
-     * package) pairs gave it — the one decision point: legitimate somewhere is {@code DEMANDED}, a
-     * store-unknown dataset {@code DEMANDED-UNKNOWN-STORE}, an illegitimate state that definitely
-     * fires the rule somewhere {@code DEMANDED-TARGET} (RC-Q1 (a+), owner 2026-11-28: RV-RC1 H1's
-     * class, before the NOT-LEGIT classes), else the NOT-LEGIT classes.
+     * package) pairs gave it — the one decision point: legitimate somewhere is {@code DEMANDED}; a
+     * state that definitely fires the rule somewhere {@code DEMANDED-TARGET} (RC-Q1 (a+), owner
+     * 2026-11-28: RV-RC1 H1's class; before the store-unknown class, RV-RCW2 L3); a store-unknown
+     * dataset {@code DEMANDED-UNKNOWN-STORE}; else the NOT-LEGIT classes.
      *
      * @param aSubject
      *            the subject
@@ -1577,13 +1582,17 @@ public final class RouteCoverageCensus
         {
             return Demand.DEMANDED;
         }
-        if (aLegit.contains(Legit.UNKNOWN))
-        {
-            return Demand.DEMANDED_UNKNOWN_STORE;
-        }
+        // a state that fires somewhere is DEMANDED-TARGET even where another dataset is
+        // store-unknown: its firing-shape covers then count, and its store-unknown covers count
+        // anyway (Cover.counts admits UNKNOWN) - the other order lost the firing covers (RV-RCW2
+        // L3)
         if (aLegit.contains(Legit.TARGET))
         {
             return Demand.DEMANDED_TARGET;
+        }
+        if (aLegit.contains(Legit.UNKNOWN))
+        {
+            return Demand.DEMANDED_UNKNOWN_STORE;
         }
         if (aState == State.ABSENT && aLegit.contains(Legit.GATE_N))
         {
@@ -1989,6 +1998,17 @@ public final class RouteCoverageCensus
                 .filter(n -> n.indexOf('.') < 0 && !isWildcardName(n))
                 .forEach(n -> columns.add(n.toUpperCase(Locale.ROOT)));
         Set<String> own = upper(aResolved);
+        // the state first, then the Any groups it leaves unmet (RV-RCW2 L1: a group read "met"
+        // by S before S is removed would never get its mate; a mate added before S is added could
+        // suppress the fire)
+        if (aState == State.PRESENT)
+        {
+            columns.addAll(own);
+        }
+        else
+        {
+            columns.removeAll(own);
+        }
         VariableRequirement vr = aRule.effectiveVariableRequirement();
         if (vr != null && vr.getAnyGroups() != null)
         {
@@ -2008,14 +2028,6 @@ public final class RouteCoverageCensus
                         .ifPresent(columns::add);
             }
         }
-        if (aState == State.PRESENT)
-        {
-            columns.addAll(own);
-        }
-        else
-        {
-            columns.removeAll(own);
-        }
         if (!"Y".equals(MessageTokenCensus.requirements(gateTree(aRule), columns, aDataset)))
         {
             return false;
@@ -2031,22 +2043,87 @@ public final class RouteCoverageCensus
             columns.forEach(n -> t.col(n, cells.clone()));
             IDataTable table = t.build();
             Rule spec = RuleSpecialiser.specialise(aRule, table, aDataset);
-            if (spec == null)
-            {
-                return false;
-            }
-            List<Expr> roots = rootsAt(spec, null);
-            if (roots.isEmpty())
-            {
-                return false;
-            }
-            List<Verdict> v = folds(spec, roots, table, prefix, Set.of());
-            if (v.stream().anyMatch(x -> x != Verdict.TRUE))
+            if (spec == null || !definitelyFires(spec, table, prefix))
             {
                 return false;
             }
         }
         return true;
+    }
+
+
+    /**
+     * Whether a specialised rule definitely fires on a census table: SOME root the default run
+     * level evaluates folds TRUE (a level rule fires when any of its levels does, RV-RCW2 L2); a
+     * rule the compiler declined is folded on its authored condition TREE — {@code all} / {@code
+     * any} / {@code not} combined three-valued — never on its bare leaves, whose polarity the leaf
+     * list drops.
+     *
+     * @param aSpec
+     *            the specialised rule
+     * @param aTable
+     *            the census table
+     * @param aPrefix
+     *            the variable wildcard prefix
+     * @return whether it definitely fires
+     */
+    static boolean definitelyFires(Rule aSpec, IDataTable aTable, String aPrefix)
+    {
+        if (aSpec.getCheckLevelExprs() != null || aSpec.getCheckExpr() != null)
+        {
+            return folds(aSpec, rootsAt(aSpec, null), aTable, aPrefix, Set.of()).stream()
+                    .anyMatch(v -> v == Verdict.TRUE);
+        }
+        List<CheckCondition> conditions = new ArrayList<>();
+        if (aSpec.getCheckLevels() != null)
+        {
+            aSpec.getCheckLevels().forEach((level, c) ->
+            {
+                if (level.compareTo(Severity.WARNING) <= 0)
+                {
+                    conditions.add(c.condition());
+                }
+            });
+        }
+        else
+        {
+            conditions.addAll(aSpec.checkConditions());
+        }
+        return conditions.stream().anyMatch(c -> tree(c, aSpec, aTable, aPrefix) == Verdict.TRUE);
+    }
+
+
+    /** An authored condition tree folded three-valued (a leaf through {@link #folds}). */
+    static Verdict tree(@Nullable CheckCondition aCondition, Rule aSpec, IDataTable aTable,
+            String aPrefix)
+    {
+        return switch (aCondition)
+        {
+        case CheckConditionExpression e -> folds(aSpec, List.of(e.expr()), aTable, aPrefix,
+                Set.of()).getFirst();
+        case CheckConditionAll a ->
+        {
+            List<Verdict> v = a.getConditions().stream().map(c -> tree(c, aSpec, aTable, aPrefix))
+                    .toList();
+            yield v.contains(Verdict.FALSE) ? Verdict.FALSE
+                    : !v.isEmpty() && v.stream().allMatch(x -> x == Verdict.TRUE) ? Verdict.TRUE
+                            : Verdict.UNKNOWN;
+        }
+        case CheckConditionAny a ->
+        {
+            List<Verdict> v = a.getConditions().stream().map(c -> tree(c, aSpec, aTable, aPrefix))
+                    .toList();
+            yield v.contains(Verdict.TRUE) ? Verdict.TRUE
+                    : !v.isEmpty() && v.stream().allMatch(x -> x == Verdict.FALSE) ? Verdict.FALSE
+                            : Verdict.UNKNOWN;
+        }
+        case CheckConditionNot n ->
+        {
+            Verdict v = tree(n.getCondition(), aSpec, aTable, aPrefix);
+            yield v == Verdict.TRUE ? Verdict.FALSE : v == Verdict.FALSE ? Verdict.TRUE : v;
+        }
+        case null -> Verdict.UNKNOWN;
+        };
     }
 
 
@@ -2679,7 +2756,10 @@ public final class RouteCoverageCensus
         List<Supplement> out = new ArrayList<>();
         if (!Files.exists(aFile))
         {
-            return out;
+            // loud (RV-RCW2 L5): a moved or renamed supplement would otherwise run the census
+            // and the RC-C11 pass silently without it
+            throw new IllegalStateException("no structure supplement at " + aFile
+                    + " - the census reads it on every run (ADaM supplement ruling (a))");
         }
         for (String line : Files.readAllLines(aFile, StandardCharsets.UTF_8))
         {

@@ -499,6 +499,118 @@ class RouteCoverageCensusTest
                 "fires only for some values: not definite");
     }
 
+
+    /** A synthetic rule with a raw {@code Check:} block (levels, say). */
+    static Rule ruleWithCheck(String aId, String aScope, String aRequirements, String aCheckBlock)
+        throws IOException
+    {
+        String org = aId.substring(0, aId.indexOf('-'));
+        JsonNode tree = YAML.readTree("Core:\n  Id: \"" + aId + "\"\n  Status: \"Published\"\n"
+                + "  Version: \"1\"\nDescription: \"synthetic\"\n"
+                + "Executability: \"Fully Executable\"\nScope:\n" + aScope + aRequirements
+                + "Check:\n" + aCheckBlock + "Outcome:\n  Message: \"synthetic\"\n"
+                + "Standards:\n- Organization: \"" + org
+                + "\"\n  Standards:\n  - Name: \"SDTMIG\"\n"
+                + "    Version: \"3.4\"\n    References:\n    - Origin: \"COREJ Conformance Rules\"\n"
+                + "      Rule_Identifier:\n        Id: \"" + aId + "\"\n        Version: \"1\"\n"
+                + "      Version: \"1.0\"\n");
+        return MergeEquivalenceArm.load(tree, AuthoredRuleAssembler.standardsOf(tree).getFirst(),
+                aId);
+    }
+
+
+    private static StubStore dmStore()
+    {
+        return new StubStore().dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req", "USUBJID",
+                "Req", "A", "Req", "B", "Perm");
+    }
+
+
+    /**
+     * RV-RCW2 L1: the target test applies the state first and completes the {@code Any} groups it
+     * leaves unmet — ABSENT of a Required {@code Any} member gets its Permissible mate, and PRESENT
+     * of an undefined member is not suppressed by a mate added before it.
+     */
+    @Test
+    void l1_theTargetTestCompletesTheAnyGroupsAfterTheState() throws IOException
+    {
+        String any = "Requirements:\n  Variables:\n    Any:\n    - \"A\"\n    - \"B\"\n";
+        Rule absent = rule("COREJ-SDTM-9961", "SDTMIG", "3.4", domains("DM"), any,
+                "not var_exists(A)", "");
+        Result r = run(packages("corej", "sdtmig-3-4", absent), List.of(), dmStore(), List.of());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_TARGET,
+                must(r, "COREJ-SDTM-9961", Kind.ANY, "A", State.ABSENT).demand());
+        Rule both = rule("COREJ-SDTM-9962", "SDTMIG", "3.4", domains("DM"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"Z\"\n    - \"B\"\n",
+                "var_exists(\"Z\") and not var_exists(\"B\")", "");
+        Result r2 = run(packages("corej", "sdtmig-3-4", both), List.of(), dmStore(), List.of());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_TARGET,
+                must(r2, "COREJ-SDTM-9962", Kind.ANY, "Z", State.PRESENT).demand(),
+                "Z added first meets its group: no mate B to suppress the fire");
+    }
+
+
+    /**
+     * RV-RCW2 L2: a level rule fires when ANY evaluated level folds TRUE; a rule the compiler
+     * declined is folded on its condition tree, so a {@code not} keeps its polarity.
+     */
+    @Test
+    void l2_anyLevelFiresAndTheFallbackFoldsTheConditionTree() throws IOException
+    {
+        Rule levels = ruleWithCheck("COREJ-SDTM-9963", domains("DM"), "",
+                "  ERROR:\n    expression: >-\n      not var_exists(A)\n"
+                        + "  WARNING:\n    expression: >-\n      not var_exists(A) and STUDYID =="
+                        + " \"S\"\n");
+        assertNotNull(levels.getCheckLevelExprs(), "a compiled level rule");
+        Result r = run(packages("corej", "sdtmig-3-4", levels), List.of(), dmStore(), List.of());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_TARGET,
+                must(r, "COREJ-SDTM-9963", Kind.COL, "A", State.ABSENT).demand(),
+                "the ERROR level fires, the WARNING level is value-dependent");
+        Rule declined = rule("COREJ-SDTM-9964", "SDTMIG", "3.4", domains("DM"), "",
+                "var_exists(\"Z\")", "");
+        net.cumba.corej.core.expr.ast.Expr leaf = declined.getCheckExpr();
+        declined.setCheckExpr(null);
+        declined.setCheckLevelExprs(null);
+        declined.setCheck(new net.cumba.corej.core.model.CheckConditionNot(
+                new net.cumba.corej.core.model.CheckConditionExpression(leaf, "var_exists(Z)")));
+        assertEquals(List.of(leaf), PresenceFold.roots(declined), "the leaf list drops the not");
+        var withZ = PresenceFold.table("DM", 2).col("Z", "a", "a").build();
+        var withoutZ = PresenceFold.table("DM", 2).build();
+        assertFalse(RouteCoverageCensus.definitelyFires(declined, withZ, "DM"),
+                "not var_exists(Z) with Z present: the tree folds FALSE (the leaf alone is TRUE)");
+        assertTrue(RouteCoverageCensus.definitelyFires(declined, withoutZ, "DM"));
+    }
+
+
+    /**
+     * RV-RCW2 L3: a state that fires on one dataset and is store-unknown on another is
+     * DEMANDED-TARGET, so its firing-shape cover counts.
+     */
+    @Test
+    void l3_aTargetOutranksAStoreUnknownDataset() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9965", "SDTMIG", "3.4", domains("DM", "ZZ"), "",
+                "not var_exists(A)", "");
+        List<ScenarioIn> s = List.of(scenario("corej", "no-a-DM.cdt", "COREJ-SDTM-9965",
+                "violation", "DM", "standard=sdtmig version=3-4",
+                block("DM", List.of("STUDYID", "USUBJID"), "S | 1")));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), s, dmStore(), List.of());
+        Route a = must(r, "COREJ-SDTM-9965", Kind.COL, "A", State.ABSENT);
+        assertTrue(r.where().get(a.key()).contains("UNKNOWN="), r.where().get(a.key()));
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_TARGET, a.demand());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED, a.coverage());
+    }
+
+
+    /** RV-RCW2 L5: a missing structure supplement is loud, never an empty list. */
+    @Test
+    void l5_aMissingSupplementFileIsLoud()
+    {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> RouteCoverageCensus
+                        .supplement(java.nio.file.Path.of("no-such-supplement.tsv")));
+    }
+
     // ---- the structure supplement (ADaM supplement ruling (a), owner 2026-11-28) ---------------
 
 
