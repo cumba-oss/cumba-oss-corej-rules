@@ -449,6 +449,56 @@ class RouteCoverageCensusTest
                 "USUBJID is Required in DM");
     }
 
+    // ---- RC-Q1 (a+): a state that definitely fires the rule is demanded (owner 2026-11-28) ------
+
+
+    /**
+     * RC-Q1 (a+), RV-RC1 H1: a state I6 calls illegitimate everywhere is still demanded when, with
+     * every other column legitimate, it definitely fires the rule — and a cover on that shape
+     * counts. A state the Check does not decide to a violation, or decides only by a value, stays
+     * not demanded (K6's shape keeps its strict reading).
+     */
+    @Test
+    void rcQ1aPlus_anIllegitimateStateThatDefinitelyFiresTheRuleIsDemandedAndCoveredThere()
+        throws IOException
+    {
+        StubStore store = new StubStore().dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req",
+                "USUBJID", "Req", "X", "Perm");
+        Rule absent = rule("COREJ-SDTM-9990", "SDTMIG", "3.4", domains("DM"), "",
+                "not var_exists(USUBJID)", "");
+        Rule present = rule("COREJ-SDTM-9991", "SDTMIG", "3.4", domains("DM"), "",
+                "var_exists(\"Z\")", "");
+        Rule quiet = rule("COREJ-SDTM-9992", "SDTMIG", "3.4", domains("DM"), "",
+                "not empty(USUBJID) and STUDYID == \"S\"", "");
+        Rule valued = rule("COREJ-SDTM-9993", "SDTMIG", "3.4", domains("DM"), "",
+                "var_exists(Z) and STUDYID == \"S\"", "");
+        String lib = "standard=sdtmig version=3-4";
+        List<ScenarioIn> s = List.of(
+                scenario("corej", "no-usubjid-DM.cdt", "COREJ-SDTM-9990", "violation", "DM", lib,
+                        block("DM", List.of("STUDYID"), "S")),
+                scenario("corej", "no-usubjid-DM.cdt", "COREJ-SDTM-9992", "noViolation", "DM", lib,
+                        block("DM", List.of("STUDYID"), "S")));
+        Result r = run(packages("corej", "sdtmig-3-4", absent, present, quiet, valued), s, store,
+                List.of());
+        Route a = must(r, "COREJ-SDTM-9990", Kind.COL, "USUBJID", State.ABSENT);
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_TARGET, a.demand(), a.toString());
+        assertEquals(RouteCoverageCensus.Coverage.COVERED, a.coverage(),
+                "the firing shape covers a DEMANDED-TARGET state");
+        Route p = must(r, "COREJ-SDTM-9991", Kind.COL, "Z", State.PRESENT);
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_TARGET, p.demand(), p.toString());
+        assertEquals(RouteCoverageCensus.Coverage.UNCOVERED, p.coverage());
+        assertTrue(p.demand().demanded());
+        assertEquals("DEMANDED-TARGET", p.demand().token());
+        Route q = must(r, "COREJ-SDTM-9992", Kind.COL, "USUBJID", State.ABSENT);
+        assertEquals(RouteCoverageCensus.Demand.NOT_LEGIT_REQUIRED, q.demand(),
+                "the Check is FALSE there: not a target");
+        assertEquals(RouteCoverageCensus.Coverage.ILLEGIT_ONLY, q.coverage(),
+                "the strict reading stays for every other state");
+        assertEquals(RouteCoverageCensus.Demand.NOT_LEGIT_UNDEFINED,
+                must(r, "COREJ-SDTM-9993", Kind.COL, "Z", State.PRESENT).demand(),
+                "fires only for some values: not definite");
+    }
+
     // ---- K7: All_Or_None is one unit (RV-MFX2 M5, RV-RC L5) -----------------------------------
 
 

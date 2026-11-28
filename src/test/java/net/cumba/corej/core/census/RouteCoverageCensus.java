@@ -136,6 +136,14 @@ public final class RouteCoverageCensus
         DEMANDED,
         /** Legitimate on none known, but the rule reaches a dataset the store does not list. */
         DEMANDED_UNKNOWN_STORE,
+        /**
+         * Legitimate on no reached (dataset, package), but the state DEFINITELY FIRES the rule on
+         * one of them (RC-Q1 (a+), owner 2026-11-28): with the subject in that state and every
+         * other column in a legitimate state, the dataset-level fold is a definite violation on
+         * every evaluated root ({@link RouteCoverageCensus#fires}). The rule exists because
+         * sponsors submit that shape, so it is demanded regardless of I6 and covered on that shape.
+         */
+        DEMANDED_TARGET,
         /** ABSENT: a member is Required / Expected / HR on every reached (dataset, package). */
         NOT_LEGIT_REQUIRED,
         /** PRESENT: legitimate on no reached (dataset, package). */
@@ -155,7 +163,7 @@ public final class RouteCoverageCensus
         /** Whether the state is demanded. */
         public boolean demanded()
         {
-            return this == DEMANDED || this == DEMANDED_UNKNOWN_STORE;
+            return this == DEMANDED || this == DEMANDED_UNKNOWN_STORE || this == DEMANDED_TARGET;
         }
     }
 
@@ -212,10 +220,13 @@ public final class RouteCoverageCensus
     }
 
 
-    /** The legitimacy of one state on one (dataset, package). */
+    /**
+     * The legitimacy of one state on one (dataset, package); {@code TARGET} is a REQUIRED ABSENT or
+     * an UNDEFINED PRESENT state that definitely fires the rule there (RC-Q1 (a+)).
+     */
     enum Legit
     {
-        LEGIT, REQUIRED, UNDEFINED, UNKNOWN, GATE_N
+        LEGIT, REQUIRED, UNDEFINED, UNKNOWN, GATE_N, TARGET
     }
 
 
@@ -368,6 +379,21 @@ public final class RouteCoverageCensus
         boolean counts()
         {
             return live && (legit == Legit.LEGIT || legit == Legit.UNKNOWN);
+        }
+
+
+        /**
+         * Whether this cover counts for a route of the given demand class: as {@link #counts()},
+         * and — a {@code DEMANDED-TARGET} route only — also on the firing shape the demand saw
+         * ({@code TARGET}, RC-Q1 (a+)).
+         *
+         * @param aDemand
+         *            the route's demand class
+         * @return whether it counts
+         */
+        public boolean countsFor(Demand aDemand)
+        {
+            return counts() || (live && legit == Legit.TARGET && aDemand == Demand.DEMANDED_TARGET);
         }
     }
 
@@ -1365,17 +1391,20 @@ public final class RouteCoverageCensus
         Set<Legit> l = aState == State.PRESENT ? aAcc.present : aAcc.absent;
         List<Cover> covers = aState == State.PRESENT ? aAcc.presentCovers : aAcc.absentCovers;
         Demand d = demandOf(s, aState, l, aAcc.expansionGate);
+        // a DEMANDED-TARGET state is covered on its firing shape (RC-Q1 (a+)); every other state
+        // only on a legitimate (dataset, package) of the cover's own (I6)
+        boolean target = d == Demand.DEMANDED_TARGET;
         Coverage c;
         if (s.kind() == Kind.CMP)
         {
             c = Coverage.HAND;
         }
-        else if (covers.stream().anyMatch(Cover::counts))
+        else if (covers.stream().anyMatch(x -> x.countsFor(d)))
         {
             c = Coverage.COVERED;
         }
-        else if (covers.stream()
-                .anyMatch(x -> x.legit() == Legit.LEGIT || x.legit() == Legit.UNKNOWN))
+        else if (covers.stream().anyMatch(x -> x.legit() == Legit.LEGIT
+                || x.legit() == Legit.UNKNOWN || (target && x.legit() == Legit.TARGET)))
         {
             c = Coverage.MASKED_ONLY;
         }
@@ -1394,10 +1423,10 @@ public final class RouteCoverageCensus
 
     /**
      * The demand class of one state (section 3 (a) 2), from the legitimacy the reached (dataset,
-     * package) pairs gave it — the one decision point, so that a class owner question RV-RC1 H1
-     * proposes ({@code DEMANDED-TARGET}: a state whose dataset-level fold, with the subject in it
-     * and everything else legitimate, is a definite violation on every root, demanded regardless of
-     * I6) slots in here, before the NOT-LEGIT classes, if the owner rules for it.
+     * package) pairs gave it — the one decision point: legitimate somewhere is {@code DEMANDED}, a
+     * store-unknown dataset {@code DEMANDED-UNKNOWN-STORE}, an illegitimate state that definitely
+     * fires the rule somewhere {@code DEMANDED-TARGET} (RC-Q1 (a+), owner 2026-11-28: RV-RC1 H1's
+     * class, before the NOT-LEGIT classes), else the NOT-LEGIT classes.
      *
      * @param aSubject
      *            the subject
@@ -1427,6 +1456,10 @@ public final class RouteCoverageCensus
         if (aLegit.contains(Legit.UNKNOWN))
         {
             return Demand.DEMANDED_UNKNOWN_STORE;
+        }
+        if (aLegit.contains(Legit.TARGET))
+        {
+            return Demand.DEMANDED_TARGET;
         }
         if (aState == State.ABSENT && aLegit.contains(Legit.GATE_N))
         {
@@ -1536,6 +1569,11 @@ public final class RouteCoverageCensus
                 boolean pattern = s.kind() == Kind.PAT;
                 Legit pres = legitOf(aLegit, aPkgKey, ds, structure, resolved, pattern,
                         State.PRESENT);
+                if (pres == Legit.UNDEFINED
+                        && fires(aRule, s, State.PRESENT, aPkg, ds, structure, resolved, aLegit))
+                {
+                    pres = Legit.TARGET;
+                }
                 acc.present.add(pres);
                 // a qualified member is judged on its own dataset: name it beside the reached one
                 String at = aPkgKey + "|" + ds
@@ -1557,6 +1595,11 @@ public final class RouteCoverageCensus
                             abs = Legit.GATE_N;
                         }
                     }
+                }
+                if (abs == Legit.REQUIRED
+                        && fires(aRule, s, State.ABSENT, aPkg, ds, structure, resolved, aLegit))
+                {
+                    abs = Legit.TARGET;
                 }
                 acc.absent.add(abs);
                 note(acc, State.ABSENT, abs, at);
@@ -1746,6 +1789,143 @@ public final class RouteCoverageCensus
 
 
     /** The rule's {@code Requirements} as the gate overload reads them. */
+    /**
+     * RC-Q1 (a+), owner 2026-11-28: whether an illegitimate state DEFINITELY FIRES the rule on one
+     * reached (dataset, package) — RV-RC1 H1's {@code DEMANDED-TARGET} test. The census table is
+     * the dataset as a conformant study has it apart from the subject: its mandatory columns
+     * (Required / Expected / HR; ADaM: the structure's Required list), the gate's guaranteed names,
+     * one defined member of every {@code Any} group the table would leave unmet — then the subject
+     * put in the state (PRESENT: its members added; ABSENT: removed). The gate must pass on that
+     * column set ({@link MessageTokenCensus#requirements(JsonNode, Set, String)}), and every root
+     * the default run level evaluates must fold to a definite violation ({@link Verdict#TRUE}) with
+     * every column all blank AND with every column non-blank: a fold no value can change.
+     *
+     * <p>
+     * Not decided — so never a target — for a {@code DOT} subject (the census context models only
+     * gate-guaranteed foreign columns), a {@code PAT} or {@code CMP} subject or a wildcard template
+     * rule (the concrete name is per expansion), an unread gate subject (the Check never reads it:
+     * its only behaviour is the gate's), a qualified member, a dataset the store does not list, and
+     * a rule with no root (zero roots fire nothing).
+     * </p>
+     *
+     * @param aRule
+     *            the package rule
+     * @param aSub
+     *            the subject
+     * @param aState
+     *            the illegitimate state
+     * @param aPkg
+     *            the package name
+     * @param aDataset
+     *            the reached dataset
+     * @param aStructure
+     *            ADaM: its structure, or null
+     * @param aResolved
+     *            the subject's members resolved at the dataset
+     * @param aLegit
+     *            the legitimacy cache (the store's cores)
+     * @return whether the state definitely fires the rule there
+     */
+    static boolean fires(Rule aRule, Subject aSub, State aState, String aPkg, String aDataset,
+            @Nullable String aStructure, List<String> aResolved, Legitimacy aLegit)
+    {
+        if (aSub.kind() == Kind.DOT || aSub.kind() == Kind.PAT || aSub.kind() == Kind.CMP
+                || aSub.unread() || aResolved.stream().anyMatch(m -> m.indexOf('.') > 0)
+                || WildcardExpander.isTemplate(aRule))
+        {
+            return false;
+        }
+        Set<String> columns = new TreeSet<>();
+        if (isAdam(aPkg))
+        {
+            Set<String> req = aStructure == null ? null : aLegit.adamRequired(aPkg, aStructure);
+            if (req == null)
+            {
+                return false;
+            }
+            req.stream().filter(n -> !isWildcardName(n))
+                    .forEach(n -> columns.add(n.toUpperCase(Locale.ROOT)));
+        }
+        else
+        {
+            Map<String, String> cores = aLegit.cores(aPkg, aDataset);
+            if (cores == null)
+            {
+                return false;
+            }
+            cores.forEach((v, c) ->
+            {
+                if (MANDATORY_CORES.contains(c))
+                {
+                    columns.add(v);
+                }
+            });
+        }
+        String prefix = prefixOf(aDataset);
+        FoldCapability.guaranteedPresent(aRule, prefix).stream()
+                .filter(n -> n.indexOf('.') < 0 && !isWildcardName(n))
+                .forEach(n -> columns.add(n.toUpperCase(Locale.ROOT)));
+        Set<String> own = upper(aResolved);
+        VariableRequirement vr = aRule.effectiveVariableRequirement();
+        if (vr != null && vr.getAnyGroups() != null)
+        {
+            Map<String, String> cores = isAdam(aPkg) ? null : aLegit.cores(aPkg, aDataset);
+            for (List<String> g : vr.getAnyGroups())
+            {
+                List<String> members = upper(
+                        resolve(g.stream().map(RouteCoverageCensus::bare).toList(), prefix))
+                                .stream().filter(m -> m.indexOf('.') < 0).toList();
+                if (members.stream().anyMatch(columns::contains))
+                {
+                    continue;
+                }
+                members.stream().filter(m -> !own.contains(m) && !isWildcardName(m))
+                        .filter(m -> cores == null || cores.containsKey(m)).findFirst()
+                        .ifPresent(columns::add);
+            }
+        }
+        if (aState == State.PRESENT)
+        {
+            columns.addAll(own);
+        }
+        else
+        {
+            columns.removeAll(own);
+        }
+        if (!"Y".equals(MessageTokenCensus.requirements(gateTree(aRule), columns, aDataset)))
+        {
+            return false;
+        }
+        for (boolean nonBlank : new boolean[]
+        {
+                false, true
+        })
+        {
+            MockTable t = PresenceFold.table(aDataset, MIN_ROWS);
+            String[] cells = new String[MIN_ROWS];
+            java.util.Arrays.fill(cells, nonBlank ? "a" : "");
+            columns.forEach(n -> t.col(n, cells.clone()));
+            IDataTable table = t.build();
+            Rule spec = RuleSpecialiser.specialise(aRule, table, aDataset);
+            if (spec == null)
+            {
+                return false;
+            }
+            List<Expr> roots = rootsAt(spec, null);
+            if (roots.isEmpty())
+            {
+                return false;
+            }
+            List<Verdict> v = folds(spec, roots, table, prefix, Set.of());
+            if (v.stream().anyMatch(x -> x != Verdict.TRUE))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
     static JsonNode gateTree(Rule aRule)
     {
         ObjectNode n = JSON.createObjectNode();
@@ -1910,6 +2090,12 @@ public final class RouteCoverageCensus
                 }
                 Legit l = legitOf(aLegit, pkgKey, code, structure, concrete, sub.kind() == Kind.PAT,
                         st);
+                if ((l == Legit.REQUIRED || l == Legit.UNDEFINED)
+                        && acc.where.getOrDefault(st, Map.of()).getOrDefault(Legit.TARGET, Set.of())
+                                .contains(pkgKey + "|" + code))
+                {
+                    l = Legit.TARGET; // the shape the demand saw fire the rule (RC-Q1 (a+))
+                }
                 boolean live = live(sub, st, run, primary, prefix, concrete, s);
                 Cover cv = new Cover(sub.rule(), sub.kind(), sub.subject(), st, aIn.file(), pkgKey,
                         code, l, live, s.getExpect().token());
