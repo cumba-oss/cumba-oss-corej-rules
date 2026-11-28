@@ -1,21 +1,21 @@
 #!RuleTest
 #test COREJ-ADAM-2001 expect=skipped domain=ADTTE
-#note "IG-example stamp: scenarios/igex-bases/ADTTE-1.0.body (sha256 c15d9219fed9) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADTTE-1.0.body (sha256 673076060d13) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/igex-bases/ADTTE-1.0.overrides.tsv): general scope (IG1 IG walk, round 2026-11-CG, 2026-11-26): the IG example run supplies no Define-XML, so the engine's Define gate skips the rule (never a finding, never a silent pass); firing and silent cases with a Define-XML sidecar are hand-written.
 #expect-skip-reason "no Define-XML metadata available"
-# ADaM-TTE 1.0 §5 (Example 1: Single Endpoint with Binary Values for Censoring), Table 5.1, p. 10; stamped at ADaMIG 1.0 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (48/48).
+# ADaM-TTE 1.0 §5 (Example 1: Single Endpoint with Binary Values for Censoring), Table 5.1, p. 10; stamped at ADaMIG 1.0 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (48/48). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaM-TTE 1.0 product its example comes from (product=adam/adam-tte-1-0).
 # All 8 printed columns and 6 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
-#library-ref standard=adamig version=1-0
+#library-ref standard=adamig version=1-0 product=adam/adam-tte-1-0
 #runLevel Info
 dataset ADTTE structure=BDS subclass=TTE
-col USUBJID type=Char
-col PARAM type=Char
-col PARAMCD type=Char
-col AVAL type=Num
-col STARTDT type=Date
-col ADT type=Date
-col CNSR type=Num
-col EVNTDESC type=Char
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAM type=Char label="Parameter"
+col PARAMCD type=Char label="Parameter Code"
+col AVAL type=Num label="Analysis Value"
+col STARTDT type=Date label="Time to Event Origin Date for Subject"
+col ADT type=Date label="Analysis Date"
+col CNSR type=Num label="Censor"
+col EVNTDESC type=Char label="Event or Censoring Description"
 ---
 1001-0001 | Time to Death (days) | DEATH | 15 | 2007-01-01 | 2007-01-15 | 0 | DEATH
 1001-0002 | Time to Death (days) | DEATH | 168 | 2007-01-03 | 2007-06-19 | 1 | COMPLETED THE STUDY

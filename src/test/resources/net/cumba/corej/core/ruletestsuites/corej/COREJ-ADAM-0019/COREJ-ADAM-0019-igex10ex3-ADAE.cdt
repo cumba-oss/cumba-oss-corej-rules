@@ -1,20 +1,20 @@
 #!RuleTest
 #test COREJ-ADAM-0019 expect=noViolation domain=ADAE
-#note "IG-example stamp: scenarios/igex-bases/ADAE-1.0-ex3.body (sha256 5c500f15c99a) — tools/stamp-igex.py; edit the base, not this file"
-# ADaM-ADAE 1.0 §7.3 (Example 3: Analysis of Peripheral Sensory Neuropathy (PSN) Adverse Events by Severity and Cumulative Dose Exposure), Table 7.3.1 Sample ADAE Data Showing Cumulative Dose Variables, p. 42; stamped at ADaMIG 1.0 (the version the document binds). Built by lane IGEX (SA-ADR, rule round 2026-11-SA, 2026-11-27) with PyMuPDF find_tables over the text layer of the printed table (each cell the words inside the table's ruling lines; 54/54 non-empty printed cells located), every segment checked against a page render; column types from the §7.2 sample metadata (text -> Char; integer with yymmdd10. -> Date; Datetime. -> DateTime; other integer / float -> Num).
+#note "IG-example stamp: scenarios/igex-bases/ADAE-1.0-ex3.body (sha256 5eb813fb16a6) — tools/stamp-igex.py; edit the base, not this file"
+# ADaM-ADAE 1.0 §7.3 (Example 3: Analysis of Peripheral Sensory Neuropathy (PSN) Adverse Events by Severity and Cumulative Dose Exposure), Table 7.3.1 Sample ADAE Data Showing Cumulative Dose Variables, p. 42; stamped at ADaMIG 1.0 (the version the document binds). Built by lane IGEX (SA-ADR, rule round 2026-11-SA, 2026-11-27) with PyMuPDF find_tables over the text layer of the printed table (each cell the words inside the table's ruling lines; 54/54 non-empty printed cells located), every segment checked against a page render; column types from the §7.2 sample metadata (text -> Char; integer with yymmdd10. -> Date; Datetime. -> DateTime; other integer / float -> Num). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaM-ADAE 1.0 product its example comes from (product=adam/adam-adae-1-0).
 # All 8 printed columns and 7 rows kept in printed order; the Row column dropped; DOSCMGR1 typed Char: the §7.2 metadata prints it "integer" with display format $12 and the text values Quartile 1-4 (p. 41), the printed values decide; AETOXGR is Text in §7.2.
 # Cross-check: the same example in ADaMIG-OCCDS 1.0 (base ADAE-1.1-ex3) agrees cell for cell (that document renames DOSECUM / DOSECUMU).
 # subclass=AE declared (the declared tier, the scenario stand-in for def:SubClass ADVERSE EVENT) so stamp-igex reaches the rules scoped Subclasses: [ADVERSE EVENT]; the engine detects the same sub-class from AEDECOD / AETERM without it (verified: the AE-reaching stamps give the same verdicts with the attribute stripped).
-#library-ref standard=adamig version=1-0
+#library-ref standard=adamig version=1-0 product=adam/adam-adae-1-0
 #runLevel Info
 dataset ADAE structure=OCCDS subclass=AE
-col USUBJID type=Char
-col ITTFL type=Char
-col AEDECOD type=Char
-col AETOXGR type=Char
-col AETOXGRN type=Num
-col DOSECUM type=Num
-col DOSECUMU type=Char
+col USUBJID type=Char label="Unique Subject Identifier"
+col ITTFL type=Char label="Intent-To-Treat Population Flag"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AETOXGR type=Char label="Standard Toxicity Grade"
+col AETOXGRN type=Num label="Standard Toxicity Grade (N)"
+col DOSECUM type=Num label="Cumulative Study Drug Dose"
+col DOSECUMU type=Char label="Cumulative Study Drug Dose Units"
 col DOSCMGR1 type=Char
 ---
 101-002 | Y | PARESTHESIA | 3 | 3 | 247.06 | mg | Quartile 1

@@ -1,25 +1,25 @@
 #!RuleTest
 #test COREJ-ADAM-0861 expect=skipped domain=ADTTDE
-#note "IG-example stamp: scenarios/igex-bases/ADTTDE-1.3.body (sha256 6d5931405755) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADTTDE-1.3.body (sha256 3c26a380e7ab) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/igex-bases/ADTTDE-1.3.overrides.tsv): the example prints none, or not all, of what this rule needs (no Define-XML metadata available): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
 #expect-skip-reason "no Define-XML metadata available"
-# ADaMIG-MD 1.0 §4.3.2 (Example Analysis Data), Example 2 adttde.xpt, p. 20; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (36/36).
+# ADaMIG-MD 1.0 §4.3.2 (Example Analysis Data), Example 2 adttde.xpt, p. 20; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (36/36). INT-1c 2026-11-28 (rule round 2026-11-SA): the base declares the ADaM-MD 1.0 product its example comes from (product=adam/adam-md-1-0), so its device variables are standard, not producer-defined.
 # All 12 printed columns and 3 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
-#library-ref standard=adamig version=1-3
+#library-ref standard=adamig version=1-3 product=adam/adam-md-1-0
 #runLevel Info
 dataset ADTTDE structure="MEDICAL DEVICE BASIC DATA STRUCTURE" subclass=MD-TTE
-col USUBJID type=Char
-col SPDEVID type=Char
-col PARAM type=Char
-col PARAMCD type=Char
-col STARTDT type=Date
-col ADT type=Date
-col AVAL type=Num
-col CNSR type=Num
+col USUBJID type=Char label="Unique Subject Identifier"
+col SPDEVID type=Char label="Sponsor Device Identifier"
+col PARAM type=Char label="Parameter"
+col PARAMCD type=Char label="Parameter Code"
+col STARTDT type=Date label="Time-to-Event Origin Date for Subject"
+col ADT type=Date label="Analysis Date"
+col AVAL type=Num label="Analysis Value"
+col CNSR type=Num label="Censor"
 col EVENTDESC type=Char
-col SRCDOM type=Char
-col SRCVAR type=Char
-col SRCSEQ type=Num
+col SRCDOM type=Char label="Source Data"
+col SRCVAR type=Char label="Source Variable"
+col SRCSEQ type=Num label="Source Sequence Number"
 ---
 1001 | G003 | TIME TO FIRST DEVICE EVENT (MONTHS) | TTFDE | 1999-12-01 | 2011-06-06 | 138 | 0 | DEVICE REPOSITIONED | ADDATES | ADT | 2
 1001 | G2002 | TIME TO FIRST DEVICE EVENT (MONTHS) | TTFDE | 2011-06-06 | 2016-08-10 | 62 | 1 | END OF STUDY | ADDATES | ADT | 10

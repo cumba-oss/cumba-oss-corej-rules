@@ -1,26 +1,26 @@
 #!RuleTest
 #test COREJ-ADAM-0206 expect=skipped domain=ADNCA
-#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.3-exX2.body (sha256 5ffd2d1a5e93) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.3-exX2.body (sha256 19301552ad82) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/igex-bases/ADNCA-1.3-exX2.overrides.tsv): the example prints none, or not all, of what this rule needs (Template did not match any columns in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
 #expect-skip-reason "Template did not match any columns in dataset"
-# ADaMIG-NCA 1.0 §5 Exclusion Flags Example 2 (record-level exclusion for a subject), p. 15; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (418/418).
+# ADaMIG-NCA 1.0 §5 Exclusion Flags Example 2 (record-level exclusion for a subject), p. 15; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (418/418). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaMIG-NCA 1.0 product its example comes from (product=adam/adam-nca-1-0).
 # All 13 printed columns and 42 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
-#library-ref standard=adamig version=1-3
+#library-ref standard=adamig version=1-3 product=adam/adam-nca-1-0
 #runLevel Info
 dataset ADNCA structure=BDS subclass=NCA
-col STUDYID type=Char
-col USUBJID type=Char
-col TRTAN type=Num
-col ARRLT type=Num
-col NRRLT type=Num
-col RRLTU type=Char
-col ATPTREF type=Char
-col AVAL type=Num
-col PCSTRESU type=Char
-col NCAXFL type=Char
-col NCAXFN type=Num
-col NCA1XRS type=Char
-col NCA2XRS type=Char
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col TRTAN type=Num label="Actual Treatment (N)"
+col ARRLT type=Num label="Actual Rel. Time from Ref. Dose"
+col NRRLT type=Num label="Nominal Rel. Time from Ref. Dose"
+col RRLTU type=Char label="Rel. Time from Ref. Dose Unit"
+col ATPTREF type=Char label="Analysis Timepoint Reference"
+col AVAL type=Num label="Analysis Value"
+col PCSTRESU type=Char label="Standard Units"
+col NCAXFL type=Char label="PK NCA Exclusion Flag"
+col NCAXFN type=Num label="PK NCA Exclusion Flag (N)"
+col NCA1XRS type=Char label="Reason 1 for PK NCA Exclusion"
+col NCA2XRS type=Char label="Reason 2 for PK NCA Exclusion"
 ---
 CPW | CPW-s011 | 1 | 0 | 0 | h | 1 | 0 | ug/L |  |  |  | 
 CPW | CPW-s011 | 1 | 0.4 | 0.25 | h | 1 | 80.3 | ug/L | Y | 1 | Late Sample | 

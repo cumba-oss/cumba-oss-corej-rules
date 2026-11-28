@@ -1,25 +1,25 @@
 #!RuleTest
 #test COREJ-ADAM-0323 expect=skipped domain=ADNCA
-#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.2.body (sha256 e20f8b6cbfe1) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.2.body (sha256 3a63afe3b0c2) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/igex-bases/ADNCA-1.2.overrides.tsv): the example prints none, or not all, of what this rule needs (Requirements.Variables.All variable SRCDOM not present in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
 #expect-skip-reason "Requirements.Variables.All variable SRCDOM not present in dataset"
-# ADaMIG-NCA 1.0 §5 (Timing, Example 2: Timing and Values for Multiple Oral Dosing), pp. 12-13; stamped at ADaMIG 1.2 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (168/168).
+# ADaMIG-NCA 1.0 §5 (Timing, Example 2: Timing and Values for Multiple Oral Dosing), pp. 12-13; stamped at ADaMIG 1.2 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (168/168). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaMIG-NCA 1.0 product its example comes from (product=adam/adam-nca-1-0).
 # All 12 printed columns and 14 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
-#library-ref standard=adamig version=1-2
+#library-ref standard=adamig version=1-2 product=adam/adam-nca-1-0
 #runLevel Info
 dataset ADNCA structure=BDS subclass=NCA
-col ATPTREF type=Char
-col ATPT type=Char
-col ADTM type=DateTime
-col PCRFTDTM type=DateTime
-col NFRLT type=Num
-col AFRLT type=Num
-col NRRLT type=Num
-col ARRLT type=Num
-col MRRLT type=Num
-col FRLTU type=Char
-col RRLTU type=Char
-col AVAL type=Num
+col ATPTREF type=Char label="Analysis Timepoint Reference"
+col ATPT type=Char label="Analysis Timepoint"
+col ADTM type=DateTime label="Analysis Datetime"
+col PCRFTDTM type=DateTime label="Reference Datetime of Dose for Analyte"
+col NFRLT type=Num label="Nom. Rel. Time from Analyte First Dose"
+col AFRLT type=Num label="Act. Rel. Time from Analyte First Dose"
+col NRRLT type=Num label="Nominal Rel. Time from Ref. Dose"
+col ARRLT type=Num label="Actual Rel. Time from Ref. Dose"
+col MRRLT type=Num label="Modified Rel. Time from Ref. Dose"
+col FRLTU type=Char label="Rel. Time from First Dose Unit"
+col RRLTU type=Char label="Rel. Time from Ref. Dose Unit"
+col AVAL type=Num label="Analysis Value"
 ---
 DAY 1 | Predose | 2015-08-15T08:30:00 | 2015-08-15T09:00:00 | 0.00 | -0.50 | 0.00 | -0.50 | 0.00 | h | h | 0
 DAY 1 | 0.5 H | 2015-08-15T09:30:00 | 2015-08-15T09:00:00 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | h | h | 5.168

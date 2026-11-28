@@ -868,7 +868,7 @@ Trims the value and collapses each run of internal whitespace to a single space
 **Example**
 
 ```yaml
-expression: 'upper(normalize_space(var_label())) not in upper(library_variable_label_values)'
+expression: 'normalize_space(QVAL) != QVAL'
 ```
 
 **Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` is a present value and yields `""` (it used to yield missing).
@@ -990,6 +990,32 @@ expression: 'suffix(QNAM, 1) =~ /^[A-Z0-9]$/'
 ⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `suffix(values([X, Y]), 2)`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's last `n` characters, the row's `n` applied to every element, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
+
+### rtrim
+
+`rtrim(x)` → **value**
+
+The value with its trailing whitespace removed; leading and inner whitespace are kept. Write it on a
+raw read or a list in an exact comparison — e.g. the submitted labels `$sdtm_labels` of
+`COREJ-ADAM-2057`, read as loaded — so a trailing blank is not a difference while a leading blank, a
+case or an inner-spacing difference still is (labels compare exactly, owner ruling 2026-11-28).
+`var_label()` / `ds_label()` are already right-trimmed by the engine. A leading blank in a label
+reaches a rule from sas7bdat, Dataset-JSON, Define-XML or `.cdt`; the XPT reader trims labels at both
+ends on load.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | any | yes | The value to read |
+
+**Example**
+
+```yaml
+expression: 'rtrim(var_label()) not in library_variable_published_label_values'
+```
+
+**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` yields `""`.
+
+**List form (element-wise)** — as [`trim`](#trim): over a list at `x` (a `$`-list such as the submitted labels `$sdtm_labels` of `COREJ-ADAM-2057`) the function answers a list of the same length, each element right-trimmed.
 
 ### trim
 
@@ -3408,7 +3434,7 @@ reported.
 
 `ds_label([[x,] level])` → **value**
 
-The dataset's label; available at every level
+The dataset's label; available at every level. Read right-trimmed only, as [`var_label`](#var_label): a leading blank is kept
 
 At `DATA` an argument names the dataset read (`ds_label("DM", "DATA")`), resolved through the study's datasets like every dataset-naming read; a dataset the study lacks answers a missing. (Until 2026-10-01 the argument was ignored at `DATA` and the evaluated dataset answered.)
 
@@ -4895,7 +4921,7 @@ Check:
 
 `var_label([x,] [level])` → **value**
 
-The variable's label; available at every level
+The variable's label; available at every level. The label is read right-trimmed only — a trailing blank is dropped, a leading blank kept — so an exact label comparison sees a leading blank as a difference (rule round 2026-11-SA); a whitespace-only label is missing
 
 | parameter | type | required | description |
 |---|---|---|---|

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-7053 expect=violation domain=BG
+#note "Rule round 2026-11-SA (fold FOLD-INT1d, review RV-INT1d LOW-2): the engine reads a label right-trimmed only, so a leading blank reaches the Check; the pattern skips it and judges the first word: BGTEST labelled with a leading blank before a lower-case first word -> 1 finding. Red-first: silent on the pre-fold Check /^[a-z]/ with the lane engine. Twin: silent_leading_blank_title_case_30."
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+dataset BG class=FINDINGS
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col BGSEQ type=Num label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGTEST type=Char label=" body Weight Gain Name"
+col BGORRES type=Char label="Result or Finding in Original Units"
+---
+S1 | BG | S1-1 | 1 | BWGAIN | Body Weight Gain | 20
+S1 | BG | S1-2 | 1 | BWGAIN | Body Weight Gain | 22
+---
