@@ -453,7 +453,7 @@ dataset-level expression at its operand slots, judged alike bound and inline); [
 element by element — a `$`-list, a per-row list, and the values of several columns read with
 [`values`](functions.md#values) (`upper(values([X, Y]))`; `upper([X, Y])` with bare names fails to
 load, since `[X, Y]` is a list of column *names*). So do the other scalar value functions:
-`len`, `trim`, `normalize_space`, `char`, `prefix`, `suffix`,
+`len`, `trim`, `rtrim`, `normalize_space`, `char`, `prefix`, `suffix`,
 `substring`, `lpad`, `str`, `num`, `abs`, `ceil`, `floor`, `round`, `year`, `month`, `day`, `date`,
 `time`, `earliest_possible` and `latest_possible` each answer a list of the same length over a list
 at their first argument (`len(values([X, Y]))`, `trim(split_by(X, ","))`, `date($dates)`), every
@@ -597,6 +597,7 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`lower(x)`](functions.md#lower) | value | The value lower-cased. |
 | [`max_value_length([name][, unit=, encoding=])`](functions.md#max_value_length) | value | The longest value stored in the column, across all rows — characters, or with `unit="bytes"` bytes once encoded (`encoding=`, default the table's own `Encoding`; none or `MIXED` ⇒ missing) |
 | [`normalize_space(x)`](functions.md#normalize_space) | value | Trims the value and collapses each run of internal whitespace to a single space |
+| [`rtrim(x)`](functions.md#rtrim) | value | Removes trailing whitespace only (leading and inner kept): the data side of an exact label comparison |
 | [`prefix(x, n)`](functions.md#prefix) | value | The first `n` characters; a shorter value is returned whole |
 | [`put(x, format)`](functions.md#put) | value | The value formatted by **one** printf conversion (`"%05.1f"`, `"%3d"`, `"%-8s"`), root locale; the format is a literal holding that conversion and no other text; a value the conversion cannot take is the plain missing |
 | [`putn(x, format)`](functions.md#putn) | value | `put` for numeric values only: a numeric conversion (`%d %f %e %x`); a text value, even `"3"`, is the plain missing — write `putn(num(X), …)` |
@@ -984,7 +985,7 @@ They stay valid `Output_Variables` report columns. Four stay legal in expression
 | `library_variable_label_values` | value | The labels the CDISC Library allows for the variable, as a list, upper-cased and space-normalised (for an exact comparison read `library_variable_published_label_values`) |
 | `library_variable_length` | number | Retired in expressions — write `var_length("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_name` | string | Retired in expressions — write `var_name("LIBRARY")`; an `Output_Variables` report column |
-| `library_variable_published_label_values` | value | The same labels as published, as a list: right-trimmed only — no case fold, no space normalising — for an exact label comparison (`var_label() in library_variable_published_label_values`) |
+| `library_variable_published_label_values` | value | The same labels as published, as a list: right-trimmed only — no case fold, no space normalising — for an exact label comparison (`rtrim(var_label()) in library_variable_published_label_values`) |
 | `library_variable_ordinal` | number | Retired in expressions — write `var_ordinal("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_role` | string | Retired in expressions — write `var_role("LIBRARY")`; an `Output_Variables` report column |
 | `record_count` | number | Retired in expressions — write `record_count()`; an `Output_Variables` report column |
