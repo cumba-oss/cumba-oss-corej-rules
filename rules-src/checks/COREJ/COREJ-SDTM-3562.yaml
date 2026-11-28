@@ -35,9 +35,10 @@ Check:
   expression: >-
     not empty(TAETORD) and not empty(SVSTDTC) and not empty(SE.TAETORD) and not empty(SE.SESTDTC)
     and not empty(SE.SEENDTC) and (date(SVSTDTC) > date(SE.SESTDTC) or date(SVSTDTC) ==
-    date(SE.SESTDTC) and none(joined(not date(SE.SESTDTC) > date(SVSTDTC) and
-    (date_overlaps(date(SE.SEENDTC), date(SVSTDTC)) or empty(SE.SEENDTC))))) and date(SVSTDTC) <
-    date(SE.SEENDTC) and TAETORD != SE.TAETORD
+    date(SE.SESTDTC) and none(joined((date(SE.SESTDTC) <= date(SVSTDTC) or
+    date_overlaps(date(SE.SESTDTC), date(SVSTDTC)) or empty(earliest_possible(SE.SESTDTC)) or
+    empty(latest_possible(SE.SESTDTC))) and (date_overlaps(date(SE.SEENDTC), date(SVSTDTC)) or
+    empty(SE.SEENDTC))))) and date(SVSTDTC) < date(SE.SEENDTC) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD in SV is not the planned order (TAETORD) of the subject's element\
     \ (SE) in which the visit starts; if TAETORD is added to SV, its value must be\

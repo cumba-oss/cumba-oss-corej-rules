@@ -40,9 +40,11 @@ Check:
     (--DTC =~ /T[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}(:[0-9]{2})?)?$/ and SE.SESTDTC =~
     /T[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}(:[0-9]{2})?)?$/ or --DTC =~
     /T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}(:[0-9]{2})?)?$/ and SE.SESTDTC =~
-    /T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}(:[0-9]{2})?)?$/) and none(joined(not
-    date(SE.SESTDTC) > date(--DTC) and (date_overlaps(date(SE.SEENDTC), date(--DTC)) or
-    empty(SE.SEENDTC))))) and date(--DTC) < date(SE.SEENDTC) and not empty(SE.EPOCH)
+    /T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}(:[0-9]{2})?)?$/) and none(joined((date(SE.SESTDTC)
+    <= date(--DTC) or date_overlaps(date(SE.SESTDTC), date(--DTC)) or
+    empty(earliest_possible(SE.SESTDTC)) or empty(latest_possible(SE.SESTDTC))) and
+    (date_overlaps(date(SE.SEENDTC), date(--DTC)) or empty(SE.SEENDTC))))) and date(--DTC) <
+    date(SE.SEENDTC) and not empty(SE.EPOCH)
 Outcome:
   Message: "EPOCH is empty although --DTC lies inside the dates of one of the subject's\
     \ elements in SE; EPOCH should be assigned wherever it can be determined, here\

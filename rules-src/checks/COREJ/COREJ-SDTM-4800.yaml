@@ -45,10 +45,11 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(coalesce(--STDTC, --DTC)) and not empty(SE.SESTDTC)
     and not empty(SE.SEENDTC) and (date(coalesce(--STDTC, --DTC)) > date(SE.SESTDTC) or
-    date(coalesce(--STDTC, --DTC)) == date(SE.SESTDTC) and none(joined(not date(SE.SESTDTC) >
-    date(coalesce(--STDTC, --DTC)) and (date_overlaps(date(SE.SEENDTC), date(coalesce(--STDTC,
-    --DTC))) or empty(SE.SEENDTC))))) and date(coalesce(--STDTC, --DTC)) < date(SE.SEENDTC) and not
-    empty(SE.EPOCH) and EPOCH != SE.EPOCH
+    date(coalesce(--STDTC, --DTC)) == date(SE.SESTDTC) and none(joined((date(SE.SESTDTC) <=
+    date(coalesce(--STDTC, --DTC)) or date_overlaps(date(SE.SESTDTC), date(coalesce(--STDTC,
+    --DTC))) or empty(earliest_possible(SE.SESTDTC)) or empty(latest_possible(SE.SESTDTC))) and
+    (date_overlaps(date(SE.SEENDTC), date(coalesce(--STDTC, --DTC))) or empty(SE.SEENDTC))))) and
+    date(coalesce(--STDTC, --DTC)) < date(SE.SEENDTC) and not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain the record's start date/time (or, where none is collected, its collection\

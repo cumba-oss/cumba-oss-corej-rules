@@ -35,9 +35,10 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(DADTC) and empty(DASTDTC) and not empty(SE.SESTDTC)
     and not empty(SE.SEENDTC) and (date(DADTC) > date(SE.SESTDTC) or date(DADTC) == date(SE.SESTDTC)
-    and none(joined(not date(SE.SESTDTC) > date(DADTC) and (date_overlaps(date(SE.SEENDTC),
-    date(DADTC)) or empty(SE.SEENDTC))))) and date(DADTC) < date(SE.SEENDTC) and not empty(SE.EPOCH)
-    and EPOCH != SE.EPOCH
+    and none(joined((date(SE.SESTDTC) <= date(DADTC) or date_overlaps(date(SE.SESTDTC), date(DADTC))
+    or empty(earliest_possible(SE.SESTDTC)) or empty(latest_possible(SE.SESTDTC))) and
+    (date_overlaps(date(SE.SEENDTC), date(DADTC)) or empty(SE.SEENDTC))))) and date(DADTC) <
+    date(SE.SEENDTC) and not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH does not match the epoch of the subject's element (SE) in which\
     \ DADTC falls; EPOCH is the epoch associated with the date/time of collection\

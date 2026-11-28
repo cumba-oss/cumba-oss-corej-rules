@@ -39,9 +39,10 @@ Check:
   expression: >-
     not empty(TAETORD) and is_complete_date_part(--STDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and (date(--STDTC) > date(SE.SESTDTC) or date(--STDTC) == date(SE.SESTDTC) and
-    none(joined(not date(SE.SESTDTC) > date(--STDTC) and (date_overlaps(date(SE.SEENDTC),
-    date(--STDTC)) or empty(SE.SEENDTC))))) and date(--STDTC) < date(SE.SEENDTC) and not
-    empty(SE.TAETORD) and TAETORD != SE.TAETORD
+    none(joined((date(SE.SESTDTC) <= date(--STDTC) or date_overlaps(date(SE.SESTDTC), date(--STDTC))
+    or empty(earliest_possible(SE.SESTDTC)) or empty(latest_possible(SE.SESTDTC))) and
+    (date_overlaps(date(SE.SEENDTC), date(--STDTC)) or empty(SE.SEENDTC))))) and date(--STDTC) <
+    date(SE.SEENDTC) and not empty(SE.TAETORD) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
     \ dates contain --STDTC; TAETORD gives the planned order of the element in which\
