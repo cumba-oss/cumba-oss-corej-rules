@@ -1,0 +1,21 @@
+#!RuleTest
+#test PMDA-SD9999 expect=skipped domain=SQAPMH
+#note "Rule round 2026-11-SA intake B1 (lane INT-1, owner 2026-11-28): SQAPMH is the supplemental-qualifier dataset of the associated-persons dataset APMH (SDTMIG-AP 1.0 p. 8:10-11: "use a naming convention of 'SQAP--' to distinguish the AP supplemental qualifiers from supplemental qualifiers for subject data"), declared RELATIONSHIP in the Define-XML - a supplemental-qualifier dataset, not a custom domain. The Library defines no SQAPMH and the four-character token SQ-- does not reach the six-character name, so before the fix the rule reported it as a custom dataset whose class is not a general observation class; Scope.Domains.Exclude now names SQAP-- (the COREJ-SDTM-4812 list) and the scope gate withholds the rule. The reason of the skip is pinned. Hand-written"
+#library-ref standard=sdtmig version=3-4
+#define dataset-class SQAPMH RELATIONSHIP
+#expect-skip-reason "domain SQAPMH matches Scope.Domains.Exclude entry SQAP--"
+#runLevel Info
+dataset SQAPMH
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+col QEVAL    type=Char
+---
+S1 | APMH | S1-001 | MHSEQ | 1 | MHFLAG | Flag | Y | CRF | 
+---
