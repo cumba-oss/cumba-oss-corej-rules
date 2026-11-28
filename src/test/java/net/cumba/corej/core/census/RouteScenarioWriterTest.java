@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -387,6 +388,47 @@ class RouteScenarioWriterTest
                 RouteScenarioWriter.name(new Request("R-1", Kind.AON, "STUDYID+DM.STUDYID",
                         State.PRESENT, null, null, null), aon, List.of("STUDYID", "DM.STUDYID"),
                         "AE"));
+    }
+
+
+    /**
+     * FOLD-RCW2b: a PRESENT drop of a block's only column keeps one unread filler column, in the
+     * file and in its mutation alike, so the subject stays the one difference — and never a filler
+     * a root, a binding, a wildcard or the gate names (the gate's verdict with and without it must
+     * agree); a bare {@code *} subject has no unread filler at all.
+     */
+    @Test
+    void aDropOfTheOnlyColumnKeepsAnUnreadFillerThatNeverMovesTheGate() throws IOException
+    {
+        String t = "#!RuleTest\n#test COREJ-SDTM-9958 expect=violation domain=AE\n" + LIB
+                + "dataset AE\ncol C type=Char\n---\nx\ny\n---\n";
+        Rule plain = RouteCoverageCensusTest.rule("COREJ-SDTM-9958", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not var_exists(\"C\")", "");
+        RouteSensitivity.Filled f = RouteSensitivity.keepAColumn(t, plain, Kind.COL, List.of("C"),
+                "AE");
+        assertNull(f.failure(), f.toString());
+        assertEquals("#!RuleTest\n#test COREJ-SDTM-9958 expect=violation domain=AE\n" + LIB
+                + "dataset AE\ncol C type=Char\ncol ZZRCFILL type=Char\n---\nx | X\ny | X\n---\n",
+                f.own());
+        assertEquals("#!RuleTest\n#test COREJ-SDTM-9958 expect=violation domain=AE\n" + LIB
+                + "dataset AE\ncol ZZRCFILL type=Char\n---\nX\nX\n---\n", f.mutated());
+        assertTrue(RouteSensitivity
+                .noColumn(Objects.requireNonNull(CdtText.drop(t, "AE", n -> n.equals("C"))), "AE"));
+        Rule reads = RouteCoverageCensusTest.rule("COREJ-SDTM-9957", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "not var_exists(\"C\") and not empty(ZZRCFILL)", "");
+        assertEquals(RouteSensitivity.Unmeasured.FILLER_READ,
+                RouteSensitivity.keepAColumn(t, reads, Kind.COL, List.of("C"), "AE").failure(),
+                "a filler the Check reads would be an added evaluation");
+        Rule gate = RouteCoverageCensusTest.rule("COREJ-SDTM-9956", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"C\"\n    - \"ZZRCFILL\"\n",
+                "not var_exists(\"C\")", "");
+        assertEquals(RouteSensitivity.Unmeasured.FILLER_READ,
+                RouteSensitivity.keepAColumn(t, gate, Kind.COL, List.of("C"), "AE").failure(),
+                "a filler the gate names would make it pass where the mutation alone fails");
+        assertEquals(RouteSensitivity.Unmeasured.PAT_STAR,
+                RouteSensitivity.keepAColumn(t, plain, Kind.PAT, List.of("*"), "AE").failure());
     }
 
 

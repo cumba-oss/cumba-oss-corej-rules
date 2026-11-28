@@ -25,6 +25,8 @@ import net.cumba.corej.core.census.RouteCoverageCensus.Route;
 import net.cumba.corej.core.census.RouteCoverageCensus.State;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
 import net.cumba.corej.core.exec.Violation;
+import net.cumba.corej.core.expr.ast.Expr;
+import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.ruletestsuites.CorpusScenarioHarness;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
@@ -66,6 +68,13 @@ public final class RouteSensitivity
 
     /** The covers the one-off pass tries per route (the SA-RC P0 pass's cap). */
     static final int COVERS_PER_ROUTE = 8;
+
+    /**
+     * The unread filler column a PRESENT drop keeps when the subject is the block's only column
+     * (FOLD-RCW2b): the file and its mutation then both carry it, so the subject stays the one
+     * difference.
+     */
+    static final String FILLER = "ZZRCFILL";
 
     /** The files' own evaluations the pass keeps at most (they hold their result tables). */
     static final int OWN_CACHE = 512;
@@ -122,7 +131,14 @@ public final class RouteSensitivity
         PAT_ABSENT,
         /** No cover's file carries the subject's column where the mutation looks for it. */
         NO_COLUMN,
-        /** The mutated file does not parse or run (a block left with no column, say). */
+        /**
+         * The subject names every column (a bare {@code *} wildcard): its other state is a block
+         * with no column — no {@code .cdt} expresses it, and no filler can stay unread.
+         */
+        PAT_STAR,
+        /** The drop leaves no column and every filler name is read or named by the gate. */
+        FILLER_READ,
+        /** The mutated file does not parse or run. */
         MUTATED_UNRUNNABLE,
         /** The cover's own file or rule could not be loaded. */
         UNLOADABLE;
@@ -289,6 +305,102 @@ public final class RouteSensitivity
         return out;
     }
 
+
+    /**
+     * A PRESENT drop on a block whose only column is the subject keeps one unread filler column
+     * (FOLD-RCW2b): the file's own text and its mutation, both with {@value #FILLER} added — or why
+     * not. The filler must be a name no root or binding reads, no presence predicate names, no
+     * wildcard name of the rule matches and the gate does not name: the gate's verdict on the
+     * mutated block is the same with and without it, so it can neither make the gate pass nor fail.
+     *
+     * @param aText
+     *            the file's text
+     * @param aRule
+     *            the rule the file runs
+     * @param aKind
+     *            the subject's kind
+     * @param aResolved
+     *            the subject's members resolved at the dataset
+     * @param aPrimary
+     *            the primary dataset
+     * @return the pair, or the reason it cannot be made
+     */
+    static Filled keepAColumn(String aText, Rule aRule, Kind aKind, List<String> aResolved,
+            String aPrimary)
+    {
+        if (aKind == Kind.PAT && aResolved.stream().anyMatch(m -> m.trim().equals("*")))
+        {
+            return new Filled(null, null, Unmeasured.PAT_STAR);
+        }
+        Set<String> names = new TreeSet<>();
+        Set<String> computed = new TreeSet<>();
+        List<Expr> walk = new ArrayList<>(PresenceFold.roots(aRule));
+        if (aRule.getCompiledBindings() != null)
+        {
+            aRule.getCompiledBindings().forEach(b -> walk.add(b.expression()));
+        }
+        for (Expr e : walk)
+        {
+            FoldCapability.readColumnNames(e).forEach(n -> names.add(RouteCoverageCensus.bare(n)));
+            RouteCoverageCensus.presenceWalk(e, names, computed);
+        }
+        names.addAll(RouteCoverageCensus.wildcardNames(aRule));
+        boolean read = !computed.isEmpty() || names.stream()
+                .anyMatch(n -> n.equalsIgnoreCase(FILLER) || (RouteCoverageCensus.isWildcardName(n)
+                        && RouteCoverageCensus.matches(n, FILLER)));
+        if (read)
+        {
+            return new Filled(null, null, Unmeasured.FILLER_READ);
+        }
+        String own = CdtText.add(aText, aPrimary, "col " + FILLER + " type=Char", ADDED);
+        String mutated = own == null ? null
+                : mutate(own, aKind, aResolved, State.PRESENT, aPrimary);
+        if (mutated == null)
+        {
+            return new Filled(null, null, Unmeasured.NO_COLUMN);
+        }
+        List<String> lines = CdtText.lines(mutated);
+        CdtText.Block b = CdtText.block(lines, aPrimary);
+        Set<String> with = new TreeSet<>();
+        if (b != null)
+        {
+            CdtText.columns(lines, b).forEach(c -> with.add(c.toUpperCase(Locale.ROOT)));
+        }
+        Set<String> without = new TreeSet<>(with);
+        without.remove(FILLER);
+        var tree = RouteCoverageCensus.gateTree(aRule);
+        if (!MessageTokenCensus.requirements(tree, with, aPrimary)
+                .equals(MessageTokenCensus.requirements(tree, without, aPrimary)))
+        {
+            return new Filled(null, null, Unmeasured.FILLER_READ);
+        }
+        return new Filled(own, mutated, null);
+    }
+
+
+    /** Whether a block of a text has no column left. */
+    static boolean noColumn(String aText, String aPrimary)
+    {
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aPrimary);
+        return b != null && b.cols().isEmpty();
+    }
+
+    /**
+     * A filled pair: the file's own text and its mutation, both with the filler; or the reason.
+     *
+     * @param own
+     *            the own text with the filler, or null
+     * @param mutated
+     *            the mutation with the filler, or null
+     * @param failure
+     *            the reason, or null
+     */
+    record Filled(@Nullable String own, @Nullable String mutated, @Nullable Unmeasured failure)
+    {
+    }
+
+
     /**
      * One cover tried: per criterion whether its outcome changed, or why it could not be tried.
      *
@@ -345,6 +457,17 @@ public final class RouteSensitivity
                             ? Unmeasured.PAT_ABSENT
                             : Unmeasured.NO_COLUMN);
         }
+        String ownText = null;
+        if (aRoute.state() == State.PRESENT && noColumn(mutated, primary))
+        {
+            Filled f = keepAColumn(text, aRule, aRoute.kind(), resolved, primary);
+            if (f.failure() != null)
+            {
+                return new Trial(Map.of(), f.failure());
+            }
+            ownText = f.own();
+            mutated = Objects.requireNonNull(f.mutated());
+        }
         if (aOwn.size() > OWN_CACHE)
         {
             aOwn.clear(); // bounded: an evaluation holds its result tables
@@ -352,18 +475,22 @@ public final class RouteSensitivity
         ScenarioEvaluation own;
         try
         {
-            own = aOwn.computeIfAbsent(aCover.file(), k ->
-            {
-                try
-                {
-                    RuleTestScenario s = CorpusScenarioHarness.load(aFile);
-                    return CorpusScenarioHarness.evaluate(aRule, s, aFile);
-                }
-                catch (IOException e)
-                {
-                    throw new java.io.UncheckedIOException(e);
-                }
-            });
+            String filled = ownText;
+            own = filled != null
+                    ? CorpusScenarioHarness.evaluate(aRule,
+                            CorpusScenarioHarness.parse(filled, aFile), aFile)
+                    : aOwn.computeIfAbsent(aCover.file(), k ->
+                    {
+                        try
+                        {
+                            RuleTestScenario s = CorpusScenarioHarness.load(aFile);
+                            return CorpusScenarioHarness.evaluate(aRule, s, aFile);
+                        }
+                        catch (IOException e)
+                        {
+                            throw new java.io.UncheckedIOException(e);
+                        }
+                    });
         }
         catch (RuntimeException e)
         {
@@ -570,7 +697,10 @@ public final class RouteSensitivity
         String uheader = "# The covered routes the one-off sensitivity pass could not measure"
                 + " (RC-C11 (a), RV-RCW2 M2): they stay\n# COVERED, visibly unmeasured, with the"
                 + " reason. PAT-ABSENT is by design (no concrete name to add: the expansion is the\n"
-                + "# engine's); the others name what the mutation met. Generated by"
+                + "# engine's); PAT-STAR is by design (a bare * subject names every column: its other"
+                + " state is a block with no\n# column, and no filler stays unread; a drop of a"
+                + " block's only column otherwise keeps the unread filler " + FILLER
+                + "); the others name what the mutation met. Generated by"
                 + " RouteSensitivity.main; frozen and pinned by\n# count (RouteCoverageGuardTest"
                 + " assertion (3)).\nrule\tkind\tsubject\tstate\treason\n";
         Files.writeString(Path.of(args[2]),
