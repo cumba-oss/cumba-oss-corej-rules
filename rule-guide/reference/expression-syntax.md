@@ -925,9 +925,9 @@ family and `variable_value_length` (`vlm_<attribute>()`), `record_count` (`recor
 `*_decode_matches` / `*_code_pair_matches` pair (the call of the same name). The load error names the
 call — *"retired operand 'variable_name': the bare metadata operands were retired in expressions —
 write varname() (same value); 'variable_name' stays valid as an Output_Variables report column"*.
-They stay valid `Output_Variables` report columns. Three stay legal in expressions:
-`dataset_metadata` and the two list variants `library_variable_label_values` /
-`library_variable_data_type_values`.
+They stay valid `Output_Variables` report columns. Four stay legal in expressions:
+`dataset_metadata` and the list variants `library_variable_label_values` /
+`library_variable_published_label_values` / `library_variable_data_type_values`.
 
 | operand | type | what it is |
 |---|---|---|
@@ -981,9 +981,10 @@ They stay valid `Output_Variables` report columns. Three stay legal in expressio
 | `library_variable_data_type_values` | value | The data types the CDISC Library allows for the variable, as a list |
 | `library_variable_label` | string | Retired in expressions — write `var_label("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_label_template` | string | Retired in expressions — write `label_template("LIBRARY")`; an `Output_Variables` report column (the expected form a label finding reports) |
-| `library_variable_label_values` | value | The labels the CDISC Library allows for the variable, as a list |
+| `library_variable_label_values` | value | The labels the CDISC Library allows for the variable, as a list, upper-cased and space-normalised (for an exact comparison read `library_variable_published_label_values`) |
 | `library_variable_length` | number | Retired in expressions — write `var_length("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_name` | string | Retired in expressions — write `var_name("LIBRARY")`; an `Output_Variables` report column |
+| `library_variable_published_label_values` | value | The same labels as published, as a list: right-trimmed only — no case fold, no space normalising — for an exact label comparison (`var_label() in library_variable_published_label_values`) |
 | `library_variable_ordinal` | number | Retired in expressions — write `var_ordinal("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_role` | string | Retired in expressions — write `var_role("LIBRARY")`; an `Output_Variables` report column |
 | `record_count` | number | Retired in expressions — write `record_count()`; an `Output_Variables` report column |

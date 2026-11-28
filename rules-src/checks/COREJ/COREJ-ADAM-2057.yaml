@@ -18,9 +18,9 @@ Bindings:
   expression: "cross_dataset_variable_metadata(\"label_values\", domain=\"*\")"
 Check:
   expression: >-
-    not empty(library_variable_label_values) and not empty(var_label()) and
-    upper(normalize_space(var_label())) in upper(library_variable_label_values) and not
-    empty($sdtm_labels) and upper(normalize_space(var_label())) not in upper($sdtm_labels)
+    not empty(library_variable_published_label_values) and not empty(var_label()) and var_label() in
+    library_variable_published_label_values and not empty($sdtm_labels) and var_label() not in
+    $sdtm_labels
 Outcome:
   Message: "This variable carries a label SDTM gives its name, but not the label of\
     \ the same-named variable in the submitted SDTM datasets; an ADaM variable named\
@@ -39,7 +39,10 @@ Source:
   Rationale: "Where the SDTM standard gives one name several labels (IETESTCD in IE\
     \ and in TI), a label taken from the wrong domain still reads as an SDTM label,\
     \ yet it no longer says which source variable the copy came from; a reviewer tracing\
-    \ the value back then looks in the wrong dataset."
+    \ the value back then looks in the wrong dataset. Both comparisons are exact,\
+    \ letter case and inner spacing included (owner ruling LBL-Q2, 2026-11-28 — label\
+    \ comparisons are exact): the published labels are read as published (library_variable_published_label_values),\
+    \ the submitted labels as loaded."
 Standards:
 - Organization: "COREJ"
   Standards:
