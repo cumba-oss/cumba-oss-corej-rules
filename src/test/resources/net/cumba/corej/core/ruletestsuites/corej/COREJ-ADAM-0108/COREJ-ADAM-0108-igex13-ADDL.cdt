@@ -1,11 +1,11 @@
 #!RuleTest
 #test COREJ-ADAM-0108 expect=violation domain=ADDL
-#note "IG-example stamp: scenarios/igex-bases/ADDL-1.3.body (sha256 0dfac18515d7) — tools/stamp-igex.py; edit the base, not this file"
-# override (scenarios/igex-bases/ADDL-1.3.overrides.tsv): Q6·B26 reporter: the ADDL-1.3 base carries the Library labels of our metadata store (rule round 2026-11-SA intake C1, lane INT-1; INT-1b routes the device structures to ADaM-MD); BRTHDT is producer-defined with no Library label, so the label is the name; DEVSDT and DEVEDT carry their ADaM-MD 1.0 labels ('Date of First Exposure to Device', 'Date of Last Exposure to Device'), but the base declares ADaMIG 1.3 only, so no literal claims them and the rule reads them as producer-defined *SDT / *EDT names, whose phrases 'Start Date' / 'End Date' those labels lack; the rule reports 3 label(s); the rule governs, the base as printed is reported (INT-1b, 2026-11-28)
-#expectViolationCount 3
-# ADaMIG-MD 1.0 §4.1.3.2 (Example ADDL Device Timing Variables), Example 1 addl.xpt, p. 18; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (42/42).
+#note "IG-example stamp: scenarios/igex-bases/ADDL-1.3.body (sha256 415b6af5166b) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADDL-1.3.overrides.tsv): Q6·B26 reporter: BRTHDT is producer-defined with no Library label (not in ADaMIG 1.3 nor ADaM-MD 1.0), so its label is its name and lacks the *DT phrase 'Date'; DEVSDT / DEVEDT are now standard ADaM-MD ADDL variables (product declared) and no longer judged; the rule governs, the base as printed is reported (INT-1c, rule round 2026-11-SA, 2026-11-28)
+#expectViolationCount 1
+# ADaMIG-MD 1.0 §4.1.3.2 (Example ADDL Device Timing Variables), Example 1 addl.xpt, p. 18; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (42/42). INT-1c 2026-11-28 (rule round 2026-11-SA): the base declares the ADaM-MD 1.0 product its example comes from (product=adam/adam-md-1-0), so its device variables are standard, not producer-defined.
 # All 20 printed columns and 3 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
-#library-ref standard=adamig version=1-3
+#library-ref standard=adamig version=1-3 product=adam/adam-md-1-0
 #runLevel Info
 dataset ADDL structure="DEVICE LEVEL ANALYSIS DATASET"
 col USUBJID type=Char label="Unique Subject Identifier"
