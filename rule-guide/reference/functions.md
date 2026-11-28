@@ -995,10 +995,13 @@ expression: 'suffix(QNAM, 1) =~ /^[A-Z0-9]$/'
 
 `rtrim(x)` → **value**
 
-The value with its trailing whitespace removed; leading and inner whitespace are kept. This is the
-right-trim every string loaded from XPT already has: write it on the data side of an exact label
-comparison, so a Dataset-JSON label's trailing blank is not a difference while a leading blank, a
+The value with its trailing whitespace removed; leading and inner whitespace are kept. Write it on a
+raw read or a list in an exact comparison — e.g. the submitted labels `$sdtm_labels` of
+`COREJ-ADAM-2057`, read as loaded — so a trailing blank is not a difference while a leading blank, a
 case or an inner-spacing difference still is (labels compare exactly, owner ruling 2026-11-28).
+`var_label()` / `ds_label()` are already right-trimmed by the engine. A leading blank in a label
+reaches a rule from sas7bdat, Dataset-JSON, Define-XML or `.cdt`; the XPT reader trims labels at both
+ends on load.
 
 | parameter | type | required | description |
 |---|---|---|---|
