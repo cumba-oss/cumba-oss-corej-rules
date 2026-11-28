@@ -49,6 +49,15 @@ class ScenarioReqColumnCensusTest
     }
 
 
+    private static ScenarioReqColumnCensus census(Map<String, Map<String, Rule>> aPackages,
+            ScenarioReqColumnCensus.SkipCause aSkipCause)
+    {
+        StoreMetadataProviderFactory f = store();
+        return new ScenarioReqColumnCensus(family -> aPackages,
+                ref -> ScenarioLibraryResolver.resolve(ref, f), aSkipCause);
+    }
+
+
     private static List<Block> blocks(ScenarioReqColumnCensus aCensus, String aText)
     {
         return aCensus.blocks("corej/X/x.cdt", "corej", RuleTestCdt.parse(aText, "x.cdt", null));
@@ -217,12 +226,14 @@ class ScenarioReqColumnCensusTest
 
 
     /**
-     * Withheld: in a skipped scenario the All entry the gate withholds on is withheld, not R; an
-     * All_Or_None member missing while another is present is withheld; the whole group missing is
-     * the all-absent case, which runs — not withheld (C4b, census side).
+     * Withheld follows the format's table in the gate's order — the first unmet facet is the skip's
+     * cause: a missing All entry is withheld, and an All_Or_None member missing beside it is NO
+     * cause (it stays R: the UNEXECUTED row, CL-A M2); with the All entry present, the missing
+     * member of the partly present All_Or_None group is withheld; the whole group missing is the
+     * all-absent case, which runs — not withheld (C4b, census side).
      */
     @Test
-    void withheldFollowsTheFormatsTable()
+    void withheldFollowsTheFormatsTableInTheGatesOrder()
     {
         Rule r = aeRule("""
                 Requirements:
@@ -234,14 +245,18 @@ class ScenarioReqColumnCensusTest
                       - "AEENDTC"
                 """, "not empty(AEDECOD) and AESTDTC <= AEENDTC");
         ScenarioReqColumnCensus c = census(Map.of("sdtmig-3-4", Map.of(AE_ID, r)));
-        Block partial = blocks(c, ae("skipped", "#library-ref standard=sdtmig version=3-4",
+        Block first = blocks(c, ae("skipped", "#library-ref standard=sdtmig version=3-4",
                 "col AESTDTC\n", " | 2020-01-01")).getFirst();
-        assertEquals(Set.of("AEDECOD"), gap(partial, Kind.REQ).withheld());
-        assertTrue(gap(partial, Kind.REQ).read().isEmpty());
-        assertTrue(gap(partial, Kind.EXP).withheld().contains("AEENDTC"),
-                gap(partial, Kind.EXP).toString());
-        Block whole = blocks(c, ae("skipped", "#library-ref standard=sdtmig version=3-4", "", ""))
-                .getFirst();
+        assertEquals(Set.of("AEDECOD"), gap(first, Kind.REQ).withheld());
+        assertTrue(gap(first, Kind.REQ).read().isEmpty());
+        assertTrue(gap(first, Kind.EXP).withheld().isEmpty(), gap(first, Kind.EXP).toString());
+        assertTrue(gap(first, Kind.EXP).read().contains("AEENDTC"),
+                "a second missing name beside the cause stays R (the UNEXECUTED row)");
+        Block partial = blocks(c, ae("skipped", "#library-ref standard=sdtmig version=3-4",
+                "col AEDECOD\ncol AESTDTC\n", " | HEADACHE | 2020-01-01")).getFirst();
+        assertEquals(Set.of("AEENDTC"), gap(partial, Kind.EXP).withheld());
+        Block whole = blocks(c, ae("skipped", "#library-ref standard=sdtmig version=3-4",
+                "col AEDECOD\n", " | HEADACHE")).getFirst();
         assertFalse(gap(whole, Kind.EXP).withheld().contains("AEENDTC"));
         assertFalse(gap(whole, Kind.EXP).withheld().contains("AESTDTC"));
         assertTrue(gap(whole, Kind.EXP).read().containsAll(Set.of("AESTDTC", "AEENDTC")),
@@ -251,6 +266,35 @@ class ScenarioReqColumnCensusTest
                 .getFirst();
         assertTrue(gap(exec, Kind.REQ).withheld().isEmpty());
         assertEquals(Set.of("AEDECOD"), gap(exec, Kind.REQ).read());
+    }
+
+
+    /**
+     * The skip seam: a run that stops before the variables gate (out of scope, a template matching
+     * no column) withholds nothing, though its missing All entry would be the gate's cause; a run
+     * stopped by the gate withholds it.
+     */
+    @Test
+    void aRunStoppedBeforeTheVariablesGateWithholdsNothing()
+    {
+        Rule r = aeRule("""
+                Requirements:
+                  Variables:
+                    All:
+                    - "AEDECOD"
+                """, "not empty(AEDECOD)");
+        String text = ae("skipped", "#library-ref standard=sdtmig version=3-4", "", "");
+        Map<String, Map<String, Rule>> pkgs = Map.of("sdtmig-3-4", Map.of(AE_ID, r));
+        Block scope = blocks(census(pkgs,
+                (p, s, rule) -> "out of scope: domain AE not in Scope.Domains.Include [CM]"), text)
+                        .getFirst();
+        assertTrue(gap(scope, Kind.REQ).withheld().isEmpty());
+        assertEquals(Set.of("AEDECOD"), gap(scope, Kind.REQ).read());
+        Block gate = blocks(census(pkgs,
+                (p, s, rule) -> "SKIPPED: Rule skipped — Requirements.Variables.All variable"
+                        + " AEDECOD not present in dataset"),
+                text).getFirst();
+        assertEquals(Set.of("AEDECOD"), gap(gate, Kind.REQ).withheld());
     }
 
 

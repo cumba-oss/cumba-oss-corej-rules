@@ -225,4 +225,45 @@ class RuleReadSurfaceTest
         assertFalse(supp.reads("QORIG"));
         assertFalse(s.other("DM").reads("QNAM"));
     }
+
+
+    /**
+     * A foreign reader's {@code group=} key is read on the grouped dataset — a plain member by its
+     * name, a sided member by its right side (MFX-P2: a padded {@code SV.USUBJID} turned a
+     * degenerate-key ERROR into a run).
+     */
+    @Test
+    void aForeignGroupKeyIsReadOnTheGroupedDataset()
+    {
+        RuleReadSurface s = RuleReadSurface.of(
+                ae("", "not (VISITNUM in distinct(VISITNUM, domain=\"SV\","
+                        + " group=[USUBJID, {left: AESPID, right: SVSPID}]))", ""),
+                null, "AE", "AE");
+        assertEquals(Set.of(Source.GROUP_KEY), s.other("SV").sourcesOf("USUBJID", null));
+        assertEquals(Set.of(Source.GROUP_KEY), s.other("SV").sourcesOf("SVSPID", null));
+        assertTrue(s.other("SV").sourcesOf("VISITNUM", null).contains(Source.FOREIGN));
+        assertFalse(s.other("SV").reads("AESPID"));
+        assertFalse(s.other("DM").reads("USUBJID"));
+    }
+
+
+    /**
+     * {@code find_vars}: a literal pattern reads every name it matches, a qualified one on its
+     * dataset (MFX-P2: COREJ-ADAM-0402 / 0601 moved when a padded {@code CMTRT} / {@code DOSEU}
+     * matched).
+     */
+    @Test
+    void findVarsReadsTheNamesItsEntryMatches()
+    {
+        View v = primary(ae("", "count(find_vars(\"/^[A-Z]{2}(SEQ|TERM|TRT)$/\")) == 0"
+                + " and count(find_vars(\"DOSEU*\")) == 0 and count(find_vars(\"DM.ARM*\")) > 0",
+                ""));
+        assertTrue(v.reads("CMTRT"), v.toString());
+        assertTrue(v.sourcesOf("DOSEU", null).contains(Source.PRESENCE), v.toString());
+        assertFalse(v.reads("CMDOSE"));
+        assertFalse(v.reads("ARMCD"));
+        RuleReadSurface s = RuleReadSurface.of(ae("", "count(find_vars(\"DM.ARM*\")) > 0", ""),
+                null, "AE", "AE");
+        assertTrue(s.other("DM").reads("ARMCD"));
+    }
 }

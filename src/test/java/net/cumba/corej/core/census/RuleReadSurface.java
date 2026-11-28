@@ -76,6 +76,11 @@ import org.jspecify.annotations.Nullable;
  * variables a finding row carries, {@code Keep_Row_Findings}, the {@code Grouping} variables;</li>
  * <li>{@link Source#SUPP_MERGE}: on a SUPP / SQ dataset of a rule whose SUPP merge is on, the
  * columns the merge pivots by;</li>
+ * <li>{@link Source#GROUP_KEY}: the {@code group=} members of a foreign reader, on the grouped
+ * dataset (the evaluated side is the engine's own {@link FoldCapability#readColumnNames});</li>
+ * <li>{@code find_vars(…)}: its literal name or pattern argument as a {@link Source#PRESENCE} read
+ * (a pattern also {@link Source#WILDCARD}), a qualified one on its dataset; a computed argument as
+ * a {@link Source#COMPUTED} pattern matching every name;</li>
  * <li>patterns — {@link Source#WILDCARD} (an {@code xx} / {@code zz} / {@code y} / {@code w} /
  * {@code *} name, a regex {@code Requirements} entry), {@link Source#COMPUTED} (a {@code ${…}}
  * name, a presence predicate over a computed argument), {@link Source#SCHEMA} (a walk over the
@@ -128,6 +133,21 @@ public final class RuleReadSurface
         GROUPING,
         /** A column the SUPP merge pivots by (a SUPP / SQ dataset). */
         SUPP_MERGE,
+        /**
+         * A {@code group=} key member of a foreign reader, on the grouped (foreign) dataset: the
+         * aggregate keys the foreign records by it, and a member present on one side only is a
+         * degenerate key (an ERROR), so the column is read there (MFX-P2 full padding run: 33
+         * {@code executionError_*_without_usubjid} scenarios moved when the foreign block was
+         * padded with its key).
+         */
+        GROUP_KEY,
+        /**
+         * A column whose presence moves the ADaM structure or subclass the detector resolves for an
+         * undeclared dataset, for a rule scoped by {@code Data_Structures} / {@code Subclasses}
+         * (CL-A L4): never collected here — the surface holds no column inventory — but added by
+         * {@link ScenarioReqColumnCensus}, which asks the detector with and without the name.
+         */
+        SCOPE_DETECTOR,
         /** A wildcard capture or a regex entry (a pattern). */
         WILDCARD,
         /** A computed name (a pattern). */
@@ -296,6 +316,9 @@ public final class RuleReadSurface
     /** The columns a SUPP merge pivots by. */
     static final Set<String> SUPP_MERGE_COLUMNS = Set.of("STUDYID", "RDOMAIN", "USUBJID", "IDVAR",
             "IDVARVAL", "QNAM", "QVAL");
+
+    /** The dynamic column function: its argument names the columns it reads (an entry). */
+    static final String FIND_VARS = "find_vars";
 
     private static final Pattern COMPUTED_PART = Pattern.compile("\\$\\{[^}]*}");
 
@@ -612,13 +635,20 @@ public final class RuleReadSurface
         {
             metadata(aCall, foreign == null ? PRIMARY : foreign);
         }
+        if (FIND_VARS.equals(fn) && !aCall.args().isEmpty())
+        {
+            findVars(aCall.args().get(0));
+        }
         if (foreign != null)
         {
             aCall.args().forEach(a -> foreignNames(a, foreign));
             aCall.kwargs().forEach((k, v) ->
             {
-                if (!net.cumba.corej.core.exec.GroupedAggregate.GROUP_PARAMETER.equals(k)
-                        && !net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER.equals(k))
+                if (net.cumba.corej.core.exec.GroupedAggregate.GROUP_PARAMETER.equals(k))
+                {
+                    groupKeys(v, foreign);
+                }
+                else if (!net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER.equals(k))
                 {
                     foreignNames(v, foreign);
                 }
@@ -655,6 +685,47 @@ public final class RuleReadSurface
         case Expr.Lit lit when lit.value() instanceof String s -> name(s, Source.PRESENCE);
         default -> pattern(PRIMARY,
                 new NamePattern(String.valueOf(aArg), null, null, Source.COMPUTED));
+        }
+    }
+
+
+    /**
+     * {@code find_vars(e)}: a literal entry is read as the gate parses it (a name, a pattern, a
+     * qualified entry on its dataset); a computed one may name any column.
+     */
+    private void findVars(Expr aArg)
+    {
+        if (aArg instanceof Expr.Lit lit && lit.value() instanceof String s)
+        {
+            name(s, Source.PRESENCE);
+        }
+        else
+        {
+            pattern(PRIMARY, new NamePattern(String.valueOf(aArg), null, null, Source.COMPUTED));
+        }
+    }
+
+
+    /**
+     * The {@code group=} members of a foreign reader, on the grouped dataset: a plain member by its
+     * name less any qualifier, a sided member ({@code {left: X, right: Y}}) by its right side.
+     */
+    private void groupKeys(Expr aExpr, String aTarget)
+    {
+        switch (aExpr)
+        {
+        case Expr.Lit lit when lit.kind() == Expr.LitKind.LIST -> ((List<?>) lit.value())
+                .forEach(item -> groupKeys((Expr) item, aTarget));
+        case Expr.Lit lit when lit.kind() == Expr.LitKind.SIDED -> groupKeys(
+                ((Expr.SidedKey) lit.value()).right(), aTarget);
+        default ->
+        {
+            for (String n : FoldCapability.referencedColumnNames(aExpr))
+            {
+                int dot = n.lastIndexOf('.');
+                add(aTarget, dot > 0 ? n.substring(dot + 1) : n, Source.GROUP_KEY);
+            }
+        }
         }
     }
 

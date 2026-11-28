@@ -1885,7 +1885,8 @@ public final class RouteCoverageCensus
         {
             return NonRoute.NONE_ENTRY;
         }
-        if (aSources.contains(Source.MATCH_KEY) || aSources.contains(Source.REQ_ALL_OR_NONE))
+        if (aSources.contains(Source.MATCH_KEY) || aSources.contains(Source.GROUP_KEY)
+                || aSources.contains(Source.REQ_ALL_OR_NONE))
         {
             return NonRoute.JOIN_KEY;
         }

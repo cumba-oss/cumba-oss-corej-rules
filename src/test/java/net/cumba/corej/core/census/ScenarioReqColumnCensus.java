@@ -22,15 +22,18 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
+import net.cumba.cdisc.metadata.store.standards.AdamSubclassDetector;
 import net.cumba.corej.core.exec.AdamSourceDomain;
 import net.cumba.corej.core.exec.AdamStructureContext;
 import net.cumba.corej.core.exec.CdashPlacement;
 import net.cumba.corej.core.exec.DatasetIdentity;
 import net.cumba.corej.core.exec.MetadataProvider;
+import net.cumba.corej.core.exec.ScopeMatcher;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
 import net.cumba.corej.core.gen.WildcardExpander;
 import net.cumba.corej.core.metadata.CdiscDomainResolver;
 import net.cumba.corej.core.model.Rule;
+import net.cumba.corej.core.model.Scope;
 import net.cumba.corej.core.model.VariableRequirement;
 import net.cumba.corej.ruletest.cdt.ruletest.LibraryRef;
 import net.cumba.corej.ruletest.cdt.ruletest.MapBackedLibraryMetadataProvider;
@@ -65,10 +68,16 @@ import org.jspecify.annotations.Nullable;
  * {@code UNCHECKABLE}.</li>
  * <li><b>The gaps</b>, each missing name classed R / N / withheld.</li>
  * <li><b>Withheld</b> (a {@code skipped} scenario only), exactly as {@code README-CDT.md} states
- * the contract: an {@code All} entry; a member of an {@code Any} group all of whose members are
- * missing; a member of an {@code All_Or_None} group missing while at least one other member is
- * present (the whole group missing is the all-absent case, which runs). Entries are parsed as the
- * gate parses them, a qualified entry resolved against the block it names.</li>
+ * the contract and in the gate's own order — the FIRST unmet facet is the skip's cause, as the
+ * engine reports it: the first missing {@code All} entry; else every member of the first
+ * {@code Any} group none of whose members is present; else (no {@code None} entry present) the
+ * missing members of the first {@code All_Or_None} group that is partly present (the whole group
+ * missing is the all-absent case, which runs). Entries are parsed as the gate parses them, a
+ * qualified entry resolved against the block it names. A second missing name beside the cause is no
+ * cause (CL-A M2: an {@code UNEXECUTED} row), and so is every name of a scenario whose run stops
+ * BEFORE the variables gate — out of scope, a template that matches no column, an expansion without
+ * a binding — which the {@link SkipCause} seam tells (MFX-P2: the runner's skip reasons named 1 927
+ * of the first derivation's withheld names wrongly).</li>
  * </ol>
  *
  * <p>
@@ -276,11 +285,43 @@ public final class ScenarioReqColumnCensus
         Optional<MetadataProvider> resolve(LibraryRef aRef);
     }
 
+
+    /**
+     * The skip seam: the reason the runner gives for a {@code skipped} scenario, which tells
+     * whether the run reached the variables gate at all (its text names a
+     * {@code Requirements.Variables} facet) — never which names are withheld: those are derived
+     * from the rule's requirements and the blocks, and the guard checks every one against this very
+     * text (the independent oracle).
+     */
+    @FunctionalInterface
+    public interface SkipCause
+    {
+
+        /**
+         * The runner's skip reason.
+         *
+         * @param aPath
+         *            the scenario, relative to the suites root
+         * @param aScenario
+         *            the parsed scenario
+         * @param aRule
+         *            the rule the harness runs for it
+         * @return the reason, or {@code null} when the rule ran
+         */
+        @Nullable
+        String reasonOf(String aPath, RuleTestScenario aScenario, Rule aRule);
+    }
+
+    /** The text by which a skip reason names the variables gate. */
+    static final String VARIABLES_GATE = "Requirements.Variables.";
+
     private static final Pattern TWO_LETTER = Pattern.compile("[A-Z]{2}");
 
     private final Function<String, Map<String, Map<String, Rule>>> packages;
 
     private final Libraries libraries;
+
+    private final @Nullable SkipCause skipCause;
 
     private final Map<String, Optional<MetadataProvider>> providerCache = new HashMap<>();
 
@@ -298,8 +339,27 @@ public final class ScenarioReqColumnCensus
     public ScenarioReqColumnCensus(Function<String, Map<String, Map<String, Rule>>> aPackages,
             Libraries aLibraries)
     {
+        this(aPackages, aLibraries, null);
+    }
+
+
+    /**
+     * A census whose {@code skipped} scenarios are told apart by the runner's skip reason
+     * ({@link SkipCause}): a run that stops before the variables gate withholds nothing.
+     *
+     * @param aPackages
+     *            family → its packages
+     * @param aLibraries
+     *            the library resolver
+     * @param aSkipCause
+     *            the skip seam, or {@code null} (every skipped scenario reaches the gate)
+     */
+    public ScenarioReqColumnCensus(Function<String, Map<String, Map<String, Rule>>> aPackages,
+            Libraries aLibraries, @Nullable SkipCause aSkipCause)
+    {
         packages = aPackages;
         libraries = aLibraries;
+        skipCause = aSkipCause;
     }
 
 
@@ -402,6 +462,8 @@ public final class ScenarioReqColumnCensus
             columnsByDataset.putIfAbsent(code.toUpperCase(Locale.ROOT),
                     upper(DatasetIdentity.datasetColumnNames(t)));
         }
+        List<String> cause = rule == null || !"skipped".equals(expect) ? List.of()
+                : withheldCause(aPath, aScenario, rule, primaryName, columnsByDataset);
         for (OverlayDataTable t : aScenario.getDatasets())
         {
             String ds = nameOf(t);
@@ -463,8 +525,12 @@ public final class ScenarioReqColumnCensus
                 {
                     String core = e.getValue().get(m);
                     SortedSet<RuleReadSurface.Source> src = sources(view, m, core);
-                    if ("skipped".equals(expect)
-                            && withheld(rule, m, ds, code, primary, primaryName, columnsByDataset))
+                    if (primary && expected.how.startsWith("adam:")
+                            && detectorReads(rule, t, have, m))
+                    {
+                        src.add(RuleReadSurface.Source.SCOPE_DETECTOR);
+                    }
+                    if (withheld(cause, m, ds, code, primary))
                     {
                         withheld.add(m);
                     }
@@ -847,26 +913,52 @@ public final class ScenarioReqColumnCensus
     // ---- withheld -----------------------------------------------------------------------------
 
 
+    private List<String> withheldCause(String aPath, RuleTestScenario aScenario, Rule aRule,
+            String aPrimaryName, Map<String, Set<String>> aColumns)
+    {
+        if (skipCause != null)
+        {
+            String reason = skipCause.reasonOf(aPath, aScenario, aRule);
+            if (reason == null || !reason.contains(VARIABLES_GATE))
+            {
+                return List.of(); // the run stopped before the variables gate, or ran
+            }
+        }
+        return gateCause(aRule, aPrimaryName, aColumns);
+    }
+
+
     /**
-     * Whether the requirements gate withholds the run on a missing name of a block — the format's
-     * table ({@code README-CDT.md}: All / Any / All_Or_None), entries parsed as the gate parses
-     * them, a qualified entry on the block it names.
+     * The entries the variables gate stops on, in the gate's order (the format's table,
+     * {@code README-CDT.md}; the engine reports the first unmet facet): the first missing
+     * {@code All} entry; else the members of the first {@code Any} group with no member present;
+     * else nothing when a {@code None} entry is present (the cause is a present column); else the
+     * missing members of the first partly-present {@code All_Or_None} group. Empty when every facet
+     * is met.
+     *
+     * @param aRule
+     *            the rule
+     * @param aPrimaryName
+     *            the evaluated dataset's name
+     * @param aColumns
+     *            dataset (and domain code) → its columns, upper case
+     * @return the entries as authored
      */
-    static boolean withheld(Rule aRule, String aMissing, String aDataset, String aCode,
-            boolean aPrimary, String aPrimaryName, Map<String, Set<String>> aColumns)
+    static List<String> gateCause(Rule aRule, String aPrimaryName,
+            Map<String, Set<String>> aColumns)
     {
         VariableRequirement req = aRule.effectiveVariableRequirement();
         if (req == null)
         {
-            return false;
+            return List.of();
         }
         if (req.getAll() != null)
         {
             for (String e : req.getAll())
             {
-                if (targets(e, aMissing, aDataset, aCode, aPrimary))
+                if (!memberPresent(e, aPrimaryName, aColumns))
                 {
-                    return true;
+                    return List.of(e);
                 }
             }
         }
@@ -874,25 +966,90 @@ public final class ScenarioReqColumnCensus
         {
             for (List<String> g : req.getAnyGroups())
             {
-                if (g.stream().anyMatch(e -> targets(e, aMissing, aDataset, aCode, aPrimary))
-                        && g.stream().noneMatch(e -> memberPresent(e, aPrimaryName, aColumns)))
+                if (g.stream().noneMatch(e -> memberPresent(e, aPrimaryName, aColumns)))
                 {
-                    return true;
+                    return List.copyOf(g);
                 }
             }
+        }
+        if (req.getNone() != null
+                && req.getNone().stream().anyMatch(e -> memberPresent(e, aPrimaryName, aColumns)))
+        {
+            return List.of();
         }
         if (req.getAllOrNoneGroups() != null)
         {
             for (List<String> g : req.getAllOrNoneGroups())
             {
-                if (g.stream().anyMatch(e -> targets(e, aMissing, aDataset, aCode, aPrimary))
-                        && g.stream().anyMatch(e -> memberPresent(e, aPrimaryName, aColumns)))
+                List<String> absent = g.stream()
+                        .filter(e -> !memberPresent(e, aPrimaryName, aColumns)).toList();
+                if (!absent.isEmpty() && absent.size() < g.size())
                 {
-                    return true;
+                    return absent;
                 }
             }
         }
-        return false;
+        return List.of();
+    }
+
+
+    /**
+     * Whether a missing name of a block is withheld: an entry of the gate's cause names it.
+     *
+     * @param aCause
+     *            the cause ({@link #gateCause})
+     * @param aMissing
+     *            the missing name
+     * @param aDataset
+     *            the block's dataset
+     * @param aCode
+     *            its domain code
+     * @param aPrimary
+     *            whether it is the evaluated dataset
+     * @return the answer
+     */
+    static boolean withheld(List<String> aCause, String aMissing, String aDataset, String aCode,
+            boolean aPrimary)
+    {
+        return aCause.stream().anyMatch(e -> targets(e, aMissing, aDataset, aCode, aPrimary));
+    }
+
+
+    /**
+     * Whether the presence of a missing name moves the ADaM structure or subclass the detector
+     * resolves for an undeclared dataset, for a rule scoped by {@code Data_Structures} /
+     * {@code Subclasses} (CL-A L4, MFX-P2: COREJ-ADAM-0741 / PMDA-AD0258 — an {@code AETERM} pad
+     * made {@code ADVERSE EVENT} detected and the rule ran). A declared axis never moves.
+     */
+    static boolean detectorReads(Rule aRule, OverlayDataTable aTable, Set<String> aHave,
+            String aMissing)
+    {
+        Scope scope = aRule.getScope();
+        if (scope == null || (scope.getDataStructures() == null && scope.getSubclasses() == null))
+        {
+            return false;
+        }
+        String declared = ScenarioDeclaredScopeProvider.effectiveDeclaredStructure(aTable);
+        boolean subDeclared = !ScenarioDeclaredScopeProvider.declaredSubclasses(aTable).isEmpty();
+        if (declared != null && subDeclared)
+        {
+            return false;
+        }
+        String name = aTable.getMetaData().getName();
+        List<String> before = new ArrayList<>(aHave);
+        List<String> after = new ArrayList<>(aHave);
+        after.add(aMissing);
+        List<String> sBefore = declared != null ? AdamDataStructureDetector.structureSet(declared)
+                : AdamDataStructureDetector.detectAll(name, before, null, false);
+        List<String> sAfter = declared != null ? sBefore
+                : AdamDataStructureDetector.detectAll(name, after, null, false);
+        if (!sBefore.equals(sAfter))
+        {
+            return true;
+        }
+        return !subDeclared
+                && !AdamSubclassDetector.resolve(name, sBefore, before, List.of(), false).equals(
+                        AdamSubclassDetector.resolve(name, sAfter, after, List.of(), false));
     }
 
 
@@ -907,7 +1064,7 @@ public final class ScenarioReqColumnCensus
             return false;
         }
         String v = resolve(e.variable(), q == null ? aCode : q);
-        Pattern p = WildcardExpander.scopeVariableWildcardPattern(v);
+        Pattern p = entryPattern(v);
         return p != null ? p.matcher(aMissing).matches() : v.equalsIgnoreCase(aMissing);
     }
 
@@ -924,9 +1081,20 @@ public final class ScenarioReqColumnCensus
             return false;
         }
         String v = resolve(e.variable(), q);
-        Pattern p = WildcardExpander.scopeVariableWildcardPattern(v);
+        Pattern p = entryPattern(v);
         return p != null ? have.stream().anyMatch(c -> p.matcher(c).matches())
                 : have.contains(v.toUpperCase(Locale.ROOT));
+    }
+
+
+    /**
+     * A gate entry's pattern as the gate compiles it: a {@code /…/} regex or a glob, else the
+     * wildcard markers; {@code null} for a literal.
+     */
+    private static @Nullable Pattern entryPattern(String aVariable)
+    {
+        Pattern p = ScopeMatcher.scopePattern(aVariable);
+        return p != null ? p : WildcardExpander.scopeVariableWildcardPattern(aVariable);
     }
 
 

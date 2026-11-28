@@ -21,7 +21,9 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import net.cumba.corej.core.exec.DatasetResolver;
 import net.cumba.corej.core.exec.Violation;
+import net.cumba.corej.core.metadata.CdiscDomainResolver;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
@@ -30,6 +32,7 @@ import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.EvalOutcome;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.ScenarioEvaluation;
 import net.cumba.corej.ruletest.cdt.ruletest.SidecarResolver;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -432,20 +435,69 @@ public final class ScenarioPaddingInvariance
         throws IOException
     {
         String text = Files.readString(aFile, StandardCharsets.UTF_8);
-        String padded = padded(text, aPads);
+        SidecarResolver sidecars = aEnvironment.sidecars();
+        RuleTestScenario original = RuleTestCdt.parse(text, aFile.toString(),
+                sidecars == null ? null : sidecars.includeResolver(aFile));
+        Map<String, Map<String, Pad>> pads = engineDomains(original, aFile, aEnvironment, aPads);
+        String padded = padded(text, pads);
         if (aEvidenceDir != null)
         {
             Path copy = aEvidenceDir.resolve(aRelative);
             Files.createDirectories(copy.getParent());
             Files.writeString(copy, padded, StandardCharsets.UTF_8);
         }
-        SidecarResolver sidecars = aEnvironment.sidecars();
-        RuleTestScenario original = RuleTestCdt.parse(text, aFile.toString(),
-                sidecars == null ? null : sidecars.includeResolver(aFile));
         RuleTestScenario copy = RuleTestCdt.parse(padded, aFile.toString(),
                 sidecars == null ? null : sidecars.includeResolver(aFile));
-        return new Comparison(aRelative, aPads, findings(aRule, original, aFile, aEnvironment),
+        return new Comparison(aRelative, pads, findings(aRule, original, aFile, aEnvironment),
                 findings(aRule, copy, aFile, aEnvironment));
+    }
+
+
+    /**
+     * The pads with every {@code DOMAIN} pad set to the domain code the ENGINE is handed for its
+     * dataset — {@link CdiscDomainResolver#cdiscDomainOf} on the run's declared resolver
+     * ({@link ScenarioRunner#declaredResolver}, a {@code #define-xml} sidecar included): a
+     * {@code DOMAIN}-less split member the Define declares {@code LB} is {@code LB}, never its file
+     * name {@code LBCH}, which would re-domain the dataset and every {@code --} name with it
+     * (MFX-P2 full padding run: COREJ-SDTM-3403). A scenario whose Define cannot be read keeps the
+     * census's code.
+     */
+    static Map<String, Map<String, Pad>> engineDomains(RuleTestScenario aScenario, Path aFile,
+            RunEnvironment aEnvironment, Map<String, Map<String, Pad>> aPads)
+    {
+        if (aPads.values().stream().noneMatch(m -> m.containsKey("DOMAIN")))
+        {
+            return aPads;
+        }
+        DatasetResolver resolver;
+        try
+        {
+            resolver = ScenarioRunner.declaredResolver(aScenario, aFile, aEnvironment);
+        }
+        catch (UncheckedIOException e)
+        {
+            return aPads;
+        }
+        Map<String, Map<String, Pad>> out = new LinkedHashMap<>();
+        aPads.forEach((ds, pads) ->
+        {
+            Map<String, Pad> copy = new LinkedHashMap<>(pads);
+            if (copy.containsKey("DOMAIN"))
+            {
+                for (OverlayDataTable t : aScenario.getDatasets())
+                {
+                    String n = t.getMetaData().getName();
+                    String code = n == null || !n.equalsIgnoreCase(ds) ? ""
+                            : CdiscDomainResolver.cdiscDomainOf(t, resolver);
+                    if (!code.isEmpty())
+                    {
+                        copy.put("DOMAIN", new Pad("Char", code.toUpperCase(Locale.ROOT)));
+                    }
+                }
+            }
+            out.put(ds, copy);
+        });
+        return out;
     }
 
 
