@@ -1,16 +1,16 @@
 #!RuleTest
 #test COREJ-ADAM-0108 expect=violation domain=ADNCA
-#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.3-exT1.body (sha256 02f906a86f9e) — tools/stamp-igex.py; edit the base, not this file"
-# override (scenarios/igex-bases/ADNCA-1.3-exT1.overrides.tsv): Q6·B26 reporter: the IG prints no variable labels and the ADNCA-1.3-exT1 base carries none, so each column's label is its name; the rule rightly reports 1 label(s) that are not the standard one (PCRFTDTM); the rule governs, the base as printed is reported (IG1 IG walk, round 2026-11-CG, 2026-11-26). The SDTMIG 3.3 / 3.4 and SENDIG bases carry Library labels by script; labels added here would turn this stamp silent.
+#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.3-exT1.body (sha256 a6477063af9f) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADNCA-1.3-exT1.overrides.tsv): Q6·B26 reporter: the ADNCA-1.3-exT1 base carries the Library labels of our metadata store (rule round 2026-11-SA intake C1, lane INT-1); PCRFTDTM carries the ADaMIG-NCA label of the store ('Reference Datetime of Dose for Analyte'), which contains the *DTM phrase 'Datetime' but not the *TM phrase 'Time' its name's last two letters also select; the rule reports 1 label(s); the rule governs, the base as printed is reported (INT-1, 2026-11-28)
 #expectViolationCount 1
 # ADaMIG-NCA 1.0 §5 Timing Example 1 (adnca.xpt, p. 12; the table prints no Row column); stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (30/30).
 # All 3 printed columns and 10 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
 #library-ref standard=adamig version=1-3
 #runLevel Info
 dataset ADNCA structure=BDS subclass=NCA
-col PCRFTDTM type=DateTime
-col AVISIT type=Char
-col AVISITN type=Num
+col PCRFTDTM type=DateTime label="Reference Datetime of Dose for Analyte"
+col AVISIT type=Char label="Analysis Visit"
+col AVISITN type=Num label="Analysis Visit (N)"
 ---
 2011-12-26T08:00:00 | DAY 1 | 1
 2011-12-26T08:00:00 | DAY 1 | 1

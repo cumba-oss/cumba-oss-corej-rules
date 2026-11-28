@@ -1,51 +1,51 @@
 #!RuleTest
 #test COREJ-ADAM-2096 expect=noViolation domain=ADCM
-#note "IG-example stamp: scenarios/igex-bases/ADCM-1.3.body (sha256 a4508d122353) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADCM-1.3.body (sha256 cfaa0338e897) — tools/stamp-igex.py; edit the base, not this file"
 # ADaMIG-OCCDS 1.1 §11.3 (Example 8: Analysis of Concomitant Medications), Table 11.3.1 Sample ADCM Data, p. 58 (variable metadata §11.2, pp. 55-57); stamped at ADaMIG 1.3 (OCCDS is core ADaM, Q60 (a); legs per Q351). Built by lane A-OC-1 2026-10-25 from the PyMuPDF table cells of p. 58 (meta PLAN-corej-coverage-increment §2.4, the ADaM stamp proof).
 # All 39 printed columns and 10 rows kept, in printed order; the Row column dropped. *DT columns written ISO (the table prints SAS date9). Two print defects normalised: row 7 TRTEDT prints 25NOV201 (rows 8-9 of the same subject print 25NOV2011) and row 4 TRTSDT prints 23JAN 2011; cells wrapped at a hyphen re-joined (2011-01- 02, MUSCULO- SKELETAL).
 # No ADSL is printed with the example: no ADSL dataset here, so a rule that joins ADSL is not exercised by this base.
 #library-ref standard=adamig version=1-3
 #runLevel Info
 dataset ADCM structure=OCCDS
-col STUDYID type=Char
-col USUBJID type=Char
-col CMSEQ type=Num
-col CMTRT type=Char
-col CMMODIFY type=Char
-col CMDECOD type=Char
-col ATC1CD type=Char
-col ATC1 type=Char
-col ATC2CD type=Char
-col ATC2 type=Char
-col ATC3CD type=Char
-col ATC3 type=Char
-col AOCCFL type=Char
-col AOCCPFL type=Char
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CMSEQ type=Num label="Sequence Number"
+col CMTRT type=Char label="Reported Name of Drug, Med, or Therapy"
+col CMMODIFY type=Char label="Modified Reported Name"
+col CMDECOD type=Char label="Standardized Medication Name"
+col ATC1CD type=Char label="ATC Level 1 Code"
+col ATC1 type=Char label="ATC Level 1 Text"
+col ATC2CD type=Char label="ATC Level 2 Code"
+col ATC2 type=Char label="ATC Level 2 Text"
+col ATC3CD type=Char label="ATC Level 3 Code"
+col ATC3 type=Char label="ATC Level 3 Text"
+col AOCCFL type=Char label="1st Occurrence within Subject Flag"
+col AOCCPFL type=Char label="1st Occurrence of Preferred Term Flag"
 col AOCC01FL type=Char
 col AOCC02FL type=Char
 col AOCC03FL type=Char
-col CMINDC type=Char
-col CMDOSFRM type=Char
-col CMDOSE type=Num
-col CMDOSU type=Char
-col CMDOSFRQ type=Char
-col CMROUTE type=Char
-col CMSTDTC type=Char
-col ASTDT type=Date
-col CMENDTC type=Char
-col AENDT type=Date
-col CMENRF type=Char
-col ONTRTFL type=Char
-col PREFL type=Char
-col SAFFL type=Char
-col TRTA type=Char
-col TRTAN type=Num
-col TRTSDT type=Date
-col TRTEDT type=Date
-col AGE type=Num
-col AGEGR1 type=Char
-col SEX type=Char
-col RACE type=Char
+col CMINDC type=Char label="Indication"
+col CMDOSFRM type=Char label="Dose Form"
+col CMDOSE type=Num label="Dose per Administration"
+col CMDOSU type=Char label="Dose Units"
+col CMDOSFRQ type=Char label="Dosing Frequency per Interval"
+col CMROUTE type=Char label="Route of Administration"
+col CMSTDTC type=Char label="Start Date/Time of Medication"
+col ASTDT type=Date label="Analysis Start Date"
+col CMENDTC type=Char label="End Date/Time of Medication"
+col AENDT type=Date label="Analysis End Date"
+col CMENRF type=Char label="End Relative to Reference Period"
+col ONTRTFL type=Char label="On Treatment Record Flag"
+col PREFL type=Char label="Pre-treatment Flag"
+col SAFFL type=Char label="Safety Population Flag"
+col TRTA type=Char label="Actual Treatment"
+col TRTAN type=Num label="Actual Treatment (N)"
+col TRTSDT type=Date label="Date of First Exposure to Treatment"
+col TRTEDT type=Date label="Date of Last Exposure to Treatment"
+col AGE type=Num label="Age"
+col AGEGR1 type=Char label="Pooled Age Group 1"
+col SEX type=Char label="Sex"
+col RACE type=Char label="Race"
 ---
 ABC | ABC-001 | 1 | TYLENOL | TYLENOL | PARACETAMOL | N | NERVOUS SYSTEM | N02 | ANALGESICS | N02B | OTHER ANALGESICS AND ANTIPYRETICS | Y | Y | Y | Y | Y | HEADACHE | TABLET | 100 | mg | ONCE | ORAL | 2011-01-02 | 2011-01-02 | 2011-01-02 | 2011-01-02 |  |  | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN
 ABC | ABC-001 | 2 | TYLENOL | TYLENOL | PARACETAMOL | N | NERVOUS SYSTEM | N02 | ANALGESICS | N02B | OTHER ANALGESICS AND ANTIPYRETICS |  |  |  |  |  | HEADACHE | TABLET | 100 | mg | ONCE | ORAL | 2011-01-04 | 2011-01-04 | 2011-01-04 | 2011-01-04 |  |  | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN

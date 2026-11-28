@@ -1,6 +1,6 @@
 #!RuleTest
 #test COREJ-ADAM-0076 expect=noViolation domain=ADAE
-#note "IG-example stamp: scenarios/igex-bases/ADAE-1.0-ex4.body (sha256 162a6f8a63e6) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADAE-1.0-ex4.body (sha256 a2b1c3e9aa0b) — tools/stamp-igex.py; edit the base, not this file"
 # ADaM-ADAE 1.0 §8.3 (Example 4: Analysis of Treatment Emergent Adverse Events in a Cross-over Interaction Study), Table 8.3 Sample ADAE Data, pp. 48-49 (three column segments joined by Row); stamped at ADaMIG 1.0 (the version the document binds). Built by lane IGEX (SA-ADR, rule round 2026-11-SA, 2026-11-27) with PyMuPDF find_tables over the text layer of the printed table (each cell the words inside the table's ruling lines; 145/145 non-empty printed cells located), every segment checked against a page render; column types from the §8.2 sample metadata (text -> Char; integer with yymmdd10. -> Date; Datetime. -> DateTime; other integer / float -> Num).
 # All 23 printed columns and 8 rows kept in printed order; the Row column dropped; *DTM printed DDMONYY:HH:MM:SS written ISO datetime; the printed blank separator row between the two subjects dropped; values kept as printed (row 1 TR01EDTM 09:10:10 and TR03SDTM 20MAY08 differ from the other rows of subject 101-001; TRTA prints A / B / A+B where §8.2 lists Treatment A / B / A+B).
 # Cross-check: the same example in ADaMIG-OCCDS 1.0 (base ADAE-1.1-ex4) agrees cell for cell.
@@ -8,29 +8,29 @@
 #library-ref standard=adamig version=1-0
 #runLevel Info
 dataset ADAE structure=OCCDS subclass=AE
-col USUBJID type=Char
-col TRTA type=Char
-col TRTAN type=Num
-col SAFFL type=Char
-col AEBODSYS type=Char
-col AEDECOD type=Char
-col ASTDTM type=DateTime
-col ASTDTF type=Char
-col ASTTMF type=Char
-col TRTEMFL type=Char
-col PREFL type=Char
-col FUPFL type=Char
-col ASTDY type=Num
-col EPOCH type=Char
-col APHASE type=Char
-col APERIOD type=Num
-col APERIODC type=Char
-col TR01SDTM type=DateTime
-col TR01EDTM type=DateTime
-col TR02SDTM type=DateTime
-col TR02EDTM type=DateTime
-col TR03SDTM type=DateTime
-col TR03EDTM type=DateTime
+col USUBJID type=Char label="Unique Subject Identifier"
+col TRTA type=Char label="Actual Treatment"
+col TRTAN type=Num label="Actual Treatment (N)"
+col SAFFL type=Char label="Safety Population Flag"
+col AEBODSYS type=Char label="Body System or Organ Class"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col ASTDTM type=DateTime label="Analysis Start Date/Time"
+col ASTDTF type=Char label="Analysis Start Date Imputation Flag"
+col ASTTMF type=Char label="Analysis Start Time Imputation Flag"
+col TRTEMFL type=Char label="Treatment Emergent Analysis Flag"
+col PREFL type=Char label="Pre-treatment Flag"
+col FUPFL type=Char label="Follow-up Flag"
+col ASTDY type=Num label="Analysis Start Relative Day"
+col EPOCH type=Char label="Epoch"
+col APHASE type=Char label="Phase"
+col APERIOD type=Num label="Period"
+col APERIODC type=Char label="Period (C)"
+col TR01SDTM type=DateTime label="Datetime of First Exposure in Period 01"
+col TR01EDTM type=DateTime label="Datetime of Last Exposure in Period 01"
+col TR02SDTM type=DateTime label="Datetime of First Exposure in Period 02"
+col TR02EDTM type=DateTime label="Datetime of Last Exposure in Period 02"
+col TR03SDTM type=DateTime label="Datetime of First Exposure in Period 03"
+col TR03EDTM type=DateTime label="Datetime of Last Exposure in Period 03"
 ---
 101-001 | A | 1 | Y | GASTROINTESTINAL DISORDERS | VOMITING | 2008-05-05T16:00:00 |  | M | Y |  |  | 5 | FIRST TREATMENT | FIRST TREATMENT | 1 | PERIOD 01 | 2008-05-01T10:05:00 | 2008-05-07T09:10:10 | 2008-05-15T08:15:00 | 2008-05-21T10:30:00 | 2008-05-20T13:50:00 | 2008-06-03T07:20:00
 101-001 | B | 2 | Y | INFECTIONS AND INFESTATIONS | PHARYNGITIS | 2008-05-16T06:42:00 |  |  | Y |  |  | 16 | SECOND TREATMENT | SECOND TREATMENT | 2 | PERIOD 02 | 2008-05-01T10:05:00 | 2008-05-07T09:10:00 | 2008-05-15T08:15:00 | 2008-05-21T10:30:00 | 2008-05-29T13:50:00 | 2008-06-03T07:20:00
