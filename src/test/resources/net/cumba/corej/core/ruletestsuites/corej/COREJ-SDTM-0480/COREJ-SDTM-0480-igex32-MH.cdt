@@ -1,32 +1,32 @@
 #!RuleTest
 #test COREJ-SDTM-0480 expect=noViolation domain=MH
-#note "IG-example stamp: scenarios/igex-bases/MH-3.2.body (sha256 2572ff62a06d) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/MH-3.2.body (sha256 bf18dd8db3d0) — tools/stamp-igex.py; edit the base, not this file"
 # SDTMIG 3.2 §MH, Examples 1-2 (pp. 156-157), one MH table + DM; built by lane S05-EVENTS 2026-10-22. MH has no Exp column in 3.2.
 # Synthetic DM: RFSTDTC derived from the printed MHDY (101002 -5, 101003 -3); 123101 takes its MHENTPT 2004-09-18.
 # Example 3 (p. 158) left out (lesson 4; 0e fix pass FX-SDTM-B, D23 / review batch 2 L1): it reuses subject 123101 of Example 1 with MHSEQ 1-8, so MHSEQ 1-5 would collide with Example 1's five records (rows 1-3 repeat Example 1's terms; ISCHEMIC STROKE is STROKE HISTORY there, PRIMARY DIAGNOSIS in Example 1); a merged table would judge one example against the other.
 #library-ref standard=sdtmig version=3-2
 #runLevel Info
 dataset MH label="Medical History"
-col STUDYID type=Char
-col DOMAIN type=Char
-col USUBJID type=Char
-col MHSEQ type=Num
-col MHTERM type=Char
-col MHDECOD type=Char
-col MHCAT type=Char
-col MHSCAT type=Char
-col MHPRESP type=Char
-col MHOCCUR type=Char
-col MHSTAT type=Char
-col MHREASND type=Char
-col MHBODSYS type=Char
-col VISITNUM type=Num
-col VISIT type=Char
-col MHDTC type=Char
-col MHSTDTC type=Char
-col MHDY type=Num
-col MHENRTPT type=Char
-col MHENTPT type=Char
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ type=Num label="Sequence Number"
+col MHTERM type=Char label="Reported Term for the Medical History"
+col MHDECOD type=Char label="Dictionary-Derived Term"
+col MHCAT type=Char label="Category for Medical History"
+col MHSCAT type=Char label="Subcategory for Medical History"
+col MHPRESP type=Char label="Medical History Event Pre-Specified"
+col MHOCCUR type=Char label="Medical History Occurrence"
+col MHSTAT type=Char label="Completion Status"
+col MHREASND type=Char label="Reason Medical History Not Collected"
+col MHBODSYS type=Char label="Body System or Organ Class"
+col VISITNUM type=Num label="Visit Number"
+col VISIT type=Char label="Visit Name"
+col MHDTC type=Char label="Date/Time of History Collection"
+col MHSTDTC type=Char label="Start Date/Time of Medical History Event"
+col MHDY type=Num label="Study Day of History Collection"
+col MHENRTPT type=Char label="End Relative to Reference Time Point"
+col MHENTPT type=Char label="End Reference Time Point"
 ---
 ABC123 | MH | 123101 | 1 | ASTHMA | Asthma | GENERAL MEDICAL HISTORY | RESPIRATORY |  |  |  |  | Respiratory system disorders |  |  |  |  |  | ONGOING | 2004-09-18
 ABC123 | MH | 123101 | 2 | FREQUENT HEADACHES | Headache | GENERAL MEDICAL HISTORY | CNS |  |  |  |  | Central and peripheral nervous system disorders |  |  |  |  |  | ONGOING | 2004-09-18
@@ -45,10 +45,10 @@ ABC123 | MH | 101003 | 4 | TRANSIENT ISCHEMIC ATTACK |  |  |  | Y | N |  |  |  |
 ABC123 | MH | 101003 | 5 | ASTHMA |  |  |  | Y |  | NOT DONE | FORGOT TO ASK |  | 1 | SCREEN | 2006-05-03 |  | -3 |  |
 ---
 dataset DM label="Demographics"
-col STUDYID type=Char
-col DOMAIN type=Char
-col USUBJID type=Char
-col RFSTDTC type=Char
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
 ---
 ABC123 | DM | 123101 | 2004-09-18
 ABC123 | DM | 101002 | 2006-04-27
