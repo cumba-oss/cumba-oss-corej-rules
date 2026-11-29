@@ -69,6 +69,20 @@ class RouteCoverageCensusTest
 
         final Map<String, List<String>> adam = new TreeMap<>();
 
+        /** package → domain → field → core: a scenario-only CDASH domain's scenario fields. */
+        final Map<String, Map<String, Map<String, String>>> scenarios = new TreeMap<>();
+
+        StubStore scenarioFields(String aPkg, String aDomain, String... aFieldCore)
+        {
+            Map<String, String> m = scenarios.computeIfAbsent(aPkg, k -> new TreeMap<>())
+                    .computeIfAbsent(aDomain, k -> new LinkedHashMap<>());
+            for (int i = 0; i < aFieldCore.length; i += 2)
+            {
+                m.put(aFieldCore[i], aFieldCore[i + 1]);
+            }
+            return this;
+        }
+
         /** package → dataset → variable → core: the store's derived walk of a SUPP / SQ dataset. */
         final Map<String, Map<String, Map<String, String>>> walks = new TreeMap<>();
 
@@ -184,6 +198,13 @@ class RouteCoverageCensusTest
                 public @Nullable Map<String, String> standardCores(String aDataset)
                 {
                     return walks.getOrDefault(aPackageName, Map.of()).get(aDataset);
+                }
+
+
+                @Override
+                public @Nullable Map<String, String> scenarioCores(String aDomain)
+                {
+                    return scenarios.getOrDefault(aPackageName, Map.of()).get(aDomain);
                 }
             };
         }
@@ -1229,6 +1250,54 @@ class RouteCoverageCensusTest
         assertEquals(RouteCoverageCensus.Demand.DEMANDED,
                 must(r, "COREJ-SDTM-9989", Kind.COL, "USUBJID", State.ABSENT).demand(),
                 "USUBJID is Perm in the walk");
+    }
+
+
+    /**
+     * LF-CENFIX H-1 (SDTMIG-AP 1.0 p6 l17-20): an AP domain has its parent's structure without the
+     * subject-only variables, so a parent's Required / Expected column is mandatory on the AP
+     * domain too — AETERM ABSENT is legitimate on neither AE nor APAE — while USUBJID is not.
+     */
+    @Test
+    void anApDomainKeepsItsParentsMandatoryColumnsButTheSubjectOnlyOnes() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9982", "SDTMIG", "3.4",
+                "  Classes:\n    Include:\n    - \"EVENTS\"\n", "",
+                "AETERM == \"x\" and USUBJID == \"y\"", "");
+        List<RouteCoverageCensus.Supplement> supp = List.of(
+                new RouteCoverageCensus.Supplement("sdtmig-3-4", "AP--", "APID", "Req",
+                        "SDTMIG-AP 1.0 p6 l31-38"),
+                new RouteCoverageCensus.Supplement("sdtmig-3-4", "AP--", "STUDYID", "Req",
+                        "SDTMIG-AP 1.0 p6 l29"));
+        Result r = RouteCoverageCensus.run(new Inputs(packages("corej", "sdtmig-3-4", rule),
+                List.of(), aeStore(), List.of(), supp));
+        assertEquals(RouteCoverageCensus.Demand.NOT_LEGIT_REQUIRED,
+                must(r, "COREJ-SDTM-9982", Kind.COL, "AETERM", State.ABSENT).demand(),
+                r.where().get("COREJ-SDTM-9982|COL|AETERM|ABSENT"));
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "COREJ-SDTM-9982", Kind.COL, "USUBJID", State.ABSENT).demand(),
+                "USUBJID is subject-only: legitimately absent on APAE");
+    }
+
+
+    /**
+     * LF-CENFIX M-2 (COREJ-CDASH-1871): a CDASH domain the IG publishes fields for only in its
+     * scenarios (EG) is judged on those scenario fields, as the store serves them
+     * ({@code cdashScenarioRoster}), never as a domain that defines no field.
+     */
+    @Test
+    void aScenarioOnlyCdashDomainIsJudgedOnItsScenarioFields() throws IOException
+    {
+        StubStore store = new StubStore().dataset("CDASHIG 2.1", "EG", "Findings").scenarioFields(
+                "CDASHIG 2.1", "EG", "STUDYID", "HR", "SITEID", "HR", "EGDAT", "R/C");
+        Rule rule = rule("COREJ-CDASH-9981", "CDASHIG", "2.1", domains("EG"), "",
+                "not empty(SITEID) and EGDAT == \"x\"", "");
+        Result r = run(packages("corej", "cdashig-2-1", rule), List.of(), store, List.of());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "COREJ-CDASH-9981", Kind.COL, "SITEID", State.PRESENT).demand(),
+                r.where().toString());
+        assertEquals(RouteCoverageCensus.Demand.NOT_LEGIT_REQUIRED,
+                must(r, "COREJ-CDASH-9981", Kind.COL, "SITEID", State.ABSENT).demand());
     }
 
     // ---- CEN-FIX: the liveness fold decides the scenario's own dataset facts ------------------

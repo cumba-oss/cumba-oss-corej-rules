@@ -132,6 +132,20 @@ public final class RouteCoverageCensus
     static final Set<String> AP_PARALLEL_CLASSES = Set.of("INTERVENTIONS", "EVENTS", "FINDINGS",
             "FINDINGS ABOUT");
 
+    /**
+     * The variables applicable to study subjects only, absent from an associated-persons domain
+     * whatever the parent's core: USUBJID and SPDEVID (SDTMIG-AP 1.0 p6 l17-20) and the §2.1.2 set
+     * (p7 l26-32).
+     */
+    static final Set<String> SUBJECT_ONLY = Set.of("USUBJID", "SPDEVID", "RFSTDTC", "RFENDTC",
+            "RFXSTDTC", "RFXENDTC", "RFICDTC", "RFPENDTC", "ARMCD", "ARM", "ACTARMCD", "ACTARM");
+
+    /** Whether a dataset is an associated-persons domain ({@code APxx}). */
+    static boolean isAssociatedPersons(String aDataset)
+    {
+        return aDataset.length() == 4 && aDataset.startsWith("AP");
+    }
+
     /** The kind of a route subject (I1). */
     public enum Kind
     {
@@ -1283,6 +1297,49 @@ public final class RouteCoverageCensus
 
 
         /**
+         * ABSENT on an associated-persons domain (LF-CENFIX H-1; SDTMIG-AP 1.0 p6 l17-20: the
+         * parent's structure without the subject-only variables): REQUIRED when the AP rows make a
+         * member mandatory, or the PARENT domain does and it is no subject-only variable; UNKNOWN
+         * when the parent's cores are unknown; else LEGIT. The partial AP-- rows alone never make
+         * an unlisted name legitimately absent.
+         */
+        private Legit apAbsent(String aPkg, String aDataset, Map<String, String> aAp,
+                List<String> aMembers, boolean aPattern)
+        {
+            Map<String, String> parent = cores(aPkg, aDataset.substring(2));
+            boolean unknown = false;
+            for (String m : aMembers)
+            {
+                if (SUBJECT_ONLY.contains(m.toUpperCase(Locale.ROOT)))
+                {
+                    if (MANDATORY_CORES.contains(aAp.getOrDefault(m, "")))
+                    {
+                        return Legit.REQUIRED;
+                    }
+                    continue;
+                }
+                for (Map<String, String> c : parent == null ? List.of(aAp) : List.of(aAp, parent))
+                {
+                    boolean mandatory = aPattern
+                            ? c.keySet().stream().anyMatch(v -> matches(m, v))
+                                    && c.keySet().stream().filter(v -> matches(m, v))
+                                            .allMatch(v -> MANDATORY_CORES.contains(c.get(v)))
+                            : MANDATORY_CORES.contains(c.getOrDefault(m, ""));
+                    if (mandatory)
+                    {
+                        return Legit.REQUIRED;
+                    }
+                }
+                if (parent == null && !aAp.containsKey(m))
+                {
+                    unknown = true;
+                }
+            }
+            return unknown ? Legit.UNKNOWN : Legit.LEGIT;
+        }
+
+
+        /**
          * Whether the structure supplement serves the package's generic associated-persons rows
          * ({@code AP--}): its AP domains are then reached and judged (FOLD-CENFIX H1).
          *
@@ -1345,6 +1402,14 @@ public final class RouteCoverageCensus
                         String c = lib.core(table, v);
                         m.put(v.toUpperCase(Locale.ROOT),
                                 c == null ? "" : c.toUpperCase(Locale.ROOT));
+                    }
+                    // a CDASH domain whose fields the IG publishes only in its scenarios (EG):
+                    // the scenario fields as the store serves them, never "defines no field"
+                    // (LF-CENFIX M-2)
+                    Map<String, String> scen = m.isEmpty() ? lib.scenarioCores(table) : null;
+                    if (scen != null)
+                    {
+                        m = new TreeMap<>(scen);
                     }
                 }
                 else if (lib.known())
@@ -1501,6 +1566,10 @@ public final class RouteCoverageCensus
             if (c == null)
             {
                 return Legit.UNKNOWN;
+            }
+            if (aState == State.ABSENT && isAssociatedPersons(aDataset))
+            {
+                return apAbsent(pkg, aDataset, c, aMembers, aPattern);
             }
             if (aState == State.ABSENT)
             {

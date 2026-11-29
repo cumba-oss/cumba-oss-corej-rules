@@ -161,6 +161,24 @@ public final class ReachClassifier
 
 
         /**
+         * The fields of a CDASH domain the IG publishes only in its scenarios (no domain-level
+         * field table: CDASHIG 2.x EG, LB, …), as the store serves them
+         * ({@link MetadataProvider#cdashScenarioRoster}): name (upper case) → core, HR only where
+         * EVERY scenario carries the field as HR (a scenario without it, or with a weaker core,
+         * makes its absence legitimate), else that weaker core; null when the domain has a field
+         * table or no scenario (LF-CENFIX M-2).
+         *
+         * @param aDomain
+         *            the domain
+         * @return name → core, or null
+         */
+        default @Nullable Map<String, String> scenarioCores(String aDomain)
+        {
+            return null;
+        }
+
+
+        /**
          * The SDTM model's walk of one observation class for {@code aDomain}, as the store serves
          * it to the engine ({@link MetadataProvider#getStandardModelVariablesForClass}: the model
          * the IG's {@code modelHref} names, {@code --} substituted with the dataset's code): name →
@@ -494,6 +512,50 @@ public final class ReachClassifier
                         }
                     }
                 }
+                return out;
+            }
+
+
+            @Override
+            public @Nullable Map<String, String> scenarioCores(String aDomain)
+            {
+                if (p == null)
+                {
+                    return null;
+                }
+                Optional<net.cumba.corej.core.exec.CdashScenarioRoster.DomainScenarios> d = p
+                        .cdashScenarioRoster().domain(aDomain);
+                if (d.isEmpty() || d.get().hasFieldTable() || d.get().scenarios().isEmpty())
+                {
+                    return null;
+                }
+                Map<String, String> out = new LinkedHashMap<>();
+                Map<String, Integer> hrIn = new TreeMap<>();
+                int n = d.get().scenarios().size();
+                for (net.cumba.corej.core.exec.CdashScenarioRoster.Scenario sc : d.get()
+                        .scenarios())
+                {
+                    for (net.cumba.cdisc.metadata.store.StoredField f : sc.fields())
+                    {
+                        String name = f.name() == null ? null : f.name().toUpperCase(Locale.ROOT);
+                        if (name == null)
+                        {
+                            continue;
+                        }
+                        String core = f.core() == null ? "" : f.core().toUpperCase(Locale.ROOT);
+                        if ("HR".equals(core))
+                        {
+                            hrIn.merge(name, 1, Integer::sum);
+                        }
+                        else
+                        {
+                            out.put(name, core);
+                        }
+                        out.putIfAbsent(name, core);
+                    }
+                }
+                // HR only where every scenario carries the field as HR
+                hrIn.forEach((name, k) -> out.put(name, k == n ? "HR" : "O"));
                 return out;
             }
 
