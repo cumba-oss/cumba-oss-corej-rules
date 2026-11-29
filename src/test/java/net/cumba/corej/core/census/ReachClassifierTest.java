@@ -15,6 +15,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
+import net.cumba.cdisc.metadata.store.StoredField;
+import net.cumba.cdisc.metadata.store.StoredScenario;
+import net.cumba.cdisc.metadata.store.standards.CdashDomain;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.census.PerDomainCopyCensus.Census;
@@ -23,6 +26,7 @@ import net.cumba.corej.core.census.PerDomainCopyCensus.SetClass;
 import net.cumba.corej.core.census.ReachClassifier.Leg;
 import net.cumba.corej.core.census.ReachClassifier.Library;
 import net.cumba.corej.core.census.ReachClassifier.Reach;
+import net.cumba.corej.core.exec.CdashScenarioRoster;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -315,25 +319,17 @@ class ReachClassifierTest
      * XL-CENFIX L-2: a scenario-only CDASH domain's merged cores count DISTINCT scenarios — a field
      * listed twice as HR in one scenario and missing from the other is not HR in every scenario.
      */
-    @org.junit.jupiter.api.Test
+    @Test
     void aScenarioFieldListedTwiceInOneScenarioIsNotHrInEveryScenario()
     {
-        net.cumba.cdisc.metadata.store.StoredField hr = net.cumba.cdisc.metadata.store.StoredField
-                .builder().name("EGPOS").core("HR").build();
-        net.cumba.cdisc.metadata.store.StoredField id = net.cumba.cdisc.metadata.store.StoredField
-                .builder().name("STUDYID").core("HR").build();
-        net.cumba.cdisc.metadata.store.standards.CdashDomain eg = new net.cumba.cdisc.metadata.store.standards.CdashDomain(
-                "EG", "ECG", "Findings", java.util.List.of(),
-                java.util.List.of(
-                        new net.cumba.cdisc.metadata.store.StoredScenario("Central", "EG", "EG",
-                                "1", java.util.List.of(id, hr, hr)),
-                        new net.cumba.cdisc.metadata.store.StoredScenario("Local", "EG", "EG", "2",
-                                java.util.List.of(id))));
-        java.util.Map<String, String> m = ReachClassifier
-                .mergeScenarioCores(net.cumba.corej.core.exec.CdashScenarioRoster
-                        .of("CDASHIG 2-1", java.util.List.of(eg)).domain("EG").orElseThrow());
-        org.junit.jupiter.api.Assertions.assertEquals("HR", m.get("STUDYID"));
-        org.junit.jupiter.api.Assertions.assertEquals("O", m.get("EGPOS"),
-                "HR in one of two scenarios only");
+        StoredField hr = StoredField.builder().name("EGPOS").core("HR").build();
+        StoredField id = StoredField.builder().name("STUDYID").core("HR").build();
+        CdashDomain eg = new CdashDomain("EG", "ECG", "Findings", List.of(),
+                List.of(new StoredScenario("Central", "EG", "EG", "1", List.of(id, hr, hr)),
+                        new StoredScenario("Local", "EG", "EG", "2", List.of(id))));
+        Map<String, String> m = ReachClassifier.mergeScenarioCores(
+                CdashScenarioRoster.of("CDASHIG 2-1", List.of(eg)).domain("EG").orElseThrow());
+        assertEquals("HR", m.get("STUDYID"));
+        assertEquals("O", m.get("EGPOS"), "HR in one of two scenarios only");
     }
 }
