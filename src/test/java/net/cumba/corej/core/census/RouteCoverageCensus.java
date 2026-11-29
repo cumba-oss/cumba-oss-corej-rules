@@ -471,6 +471,25 @@ public final class RouteCoverageCensus
          */
         @Nullable
         List<String> adamRequired(String aPackageName, String aStructure);
+
+
+        /**
+         * The store's data type of a variable of a dataset at a package ({@code simpleDatatype}:
+         * {@code Char} / {@code Num}), for the route writer's typed cells (WR-FIX (f)); none by
+         * default (a control's stub store, a package or dataset the store does not serve).
+         *
+         * @param aPackageName
+         *            {@code "SDTMIG 3.4"}
+         * @param aDataset
+         *            the dataset
+         * @param aVariable
+         *            the variable
+         * @return the type, or {@code null} when the store serves none
+         */
+        default @Nullable String dataType(String aPackageName, String aDataset, String aVariable)
+        {
+            return null;
+        }
     }
 
 
@@ -2830,6 +2849,7 @@ public final class RouteCoverageCensus
         StoreMetadataProviderFactory factory = MetadataStoreFixture.factory().orElseThrow(
                 () -> new IllegalStateException("no metadata store: set CDISC_PICKLE_CACHE_DIR"));
         Map<String, Optional<MetadataProvider>> adam = new TreeMap<>();
+        Map<String, Optional<MetadataProvider>> typed = new TreeMap<>();
         return new Store()
         {
 
@@ -2850,7 +2870,44 @@ public final class RouteCoverageCensus
                 return p.map(x -> x.getRequiredVariablesForStructure(aStructure, List.of()))
                         .orElse(null);
             }
+
+
+            @Override
+            public @Nullable String dataType(String aPackageName, String aDataset, String aVariable)
+            {
+                Optional<MetadataProvider> p = typed.computeIfAbsent(aPackageName,
+                        n -> typedProvider(factory, n));
+                return p.map(x -> x.getVariableMetadata(aDataset, aVariable).get("simpleDatatype"))
+                        .orElse(null);
+            }
         };
+    }
+
+
+    /** The store provider of a package by its name ({@code "SENDIG-DART 1.1"}), for data types. */
+    private static Optional<MetadataProvider> typedProvider(StoreMetadataProviderFactory aFactory,
+            String aPackageName)
+    {
+        int space = aPackageName.lastIndexOf(' ');
+        if (space < 0)
+        {
+            return Optional.empty();
+        }
+        String name = aPackageName.substring(0, space).toLowerCase(Locale.ROOT);
+        String version = aPackageName.substring(space + 1).replace('.', '-');
+        if (name.startsWith("sendig-"))
+        {
+            version = name.substring("sendig-".length()) + "-" + version;
+            name = "sendig";
+        }
+        if (name.startsWith("adam"))
+        {
+            return aFactory.forAdam(name, version, List.of(), List.of(), List.of());
+        }
+        return name.startsWith("cdash") ? aFactory.forCdash(name, version, List.of(), List.of())
+                : name.startsWith("sdtm") || name.startsWith("send")
+                        ? aFactory.forSdtm(name, version, List.of())
+                        : Optional.empty();
     }
 
 

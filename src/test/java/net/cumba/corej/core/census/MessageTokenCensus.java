@@ -21,9 +21,12 @@ import net.cumba.corej.authoring.AuthoredRuleAssembler.StandardVersion;
 import net.cumba.corej.core.census.ReachClassifier.Library;
 import net.cumba.corej.core.exec.DatasetIdentity;
 import net.cumba.corej.core.exec.RuleSpecialiser;
+import net.cumba.corej.core.exec.ScopeMatcher;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
+import net.cumba.corej.core.gen.WildcardExpander;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.datatable.study.DomainOfHead;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The literal-placeholder census of the COREJ messages (rule round 2026-11-CG, lane X1): every
@@ -309,8 +312,9 @@ public final class MessageTokenCensus
         {
             return "Y";
         }
-        java.util.Set<String> have = aVariables;
-        String prefix = DatasetIdentity.variableWildcardPrefix(null, aDataset);
+        java.util.Set<String> have = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        have.addAll(aVariables);
+        String prefix = gatePrefix(aVariables, aDataset);
         for (JsonNode n : vars.path("All"))
         {
             if (!met(n.asText(), have, prefix))
@@ -344,7 +348,41 @@ public final class MessageTokenCensus
     }
 
 
-    /** One Requirements entry against the dataset's variables (qualified: met, see above). */
+    /**
+     * The variable prefix a leading {@code --} resolves with, as the engine's requirements gate has
+     * it ({@link DatasetIdentity#variableWildcardPrefix} on the table): the dataset's code,
+     * {@code ""} on a SUPP / SQ dataset — and on an associated-persons dataset ({@code APMH}, an
+     * {@code AP} code of four characters or more carrying {@code APID}) the parent's suffix
+     * ({@code MH}), which the engine reads from the table and a bare name cannot tell (WR-FIX (j):
+     * {@code --DY} on APMH is {@code MHDY}).
+     *
+     * @param aVariables
+     *            the variables the dataset carries
+     * @param aDataset
+     *            the dataset (domain code)
+     * @return the prefix, never null
+     */
+    static String gatePrefix(java.util.Set<String> aVariables, @Nullable String aDataset)
+    {
+        String prefix = DatasetIdentity.variableWildcardPrefix(null, aDataset);
+        if (prefix == null)
+        {
+            return "";
+        }
+        String ds = prefix.toUpperCase(Locale.ROOT);
+        boolean apid = aVariables.stream().anyMatch("APID"::equalsIgnoreCase);
+        return ds.length() >= 4 && ds.startsWith("AP") && apid ? prefix.substring(2) : prefix;
+    }
+
+
+    /**
+     * One Requirements entry against the dataset's variables (qualified: met, see above): a literal
+     * is a name lookup ignoring case; a pattern entry — a {@code *} / {@code ?} glob, a {@code /…/}
+     * regex, or the wildcard markers ({@code xx}, {@code zz}, {@code y}, {@code w}: {@code AyIND})
+     * — is met when at least one variable matches it, exactly as the engine's gate compiles it
+     * ({@code ScopeMatcher.scopeEntryPattern}: {@link ScopeMatcher#scopePattern}, else
+     * {@link WildcardExpander#scopeVariableWildcardPattern}; WR-FIX (d), COREJ-ADAM-0650).
+     */
     private static boolean met(String aEntry, java.util.Set<String> aHave, String aPrefix)
     {
         ScopeVariableEntry e = ScopeVariableEntry.parse(aEntry);
@@ -353,7 +391,18 @@ public final class MessageTokenCensus
             return true;
         }
         String name = e.variable();
-        return aHave.contains(name.startsWith("--") ? aPrefix + name.substring(2) : name);
+        String resolved = name.startsWith("--") ? aPrefix + name.substring(2) : name;
+        Pattern pattern = ScopeMatcher.scopePattern(resolved);
+        if (pattern == null)
+        {
+            pattern = WildcardExpander.scopeVariableWildcardPattern(resolved);
+        }
+        if (pattern != null)
+        {
+            Pattern p = pattern;
+            return aHave.stream().anyMatch(v -> p.matcher(v).matches());
+        }
+        return aHave.contains(resolved);
     }
 
 

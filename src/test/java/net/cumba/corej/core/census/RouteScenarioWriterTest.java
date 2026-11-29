@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -31,6 +32,8 @@ import net.cumba.corej.core.census.RouteScenarioWriter.Written;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -253,15 +256,17 @@ class RouteScenarioWriterTest
                 RouteCoverageCensusTest.domains("AE"),
                 "Requirements:\n  Variables:\n    All:\n    - \"AVAL:N\"\n",
                 "not empty(C) and STUDYID == \"S\"", "");
+        // AVAL defined for the stub AE: the gate adds only a name the target version defines
+        StubStore withAval = store().dataset(SDTM, "AE", "Events", "AVAL", "Perm");
         Written w = write(
                 new Request("COREJ-SDTM-9954", Kind.COL, "C", State.PRESENT, null, null, null),
-                rule, store(), Map.of());
+                rule, withAval, Map.of());
         assertEquals(Mode.BUILD, w.mode());
         assertTrue(w.text().contains("col AVAL type=Num"),
                 "typed as the gate demands: " + w.text());
         Refused r = assertThrows(Refused.class, () -> write(
                 new Request("COREJ-SDTM-9954", Kind.COL, "C", State.PRESENT, null, null, null),
-                rule, store(), Map.of(), (rl, s, rel) -> null));
+                rule, withAval, Map.of(), (rl, s, rel) -> null));
         assertTrue(r.getMessage().contains("the engine does not run the rule"), r.getMessage());
     }
 
@@ -605,5 +610,521 @@ class RouteScenarioWriterTest
         assertNotNull(set);
         assertTrue(set.contains("\"x|y\" | z\n"), set);
         assertNull(CdtText.set(t, "AE", "B", "z", List.of(3)), "row out of range");
+    }
+
+    // ---- WR-FIX (round 2026-11-SA): the writer defects of the P4 batches
+    // -------------------------
+
+
+    /** The writer over planted inputs at any packages and store. */
+    private static Written writeAt(Request aReq,
+            Map<String, Map<String, Map<String, Rule>>> aPackages, RouteCoverageCensus.Store aStore,
+            Map<String, String> aTexts)
+    {
+        List<ScenarioIn> scenarios = new ArrayList<>();
+        aTexts.forEach(
+                (f, t) -> scenarios.add(new ScenarioIn("corej", f, RuleTestCdt.parse(t, f, null))));
+        Inputs in = new Inputs(aPackages, scenarios, aStore, List.of());
+        return RouteScenarioWriter.write(aReq, in, RouteCoverageCensus.run(in), aTexts::get,
+                (t, f) -> RuleTestCdt.parse(t, f, null));
+    }
+
+
+    /** A stub store serving data types ({@code DS.VAR} → type). */
+    private static RouteCoverageCensus.Store typed(StubStore aStore, Map<String, String> aTypes)
+    {
+        return new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return aStore.library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return aStore.adamRequired(aPackageName, aStructure);
+            }
+
+
+            @Override
+            public @Nullable String dataType(String aPackageName, String aDataset, String aVariable)
+            {
+                return aTypes.get(aDataset + "." + aVariable);
+            }
+        };
+    }
+
+
+    /** The cells of one column of a block, in row order. */
+    private static List<String> column(String aText, String aBlock, String aColumn)
+    {
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aBlock);
+        assertNotNull(b, aBlock + " block in " + aText);
+        int i = CdtText.columns(lines, b).indexOf(aColumn);
+        assertTrue(i >= 0, aColumn + " in " + aText);
+        return b.rows().stream().map(r -> CdtText.cells(lines.get(r)).get(i)).toList();
+    }
+
+
+    private static Request build(String aRule, Kind aKind, String aSubject, State aState,
+            List<RouteScenarioWriter.With> aWith, @Nullable String aPkg, @Nullable String aDataset,
+            List<String> aBlocks, @Nullable String aDefine)
+    {
+        return new Request(aRule, aKind, aSubject, aState, null, null, null, aWith, aPkg, aDataset,
+                null, aBlocks, aDefine);
+    }
+
+
+    /**
+     * WR-FIX (a) — P4-9 run 1: a store-list BUILD filled DOMAIN with {@code X}, so the engine and
+     * the census resolved {@code --Q} as {@code XQ} and the target was never realised. DOMAIN is
+     * the dataset's domain code.
+     */
+    @Test
+    void a_aBuildsDomainCellIsTheDomainCodeNeverX() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "DOMAIN", "Req", "AEQ", "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9940", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(--Q) and STUDYID == \"S\"",
+                "");
+        Written w = write(
+                new Request("COREJ-SDTM-9940", Kind.COL, "--Q", State.PRESENT, null, null, null),
+                rule, st, Map.of());
+        assertEquals(Mode.BUILD, w.mode());
+        assertEquals(List.of("AE", "AE"), column(w.text(), "AE", "DOMAIN"), w.text());
+        assertTrue(w.text().contains("col AEQ type=Char"), w.text());
+    }
+
+
+    /**
+     * WR-FIX (a) / (l): the domain code of a split is its parent's, an associated-persons code is
+     * itself, a Model-named data set has none; RDOMAIN is the supplemental's parent, and a
+     * relationship block relates the primary's domain.
+     */
+    @Test
+    void a_l_theDomainCodesOfSplitsSupplementalsAndRelationships()
+    {
+        StubStore st = store().dataset(SDTM, "LB", "Findings", "STUDYID", "Req");
+        Inputs in = new Inputs(Map.of(), List.of(), st, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        assertEquals("LB", RouteScenarioWriter.domainCode(legit, "sdtmig-3-4", "LBCH"));
+        assertEquals("LB", RouteScenarioWriter.domainCode(legit, "sdtmig-3-4", "LB"));
+        assertEquals("APMH", RouteScenarioWriter.domainCode(legit, "sdtmig-3-4", "APMH"));
+        assertNull(RouteScenarioWriter.domainCode(legit, "sdtmig-3-4", "SUPPAE"));
+        assertNull(RouteScenarioWriter.domainCode(legit, "sdtmig-3-4", "RELREC"));
+        assertNull(RouteScenarioWriter.domainCode(legit, "adamig-1-3", "ADSL"));
+        assertEquals("LB",
+                RouteScenarioWriter.rdomainCode(legit, "sdtmig-3-4", "SUPPLBCH", null, null));
+        assertEquals("APMH",
+                RouteScenarioWriter.rdomainCode(legit, "sdtmig-3-4", "SQAPMH", null, null));
+        assertEquals("LB",
+                RouteScenarioWriter.rdomainCode(legit, "sdtmig-3-4", "RELREC", "LB", null));
+        assertEquals("AE",
+                RouteScenarioWriter.rdomainCode(legit, "sdtmig-3-4", "RELREC", null, "AE"));
+        assertEquals("DM",
+                RouteScenarioWriter.rdomainCode(legit, "sdtmig-3-4", "RELREC", null, null));
+    }
+
+
+    /**
+     * WR-FIX (l) — P4-3 SEND-0314: a SUPP-- BUILD from the store list wrote RDOMAIN {@code X}, so
+     * the engine's scope base read {@code SUPPX} and the rule never ran on {@code SUPPAE}.
+     */
+    @Test
+    void l_aSupplementalBuildsRdomainIsItsParent() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "SUPPQUAL", "Relationship", "STUDYID", "Req",
+                "RDOMAIN", "Req", "USUBJID", "Req", "IDVAR", "Exp", "IDVARVAL", "Exp", "QNAM",
+                "Req", "QLABEL", "Req", "QVAL", "Req", "QORIG", "Req", "QEVAL", "Exp");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9947", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("SUPPAE"), "",
+                "QVAL == \"bad\" and not empty(QEVAL)", "");
+        Written w = write(
+                new Request("COREJ-SDTM-9947", Kind.COL, "QEVAL", State.PRESENT, null, null, null),
+                rule, st, Map.of());
+        assertEquals(List.of("AE", "AE"), column(w.text(), "SUPPAE", "RDOMAIN"), w.text());
+    }
+
+
+    /**
+     * WR-FIX (b) / (o): a BUILD declares co-subjects (plan 3 (d) 1, "the rest as the deriver
+     * states") — the target C is live only while P is present, so without the declaration it is
+     * refused; PRESENT and PRESENT-but-EMPTY are written, recorded and proved by the state check.
+     */
+    @Test
+    void b_o_aBuildDeclaresCoSubjectsAndTheCheckProvesThem() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9941", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "var_exists(\"P\") and AETERM == \"bad\" and empty(C)", "");
+        Refused masked = assertThrows(Refused.class, () -> write(
+                new Request("COREJ-SDTM-9941", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, store(), Map.of()));
+        assertTrue(masked.getMessage().contains("is not realised live"), masked.getMessage());
+        Written w = writeAt(build("COREJ-SDTM-9941", Kind.COL, "C", State.PRESENT,
+                List.of(RouteScenarioWriter.With.parse("P=PRESENT")), null, null, List.of(), null),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), store(), Map.of());
+        assertEquals(Mode.BUILD, w.mode());
+        assertEquals(List.of("X", "X"), column(w.text(), "AE", "P"));
+        assertEquals(Map.of("COL|P", RouteScenarioWriter.Declared.PRESENT), w.declared());
+        assertTrue(w.worksheet().contains("COL|P=PRESENT (declared)"), w.worksheet());
+        Written empty = writeAt(build("COREJ-SDTM-9941", Kind.COL, "C", State.PRESENT,
+                List.of(RouteScenarioWriter.With.parse("P=EMPTY")), null, null, List.of(), null),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), store(), Map.of());
+        assertEquals(List.of("", ""), column(empty.text(), "AE", "P"), empty.text());
+        Refused none = assertThrows(Refused.class,
+                () -> writeAt(
+                        build("COREJ-SDTM-9941", Kind.COL, "C", State.PRESENT,
+                                List.of(RouteScenarioWriter.With.parse("NOPE=PRESENT")), null, null,
+                                List.of(), null),
+                        RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), store(),
+                        Map.of()));
+        assertTrue(none.getMessage().contains("no route subject"), none.getMessage());
+        assertTrue(RouteScenarioWriter
+                .declaredProblems("R-1", new Written(Mode.BUILD, "n", "corej", "", "", null, "AE",
+                        "sdtmig-3-4", Set.of(), Set.of(),
+                        Map.of("COL|P", RouteScenarioWriter.Declared.PRESENT), Map.of(), List.of()),
+                        List.of(new Cover("R-1", Kind.COL, "P", State.PRESENT, "f", "sdtmig-3-4",
+                                "AE", Legit.LEGIT, false, "noViolation")),
+                        k -> false)
+                .stream().anyMatch(p -> p.contains("is masked")));
+    }
+
+
+    /**
+     * WR-FIX (c) / (i): a BUILD keeps the base's own {@code #library-ref} (re-set to the target
+     * version; the parser refused it beside a second {@code #library} line) and drops the columns
+     * of a base of ANOTHER version that the target does not define, listed; an exact-version base
+     * is kept as printed.
+     */
+    @Test
+    void c_i_aBaseKeepsItsLibraryRefAndAnOtherVersionBaseLosesItsUndefinedColumns()
+        throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9942", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String body = RouteCoverageCensusTest.block("AE",
+                List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "WWW"), "S | 1 | t | e | f | w");
+        Written other = write(
+                new Request("COREJ-SDTM-9942", Kind.COL, "C", State.PRESENT, null,
+                        "#library-ref standard=sdtmig version=3-2\n#runLevel Info\n" + body, null),
+                rule, store(), Map.of());
+        assertTrue(other.text().contains("#library-ref standard=sdtmig version=3-4\n"),
+                other.text());
+        assertTrue(other.text().contains("#runLevel Info"), other.text());
+        assertFalse(other.text().contains("#library standard"), other.text());
+        assertFalse(other.text().contains("col WWW "), other.text());
+        assertEquals(List.of("AE.WWW"), other.dropped());
+        assertTrue(other.worksheet().contains("AE.WWW"), other.worksheet());
+        Written exact = write(
+                new Request("COREJ-SDTM-9942", Kind.COL, "C", State.PRESENT, null,
+                        "#library-ref standard=sdtmig version=3-4\n" + body, null),
+                rule, store(), Map.of());
+        assertTrue(exact.text().contains("col WWW "), "kept as printed: " + exact.text());
+        assertEquals(List.of(), exact.dropped());
+    }
+
+
+    /**
+     * WR-FIX (d) — P4-1 COREJ-ADAM-0650: the gate check expands a wildcard {@code All} entry
+     * ({@code AyIND}) as the engine's gate does; (j) — P4-3 COREJ-SDTM-5622: on an
+     * associated-persons dataset {@code --DY} is the parent's {@code MHDY} (APID present).
+     */
+    @Test
+    void d_j_theGateCheckExpandsWildcardsAndResolvesAnApDatasetsPrefix() throws IOException
+    {
+        Rule y = RouteCoverageCensusTest.rule("COREJ-SDTM-9943", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"AyIND\"\n", "not empty(C)", "");
+        String t = "#!RuleTest\n#test COREJ-SDTM-9943 expect=noViolation domain=AE\ndataset AE\n"
+                + "col A1IND type=Char\ncol C type=Char\n---\nx | y\n---\n";
+        assertNull(RouteScenarioWriter.gateProblem(y, t, "AE"));
+        assertEquals("N", MessageTokenCensus.requirements(RouteCoverageCensus.gateTree(y),
+                Set.of("C"), "AE"));
+        Rule ap = RouteCoverageCensusTest.rule("COREJ-SDTM-9944", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("APMH"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"--DY\"\n    - \"VISITNUM\"\n",
+                "not empty(C)", "");
+        assertEquals("Y", MessageTokenCensus.requirements(RouteCoverageCensus.gateTree(ap),
+                Set.of("APID", "MHDY"), "APMH"));
+        assertEquals(
+                "N", MessageTokenCensus.requirements(RouteCoverageCensus.gateTree(ap),
+                        Set.of("MHDY"), "APMH"),
+                "without APID the engine keeps APMH as the prefix");
+    }
+
+
+    /**
+     * WR-FIX (e) — P4-1 COREJ-CDASH-2202: a BUILD without a base writes the library header the
+     * rule's executing sources use ({@code #library-ref}: the store library bound), never a
+     * hermetic {@code #library} line of its own.
+     */
+    @Test
+    void e_aBuildWritesTheHeaderFormOfTheRulesSources() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9945", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String src = "corej/COREJ-SDTM-9945/COREJ-SDTM-9945-a-AE.cdt";
+        Map<String, String> texts = Map.of(src,
+                "#!RuleTest\n#test COREJ-SDTM-9945 expect=noViolation domain=AE\n"
+                        + "#library-ref standard=sdtmig version=3-4\n"
+                        + RouteCoverageCensusTest.block("AE",
+                                List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "C"),
+                                "S | 1 | t | e | f | c"));
+        Written w = write(
+                new Request("COREJ-SDTM-9945", Kind.COL, "C", State.ABSENT, null, null, null), rule,
+                store(), texts);
+        assertEquals(Mode.TOGGLE, w.mode(), "the other state's source: a TOGGLE keeps its header");
+        Rule two = RouteCoverageCensusTest.rule("COREJ-SDTM-9945", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Written b = write(
+                new Request("COREJ-SDTM-9945", Kind.COL, "C", State.PRESENT, null, null, null), two,
+                store(), texts);
+        assertEquals(Mode.BUILD, b.mode());
+        assertTrue(b.text().contains("#library-ref standard=sdtmig version=3-4\n"), b.text());
+        assertFalse(b.text().contains("#library standard"), b.text());
+    }
+
+
+    /**
+     * WR-FIX (n) — P4-7: the package key is split before its version, never at its first hyphen,
+     * and spelled as each directive spells it in the corpus ({@code #library-ref standard=sendig
+     * version=dart-1-1}, {@code #library standard=sendig-dart version=1-1}); the old BUILD wrote
+     * {@code #library standard=sendig version=dart-1-1}, a spelling no corpus file uses.
+     */
+    @Test
+    void n_aBuildsHeaderSplitsThePackageKeyBeforeItsVersion() throws IOException
+    {
+        assertEquals(List.of("sendig-dart", "1-1"),
+                List.of(RouteScenarioWriter.standardVersion("sendig-dart-1-1")));
+        assertEquals(List.of("sdtmig", "3-1-2"),
+                List.of(RouteScenarioWriter.standardVersion("sdtmig-3-1-2")));
+        StubStore st = new StubStore().dataset("SENDIG-DART 1.1", "DM", "Special Purpose",
+                "STUDYID", "Req", "USUBJID", "Req", "C", "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SEND-9948", "SENDIG-DART", "1.1",
+                RouteCoverageCensusTest.domains("DM"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Written w = writeAt(
+                new Request("COREJ-SEND-9948", Kind.COL, "C", State.PRESENT, null, null, null),
+                RouteCoverageCensusTest.packages("corej", "sendig-dart-1-1", rule), st, Map.of());
+        assertTrue(w.text().contains("#library-ref standard=sendig version=dart-1-1\n"), w.text());
+        assertEquals("#library standard=sendig-dart version=1-1",
+                RouteScenarioWriter.libraryLine("sendig-dart-1-1", false));
+        assertEquals("sendig-dart-1-1", RouteScenarioWriter.packageKeyOf("sendig", "dart-1-1"));
+    }
+
+
+    /**
+     * WR-FIX (f) — P4-1: added and completed cells are typed by the store's data type at the target
+     * version (Num {@code 1}, an ISO date, a flag {@code Y}, else {@code X}).
+     */
+    @Test
+    void f_addedAndCompletedCellsAreTypedByTheStore() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "AESEQ", "Req", "AESTDTC", "Exp",
+                "AEOFL", "Exp");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9949", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Written w = writeAt(
+                new Request("COREJ-SDTM-9949", Kind.COL, "C", State.PRESENT, null, null, null),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule),
+                typed(st, Map.of("AE.AESEQ", "Num", "AE.AESTDTC", "Char", "AE.AEOFL", "Char")),
+                Map.of());
+        assertTrue(w.text().contains("col AESEQ type=Num"), w.text());
+        assertEquals(List.of("1", "1"), column(w.text(), "AE", "AESEQ"));
+        assertEquals(List.of("2020-01-01", "2020-01-01"), column(w.text(), "AE", "AESTDTC"));
+        assertEquals(List.of("Y", "Y"), column(w.text(), "AE", "AEOFL"));
+        assertEquals(List.of("X", "X"), column(w.text(), "AE", "E"));
+    }
+
+
+    /**
+     * WR-FIX (g) — P4-4 COREJ-SEND-3926: an All_Or_None PRESENT on a foreign dataset adds that
+     * dataset's block (completed from the store here: no base directory), its USUBJID carrying the
+     * primary's subjects so the join is live.
+     */
+    @Test
+    void g_aForeignAonPresentAddsTheForeignBlockKeyedToThePrimary() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "PM", "Findings", "STUDYID", "Req", "USUBJID", "Req",
+                "PMTESTCD", "Req", "PMSPID", "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9946", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All_Or_None:\n    - - \"PM.USUBJID\"\n"
+                        + "      - \"PM.PMSPID\"\n",
+                "AETERM == \"bad\"", "");
+        Written w = write(new Request("COREJ-SDTM-9946", Kind.AON, "PM.USUBJID+PM.PMSPID",
+                State.PRESENT, null, null, null), rule, st, Map.of());
+        assertEquals(column(w.text(), "AE", "USUBJID").stream().distinct().toList(),
+                column(w.text(), "PM", "USUBJID"), w.text());
+        assertTrue(w.text().contains("col PMSPID type=Char"), w.text());
+        assertTrue(w.text().contains("col PMTESTCD type=Char"), "completed: " + w.text());
+    }
+
+
+    /**
+     * WR-FIX (h) — P4-4 COREJ-SEND-3027: a BUILD carries a Define-XML of the target version —
+     * generated with the key sequence given, run through the engine beside the file; a fixture of
+     * another version is refused, never grafted on.
+     */
+    @Test
+    void h_aBuildCarriesADefineXmlOfTheTargetVersionOnly() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9939", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Written w = writeAt(
+                build("COREJ-SDTM-9939", Kind.COL, "C", State.PRESENT, List.of(), null, null,
+                        List.of(), "generate:STUDYID,USUBJID,AETERM"),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), store(), Map.of());
+        assertEquals(1, w.sidecars().size());
+        String file = w.sidecars().keySet().iterator().next();
+        assertTrue(w.text().contains("#define-xml " + file + "\n"), w.text());
+        String xml = w.sidecars().get(file);
+        assertTrue(xml.contains("StandardName=\"SDTMIG\" StandardVersion=\"3.4\""), xml);
+        assertTrue(
+                xml.contains("IT.AE.AETERM\" OrderNumber=\"3\" Mandatory=\"No\" KeySequence=\"3\""),
+                xml);
+        java.nio.file.Path other = java.nio.file.Files.createTempFile("wrfix-", ".xml");
+        try
+        {
+            java.nio.file.Files.writeString(other,
+                    xml.replace("StandardVersion=\"3.4\"", "StandardVersion=\"3.2\""));
+            Refused r = assertThrows(Refused.class,
+                    () -> writeAt(
+                            build("COREJ-SDTM-9939", Kind.COL, "C", State.PRESENT, List.of(), null,
+                                    null, List.of(), other.toString()),
+                            RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), store(),
+                            Map.of()));
+            assertTrue(r.getMessage().contains("never grafted on"), r.getMessage());
+        }
+        finally
+        {
+            java.nio.file.Files.deleteIfExists(other);
+        }
+    }
+
+
+    /**
+     * WR-FIX (k) — P4-3 COREJ-SDTM-7159: a BUILD names the subject's concrete spelling at the
+     * FILE's dataset (the base's CE), never at the dataset the demand placed it on (AE).
+     */
+    @Test
+    void k_aBuildIsNamedAtTheFilesDataset() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "AEDTC", "Perm").dataset(SDTM, "CE",
+                "Events", "STUDYID", "Req", "USUBJID", "Req", "CETERM", "Req", "CEDTC", "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9938", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE", "CE"), "",
+                "not empty(--DTC) and STUDYID == \"S\"", "");
+        Written w = write(new Request("COREJ-SDTM-9938", Kind.COL, "--DTC", State.ABSENT, null,
+                RouteCoverageCensusTest.block("CE", List.of("STUDYID", "USUBJID", "CETERM"),
+                        "S | 1 | t"),
+                null), rule, st, Map.of());
+        assertEquals("COREJ-SDTM-9938-route_absent_CEDTC-CE.cdt", w.name());
+    }
+
+
+    /**
+     * WR-FIX (p) — P4-6: the gate completion adds only a name the target version defines; an
+     * undefined {@code All} name is a refusal, not an added column.
+     */
+    @Test
+    void p_theGateNeverAddsAnUndefinedColumn() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9937", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"WWW\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        Refused r = assertThrows(Refused.class,
+                () -> write(
+                        new Request("COREJ-SDTM-9937", Kind.COL, "C", State.PRESENT, null, null,
+                                null),
+                        rule, store(), Map.of(),
+                        (rl, s, rel) -> new ScenarioRunner.EvalOutcome(false, true, false,
+                                List.of(), 0, false, null, null)));
+        assertTrue(r.getMessage().contains("All name WWW is not defined"), r.getMessage());
+    }
+
+
+    /**
+     * WR-FIX (q) — P4-5 CDISC-AD0353: a BUILD realises a wildcard {@code All} name at its first
+     * expansion ({@code AyIND} → {@code A1IND}); before, it was skipped and the gate unmet.
+     */
+    @Test
+    void q_aBuildRealisesAWildcardGateNameConcretely() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "A1IND", "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9936", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"AyIND\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        Written w = write(
+                new Request("COREJ-SDTM-9936", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, st, Map.of());
+        assertTrue(w.text().contains("col A1IND type=Char"), w.text());
+    }
+
+
+    /**
+     * WR-FIX (s) — P4-8 PMDA-SD1017: a BUILD may name its package (one the rule binds) and its
+     * dataset, and add a foreign block keyed to the primary.
+     */
+    @Test
+    void s_aBuildNamesItsPackageDatasetAndBlocks() throws IOException
+    {
+        StubStore st = store().dataset("SDTMIG 3.2", "AE", "Events", "STUDYID", "Req", "USUBJID",
+                "Req", "AETERM", "Req", "C", "Perm").dataset(SDTM, "DM", "Special Purpose",
+                        "STUDYID", "Req", "USUBJID", "Req", "ARMCD", "Req");
+        st.dataset("SDTMIG 3.2", "DM", "Special Purpose", "STUDYID", "Req", "USUBJID", "Req",
+                "ARMCD", "Req");
+        String id = "COREJ-SDTM-9935";
+        Rule r34 = RouteCoverageCensusTest.rule(id, "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Rule r32 = RouteCoverageCensusTest.rule(id, "SDTMIG", "3.2",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Map<String, Map<String, Map<String, Rule>>> packages = new TreeMap<>();
+        Map<String, Map<String, Rule>> pk = new TreeMap<>();
+        pk.put("sdtmig-3-4", Map.of(id, r34));
+        pk.put("sdtmig-3-2", Map.of(id, r32));
+        packages.put("corej", pk);
+        Written w = writeAt(build(id, Kind.COL, "C", State.PRESENT, List.of(), "sdtmig-3-2", "AE",
+                List.of("DM"), null), packages, st, Map.of());
+        assertEquals("sdtmig-3-2", w.pkgKey());
+        assertTrue(w.text().contains(" standard=sdtmig version=3-2\n"), w.text());
+        assertEquals(column(w.text(), "AE", "USUBJID").stream().distinct().toList(),
+                column(w.text(), "DM", "USUBJID"), w.text());
+        Refused unbound = assertThrows(Refused.class,
+                () -> writeAt(build(id, Kind.COL, "C", State.PRESENT, List.of(), "sdtmig-3-3", "AE",
+                        List.of(), null), packages, st, Map.of()));
+        assertTrue(unbound.getMessage().contains("not in package sdtmig-3-3"),
+                unbound.getMessage());
+    }
+
+
+    /**
+     * WR-FIX (g) — P4-4 COREJ-SEND-3926 / P4-8 PMDA-SD1017: a qualified name the gate guarantees
+     * ({@code EX.USUBJID}) adds its block, keyed to the primary; before, the BUILD wrote the
+     * primary alone and the engine skipped ("dataset EX not available").
+     */
+    @Test
+    void g_aQualifiedGateNameAddsItsBlock() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "EX", "Interventions", "STUDYID", "Req", "USUBJID",
+                "Req", "EXTRT", "Req", "EXSTDTC", "Exp");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9934", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    All:\n    - \"EX.USUBJID\"\n    - \"EX.EXSTDTC\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        Written w = write(
+                new Request("COREJ-SDTM-9934", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, st, Map.of());
+        assertEquals(column(w.text(), "AE", "USUBJID").stream().distinct().toList(),
+                column(w.text(), "EX", "USUBJID"), w.text());
+        assertTrue(w.text().contains("col EXSTDTC type=Char"), w.text());
     }
 }
