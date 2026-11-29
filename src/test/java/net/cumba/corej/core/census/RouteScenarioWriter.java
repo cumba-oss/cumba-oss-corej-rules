@@ -523,7 +523,8 @@ public final class RouteScenarioWriter
         }
         catch (IOException e)
         {
-            // a scratch tree under the temporary directory: nothing to repair
+            // a scratch tree under the temporary directory: reported, nothing to repair
+            System.err.println("[route-scenario] scratch tree " + aRoot + " not removed: " + e);
         }
     }
 
@@ -2598,8 +2599,7 @@ public final class RouteScenarioWriter
             String t = l.trim();
             if (t.startsWith("dataset " + aPrimary + " ") || t.equals("dataset " + aPrimary))
             {
-                java.util.regex.Matcher m = java.util.regex.Pattern
-                        .compile("(?:class|structure)=(\"[^\"]*\"|\\S+)").matcher(t);
+                Matcher m = Pattern.compile("(?:class|structure)=(\"[^\"]*\"|\\S+)").matcher(t);
                 if (m.find())
                 {
                     String v = m.group(1).replace("\"", "");

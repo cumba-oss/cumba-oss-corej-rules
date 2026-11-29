@@ -312,7 +312,7 @@ public final class MessageTokenCensus
         {
             return "Y";
         }
-        java.util.Set<String> have = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        java.util.Set<String> have = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         have.addAll(aVariables);
         String prefix = gatePrefix(aVariables, aDataset);
         for (JsonNode n : vars.path("All"))

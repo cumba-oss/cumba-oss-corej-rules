@@ -232,7 +232,7 @@ class RouteScenarioWriterTest
                 store(), Map.of());
         assertTrue(w2.text().contains("col P type=Char"),
                 "a member of the unmet group: " + w2.text());
-        assertEquals(java.util.Set.of("ANY|P"), w2.mates());
+        assertEquals(Set.of("ANY|P"), w2.mates());
         assertTrue(w2.worksheet().contains("gate mates put present [ANY|P]"), w2.worksheet());
         assertNull(RouteScenarioWriter.gateProblem(all, w.text(), "AE"));
         String lacking = "#!RuleTest\n#test COREJ-SDTM-9976 expect=noViolation domain=AE\n"
@@ -295,7 +295,7 @@ class RouteScenarioWriterTest
         assertEquals(Mode.TOGGLE, w.mode());
         assertFalse(w.text().contains("col P "), w.text());
         assertTrue(w.text().contains("col Q type=Char"), "the group-mate: " + w.text());
-        assertEquals(java.util.Set.of("ANY|Q"), w.mates());
+        assertEquals(Set.of("ANY|Q"), w.mates());
         String both = "corej/COREJ-SDTM-9978/COREJ-SDTM-9978-z-AE.cdt";
         Map<String, String> two = new TreeMap<>(texts);
         two.put(both,
@@ -307,7 +307,7 @@ class RouteScenarioWriterTest
                 new Request("COREJ-SDTM-9978", Kind.ANY, "P", State.ABSENT, null, null, null), rule,
                 store(), two);
         assertEquals(both, w2.source(), "the source that needs no mate, though later by name");
-        assertEquals(java.util.Set.of(), w2.mates());
+        assertEquals(Set.of(), w2.mates());
     }
 
 
@@ -373,7 +373,7 @@ class RouteScenarioWriterTest
         Route route = new Route("R-1", Kind.COL, "C", State.PRESENT, "C",
                 RouteCoverageCensus.Demand.DEMANDED, RouteCoverageCensus.Coverage.UNCOVERED);
         Written w = new Written(Mode.TOGGLE, "R-1-route_present_C-AE.cdt", "corej", "", "",
-                "corej/R-1/src-AE.cdt", "AE", "sdtmig-3-4", java.util.Set.of(), java.util.Set.of());
+                "corej/R-1/src-AE.cdt", "AE", "sdtmig-3-4", Set.of(), Set.of());
         String rel = "corej/R-1/R-1-route_present_C-AE.cdt";
         Cover target = new Cover("R-1", Kind.COL, "C", State.PRESENT, rel, "sdtmig-3-4", "AE",
                 Legit.LEGIT, true, "noViolation");
@@ -423,12 +423,11 @@ class RouteScenarioWriterTest
         assertNull(RouteScenarioWriter.concrete("*FL"));
         Request req = new Request("R-1", Kind.DOT, "DM.ARMCD", State.ABSENT, null, null, null);
         RouteCoverageCensus.Subject dot = new RouteCoverageCensus.Subject("R-1", Kind.DOT,
-                "DM.ARMCD", List.of("DM.ARMCD"), java.util.Set.of(), List.of());
+                "DM.ARMCD", List.of("DM.ARMCD"), Set.of(), List.of());
         assertEquals("R-1-route_absent_DM_ARMCD-AE.cdt",
                 RouteScenarioWriter.name(req, dot, List.of("DM.ARMCD"), "AE"));
         RouteCoverageCensus.Subject aon = new RouteCoverageCensus.Subject("R-1", Kind.AON,
-                "STUDYID+DM.STUDYID", List.of("STUDYID", "DM.STUDYID"), java.util.Set.of(),
-                List.of());
+                "STUDYID+DM.STUDYID", List.of("STUDYID", "DM.STUDYID"), Set.of(), List.of());
         assertEquals("R-1-route_present_aon_STUDYID-AE.cdt",
                 RouteScenarioWriter.name(new Request("R-1", Kind.AON, "STUDYID+DM.STUDYID",
                         State.PRESENT, null, null, null), aon, List.of("STUDYID", "DM.STUDYID"),
@@ -499,7 +498,7 @@ class RouteScenarioWriterTest
         assertTrue(v.get(1).contains("V1 | 1 | S | X1\nV2 | 2 | S | X2\n"), v.get(1));
         assertTrue(v.get(2).contains("V1 | 1 | S | \n"), v.get(2));
         assertTrue(v.get(3).contains("V1 | 1 | S | Y\n"), "the Check's literal: " + v.get(3));
-        assertEquals(java.util.Set.of("AVISITN"), RouteSensitivity.numericNames(ne, "AE"));
+        assertEquals(Set.of("AVISITN"), RouteSensitivity.numericNames(ne, "AE"));
         Rule star = RouteCoverageCensusTest.rule("COREJ-SDTM-9952", "SDTMIG", "3.4",
                 RouteCoverageCensusTest.domains("AE"), "",
                 "var_exists(\"*N\") and not var_exists(\"*\")", "");
@@ -548,8 +547,8 @@ class RouteScenarioWriterTest
     {
         Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9951", "SDTMIG", "3.4",
                 RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
-        net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.EvalOutcome errored = new net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.EvalOutcome(
-                false, true, true, List.of(), 0, false, null, null);
+        ScenarioRunner.EvalOutcome errored = new ScenarioRunner.EvalOutcome(false, true, true,
+                List.of(), 0, false, null, null);
         Refused r = assertThrows(Refused.class, () -> write(
                 new Request("COREJ-SDTM-9951", Kind.COL, "C", State.PRESENT, null, null, null),
                 rule, store(), Map.of(), (rl, s, rel) -> errored));
@@ -585,7 +584,7 @@ class RouteScenarioWriterTest
         assertEquals("R1", RouteSensitivity.slice("R-1|COL|X|PRESENT"));
         assertEquals("R1", RouteSensitivity.slice("R-1|ANY|X|ABSENT"));
         assertEquals("LATER", RouteSensitivity.slice("R-1|COL|X|ABSENT"));
-        assertEquals("NO-PRIMARY", RouteSensitivity.outcome(null, java.util.Set.of()));
+        assertEquals("NO-PRIMARY", RouteSensitivity.outcome(null, Set.of()));
     }
 
 
