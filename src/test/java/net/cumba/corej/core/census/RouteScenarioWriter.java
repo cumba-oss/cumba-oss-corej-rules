@@ -935,7 +935,11 @@ public final class RouteScenarioWriter
         Set<String> templates = mandatoryTemplates(aLegit, pkg, structure);
         Map<String, String> states = new TreeMap<>();
         String t = text;
-        for (Subject o : subjects)
+        // the defaults first, the declarations last: a later default ABSENT of a subject sharing a
+        // column never undoes a declaration
+        List<Subject> ordered = new ArrayList<>(subjects);
+        ordered.sort(Comparator.comparingInt(o -> declared.containsKey(o.key()) ? 1 : 0));
+        for (Subject o : ordered)
         {
             if (o.key().equals(aSub.key()) || o.kind() == Kind.CMP)
             {
@@ -1275,9 +1279,9 @@ public final class RouteScenarioWriter
     /** ADaMIG naming: numeric dates, times, days, codes ({@code *N}) and the analysis values. */
     static boolean adamNumeric(String aName)
     {
-        return Set.of("AVAL", "BASE", "CHG", "PCHG", "AGE", "R2BASE", "R2A1LO", "R2A1HI")
-                .contains(aName) || aName.endsWith("DT") || aName.endsWith("DTM")
-                || aName.endsWith("TM") || aName.endsWith("DY") || aName.endsWith("N");
+        return Set.of("AVAL", "BASE", "CHG", "PCHG", "AGE", "R2BASE", "R2A1LO", "R2A1HI").contains(
+                aName) || aName.endsWith("DT") || aName.endsWith("DTM") || aName.endsWith("TM")
+                || aName.endsWith("DY") || (aName.endsWith("N") && !aName.endsWith("ACN"));
     }
 
 
@@ -1517,7 +1521,9 @@ public final class RouteScenarioWriter
         /** Whether the base is of another standard or version than the package. */
         boolean otherVersion(String aPkgKey)
         {
-            return !packageKeyOf(standard, version).equals(aPkgKey);
+            // a base without a library line is taken at the target version (nothing dropped)
+            return standard != null && version != null
+                    && !packageKeyOf(standard, version).equals(aPkgKey);
         }
 
 
@@ -1657,22 +1663,9 @@ public final class RouteScenarioWriter
         {
             return aText;
         }
-        CdtText.Block p = CdtText.block(lines, aCtx.primary);
-        if (p == null)
-        {
-            throw new Refused(
-                    "no primary block " + aCtx.primary + " to key the " + aDataset + " block to");
-        }
-        List<String> pcols = CdtText.columns(lines, p).stream().map(c -> c.toUpperCase(Locale.ROOT))
-                .toList();
-        Set<String> keys = new java.util.LinkedHashSet<>();
-        for (String k : List.of("STUDYID", "USUBJID"))
-        {
-            if (pcols.contains(k))
-            {
-                keys.add(k);
-            }
-        }
+        // the join keys both datasets define: the primary gets its own first (a store-list BUILD
+        // holds only its seed column before completion, so the block would be keyed to nothing)
+        List<String> candidates = new ArrayList<>(List.of("STUDYID", "USUBJID"));
         List<MatchDataset> match = aCtx.rule.getMatchDatasets();
         if (match != null)
         {
@@ -1683,14 +1676,67 @@ public final class RouteScenarioWriter
                     for (String k : m.getKeys())
                     {
                         String u = k.trim().toUpperCase(Locale.ROOT);
-                        if (u.matches("[A-Z][A-Z0-9_]*") && pcols.contains(u))
+                        if (u.matches("[A-Z][A-Z0-9_]*") && !candidates.contains(u))
                         {
-                            keys.add(u);
+                            candidates.add(u);
                         }
                     }
                 }
             }
         }
+        String foreignDomain = domainCode(aCtx.legit, aCtx.pkgKey, aDataset);
+        String primaryDomain0 = domainCode(aCtx.legit, aCtx.pkgKey, aCtx.primary);
+        String text0 = aText;
+        Set<String> keys = new java.util.LinkedHashSet<>();
+        Set<String> routes = routeColumns(aCtx.rule, aCtx.ruleId, RouteCoverageCensus.prefixOf(
+                primaryDomain0 != null ? primaryDomain0 : aCtx.primary.toUpperCase(Locale.ROOT)));
+        CdtText.Block p0 = CdtText.block(lines, aCtx.primary);
+        if (p0 == null)
+        {
+            throw new Refused(
+                    "no primary block " + aCtx.primary + " to key the " + aDataset + " block to");
+        }
+        List<String> have0 = CdtText.columns(lines, p0).stream()
+                .map(c -> c.toUpperCase(Locale.ROOT)).toList();
+        for (String k : candidates)
+        {
+            // a key that is a route column the file lacks is added only where the dataset requires
+            // it (the BUILD puts a mandatory route column PRESENT anyway), never otherwise
+            if (routes.contains(k) && !have0.contains(k) && !mandatory(aCtx.legit,
+                    RouteCoverageCensus.packageName(aCtx.pkgKey),
+                    primaryDomain0 != null ? primaryDomain0 : aCtx.primary.toUpperCase(Locale.ROOT),
+                    null).contains(k))
+            {
+                continue;
+            }
+            if (aCtx.legit.legit(aCtx.pkgKey, foreignDomain != null ? foreignDomain : aDataset,
+                    null, List.of(k), false, State.PRESENT) == Legit.UNDEFINED
+                    || aCtx.legit.legit(aCtx.pkgKey,
+                            primaryDomain0 != null ? primaryDomain0 : aCtx.primary, null,
+                            List.of(k), false, State.PRESENT) == Legit.UNDEFINED)
+            {
+                continue;
+            }
+            String next = CdtText.add(text0, aCtx.primary, aPrimaryTyper.colLine(k),
+                    aPrimaryTyper.cell(k));
+            text0 = next == null ? text0 : next;
+            keys.add(k);
+        }
+        if (keys.isEmpty())
+        {
+            throw new Refused("no join key (STUDYID, USUBJID, the rule's Match_Datasets keys) is"
+                    + " defined for both " + aCtx.primary + " and " + aDataset + " at "
+                    + aCtx.pkgKey + ": the " + aDataset + " block cannot meet the primary");
+        }
+        lines = CdtText.lines(text0);
+        CdtText.Block p = CdtText.block(lines, aCtx.primary);
+        if (p == null)
+        {
+            throw new Refused(
+                    "no primary block " + aCtx.primary + " to key the " + aDataset + " block to");
+        }
+        List<String> pcols = CdtText.columns(lines, p).stream().map(c -> c.toUpperCase(Locale.ROOT))
+                .toList();
         List<List<String>> tuples = new ArrayList<>();
         for (int r : p.rows())
         {
@@ -1713,7 +1759,7 @@ public final class RouteScenarioWriter
         String pkg = RouteCoverageCensus.packageName(aCtx.pkgKey);
         Typer typer = typer(aCtx.in, aCtx.legit, aCtx.rule, aCtx.pkgKey, aDataset,
                 Objects.requireNonNullElse(domainCode(aCtx.legit, aCtx.pkgKey, aDataset), aDataset),
-                false, aText);
+                false, text0);
         String primaryDomain = domainCode(aCtx.legit, aCtx.pkgKey, aCtx.primary);
         Typer foreign = new Typer(Set.of(), typer::storeTypeOf, RouteCoverageCensus.isAdam(pkg),
                 domainCode(aCtx.legit, aCtx.pkgKey, aDataset),
@@ -1764,11 +1810,11 @@ public final class RouteScenarioWriter
         }
         else
         {
-            Set<String> routes = qualifiedRouteColumns(aCtx.rule, aCtx.ruleId, aDataset);
+            Set<String> foreignRoutes = qualifiedRouteColumns(aCtx.rule, aCtx.ruleId, aDataset);
             List<String> all = new ArrayList<>(keys);
             for (String m : mandatory(aCtx.legit, pkg, aDataset, null))
             {
-                if (!all.contains(m) && !routes.contains(m))
+                if (!all.contains(m) && !foreignRoutes.contains(m))
                 {
                     all.add(m);
                 }
@@ -1785,7 +1831,7 @@ public final class RouteScenarioWriter
             }
             how = "completed from the store";
         }
-        StringBuilder b = new StringBuilder(aText.endsWith("\n") ? aText : aText + "\n");
+        StringBuilder b = new StringBuilder(text0.endsWith("\n") ? text0 : text0 + "\n");
         b.append("\ndataset ").append(aDataset).append('\n');
         cols.forEach(c -> b.append(c).append('\n'));
         b.append("---\n");
@@ -2160,7 +2206,7 @@ public final class RouteScenarioWriter
         {
             return aText;
         }
-        String ds = e.qualifier().toUpperCase(Locale.ROOT);
+        String ds = qualifierAt(e.qualifier(), aCtx.primary, aCtx).toUpperCase(Locale.ROOT);
         String var = e.variable().toUpperCase(Locale.ROOT);
         if (RouteCoverageCensus.isWildcardName(var) || ds.equalsIgnoreCase(aCtx.primary))
         {
@@ -2179,6 +2225,54 @@ public final class RouteScenarioWriter
                 Objects.requireNonNullElse(domain, ds), false, text);
         String next = CdtText.add(text, ds, typer.colLine(var), typer.cell(var));
         return next == null ? text : next;
+    }
+
+
+    /** Whether every cell of every member of a subject in the written file is blank. */
+    private static boolean blank(Inputs aIn, String aRule, Written aW, String aKey)
+    {
+        Subject sub = RouteCoverageCensus.subjects(aRule, rule(aIn, aRule, aW.pkgKey())).get(aKey);
+        if (sub == null)
+        {
+            return false;
+        }
+        List<String> lines = CdtText.lines(aW.text());
+        for (String m : RouteCoverageCensus.resolve(sub.members(),
+                RouteCoverageCensus.prefixOf(aW.dataset())))
+        {
+            ScopeVariableEntry x = ScopeVariableEntry.parse(m);
+            String ds = x.isQualified() && x.qualifier() != null ? x.qualifier() : aW.dataset();
+            String var = x.isQualified() ? x.variable() : m;
+            String name = sub.kind() == Kind.PAT ? Objects.requireNonNullElse(concrete(var), var)
+                    : var;
+            CdtText.Block b = CdtText.block(lines, ds);
+            if (b == null)
+            {
+                return false;
+            }
+            int i = -1;
+            List<String> cols = CdtText.columns(lines, b);
+            for (int k = 0; k < cols.size(); k++)
+            {
+                if (cols.get(k).equalsIgnoreCase(name))
+                {
+                    i = k;
+                }
+            }
+            if (i < 0)
+            {
+                return false;
+            }
+            for (int r : b.rows())
+            {
+                List<String> cells = CdtText.cells(lines.get(r));
+                if (i < cells.size() && !cells.get(i).isEmpty() && !".".equals(cells.get(i)))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
 
@@ -2215,6 +2309,23 @@ public final class RouteScenarioWriter
             }
         }
         return true;
+    }
+
+
+    /**
+     * A qualifier as the engine resolves it on the primary: {@code SUPP--} / {@code SQ--} take the
+     * primary's domain code ({@code SUPPAE}, {@code SQAPMH}); any other is its own name.
+     */
+    static String qualifierAt(String aQualifier, String aPrimary, @Nullable Build aCtx)
+    {
+        String q = aQualifier.toUpperCase(Locale.ROOT);
+        if (!q.endsWith("--"))
+        {
+            return aQualifier;
+        }
+        String domain = aCtx == null ? null : domainCode(aCtx.legit, aCtx.pkgKey, aPrimary);
+        return q.substring(0, q.length() - 2)
+                + Objects.requireNonNullElse(domain, aPrimary.toUpperCase(Locale.ROOT));
     }
 
 
@@ -2309,7 +2420,9 @@ public final class RouteScenarioWriter
         for (String m : aResolved)
         {
             ScopeVariableEntry e = ScopeVariableEntry.parse(m);
-            String ds = e.isQualified() && e.qualifier() != null ? e.qualifier() : aPrimary;
+            String ds = e.isQualified() && e.qualifier() != null
+                    ? qualifierAt(e.qualifier(), aPrimary, aCtx)
+                    : aPrimary;
             String var = e.isQualified() ? e.variable() : m;
             if (aState == State.ABSENT)
             {
@@ -2751,7 +2864,7 @@ public final class RouteScenarioWriter
                         aIn.store(), aIn.exceptions(), aIn.supplement()));
         List<String> problems = vectorProblems(aRoute, aW, r.covers(), aCensus.covers(), rel);
         problems.addAll(declaredProblems(aReq.rule(), aW, r.covers(),
-                k -> carried(aIn, aReq.rule(), aW, k)));
+                k -> carried(aIn, aReq.rule(), aW, k), k -> blank(aIn, aReq.rule(), aW, k)));
         if (!problems.isEmpty())
         {
             throw new Refused(
@@ -2832,7 +2945,8 @@ public final class RouteScenarioWriter
      * @return the problems, empty when every declaration holds
      */
     static List<String> declaredProblems(String aRule, Written aW, List<Cover> aWritten,
-            java.util.function.Predicate<String> aGuaranteedAndCarried)
+            java.util.function.Predicate<String> aGuaranteedAndCarried,
+            java.util.function.Predicate<String> aBlank)
     {
         List<String> out = new ArrayList<>();
         aW.declared().forEach((k, d) ->
@@ -2850,6 +2964,10 @@ public final class RouteScenarioWriter
                 out.add("the declared co-subject " + k + "=" + d + " has no state in the written"
                         + " file");
                 return;
+            }
+            if (d == Declared.EMPTY && !aBlank.test(k))
+            {
+                out.add("the declared co-subject " + k + "=EMPTY carries a non-blank cell");
             }
             for (Cover c : mine)
             {

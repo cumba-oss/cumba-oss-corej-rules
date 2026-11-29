@@ -615,6 +615,10 @@ class RouteScenarioWriterTest
     // ---- WR-FIX (round 2026-11-SA): the writer defects of the P4 batches
     // -------------------------
 
+    /** An AE base of two subjects: a foreign block keyed to it must carry exactly 1 and 2. */
+    private static final String TWO_SUBJECTS = "#library-ref standard=sdtmig version=3-4\n"
+            + RouteCoverageCensusTest.block("AE", List.of("STUDYID", "USUBJID", "AETERM", "E", "F"),
+                    "S | 1 | t | e | f", "S | 2 | t | e | f", "S | 2 | u | e | f");
 
     /** The writer over planted inputs at any packages and store. */
     private static Written writeAt(Request aReq,
@@ -786,13 +790,25 @@ class RouteScenarioWriterTest
                         RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), store(),
                         Map.of()));
         assertTrue(none.getMessage().contains("no route subject"), none.getMessage());
+        assertTrue(
+                RouteScenarioWriter
+                        .declaredProblems("R-1",
+                                new Written(Mode.BUILD, "n", "corej", "", "", null, "AE",
+                                        "sdtmig-3-4", Set.of(), Set.of(),
+                                        Map.of("COL|P", RouteScenarioWriter.Declared.EMPTY),
+                                        Map.of(), List.of()),
+                                List.of(new Cover("R-1", Kind.COL, "P", State.PRESENT, "f",
+                                        "sdtmig-3-4", "AE", Legit.LEGIT, true, "noViolation")),
+                                k -> false, k -> false)
+                        .stream().anyMatch(p -> p.contains("non-blank cell")),
+                "a declared EMPTY whose cells are filled is refused (review finding 3)");
         assertTrue(RouteScenarioWriter
                 .declaredProblems("R-1", new Written(Mode.BUILD, "n", "corej", "", "", null, "AE",
                         "sdtmig-3-4", Set.of(), Set.of(),
                         Map.of("COL|P", RouteScenarioWriter.Declared.PRESENT), Map.of(), List.of()),
                         List.of(new Cover("R-1", Kind.COL, "P", State.PRESENT, "f", "sdtmig-3-4",
                                 "AE", Legit.LEGIT, false, "noViolation")),
-                        k -> false)
+                        k -> false, k -> true)
                 .stream().anyMatch(p -> p.contains("is masked")));
     }
 
@@ -959,9 +975,8 @@ class RouteScenarioWriterTest
                         + "      - \"PM.PMSPID\"\n",
                 "AETERM == \"bad\"", "");
         Written w = write(new Request("COREJ-SDTM-9946", Kind.AON, "PM.USUBJID+PM.PMSPID",
-                State.PRESENT, null, null, null), rule, st, Map.of());
-        assertEquals(column(w.text(), "AE", "USUBJID").stream().distinct().toList(),
-                column(w.text(), "PM", "USUBJID"), w.text());
+                State.PRESENT, null, TWO_SUBJECTS, null), rule, st, Map.of());
+        assertEquals(List.of("1", "2"), column(w.text(), "PM", "USUBJID"), w.text());
         assertTrue(w.text().contains("col PMSPID type=Char"), w.text());
         assertTrue(w.text().contains("col PMTESTCD type=Char"), "completed: " + w.text());
     }
@@ -1098,6 +1113,10 @@ class RouteScenarioWriterTest
         assertTrue(w.text().contains(" standard=sdtmig version=3-2\n"), w.text());
         assertEquals(column(w.text(), "AE", "USUBJID").stream().distinct().toList(),
                 column(w.text(), "DM", "USUBJID"), w.text());
+        Written two = writeAt(new Request(id, Kind.COL, "C", State.PRESENT, null,
+                TWO_SUBJECTS.replace("version=3-4", "version=3-2"), null, List.of(), "sdtmig-3-2",
+                null, null, List.of("DM"), null), packages, st, Map.of());
+        assertEquals(List.of("1", "2"), column(two.text(), "DM", "USUBJID"), two.text());
         Refused unbound = assertThrows(Refused.class,
                 () -> writeAt(build(id, Kind.COL, "C", State.PRESENT, List.of(), "sdtmig-3-3", "AE",
                         List.of(), null), packages, st, Map.of()));
@@ -1120,11 +1139,52 @@ class RouteScenarioWriterTest
                 RouteCoverageCensusTest.domains("AE"),
                 "Requirements:\n  Variables:\n    All:\n    - \"EX.USUBJID\"\n    - \"EX.EXSTDTC\"\n",
                 "not empty(C) and STUDYID == \"S\"", "");
-        Written w = write(
-                new Request("COREJ-SDTM-9934", Kind.COL, "C", State.PRESENT, null, null, null),
-                rule, st, Map.of());
-        assertEquals(column(w.text(), "AE", "USUBJID").stream().distinct().toList(),
-                column(w.text(), "EX", "USUBJID"), w.text());
+        Written w = write(new Request("COREJ-SDTM-9934", Kind.COL, "C", State.PRESENT, null,
+                TWO_SUBJECTS, null), rule, st, Map.of());
+        assertEquals(List.of("1", "2"), column(w.text(), "EX", "USUBJID"), w.text());
         assertTrue(w.text().contains("col EXSTDTC type=Char"), w.text());
+    }
+
+
+    /**
+     * Review of WR-FIX, finding 1: a store-list BUILD holds only its seed column until completion,
+     * so a foreign block taken from a base was keyed to nothing and kept the base's own subjects.
+     * The primary's key columns now come first, and the block carries the primary's subjects.
+     */
+    @Test
+    void g_aForeignBaseBlockIsKeyedToTheStoreListPrimary() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "DM", "Special Purpose", "STUDYID", "Req", "USUBJID",
+                "Req", "ARMCD", "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9933", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        java.nio.file.Path bases = java.nio.file.Files.createTempDirectory("wrfix-bases-");
+        try
+        {
+            java.nio.file.Files.writeString(bases.resolve("DM-3.4.body"),
+                    "#library-ref standard=sdtmig version=3-4\n" + RouteCoverageCensusTest.block(
+                            "DM", List.of("STUDYID", "USUBJID", "ARMCD"), "IG | 01-701 | A"));
+            Written w = writeAt(
+                    new Request("COREJ-SDTM-9933", Kind.COL, "C", State.PRESENT, null, null, null,
+                            List.of(), null, null, bases, List.of("DM"), null),
+                    RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), st, Map.of());
+            assertEquals(column(w.text(), "AE", "USUBJID").stream().distinct().toList(),
+                    column(w.text(), "DM", "USUBJID"), w.text());
+            assertFalse(column(w.text(), "DM", "USUBJID").contains("01-701"), w.text());
+            assertEquals(List.of("A"), column(w.text(), "DM", "ARMCD"), "the base's cells kept");
+            assertTrue(w.worksheet().contains("DM from base DM-3.4.body, keys [STUDYID, USUBJID]"),
+                    w.worksheet());
+        }
+        finally
+        {
+            try (var walk = java.nio.file.Files.walk(bases))
+            {
+                for (java.nio.file.Path f : walk.sorted(java.util.Comparator.reverseOrder())
+                        .toList())
+                {
+                    java.nio.file.Files.deleteIfExists(f);
+                }
+            }
+        }
     }
 }
