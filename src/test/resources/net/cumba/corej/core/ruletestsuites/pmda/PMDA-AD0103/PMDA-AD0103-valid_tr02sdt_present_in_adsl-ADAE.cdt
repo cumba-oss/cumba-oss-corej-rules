@@ -1,0 +1,20 @@
+#!RuleTest
+#test PMDA-AD0103 expect=noViolation domain=ADAE
+#note "PLAN-corej-route-coverage P2 (rule round 2026-11-SA, RV-RCP2 L3): port of CDISC-AD0103-valid_tr02sdt_present_in_adsl under PMDA-AD0103 (same Check). Pin derived before the run: APERIOD=2 (> 1) computes ADSL.TR02SDT, which ADSL carries and TR02SDTM is absent, so not var_exists($tr_sdt) is false and the PRESENT state of the computed name alone keeps the row silent -> no violation. The HAND reference of PMDA-AD0103 $tr_sdt PRESENT; its sensitivity: without TR02SDT the same row fires (PMDA-AD0103-invalid_missing_tr02sdt_occds)."
+#library standard=adamig version=1-3
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col APERIOD type=Num
+col AETERM  type=Char
+---
+STUDY1 | S1 | 2 | AE1
+---
+
+dataset ADSL label="Subject-Level Analysis"
+col STUDYID type=Char
+col USUBJID type=Char
+col TR02SDT type=Date
+---
+STUDY1 | S1 | 2024-02-01
+---
