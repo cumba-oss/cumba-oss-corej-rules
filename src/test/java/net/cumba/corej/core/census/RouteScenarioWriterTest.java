@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
@@ -2403,6 +2404,18 @@ class RouteScenarioWriterTest
         assertTrue(ig.getMessage().contains("is no term of [C96782]"), ig.getMessage());
         Refused pair = assertThrows(Refused.class, () -> set.apply("RSTESTCD@3=APCH101"));
         assertTrue(pair.getMessage().contains("name different items"), pair.getMessage());
+        // LF-WRFIX4 L-5: the matching pair passes (APCH1 Arterial pH's code on row 3)
+        String code = real
+                .instrumentTerms("SDTMIG 3.3", List.of("sdtmct-2025-03-28"),
+                        "Clinical Classification", "Test Code", "APACHE II")
+                .entrySet().stream()
+                .filter(e -> e.getValue()
+                        .equals(real
+                                .instrumentTerms("SDTMIG 3.3", List.of("sdtmct-2025-03-28"),
+                                        "Clinical Classification", "Test Name", "APACHE II")
+                                .get("APCH1-Arterial pH")))
+                .map(Map.Entry::getKey).findFirst().orElseThrow();
+        assertEquals(code, column(set.apply("RSTESTCD@3=" + code).text(), "RS", "RSTESTCD").get(2));
     }
 
 
@@ -2563,13 +2576,13 @@ class RouteScenarioWriterTest
         assertEquals(List.of("2020-01-01", "2020-01-02"), t.varied("LBDTC", 2));
         assertEquals(List.of("PT1H", "PT2H"), t.varied("LBELTM", 2));
         assertEquals(List.of("P1D", "P2D"), t.varied("LBDUR", 2));
-        assertEquals(List.of("Y", "N"), t.varied("LBDRVFL", 2));
+        assertEquals(List.of("Y", ""), t.varied("LBDRVFL", 2), "a Y-or-null flag (LF L-2)");
         assertEquals(List.of("X1", "X2"), t.varied("LBCAT", 2));
         String text = RouteCoverageCensusTest.block("LB", List.of("USUBJID", "VISIT"), "1 | V1",
                 "1 | V2")
                 + RouteCoverageCensusTest.block("SV", List.of("USUBJID", "VISIT"), "1 | X");
         String out = RouteScenarioWriter.spreadKey(text, "LB", "VISIT", "X",
-                new java.util.LinkedHashSet<>(List.of("V1", "V2")));
+                new java.util.LinkedHashSet<>(List.of("V1", "V2")), Set.of("SV"));
         assertEquals(List.of("V1", "V2"), column(out, "SV", "VISIT"), out);
     }
 
@@ -2632,5 +2645,237 @@ class RouteScenarioWriterTest
         assertEquals(RouteScenarioWriter.Sensitivity.UNKNOWN,
                 run.apply("C == \"a\"", RouteScenarioWriter.MAX_MUTATIONS / 2 + 1), "the budget");
         assertTrue(runs.get() >= RouteScenarioWriter.MAX_MUTATIONS, "the budget ran out: " + runs);
+    }
+
+
+    /**
+     * LF-WRFIX4 H-1 - FDA-SD1205 DOT DM.RFXSTDTC ABSENT (and SD1202..1207, BE.BETERM, --TRT,
+     * HO.HOTERM): completing a secondary block never re-adds the qualified target the route needs
+     * ABSENT, nor a qualified route column of that block; the rest of the block is completed.
+     */
+    @Test
+    void lf_h1_aDotAbsentTargetStaysAbsentInItsSecondaryBlock() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "DM", "Special Purpose", "STUDYID", "Req", "USUBJID",
+                "Req", "RFXSTDTC", "Exp", "RFXENDTC", "Exp", "SEX", "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9902", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "AETERM == \"bad\" and empty(DM.RFXSTDTC) and empty(DM.RFXENDTC)", "");
+        Inputs in = new Inputs(RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule),
+                List.of(), st, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        String text = RouteCoverageCensusTest.block("AE", List.of("STUDYID", "USUBJID", "AETERM"),
+                "S | 1 | bad")
+                + RouteCoverageCensusTest.block("DM", List.of("STUDYID", "USUBJID"), "S | 1");
+        Request req = new Request("COREJ-SDTM-9902", Kind.DOT, "DM.RFXSTDTC", State.ABSENT, null,
+                null, null);
+        String out = RouteScenarioWriter.completeOthers(text, in, legit, rule, "COREJ-SDTM-9902",
+                "AE", "sdtmig-3-4", RouteScenarioWriter.untouchable(req, rule),
+                new StringBuilder());
+        assertFalse(columnsIn(out, "DM").contains("RFXSTDTC"), "the target: " + out);
+        assertFalse(columnsIn(out, "DM").contains("RFXENDTC"), "a qualified route column: " + out);
+        assertTrue(columnsIn(out, "DM").contains("SEX"), "the rest is completed: " + out);
+        assertTrue(RouteScenarioWriter.declaredAbsent(req).contains("DM.RFXSTDTC"));
+    }
+
+
+    /**
+     * LF-WRFIX4 M-1 - FDA-SD0005-invalid-pool-LB (LBSEQ 1,1 fires the pool branch): a --SEQ the
+     * rule reads keeps its values; an unread one is numbered per subject.
+     */
+    @Test
+    void lf_m1_aReadSeqKeepsItsValues()
+    {
+        Inputs in = new Inputs(Map.of(), List.of(), store().dataset(SDTM, "LB", "Findings",
+                "STUDYID", "Req", "USUBJID", "Req", "LBSEQ", "Req"), List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        String t = RouteCoverageCensusTest.block("LB", List.of("USUBJID", "LBSEQ"), "1 | 1",
+                "1 | 1");
+        assertEquals(List.of("1", "1"), column(RouteScenarioWriter.sequences(t, legit, "sdtmig-3-4",
+                new StringBuilder(), "LB", Set.of("LBSEQ")), "LB", "LBSEQ"));
+        assertEquals(List.of("1", "2"), column(RouteScenarioWriter.sequences(t, legit, "sdtmig-3-4",
+                new StringBuilder(), "LB", Set.of()), "LB", "LBSEQ"));
+    }
+
+
+    /** The planted store with the real store's provider, types and terms (the M-3 oracle). */
+    private static RouteCoverageCensus.Store withRealProvider(StubStore aStore)
+    {
+        RouteCoverageCensus.Store real = RouteCoverageCensus.storeView();
+        return new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return aStore.library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return real.adamRequired(aPackageName, aStructure);
+            }
+
+
+            @Override
+            public @Nullable String dataType(String aPackageName, String aDataset, String aVariable)
+            {
+                return real.dataType(aPackageName, aDataset, aVariable);
+            }
+
+
+            @Override
+            public Optional<net.cumba.corej.core.exec.MetadataProvider> provider(
+                    net.cumba.corej.ruletest.cdt.ruletest.LibraryRef aRef)
+            {
+                return real.provider(aRef);
+            }
+        };
+    }
+
+
+    /**
+     * Plan A's census over a written file: every missing name of every block, minus the route's.
+     */
+    private static List<String> reqGaps(Written aW, Inputs aIn, Set<String> aRouteOwn)
+    {
+        String rel = aW.family() + "/X/" + aW.name();
+        List<String> out = new ArrayList<>();
+        for (ScenarioReqColumnCensus.Block b : new ScenarioReqColumnCensus(
+                f -> aIn.packages().get(f), ref -> aIn.store().provider(ref)).blocks(rel,
+                        aW.family(), RuleTestCdt.parse(aW.text(), rel, null)))
+        {
+            assertNull(b.uncheckable(), b.dataset() + " is checkable: " + b);
+            b.gaps().forEach(g -> g.missing().stream()
+                    .filter(n -> !aRouteOwn.contains(b.dataset() + "." + n)
+                            && !(b.primary() && aRouteOwn.contains(n)))
+                    .forEach(n -> out.add(b.dataset() + "." + n + " " + g.kind())));
+        }
+        return out;
+    }
+
+
+    /**
+     * LF-WRFIX4 M-3: plan A's own census, run over the writer's output, finds no Required /
+     * Expected gap in any block - the primary AE, and the IG base's minimal DM (COREJ-SDTM-0021 EG
+     * files).
+     */
+    @Test
+    void lf_m3_planAsCensusFindsNoGapInAnSdtmBuild() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "DM", "Special Purpose", "STUDYID", "Req", "USUBJID",
+                "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9901", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String base = "#library-ref standard=sdtmig version=3-4\n"
+                + RouteCoverageCensusTest.block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "E", "F"), "S | 1 | t | e | f")
+                + RouteCoverageCensusTest.block("DM", List.of("STUDYID", "USUBJID"), "S | 1");
+        var pk = RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule);
+        RouteCoverageCensus.Store store = withRealProvider(st);
+        Written w = writeAt(edited("COREJ-SDTM-9901", Kind.COL, "C", State.PRESENT, base, List.of(),
+                List.of(), edits(List.of(), List.of(), List.of(), List.of())), pk, store, Map.of());
+        assertEquals(List.of(),
+                reqGaps(w, new Inputs(pk, List.of(), store, List.of()), Set.of("C")), w.text());
+        assertTrue(w.worksheet().contains("completed by plan A's census"), w.worksheet());
+    }
+
+
+    /**
+     * LF-WRFIX4 M-3, ADaM subclass: a BDS time-to-event block (CNSR) is completed to what the
+     * census's own structure and subclass detection require - not only the writer's BDS heuristic.
+     */
+    @Test
+    void lf_m3_planAsCensusFindsNoGapInAnAdamTteBuild() throws IOException
+    {
+        StubStore st = new StubStore().dataset("ADAMIG 1.3", "ADTTE", "BASIC DATA STRUCTURE",
+                "STUDYID", "Req", "USUBJID", "Req", "PARAMCD", "Req", "C", "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-ADAM-9900", "ADaMIG", "1.3",
+                RouteCoverageCensusTest.domains("ADTTE"), "", "not empty(C) and STUDYID == \"S\"",
+                "");
+        String base = "#library-ref standard=adamig version=1-3\n" + RouteCoverageCensusTest.block(
+                "ADTTE", List.of("STUDYID", "USUBJID", "PARAMCD", "AVAL", "CNSR"),
+                "S | 1 | TTDEATH | 10 | 0");
+        var pk = RouteCoverageCensusTest.packages("corej", "adamig-1-3", rule);
+        RouteCoverageCensus.Store store = withRealProvider(st);
+        Written w = writeAt(edited("COREJ-ADAM-9900", Kind.COL, "C", State.PRESENT, base, List.of(),
+                List.of(), edits(List.of(), List.of(), List.of(), List.of())), pk, store, Map.of());
+        assertEquals(List.of(),
+                reqGaps(w, new Inputs(pk, List.of(), store, List.of()), Set.of("C")), w.text());
+    }
+
+
+    /**
+     * LF-WRFIX4 M-2: a citation matches case-sensitively - English prose ("should be", "the age")
+     * names no dataset BE and no column AGE (BE.TSVAL1=SDTMIG/3.4:56:53-54 was accepted).
+     */
+    @Test
+    void lf_m2_proseNamesNoDatasetAndNoColumn() throws IOException
+    {
+        java.nio.file.Path docs = java.nio.file.Files.createTempDirectory("wrfix-docs-");
+        String before = System.getProperty("cdisc.docs.dir");
+        try
+        {
+            java.nio.file.Path layer = docs.resolve("text-layers/SDTMIG");
+            java.nio.file.Files.createDirectories(layer);
+            java.nio.file.Files.writeString(layer.resolve("3.4.tsv"),
+                    "56\t53\ttext should be stored in TSVAL1 \n56\t54\tto TSVALn. \n"
+                            + "57\t1\tthe age of the subject in the DM domain\n");
+            System.setProperty("cdisc.docs.dir", docs.toString());
+            Refused be = assertThrows(Refused.class, () -> RouteScenarioWriter.verifyCite("f",
+                    "BE.TSVAL1", "SDTMIG/3.4:56:53-54", "SDTMIG 3.4"));
+            assertTrue(be.getMessage().contains("name [BE]"), be.getMessage());
+            Refused age = assertThrows(Refused.class, () -> RouteScenarioWriter.verifyCite("f",
+                    "DM.AGE", "SDTMIG/3.4:57:1", "SDTMIG 3.4"));
+            assertTrue(age.getMessage().contains("does not name AGE"), age.getMessage());
+        }
+        finally
+        {
+            if (before == null)
+            {
+                System.clearProperty("cdisc.docs.dir");
+            }
+            else
+            {
+                System.setProperty("cdisc.docs.dir", before);
+            }
+        }
+    }
+
+
+    /**
+     * LF-WRFIX4 L-2 / L-3: a Y-or-null flag varies Y / blank, an NY-listed flag Y / N; a varied
+     * --STDTC never ends after its --ENDTC; a base block that is not keyed to the primary is never
+     * spread.
+     */
+    @Test
+    void lf_l2_l3_flagsDatesAndSpreads()
+    {
+        RouteScenarioWriter.Typer t = new RouteScenarioWriter.Typer(Set.of(), n -> null, false,
+                "LB", null, n -> null);
+        assertEquals(List.of("Y", "", "Y"), t.varied("LBBLFL", 3));
+        String text = RouteCoverageCensusTest.block("AE", List.of("USUBJID", "AESTDTC", "AEENDTC"),
+                "1 | 2020-01-01 | 2020-01-01", "1 | 2020-01-03 | 2020-01-01");
+        assertEquals(List.of("2020-01-01", "2020-01-03"),
+                column(RouteScenarioWriter.startBeforeEnd(text, "AE", "AESTDTC"), "AE", "AEENDTC"));
+        String two = RouteCoverageCensusTest.block("LB", List.of("USUBJID", "EPOCH"), "1 | A",
+                "1 | B")
+                + RouteCoverageCensusTest.block("SE", List.of("USUBJID", "EPOCH"), "1 | X");
+        assertEquals(List.of("X"),
+                column(RouteScenarioWriter.spreadKey(two, "LB", "EPOCH", "X",
+                        new java.util.LinkedHashSet<>(List.of("A", "B")), Set.of()), "SE", "EPOCH"),
+                "SE is a base block, not keyed by the BUILD");
+    }
+
+
+    private static List<String> columnsIn(String aText, String aBlock)
+    {
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aBlock);
+        return b == null ? List.of() : CdtText.columns(lines, b);
     }
 }

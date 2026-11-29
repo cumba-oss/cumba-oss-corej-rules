@@ -67,9 +67,11 @@ import net.cumba.corej.core.model.MatchDataset;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.VariableRequirement;
 import net.cumba.corej.core.rulespec.MetadataStoreFixture;
+import net.cumba.corej.ruletest.cdt.ruletest.LibraryRef;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioDeclaredScopeProvider;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioLibraryResolver;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRuleSelector;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.datatable.IDataTable;
@@ -654,6 +656,21 @@ public final class RouteCoverageCensus
                 String aQrsClass, String aRole, String aCategory)
         {
             return Map.of();
+        }
+
+
+        /**
+         * The metadata provider plan A's census ({@code ScenarioReqColumnCensus}) resolves for a
+         * library reference - the oracle the route writer completes every block against (LF-WRFIX4
+         * M-3); none by default (a planted store).
+         *
+         * @param aRef
+         *            the scenario's library reference
+         * @return the provider, empty when the store serves none
+         */
+        default Optional<MetadataProvider> provider(LibraryRef aRef)
+        {
+            return Optional.empty();
         }
     }
 
@@ -3545,6 +3562,13 @@ public final class RouteCoverageCensus
 
 
             @Override
+            public Optional<MetadataProvider> provider(LibraryRef aRef)
+            {
+                return ScenarioLibraryResolver.resolve(aRef, factory);
+            }
+
+
+            @Override
             public Map<String, String> instrumentTerms(String aPackageName,
                     List<String> aCtPackages, String aQrsClass, String aRole, String aCategory)
             {
@@ -4045,15 +4069,17 @@ public final class RouteCoverageCensus
         {
             out.add(aRow.ref() + ": the quote is not the cited lines (" + joined + ")");
         }
-        String body = joined.toUpperCase(Locale.ROOT).replace('\u2013', '-');
+        // LF-WRFIX4 M-2: the IG writes names in upper case, so every match is case-sensitive on
+        // the layer's own text - English prose (be, is, age, arm) names nothing
+        String body = joined.replace('\u2013', '-');
         String ds = aRow.column().substring(0, aRow.column().indexOf('.'));
         String col = aRow.column().substring(aRow.column().indexOf('.') + 1);
         String stem = col.replaceAll("\\d+$", "");
-        // the overflow form is the IG's own: the root and a lower-case n or a number, case kept
-        // (TSVAL1 to TSVALn) - LBSTRESN is another variable, never LBSTRES1's root
+        // the overflow form is the IG's own: the root and a lower-case n or a number (TSVAL1 to
+        // TSVALn) - LBSTRESN is another variable, never LBSTRES1's root
         boolean named = word(col).matcher(body).find() || (!stem.equals(col) && Pattern
                 .compile("(?<![A-Za-z0-9_])" + Pattern.quote(stem) + "(n|\\d+)(?![A-Za-z0-9_])")
-                .matcher(joined.replace('\u2013', '-')).find());
+                .matcher(body).find());
         if (!named)
         {
             out.add(aRow.ref() + " does not name " + col + " as a word (" + joined + ")");
@@ -4067,11 +4093,16 @@ public final class RouteCoverageCensus
         {
             names.add(ds.substring(0, 2));
         }
-        boolean dataset = names.stream().anyMatch(n -> word(n).matcher(body).find());
+        // the dataset is named by the cited lines as "(XX)" or "XX domain" / "XX dataset", or by
+        // the title of a section holding them as a whole token
+        boolean dataset = names.stream()
+                .anyMatch(n -> Pattern.compile("\\(" + Pattern.quote(n) + "\\)|(?<![A-Za-z0-9_])"
+                        + Pattern.quote(n) + " (domain|Domain|dataset|data set)(?![A-Za-z0-9_])")
+                        .matcher(body).find());
         for (String[] sec : layer.sections())
         {
-            if (!dataset && within(aRow.page(), aRow.from(), sec) && names.stream()
-                    .anyMatch(n -> word(n).matcher(sec[0].toUpperCase(Locale.ROOT)).find()))
+            if (!dataset && within(aRow.page(), aRow.from(), sec)
+                    && names.stream().anyMatch(n -> word(n).matcher(sec[0]).find()))
             {
                 dataset = true;
             }
@@ -4086,7 +4117,7 @@ public final class RouteCoverageCensus
 
     private static Pattern word(String aName)
     {
-        return Pattern.compile("(?<![A-Z0-9_])" + Pattern.quote(aName) + "(?![A-Z0-9_])");
+        return Pattern.compile("(?<![A-Za-z0-9_])" + Pattern.quote(aName) + "(?![A-Za-z0-9_])");
     }
 
 

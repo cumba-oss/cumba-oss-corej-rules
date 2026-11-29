@@ -979,8 +979,11 @@ public final class RouteScenarioWriter
         String completed = complete(gated.text(), rule, aSub, aReq.state(), primary,
                 aSource.dataset(), aSource.pkg(), aCensus, aLegit, aRoute, typer);
         completed = completeOthers(completed, aIn, aLegit, rule, aReq.rule(), primary,
-                aSource.pkg(), declaredAbsent(aReq), notes);
-        completed = sequences(completed, aLegit, aSource.pkg(), notes);
+                aSource.pkg(), untouchable(aReq, rule), notes);
+        completed = sequences(completed, aLegit, aSource.pkg(), notes, primary,
+                reads(rule, aReq.rule(), prefix));
+        completed = completeByCensus("", completed, aIn, aLegit, rule, aReq,
+                family(aIn, aReq.rule()), aSource.pkg(), primary, resolved, prefix, notes);
         String name = name(aReq, aSub, resolved, primary);
         String out = prelude(completed, aReq, name, aSource.file(), text);
         Cells used = CELLS.get();
@@ -1238,25 +1241,37 @@ public final class RouteScenarioWriter
                 : Objects.requireNonNull(
                         CdtText.drop(completed, primary, n -> n.equals(PresenceFold.STAND_IN)));
         completed = completeOthers(completed, aIn, aLegit, rule, aReq.rule(), primary, pkgKey,
-                declaredAbsent(aReq), notes);
+                untouchable(aReq, rule), notes);
         // realism of the writer's own cells (WR-FIX2 (ff), (gg), duplicates of D-3), then the edits
-        completed = sequences(completed, aLegit, pkgKey, notes);
+        completed = sequences(completed, aLegit, pkgKey, notes, primary,
+                reads(rule, aReq.rule(), prefix));
         completed = pools(completed, primary, pkgKey, resolved, notes);
         // RV-WRFIX4 H-3: the exactly-one repair on every subject-level SEND block, after keying
         for (CdtText.Block other : CdtText.blocks(CdtText.lines(completed)))
         {
             if (!other.name().equalsIgnoreCase(primary))
             {
-                completed = pools(completed, other.name(), pkgKey, List.of(), notes);
+                // LF-WRFIX4 L-4: a block keyed to the primary keeps the target's state with it
+                boolean keyed = aReq.blocks().stream().anyMatch(other.name()::equalsIgnoreCase);
+                completed = pools(completed, other.name(), pkgKey, keyed ? resolved : List.of(),
+                        notes);
             }
         }
         completed = distinctRows(completed, primary, routeColumns(rule, aReq.rule(), prefix),
                 notes);
         completed = varyGrouped(completed, primary, groupedNames(rule, prefix), resolved,
-                aReq.base() == null ? Set.of() : columnsOf(aReq.base(), primary), typer, notes);
-        completed = sequences(completed, aLegit, pkgKey, notes); // rows a varied key spread
+                aReq.base() == null ? Set.of() : columnsOf(aReq.base(), primary), typer, notes,
+                new TreeSet<>(aReq.blocks()));
+        // rows a varied key spread
+        completed = sequences(completed, aLegit, pkgKey, notes, primary,
+                reads(rule, aReq.rule(), prefix));
         completed = edits(completed, aReq, aIn, aLegit, rule, aSub, resolved, primary, prefix,
                 pkgKey, header, notes);
+        completed = completeByCensus(
+                "#!RuleTest\n#test " + aReq.rule() + " expect=noViolation domain=" + primary + "\n"
+                        + header,
+                completed, aIn, aLegit, rule, aReq, family(aIn, aReq.rule()), pkgKey, primary,
+                resolved, prefix, notes);
         // WR-FIX2 (ii): the declared vector is the written file's - a default ABSENT the gate
         // required is recorded PRESENT, any other difference is a writer failure
         reconcile(states, completed, subjects, aSub, prefix, primary, gated.mates());
@@ -1308,6 +1323,19 @@ public final class RouteScenarioWriter
     static String sequences(String aText, RouteCoverageCensus.Legitimacy aLegit, String aPkgKey,
             StringBuilder aNotes)
     {
+        return sequences(aText, aLegit, aPkgKey, aNotes, "", Set.of());
+    }
+
+
+    /**
+     * As {@link #sequences(String, RouteCoverageCensus.Legitimacy, String, StringBuilder)}, but a
+     * {@code --SEQ} the rule reads - unqualified on the primary, {@code DS.COL} elsewhere - keeps
+     * its values (LF-WRFIX4 M-1: FDA-SD0005-invalid-pool-LB's LBSEQ 1,1 is what fires the pool
+     * branch; renumbered, the violation was gone).
+     */
+    static String sequences(String aText, RouteCoverageCensus.Legitimacy aLegit, String aPkgKey,
+            StringBuilder aNotes, String aPrimary, Set<String> aReads)
+    {
         String text = aText;
         for (String name : CdtText.blocks(CdtText.lines(text)).stream().map(CdtText.Block::name)
                 .toList())
@@ -1321,11 +1349,19 @@ public final class RouteScenarioWriter
             }
             List<String> cols = CdtText.columns(lines, b).stream()
                     .map(c -> c.toUpperCase(Locale.ROOT)).toList();
-            int seq = cols.indexOf(RouteCoverageCensus.prefixOf(domain) + "SEQ");
+            String seqName = RouteCoverageCensus.prefixOf(domain) + "SEQ";
+            int seq = cols.indexOf(seqName);
             int subj = cols.indexOf("USUBJID") >= 0 ? cols.indexOf("USUBJID")
                     : cols.indexOf("POOLID");
             if (seq < 0)
             {
+                continue;
+            }
+            if (aReads.contains(name.toUpperCase(Locale.ROOT) + "." + seqName)
+                    || (name.equalsIgnoreCase(aPrimary) && aReads.contains(seqName)))
+            {
+                aNotes.append(name.toUpperCase(Locale.ROOT)).append(' ').append(seqName)
+                        .append(" kept as it is: the rule reads it\n");
                 continue;
             }
             Set<String> values = new TreeSet<>();
@@ -1445,6 +1481,19 @@ public final class RouteScenarioWriter
     static String varyGrouped(String aText, String aPrimary, Set<String> aGrouped,
             List<String> aTarget, Set<String> aBasePrinted, Typer aTyper, StringBuilder aNotes)
     {
+        return varyGrouped(aText, aPrimary, aGrouped, aTarget, aBasePrinted, aTyper, aNotes,
+                Set.of());
+    }
+
+
+    /**
+     * As {@link #varyGrouped(String, String, Set, List, Set, Typer, StringBuilder)}; a varied join
+     * key is spread only into the blocks the BUILD keyed to the primary ({@code --block}).
+     */
+    static String varyGrouped(String aText, String aPrimary, Set<String> aGrouped,
+            List<String> aTarget, Set<String> aBasePrinted, Typer aTyper, StringBuilder aNotes,
+            Set<String> aAdded)
+    {
         Set<String> skip = new TreeSet<>(
                 Set.of("STUDYID", "DOMAIN", "RDOMAIN", "USUBJID", "POOLID"));
         aTarget.forEach(m -> skip.add(m.toUpperCase(Locale.ROOT)));
@@ -1493,7 +1542,9 @@ public final class RouteScenarioWriter
                 lines.set(b.rows().get(n), String.join(" | ", c));
             }
             text = String.join("\n", lines);
-            text = spreadKey(text, aPrimary, g, filler, new java.util.LinkedHashSet<>(varied));
+            text = spreadKey(text, aPrimary, g, filler, new java.util.LinkedHashSet<>(varied),
+                    aAdded);
+            text = startBeforeEnd(text, aPrimary, g);
             aNotes.append(g).append(" varied per row (the rule groups by it)\n");
         }
         return text;
@@ -1529,7 +1580,6 @@ public final class RouteScenarioWriter
                 continue;
             }
             Set<String> have = columnsOf(text, name);
-            Set<String> routes = routeColumns(aRule, aRuleId, RouteCoverageCensus.prefixOf(ds));
             Typer typer = typer(aIn, aLegit, aRule, aPkgKey, name, ds, false, text);
             int rows = rowsOf(text, name);
             for (String m : mandatory)
@@ -1538,16 +1588,16 @@ public final class RouteScenarioWriter
                 {
                     continue;
                 }
-                if (routes.contains(m) || aAbsent.contains(ds + "." + m))
+                if (aAbsent.contains(ds + "." + m))
                 {
-                    aNotes.append(ds).append('.').append(m)
-                            .append(" left absent (a route column of the rule)\n");
+                    aNotes.append(ds).append('.').append(m).append(
+                            " left absent (the target, a declared ABSENT or a route column)\n");
                     continue;
                 }
                 List<String> cells = new ArrayList<>();
                 for (int i = 0; i < Math.max(1, rows); i++)
                 {
-                    cells.add(typer.cell(m));
+                    cells.add(typer.completionCell(m));
                 }
                 String next = CdtText.addEach(text, name, typer.colLine(m), cells);
                 text = next == null ? text : next;
@@ -1567,12 +1617,15 @@ public final class RouteScenarioWriter
      * so every primary row still joins.
      */
     static String spreadKey(String aText, String aPrimary, String aColumn, String aFiller,
-            Set<String> aValues)
+            Set<String> aValues, Set<String> aAdded)
     {
         String text = aText;
         for (CdtText.Block blk : CdtText.blocks(CdtText.lines(aText)))
         {
-            if (blk.name().equalsIgnoreCase(aPrimary))
+            // LF-WRFIX4 L-3: only a block the BUILD keyed to the primary - a base's SE / TA rows
+            // that happen to hold the filler are never duplicated
+            if (blk.name().equalsIgnoreCase(aPrimary)
+                    || aAdded.stream().noneMatch(blk.name()::equalsIgnoreCase))
             {
                 continue;
             }
@@ -1621,6 +1674,141 @@ public final class RouteScenarioWriter
             text = String.join("\n", next);
         }
         return text;
+    }
+
+
+    /**
+     * LF-WRFIX4 M-3: plan A's own census ({@code ScenarioReqColumnCensus}, the oracle of
+     * {@code ScenarioReqColumnGuardTest}) run over the written text; every Required / Expected name
+     * it finds missing in a block - its ADaM structure and subclass detected as the census detects
+     * them - is added, typed by that block's typer, except the target's members, the rule's route
+     * columns and the declared ABSENT ones. A template name ({@code TRTxxP}) is carried as period
+     * 01. A planted store serves no provider: then nothing changes.
+     */
+    static String completeByCensus(String aHead, String aBody, Inputs aIn,
+            RouteCoverageCensus.Legitimacy aLegit, Rule aRule, Request aReq, String aFamily,
+            String aPkgKey, String aPrimary, List<String> aTarget, String aPrefix,
+            StringBuilder aNotes)
+    {
+        Map<String, Map<String, Rule>> family = aIn.packages().get(aFamily);
+        if (family == null)
+        {
+            return aBody;
+        }
+        ScenarioReqColumnCensus census = new ScenarioReqColumnCensus(f -> aIn.packages().get(f),
+                ref -> aIn.store().provider(ref));
+        RuleTestScenario parsed;
+        try
+        {
+            parsed = net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt.parse(aHead + aBody,
+                    aFamily + "/" + aReq.rule() + "/route.cdt", null);
+        }
+        catch (RuntimeException e)
+        {
+            return aBody; // the state check names a text the engine cannot read
+        }
+        Set<String> keep = untouchable(aReq, aRule);
+        Set<String> own = new TreeSet<>();
+        aTarget.forEach(m -> own.add(m.toUpperCase(Locale.ROOT)));
+        own.addAll(routeColumns(aRule, aReq.rule(), aPrefix));
+        String body = aBody;
+        for (ScenarioReqColumnCensus.Block b : census
+                .blocks(aFamily + "/" + aReq.rule() + "/route.cdt", aFamily, parsed))
+        {
+            String block = blockNamed(body, b.dataset());
+            if (block == null)
+            {
+                continue;
+            }
+            Typer typer = typer(aIn, aLegit, aRule, aPkgKey, block, b.code(), b.primary(), body);
+            int rows = rowsOf(body, block);
+            List<String> added = new ArrayList<>();
+            for (ScenarioReqColumnCensus.Gap g : b.gaps())
+            {
+                for (String missing : g.missing())
+                {
+                    String m = missing.replace("xx", "01").replace("zz", "01");
+                    String u = m.toUpperCase(Locale.ROOT);
+                    if (!m.equals(u) || keep.contains(b.dataset() + "." + u)
+                            || (b.primary() && own.contains(u)))
+                    {
+                        continue; // a template left, or the route's own column
+                    }
+                    List<String> cells = new ArrayList<>();
+                    for (int i = 0; i < Math.max(1, rows); i++)
+                    {
+                        cells.add(typer.completionCell(u));
+                    }
+                    String next = CdtText.addEach(body, block, typer.colLine(u), cells);
+                    if (next != null)
+                    {
+                        body = next;
+                        added.add(u);
+                    }
+                }
+            }
+            if (!added.isEmpty())
+            {
+                aNotes.append(b.dataset()).append(" completed by plan A's census ").append(added)
+                        .append('\n');
+            }
+        }
+        return body;
+    }
+
+
+    /** The block of a text whose name is the dataset's (any case), or null. */
+    private static @Nullable String blockNamed(String aText, String aDataset)
+    {
+        for (CdtText.Block b : CdtText.blocks(CdtText.lines(aText)))
+        {
+            if (b.name().equalsIgnoreCase(aDataset))
+            {
+                return b.name();
+            }
+        }
+        return null;
+    }
+
+
+    /**
+     * LF-WRFIX4 L-3: after a varied --STDTC (or --ENDTC) the pair stays ordered per row - an end
+     * before its start takes the start.
+     */
+    static String startBeforeEnd(String aText, String aBlock, String aVaried)
+    {
+        if (!aVaried.endsWith("STDTC") && !aVaried.endsWith("ENDTC"))
+        {
+            return aText;
+        }
+        String stem = aVaried.substring(0, aVaried.length() - 5);
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aBlock);
+        if (b == null)
+        {
+            return aText;
+        }
+        List<String> cols = CdtText.columns(lines, b).stream().map(c -> c.toUpperCase(Locale.ROOT))
+                .toList();
+        int st = cols.indexOf(stem + "STDTC");
+        int en = cols.indexOf(stem + "ENDTC");
+        if (st < 0 || en < 0)
+        {
+            return aText;
+        }
+        boolean changed = false;
+        for (int r : b.rows())
+        {
+            List<String> c = new ArrayList<>(CdtText.cells(lines.get(r)));
+            if (Math.max(st, en) < c.size() && !c.get(st).isEmpty() && !c.get(en).isEmpty()
+                    && c.get(en).compareTo(c.get(st)) < 0)
+            {
+                c.set(en, c.get(st));
+                lines.set(r, String.join(" | ", c));
+                changed = true;
+            }
+        }
+        return changed ? String.join("\n", lines) : aText;
     }
 
 
@@ -1698,6 +1886,15 @@ public final class RouteScenarioWriter
     }
 
 
+    /** The qualified names completion leaves alone: the declared / target ones and the routes. */
+    static Set<String> untouchable(Request aReq, Rule aRule)
+    {
+        Set<String> out = new TreeSet<>(declaredAbsent(aReq));
+        out.addAll(qualifiedRouteColumns(aRule, aReq.rule()));
+        return out;
+    }
+
+
     /** Whether a block carries the column with a populated cell on some row. */
     static boolean populated(List<String> aLines, CdtText.Block aBlock, String aColumn)
     {
@@ -1726,10 +1923,21 @@ public final class RouteScenarioWriter
     }
 
 
-    /** The qualified {@code DS.COL} names a request declares ABSENT, upper case. */
+    /**
+     * The qualified {@code DS.COL} names completion never adds: those a request declares ABSENT,
+     * and the target's own qualified members (LF-WRFIX4 H-1: FDA-SD1205's DOT DM.RFXSTDTC ABSENT
+     * was re-added, Exp in DM), upper case.
+     */
     static Set<String> declaredAbsent(Request aReq)
     {
         Set<String> out = new TreeSet<>();
+        for (String m : aReq.subject().split("\\+", -1))
+        {
+            if (m.indexOf('.') > 0)
+            {
+                out.add(m.trim().toUpperCase(Locale.ROOT));
+            }
+        }
         for (With w : aReq.with())
         {
             if (w.state() == Declared.ABSENT && w.subject().contains("."))
@@ -2190,6 +2398,23 @@ public final class RouteScenarioWriter
         }
 
 
+        /**
+         * A completion cell (LF-WRFIX4 L-1): as {@link #cell}, but DM's conditionally-null Expected
+         * columns stay blank - ARMNRS / ACTARMUD beside a populated ARMCD, DTHFL / DTHDTC for a
+         * living subject (a route that needs them sets them itself).
+         */
+        String completionCell(String aName)
+        {
+            String n = aName.toUpperCase(Locale.ROOT);
+            if ("DM".equals(domain) && Set.of("ARMNRS", "ACTARMUD", "DTHFL", "DTHDTC").contains(n))
+            {
+                typed.add(n);
+                return "";
+            }
+            return cell(aName);
+        }
+
+
         @Nullable
         String storeTypeOf(String aName)
         {
@@ -2217,11 +2442,28 @@ public final class RouteScenarioWriter
         }
 
 
+        /** The flags the IGs allow only "Y" or null (baseline, last-observation, derived, ADaM). */
+        static boolean yOrNull(String aName)
+        {
+            return aName.endsWith("BLFL") || aName.endsWith("LOBXFL") || aName.endsWith("DRVFL")
+                    || aName.equals("ABLFL") || aName.matches("ANL\\d{2}FL");
+        }
+
+
         private String variant(String aName, List<String> aTerms, int aIndex)
         {
             if (num(aName))
             {
                 return String.valueOf(aIndex + 1);
+            }
+            if (aName.endsWith("FL") && yOrNull(aName))
+            {
+                // LF-WRFIX4 L-2: a Y-or-null flag is Y or blank, never N
+                return aIndex % 2 == 0 ? "Y" : "";
+            }
+            if (aName.endsWith("FL") && aTerms.containsAll(List.of("Y", "N")))
+            {
+                return aIndex % 2 == 0 ? "Y" : "N"; // an NY list: Y / N only
             }
             if (!aTerms.isEmpty())
             {
@@ -2906,7 +3148,8 @@ public final class RouteScenarioWriter
                 String mateDecode = aIn.store()
                         .instrumentTerms(pkg, ct, "Clinical Classification", mateRole, category)
                         .get(mateValue);
-                if (!terms.get(aValue).equals(mateDecode))
+                String decode = terms.get(aValue);
+                if (decode == null || !decode.equals(mateDecode))
                 {
                     throw new Refused(aDataset + "." + aColumn + "=" + aValue + " and " + mate + "="
                             + mateValue + " name different items of " + category + " (row " + n
@@ -4942,6 +5185,33 @@ public final class RouteScenarioWriter
     }
 
 
+    /** What the rule reads by name: its route columns, unqualified (resolved) and qualified. */
+    static Set<String> reads(Rule aRule, String aRuleId, String aPrefix)
+    {
+        Set<String> out = new TreeSet<>(routeColumns(aRule, aRuleId, aPrefix));
+        out.addAll(qualifiedRouteColumns(aRule, aRuleId));
+        return out;
+    }
+
+
+    /** The qualified route columns of a rule ({@code DS.COL}, upper case; LF-WRFIX4 H-1). */
+    static Set<String> qualifiedRouteColumns(Rule aRule, String aRuleId)
+    {
+        Set<String> out = new TreeSet<>();
+        for (Subject s : RouteCoverageCensus.subjects(aRuleId, aRule).values())
+        {
+            for (String m : s.members())
+            {
+                if (ScopeVariableEntry.parse(m).isQualified())
+                {
+                    out.add(m.toUpperCase(Locale.ROOT));
+                }
+            }
+        }
+        return out;
+    }
+
+
     /** Every route column of the rule at a dataset (upper case; a wildcard name as written). */
     static Set<String> routeColumns(Rule aRule, String aRuleId, String aPrefix)
     {
@@ -5028,7 +5298,7 @@ public final class RouteScenarioWriter
             String next = grouped.contains(m)
                     ? CdtText.addEach(text, aPrimary, aTyper.colLine(m),
                             aTyper.varied(m, rowsOf(text, aPrimary)))
-                    : CdtText.add(text, aPrimary, aTyper.colLine(m), aTyper.cell(m));
+                    : CdtText.add(text, aPrimary, aTyper.colLine(m), aTyper.completionCell(m));
             text = next == null ? text : next;
         }
         return text;
@@ -5660,8 +5930,21 @@ public final class RouteScenarioWriter
                 StandardCharsets.UTF_8);
         // RV-WRFIX4 H-1: a cited column's row goes to the committed register (the census reads
         // only that), keyed to the file's suites path; the docs-required guard re-verifies it
-        appendCited(register,
-                citedRows(req, w.family() + "/" + req.rule() + "/" + name, w.pkgKey()));
+        // LF-WRFIX4 L-6: only a file written into the suites gets its row; a scratch out-dir gets
+        // the rows beside the file, for the landing to append
+        List<RouteCoverageCensus.CitedColumn> rows = citedRows(req,
+                w.family() + "/" + req.rule() + "/" + name, w.pkgKey());
+        if (out.toAbsolutePath().normalize().startsWith(suites.toAbsolutePath().normalize()))
+        {
+            appendCited(register, rows);
+        }
+        else if (!rows.isEmpty())
+        {
+            List<String> tsv = new ArrayList<>();
+            rows.forEach(c -> tsv.add(c.tsv()));
+            Files.writeString(out.resolve(name.replace(".cdt", ".cited.tsv")),
+                    String.join("\n", tsv) + "\n", StandardCharsets.UTF_8);
+        }
         System.out.println("[route-scenario] " + w.mode() + " " + name
                 + (w.source() == null ? "" : " from " + w.source()) + " (" + w.pkgKey() + ", "
                 + w.dataset() + ")");
