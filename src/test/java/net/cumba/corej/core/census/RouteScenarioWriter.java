@@ -981,9 +981,10 @@ public final class RouteScenarioWriter
         completed = completeOthers(completed, aIn, aLegit, rule, aReq.rule(), primary,
                 aSource.pkg(), untouchable(aReq, rule), notes);
         completed = sequences(completed, aLegit, aSource.pkg(), notes, primary,
-                reads(rule, aReq.rule(), prefix));
+                reads(rule, aReq.rule(), prefix), surface(rule, aLegit, aSource.pkg(), primary));
         completed = completeByCensus("", completed, aIn, aLegit, rule, aReq,
-                family(aIn, aReq.rule()), aSource.pkg(), primary, resolved, prefix, notes);
+                family(aIn, aReq.rule()), aSource.pkg(), primary, resolved, prefix, notes,
+                aSource.file());
         String name = name(aReq, aSub, resolved, primary);
         String out = prelude(completed, aReq, name, aSource.file(), text);
         Cells used = CELLS.get();
@@ -1244,7 +1245,7 @@ public final class RouteScenarioWriter
                 untouchable(aReq, rule), notes);
         // realism of the writer's own cells (WR-FIX2 (ff), (gg), duplicates of D-3), then the edits
         completed = sequences(completed, aLegit, pkgKey, notes, primary,
-                reads(rule, aReq.rule(), prefix));
+                reads(rule, aReq.rule(), prefix), surface(rule, aLegit, pkgKey, primary));
         completed = pools(completed, primary, pkgKey, resolved, notes);
         // RV-WRFIX4 H-3: the exactly-one repair on every subject-level SEND block, after keying
         for (CdtText.Block other : CdtText.blocks(CdtText.lines(completed)))
@@ -1264,7 +1265,7 @@ public final class RouteScenarioWriter
                 new TreeSet<>(aReq.blocks()));
         // rows a varied key spread
         completed = sequences(completed, aLegit, pkgKey, notes, primary,
-                reads(rule, aReq.rule(), prefix));
+                reads(rule, aReq.rule(), prefix), surface(rule, aLegit, pkgKey, primary));
         completed = edits(completed, aReq, aIn, aLegit, rule, aSub, resolved, primary, prefix,
                 pkgKey, header, notes);
         completed = completeByCensus(
@@ -1336,6 +1337,19 @@ public final class RouteScenarioWriter
     static String sequences(String aText, RouteCoverageCensus.Legitimacy aLegit, String aPkgKey,
             StringBuilder aNotes, String aPrimary, Set<String> aReads)
     {
+        return sequences(aText, aLegit, aPkgKey, aNotes, aPrimary, aReads, null);
+    }
+
+
+    /**
+     * As above, a --SEQ also kept where plan A's read surface of the compiled rule reads it at the
+     * block (XL-WRFIX4 LOW-1: join keys, expansion tokens - CDISC-AD0898 {@code &DOM&.&DOM&SEQ}
+     * reads AE.AESEQ - None-listed and computed names).
+     */
+    static String sequences(String aText, RouteCoverageCensus.Legitimacy aLegit, String aPkgKey,
+            StringBuilder aNotes, String aPrimary, Set<String> aReads,
+            @Nullable RuleReadSurface aSurface)
+    {
         String text = aText;
         for (String name : CdtText.blocks(CdtText.lines(text)).stream().map(CdtText.Block::name)
                 .toList())
@@ -1358,7 +1372,10 @@ public final class RouteScenarioWriter
                 continue;
             }
             if (aReads.contains(name.toUpperCase(Locale.ROOT) + "." + seqName)
-                    || (name.equalsIgnoreCase(aPrimary) && aReads.contains(seqName)))
+                    || (name.equalsIgnoreCase(aPrimary) && aReads.contains(seqName))
+                    || (aSurface != null && aSurface
+                            .view(name.toUpperCase(Locale.ROOT), name.equalsIgnoreCase(aPrimary))
+                            .reads(seqName)))
             {
                 aNotes.append(name.toUpperCase(Locale.ROOT)).append(' ').append(seqName)
                         .append(" kept as it is: the rule reads it\n");
@@ -1580,6 +1597,9 @@ public final class RouteScenarioWriter
                 continue;
             }
             Set<String> have = columnsOf(text, name);
+            // XL-WRFIX4 LOW-4: a column the rule reads unqualified at the block's prefix (split
+            // siblings through domain="--", COREJ-SEND-7096) is the rule's, not completion's
+            Set<String> routes = routeColumns(aRule, aRuleId, RouteCoverageCensus.prefixOf(ds));
             Typer typer = typer(aIn, aLegit, aRule, aPkgKey, name, ds, false, text);
             int rows = rowsOf(text, name);
             for (String m : mandatory)
@@ -1588,7 +1608,7 @@ public final class RouteScenarioWriter
                 {
                     continue;
                 }
-                if (aAbsent.contains(ds + "." + m))
+                if (aAbsent.contains(ds + "." + m) || routes.contains(m))
                 {
                     aNotes.append(ds).append('.').append(m).append(
                             " left absent (the target, a declared ABSENT or a route column)\n");
@@ -1690,6 +1710,17 @@ public final class RouteScenarioWriter
             String aPkgKey, String aPrimary, List<String> aTarget, String aPrefix,
             StringBuilder aNotes)
     {
+        return completeByCensus(aHead, aBody, aIn, aLegit, aRule, aReq, aFamily, aPkgKey, aPrimary,
+                aTarget, aPrefix, aNotes, null);
+    }
+
+
+    /** As above; a TOGGLE parses at its source's path, so its includes resolve there. */
+    static String completeByCensus(String aHead, String aBody, Inputs aIn,
+            RouteCoverageCensus.Legitimacy aLegit, Rule aRule, Request aReq, String aFamily,
+            String aPkgKey, String aPrimary, List<String> aTarget, String aPrefix,
+            StringBuilder aNotes, @Nullable String aSourceRel)
+    {
         Map<String, Map<String, Rule>> family = aIn.packages().get(aFamily);
         if (family == null)
         {
@@ -1698,22 +1729,28 @@ public final class RouteScenarioWriter
         ScenarioReqColumnCensus census = new ScenarioReqColumnCensus(f -> aIn.packages().get(f),
                 ref -> aIn.store().provider(ref));
         RuleTestScenario parsed;
+        String rel = aSourceRel != null ? aSourceRel : aFamily + "/" + aReq.rule() + "/route.cdt";
         try
         {
-            parsed = net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt.parse(aHead + aBody,
-                    aFamily + "/" + aReq.rule() + "/route.cdt", null);
+            // XL-WRFIX4 LOW-2: with the suites' sidecar resolver (#library-include, e.g.
+            // CDISC-AD0200-invalid-ADSL-include.cdt), as the guard parses; a failure refuses
+            Path suites = CorpusPaths.moduleDir()
+                    .resolve("src/test/resources/net/cumba/corej/core/ruletestsuites");
+            parsed = net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt.parse(aHead + aBody, rel,
+                    Files.isDirectory(suites)
+                            ? SidecarResolver.rootedAt(suites).includeResolver(suites.resolve(rel))
+                            : null);
         }
-        catch (RuntimeException e)
+        catch (IOException | RuntimeException e)
         {
-            return aBody; // the state check names a text the engine cannot read
+            throw new Refused("plan A's census cannot read the written file (" + e.getMessage()
+                    + "): its completeness cannot be checked", e);
         }
         Set<String> keep = untouchable(aReq, aRule);
-        Set<String> own = new TreeSet<>();
-        aTarget.forEach(m -> own.add(m.toUpperCase(Locale.ROOT)));
+        Set<String> own = ownNames(aTarget, aPrimary, aPrimary);
         own.addAll(routeColumns(aRule, aReq.rule(), aPrefix));
         String body = aBody;
-        for (ScenarioReqColumnCensus.Block b : census
-                .blocks(aFamily + "/" + aReq.rule() + "/route.cdt", aFamily, parsed))
+        for (ScenarioReqColumnCensus.Block b : census.blocks(rel, aFamily, parsed))
         {
             String block = blockNamed(body, b.dataset());
             if (block == null)
@@ -1729,8 +1766,12 @@ public final class RouteScenarioWriter
                 {
                     String m = missing.replace("xx", "01").replace("zz", "01");
                     String u = m.toUpperCase(Locale.ROOT);
+                    // XL-WRFIX4 LOW-3: a template target (TRTxxP) owns its expansion (TRT01P)
+                    boolean mine = own.contains(u) || own.contains(missing)
+                            || own.stream().anyMatch(r -> RouteCoverageCensus.isWildcardName(r)
+                                    && RouteCoverageCensus.matches(r, u));
                     if (!m.equals(u) || keep.contains(b.dataset() + "." + u)
-                            || (b.primary() && own.contains(u)))
+                            || (b.primary() && mine))
                     {
                         continue; // a template left, or the route's own column
                     }
@@ -5185,6 +5226,39 @@ public final class RouteScenarioWriter
     }
 
 
+    /**
+     * The members as the primary block spells them, upper case (XL-WRFIX4 MED-1): a qualified
+     * member of the primary itself ({@code SJ.SJSTDTC} on SJ, CDISC-SEND-0401) also by its bare
+     * name, so completion never re-adds it; another dataset's stays qualified. A template name
+     * keeps its markers.
+     */
+    static Set<String> ownNames(List<String> aMembers, String aPrimary, String aDataset)
+    {
+        Set<String> out = new TreeSet<>();
+        for (String m : aMembers)
+        {
+            String u = RouteCoverageCensus.isWildcardName(m) ? m : m.toUpperCase(Locale.ROOT);
+            out.add(u);
+            int dot = u.indexOf('.');
+            if (dot > 0 && (u.substring(0, dot).equalsIgnoreCase(aPrimary)
+                    || u.substring(0, dot).equalsIgnoreCase(aDataset)))
+            {
+                out.add(u.substring(dot + 1));
+            }
+        }
+        return out;
+    }
+
+
+    /** Plan A's read surface of the rule at the primary (its domain code as the engine has it). */
+    static RuleReadSurface surface(Rule aRule, RouteCoverageCensus.Legitimacy aLegit,
+            String aPkgKey, String aPrimary)
+    {
+        String code = Objects.requireNonNullElse(domainCode(aLegit, aPkgKey, aPrimary), aPrimary);
+        return RuleReadSurface.of(aRule, null, code, aPrimary.toUpperCase(Locale.ROOT));
+    }
+
+
     /** What the rule reads by name: its route columns, unqualified (resolved) and qualified. */
     static Set<String> reads(Rule aRule, String aRuleId, String aPrefix)
     {
@@ -5262,10 +5336,11 @@ public final class RouteScenarioWriter
         Set<String> have = new TreeSet<>();
         CdtText.columns(lines, b).forEach(c -> have.add(c.toUpperCase(Locale.ROOT)));
         String prefix = RouteCoverageCensus.prefixOf(aDataset);
-        Set<String> own = new TreeSet<>();
-        RouteCoverageCensus.resolve(aSub.members(), prefix)
-                .forEach(m -> own.add(m.toUpperCase(Locale.ROOT)));
-        Set<String> routes = routeColumns(aRule, aRoute.rule(), prefix);
+        Set<String> own = ownNames(RouteCoverageCensus.resolve(aSub.members(), prefix), aPrimary,
+                aDataset);
+        Set<String> routes = new TreeSet<>(routeColumns(aRule, aRoute.rule(), prefix));
+        ownNames(new ArrayList<>(qualifiedRouteColumns(aRule, aRoute.rule())), aPrimary, aDataset)
+                .stream().filter(n -> n.indexOf('.') < 0).forEach(routes::add);
         Set<String> grouped = groupedNames(aRule, prefix);
         String text = start;
         for (String m : mandatory)

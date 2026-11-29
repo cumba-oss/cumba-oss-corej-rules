@@ -2878,4 +2878,117 @@ class RouteScenarioWriterTest
         CdtText.Block b = CdtText.block(lines, aBlock);
         return b == null ? List.of() : CdtText.columns(lines, b);
     }
+
+
+    /**
+     * XL-WRFIX4 MED-1 - CDISC-SEND-0401 SJ.SJSTDTC on SJ: the primary's qualified member by its
+     * bare name.
+     */
+    @Test
+    void xl_med1_aQualifiedMemberOfThePrimaryIsOwnedByItsBareName()
+    {
+        Set<String> own = RouteScenarioWriter.ownNames(List.of("SJ.SJSTDTC", "DM.RPATHCD"), "SJ",
+                "SJ");
+        assertTrue(own.contains("SJSTDTC") && own.contains("SJ.SJSTDTC"), own.toString());
+        assertTrue(own.contains("DM.RPATHCD") && !own.contains("RPATHCD"), own.toString());
+    }
+
+
+    /** XL-WRFIX4 LOW-1: a --SEQ the compiled rule reads (a None-listed name) keeps its values. */
+    @Test
+    void xl_low1_aSeqTheReadSurfaceReadsKeepsItsValues() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9898", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("LB"),
+                "Requirements:\n  Variables:\n    None:\n    - \"LBSEQ\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        Inputs in = new Inputs(Map.of(), List.of(), store().dataset(SDTM, "LB", "Findings",
+                "STUDYID", "Req", "USUBJID", "Req", "LBSEQ", "Req"), List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        String t = RouteCoverageCensusTest.block("LB", List.of("USUBJID", "LBSEQ"), "1 | 1",
+                "1 | 1");
+        assertEquals(List.of("1", "1"), column(
+                RouteScenarioWriter.sequences(t, legit, "sdtmig-3-4", new StringBuilder(), "LB",
+                        Set.of(), RouteScenarioWriter.surface(rule, legit, "sdtmig-3-4", "LB")),
+                "LB", "LBSEQ"));
+    }
+
+
+    /**
+     * XL-WRFIX4 LOW-2 / LOW-3 / H-1 through plan A's census pass: a file the census cannot read
+     * refuses the write; a template target (TRTxxP) owns its expansion; a DOT ABSENT target is
+     * never added back; the rest of the block is completed.
+     */
+    @Test
+    void xl_completeByCensusRefusesUnreadableKeepsTemplatesAndDotTargets() throws IOException
+    {
+        RouteCoverageCensus.Store store = withRealProvider(store());
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9897", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        var pk = RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule);
+        Inputs in = new Inputs(pk, List.of(), store, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(store,
+                in.exceptions(), in.supplement());
+        String head = "#!RuleTest\n#test COREJ-SDTM-9897 expect=noViolation domain=AE\n"
+                + "#library-ref standard=sdtmig version=3-4\n";
+        Request dot = new Request("COREJ-SDTM-9897", Kind.DOT, "DM.RFXSTDTC", State.ABSENT, null,
+                null, null);
+        Refused unreadable = assertThrows(Refused.class,
+                () -> RouteScenarioWriter.completeByCensus(head + "#library-include nowhere.cdt\n",
+                        RouteCoverageCensusTest.block("AE", List.of("STUDYID"), "S"), in, legit,
+                        rule, dot, "corej", "sdtmig-3-4", "AE", List.of("C"), "AE",
+                        new StringBuilder()));
+        assertTrue(unreadable.getMessage().contains("cannot read the written file"),
+                unreadable.getMessage());
+        String body = RouteCoverageCensusTest.block("AE",
+                List.of("STUDYID", "DOMAIN", "USUBJID", "AESEQ", "AETERM", "C"),
+                "S | AE | 1 | 1 | t | c")
+                + RouteCoverageCensusTest.block("DM", List.of("STUDYID", "DOMAIN", "USUBJID"),
+                        "S | DM | 1");
+        String out = RouteScenarioWriter.completeByCensus(head, body, in, legit, rule, dot, "corej",
+                "sdtmig-3-4", "AE", List.of("C"), "AE", new StringBuilder());
+        assertFalse(columnsIn(out, "DM").contains("RFXSTDTC"), out);
+        assertTrue(columnsIn(out, "DM").contains("SEX") && columnsIn(out, "AE").contains("AEDECOD"),
+                out);
+        Rule adam = RouteCoverageCensusTest.rule("COREJ-ADAM-9896", "ADaMIG", "1.3",
+                RouteCoverageCensusTest.domains("ADSL"), "", "not empty(TRTxxP)", "");
+        var apk = RouteCoverageCensusTest.packages("corej", "adamig-1-3", adam);
+        Inputs ain = new Inputs(apk, List.of(), store, List.of());
+        String adsl = RouteScenarioWriter.completeByCensus(
+                "#!RuleTest\n#test COREJ-ADAM-9896 expect=noViolation domain=ADSL\n"
+                        + "#library-ref standard=adamig version=1-3\n",
+                RouteCoverageCensusTest.block("ADSL", List.of("STUDYID", "USUBJID"), "S | 1"), ain,
+                legit, adam,
+                new Request("COREJ-ADAM-9896", Kind.PAT, "TRTxxP", State.ABSENT, null, null, null),
+                "corej", "adamig-1-3", "ADSL", List.of("TRTxxP"), "", new StringBuilder());
+        assertFalse(columnsIn(adsl, "ADSL").contains("TRT01P"), "the template target: " + adsl);
+        assertTrue(columnsIn(adsl, "ADSL").contains("AGE"), adsl);
+    }
+
+
+    /**
+     * XL-WRFIX4 LOW-4 - COREJ-SEND-7096 (LBHE beside LBCH, --CAT read through domain="--"): a
+     * column the rule reads unqualified at a secondary block's prefix is not completed there.
+     */
+    @Test
+    void xl_low4_aSplitSiblingsReadColumnIsNotCompleted() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "LBCH", "Findings", "STUDYID", "Req", "USUBJID", "Req",
+                "LBCAT", "Exp", "LBSPEC", "Exp").dataset(SDTM, "LBHE", "Findings", "STUDYID", "Req",
+                        "USUBJID", "Req", "LBCAT", "Exp", "LBSPEC", "Exp");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9895", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("LBCH"), "", "LBCAT == \"x\"", "");
+        Inputs in = new Inputs(RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule),
+                List.of(), st, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        String text = RouteCoverageCensusTest.block("LBCH", List.of("STUDYID", "USUBJID", "LBCAT"),
+                "S | 1 | x")
+                + RouteCoverageCensusTest.block("LBHE", List.of("STUDYID", "USUBJID"), "S | 1");
+        String out = RouteScenarioWriter.completeOthers(text, in, legit, rule, "COREJ-SDTM-9895",
+                "LBCH", "sdtmig-3-4", Set.of(), new StringBuilder());
+        assertFalse(columnsIn(out, "LBHE").contains("LBCAT"), out);
+        assertTrue(columnsIn(out, "LBHE").contains("LBSPEC"), out);
+    }
 }
