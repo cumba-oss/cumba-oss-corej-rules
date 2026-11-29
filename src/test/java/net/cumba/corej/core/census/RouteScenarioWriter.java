@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -928,8 +929,8 @@ public final class RouteScenarioWriter
         if (cells.bound.isEmpty())
         {
             // a TOGGLE never binds a CT its source does not: terms of the corpus's CT, unbound
-            cells.fallback
-                    .addAll(corpusCt(aIn, aReq.rule(), family(aIn, aReq.rule()), aSource.pkg()));
+            cells.fallback.addAll(
+                    corpusCt(aIn, aReq.rule(), family(aIn, aReq.rule()), aSource.pkg(), cells.why));
         }
         List<String> resolved = RouteCoverageCensus.resolve(aSub.members(), prefix);
         Rule rule = rule(aIn, aReq.rule(), aSource.pkg());
@@ -948,6 +949,12 @@ public final class RouteScenarioWriter
         String name = name(aReq, aSub, resolved, primary);
         String out = prelude(completed, aReq, name, aSource.file(), text);
         StringBuilder notes = new StringBuilder();
+        Cells used = CELLS.get();
+        if (used != null && !used.usedFallback.isEmpty())
+        {
+            notes.append("CT terms for codelisted cells, unbound (a TOGGLE keeps its source's"
+                    + " header) ").append(used.why).append('\n');
+        }
         notes.append(typer.note());
         return new Written(Mode.TOGGLE, name, family(aIn, aReq.rule()), out,
                 worksheet(aRoute, rule, Mode.TOGGLE, aSource.file(), text, aSource.pkg(), primary,
@@ -1078,7 +1085,8 @@ public final class RouteScenarioWriter
         cells.bound.addAll(aReq.edits().ct());
         if (cells.bound.isEmpty())
         {
-            cells.fallback.addAll(corpusCt(aIn, aReq.rule(), family(aIn, aReq.rule()), pkgKey));
+            cells.fallback.addAll(
+                    corpusCt(aIn, aReq.rule(), family(aIn, aReq.rule()), pkgKey, cells.why));
         }
         String domain = domainCode(aLegit, pkgKey, primary);
         String ds = domain != null ? domain : primary.toUpperCase(Locale.ROOT);
@@ -1193,8 +1201,7 @@ public final class RouteScenarioWriter
             header = bindCt(header, bind);
             if (!cells.usedFallback.isEmpty())
             {
-                notes.append("CT bound for codelisted cells (the corpus's binding) ")
-                        .append(cells.usedFallback).append('\n');
+                notes.append("CT bound for codelisted cells ").append(cells.why).append('\n');
             }
         }
         String name = name(aReq, aSub, resolved, primary);
@@ -2463,6 +2470,9 @@ public final class RouteScenarioWriter
 
         final Set<String> usedFallback = new TreeSet<>();
 
+        /** Why each fallback CT package was chosen (the worksheet records it). */
+        final List<String> why = new ArrayList<>();
+
         private final Map<String, @Nullable String> memo = new TreeMap<>();
 
         Cells(@Nullable Path aBases)
@@ -2571,42 +2581,72 @@ public final class RouteScenarioWriter
     static final ThreadLocal<@Nullable Cells> CELLS = new ThreadLocal<>();
 
     /**
-     * The CT the rule's own executing sources at the package bind most often, else the family's for
-     * the standard's CT ({@code sdtmct} / {@code sendct}) — the corpus's own binding, used for a
-     * codelisted cell only when the file binds none.
+     * The CT families a standard's codelisted cells draw on (WR-FIX3, coordinator): SDTMIG
+     * {@code sdtmct}, SENDIG {@code sendct}, ADaMIG {@code sdtmct} + {@code adamct}, CDASHIG
+     * {@code cdashct} + {@code sdtmct} (ADaM and CDASH variables mostly reference SDTM CT
+     * codelists).
      */
-    static List<String> corpusCt(Inputs aIn, String aRule, String aFamily, String aPkgKey)
+    static List<String> ctFamilies(String aPkgKey)
     {
         String std = standardVersion(aPkgKey)[0];
-        String prefix = std.startsWith("send") ? "sendct-"
-                : std.startsWith("sdtm") ? "sdtmct-" : std.startsWith("cdash") ? "cdashct-" : null;
-        if (prefix == null)
+        return std.startsWith("send") ? List.of("sendct-")
+                : std.startsWith("sdtm") ? List.of("sdtmct-")
+                        : std.startsWith("adam") ? List.of("sdtmct-", "adamct-")
+                                : std.startsWith("cdash") ? List.of("cdashct-", "sdtmct-")
+                                        : List.of();
+    }
+
+
+    /**
+     * The CT a file that binds none takes for its codelisted cells, one package per CT family of
+     * the standard ({@link #ctFamilies}): the version the rule's own executing sources bind most
+     * often, else the family's most frequent, else the newest package the store holds (WR-FIX3,
+     * coordinator) — each choice and its reason in {@code aWhy}.
+     */
+    static List<String> corpusCt(Inputs aIn, String aRule, String aFamily, String aPkgKey,
+            List<String> aWhy)
+    {
+        List<String> out = new ArrayList<>();
+        for (String prefix : ctFamilies(aPkgKey))
         {
-            return List.of();
-        }
-        Map<String, Integer> own = new TreeMap<>();
-        Map<String, Integer> fam = new TreeMap<>();
-        for (ScenarioIn x : aIn.scenarios())
-        {
-            if (!x.family().equals(aFamily) || x.scenario().getLibraryRef() == null)
+            Map<String, Integer> own = new TreeMap<>();
+            Map<String, Integer> fam = new TreeMap<>();
+            for (ScenarioIn x : aIn.scenarios())
             {
-                continue;
-            }
-            for (String c : x.scenario().getLibraryRef().getCtPackages())
-            {
-                if (c.startsWith(prefix))
+                if (!x.family().equals(aFamily) || x.scenario().getLibraryRef() == null)
                 {
-                    fam.merge(c, 1, Integer::sum);
-                    if (aRule.equals(x.scenario().getCoreId()))
+                    continue;
+                }
+                for (String c : x.scenario().getLibraryRef().getCtPackages())
+                {
+                    if (c.startsWith(prefix))
                     {
-                        own.merge(c, 1, Integer::sum);
+                        fam.merge(c, 1, Integer::sum);
+                        if (aRule.equals(x.scenario().getCoreId()))
+                        {
+                            own.merge(c, 1, Integer::sum);
+                        }
                     }
                 }
             }
+            String why = !own.isEmpty() ? "the rule's executing sources"
+                    : !fam.isEmpty() ? "the " + aFamily + " family's most frequent" : null;
+            Optional<String> pick = (own.isEmpty() ? fam : own).entrySet().stream().max(Map.Entry
+                    .<String, Integer> comparingByValue().thenComparing(Map.Entry.comparingByKey()))
+                    .map(Map.Entry::getKey);
+            if (pick.isEmpty())
+            {
+                pick = aIn.store().ctPackages().stream().filter(c -> c.startsWith(prefix))
+                        .max(Comparator.naturalOrder());
+                why = "the newest the store holds";
+            }
+            if (pick.isPresent())
+            {
+                out.add(pick.get());
+                aWhy.add(pick.get() + " (" + why + ")");
+            }
         }
-        Map<String, Integer> pick = own.isEmpty() ? fam : own;
-        return pick.entrySet().stream().max(Map.Entry.comparingByValue())
-                .map(e -> List.of(e.getKey())).orElse(List.of());
+        return out;
     }
 
 

@@ -2,6 +2,7 @@ package net.cumba.corej.core.census;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -1762,5 +1763,184 @@ class RouteScenarioWriterTest
         Written w = write(new Request("COREJ-SDTM-9921", Kind.COL, "C", State.PRESENT, null, base,
                 "10017947"), rule, store(), Map.of());
         assertEquals(List.of("10017947", "10017947"), column(w.text(), "AE", "C"), w.text());
+    }
+
+    // ---- WR-FIX3: ADaM and CDASH codelists, the CT choice -------------------------------------
+
+
+    /**
+     * WR-FIX3 (coordinator): the store's ADaM structure variables and CDASH domain fields carry
+     * their codelistIds (the library provider serves SDTMIG / SENDIG only) - ADaMIG 1.3 ADSL.AGEU
+     * is C66781 (Age Unit), CDASHIG 2.1 DM.SEX C66731.
+     */
+    @Test
+    void wrfix3_adamAndCdashVariablesResolveTheirCodelists()
+    {
+        RouteCoverageCensus.Store real = RouteCoverageCensus.storeView();
+        Map<String, Set<String>> ageu = real.codelistTerms("ADAMIG 1.3", "ADSL", "AGEU",
+                List.of("sdtmct-2025-03-28"));
+        assertNotNull(ageu);
+        assertTrue(ageu.containsKey("C66781") && ageu.get("C66781").contains("YEARS"),
+                String.valueOf(ageu));
+        Map<String, Set<String>> sex = real.codelistTerms("CDASHIG 2.1", "DM", "SEX",
+                List.of("sdtmct-2025-03-28"));
+        assertNotNull(sex);
+        assertTrue(sex.containsKey("C66731") && sex.get("C66731").contains("M"),
+                String.valueOf(sex));
+        assertTrue(real.ctPackages().stream().anyMatch(c -> c.startsWith("adamct-")),
+                "the store holds adamct packages");
+    }
+
+
+    /**
+     * WR-FIX3: a file that binds no CT takes one package per CT family of its standard - ADaM
+     * sdtmct + adamct, CDASH cdashct + sdtmct - the rule's sources' version, else the family's most
+     * frequent, else the newest the store holds; the reason is recorded.
+     */
+    @Test
+    void wrfix3_theCtChoiceCoversEveryFamilyOfTheStandard()
+    {
+        StubStore st = store();
+        RouteCoverageCensus.Store held = new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return st.library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return null;
+            }
+
+
+            @Override
+            public List<String> ctPackages()
+            {
+                return List.of("sdtmct-2024-03-29", "sdtmct-2025-03-28", "adamct-2024-09-27",
+                        "adamct-2025-03-28", "cdashct-2025-03-28", "sendct-2025-09-26");
+            }
+        };
+        Inputs in = new Inputs(Map.of(), List.of(), held, List.of());
+        List<String> why = new ArrayList<>();
+        assertEquals(List.of("sdtmct-2025-03-28", "adamct-2025-03-28"),
+                RouteScenarioWriter.corpusCt(in, "R-1", "corej", "adamig-1-3", why));
+        assertTrue(why.stream().allMatch(w -> w.contains("the newest the store holds")),
+                why.toString());
+        assertEquals(List.of("cdashct-2025-03-28", "sdtmct-2025-03-28"),
+                RouteScenarioWriter.corpusCt(in, "R-1", "corej", "cdashig-2-1", new ArrayList<>()));
+        assertEquals(List.of("sendct-2025-09-26"), RouteScenarioWriter.corpusCt(in, "R-1", "corej",
+                "sendig-3-1-1", new ArrayList<>()));
+    }
+
+
+    /**
+     * WR-FIX3 end to end: a store-list ADSL BUILD completes AGEU with a C66781 term, never X, and
+     * binds the CT it took (sdtmct + adamct) in its header, recorded in the worksheet.
+     */
+    @Test
+    void wrfix3_anAdslBuildsAgeuTakesAnAgeUnitTerm() throws IOException
+    {
+        RouteCoverageCensus.Store real = RouteCoverageCensus.storeView();
+        StubStore st = new StubStore().adam("ADAMIG 1.3", "SUBJECT LEVEL ANALYSIS DATASET",
+                "STUDYID", "USUBJID", "AGEU");
+        RouteCoverageCensus.Store hybrid = new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return st.library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return st.adamRequired(aPackageName, aStructure);
+            }
+
+
+            @Override
+            public @Nullable Map<String, Set<String>> codelistTerms(String aPackageName,
+                    String aDataset, String aVariable, List<String> aCtPackages)
+            {
+                return real.codelistTerms(aPackageName, aDataset, aVariable, aCtPackages);
+            }
+
+
+            @Override
+            public List<String> ctPackages()
+            {
+                return real.ctPackages();
+            }
+        };
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-ADAM-9920", "ADaMIG", "1.3",
+                RouteCoverageCensusTest.domains("ADSL"), "", "not empty(C) and STUDYID == \"S\"",
+                "");
+        Written w = writeAt(
+                new Request("COREJ-ADAM-9920", Kind.COL, "C", State.PRESENT, null, null, null),
+                RouteCoverageCensusTest.packages("corej", "adamig-1-3", rule), hybrid, Map.of());
+        assertTrue(Set.of("DAYS", "HOURS", "MONTHS", "WEEKS", "YEARS")
+                .contains(column(w.text(), "ADSL", "AGEU").getFirst()), w.text());
+        assertTrue(w.text().contains(" ct=sdtmct-") && w.text().contains(" ct=adamct-"), w.text());
+        assertTrue(w.worksheet().contains("CT bound for codelisted cells [sdtmct-"), w.worksheet());
+    }
+
+
+    /** WR-FIX3 end to end: a store-list CDASH DM BUILD completes SEX (HR) with a C66731 term. */
+    @Test
+    void wrfix3_aCdashBuildsCodelistedFieldTakesATerm() throws IOException
+    {
+        RouteCoverageCensus.Store real = RouteCoverageCensus.storeView();
+        StubStore st = new StubStore().dataset("CDASHIG 2.1", "DM", "Special Purpose", "STUDYID",
+                "HR", "SUBJID", "HR", "SEX", "HR", "C", "O");
+        RouteCoverageCensus.Store hybrid = new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return st.library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return null;
+            }
+
+
+            @Override
+            public @Nullable Map<String, Set<String>> codelistTerms(String aPackageName,
+                    String aDataset, String aVariable, List<String> aCtPackages)
+            {
+                return real.codelistTerms(aPackageName, aDataset, aVariable, aCtPackages);
+            }
+
+
+            @Override
+            public List<String> ctPackages()
+            {
+                return real.ctPackages();
+            }
+        };
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-CDASH-9919", "CDASHIG", "2.1",
+                RouteCoverageCensusTest.domains("DM"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Written w = writeAt(
+                new Request("COREJ-CDASH-9919", Kind.COL, "C", State.PRESENT, null, null, null),
+                RouteCoverageCensusTest.packages("corej", "cdashig-2-1", rule), hybrid, Map.of());
+        String sex = column(w.text(), "DM", "SEX").getFirst();
+        assertNotEquals("X", sex, w.text());
+        List<String> bound = RouteScenarioWriter.ctOf(w.text());
+        assertTrue(bound.stream().anyMatch(c -> c.startsWith("cdashct-")), w.text());
+        Map<String, Set<String>> terms = real.codelistTerms("CDASHIG 2.1", "DM", "SEX", bound);
+        assertNotNull(terms);
+        assertTrue(terms.get("C66731").contains(sex), sex + " is a C66731 term of " + bound);
     }
 }

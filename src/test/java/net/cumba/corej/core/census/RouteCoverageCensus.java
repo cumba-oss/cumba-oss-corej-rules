@@ -24,6 +24,13 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.cumba.cdisc.metadata.store.MetadataStore;
+import net.cumba.cdisc.metadata.store.StoredClass;
+import net.cumba.cdisc.metadata.store.StoredDataStructure;
+import net.cumba.cdisc.metadata.store.StoredDomain;
+import net.cumba.cdisc.metadata.store.StoredField;
+import net.cumba.cdisc.metadata.store.StoredProduct;
+import net.cumba.cdisc.metadata.store.StoredVariable;
+import net.cumba.cdisc.metadata.store.StoredVariableSet;
 import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
 import net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses;
 import net.cumba.cdisc.metadata.store.standards.WildcardPattern;
@@ -528,6 +535,18 @@ public final class RouteCoverageCensus
          * @return the keys in order, empty when the store serves none
          */
         default List<String> keyVariables(String aPackageName, String aDataset)
+        {
+            return List.of();
+        }
+
+
+        /**
+         * The CT package ids the store holds (WR-FIX3: the newest of a family is the last resort of
+         * a file that binds no CT); none by default.
+         *
+         * @return the ids
+         */
+        default List<String> ctPackages()
         {
             return List.of();
         }
@@ -2914,6 +2933,14 @@ public final class RouteCoverageCensus
 
 
             @Override
+            public List<String> ctPackages()
+            {
+                MetadataStore store = openStore();
+                return store == null ? List.of() : store.heldCtPackageIds();
+            }
+
+
+            @Override
             public List<String> keyVariables(String aPackageName, String aDataset)
             {
                 Optional<MetadataProvider> p = typed.computeIfAbsent(aPackageName,
@@ -2942,6 +2969,13 @@ public final class RouteCoverageCensus
                 List<String> codes = StoreLibraryProvider.over(store).variableCodelistCCodes(
                         aPackageName.substring(0, space), aPackageName.substring(space + 1),
                         aDataset, aVariable);
+                if (codes.isEmpty())
+                {
+                    // the library provider serves SDTMIG / SENDIG only; an ADaM structure's
+                    // variables and a CDASH domain's fields carry their codelistIds in the
+                    // product itself (WR-FIX3: ADaMIG 1.3 ADSL.AGEU -> C66781)
+                    codes = productCodelists(store, aPackageName, aDataset, aVariable);
+                }
                 Map<String, Set<String>> out = new TreeMap<>();
                 StoreCtProvider ct = aCtPackages.isEmpty() ? null
                         : StoreCtProvider.of(store, aCtPackages);
@@ -2968,6 +3002,62 @@ public final class RouteCoverageCensus
                         .orElse(null);
             }
         };
+    }
+
+
+    /**
+     * The codelistIds of an ADaM variable (the structure named as the dataset, else the first
+     * structure carrying it) or of a CDASH field (the domain named as the dataset) at a package.
+     */
+    static List<String> productCodelists(MetadataStore aStore, String aPackageName, String aDataset,
+            String aVariable)
+    {
+        int space = aPackageName.lastIndexOf(' ');
+        String name = aPackageName.substring(0, space).toLowerCase(Locale.ROOT);
+        String version = aPackageName.substring(space + 1).replace('.', '-');
+        String key = name.startsWith("adam") ? "standards/adam/" + name + "-" + version
+                : name.startsWith("cdash") ? "standards/" + name + "/" + version : null;
+        Optional<StoredProduct> product = key == null ? Optional.empty() : aStore.product(key);
+        if (product.isEmpty())
+        {
+            return List.of();
+        }
+        List<String> first = null;
+        for (StoredDataStructure d : product.get().dataStructures())
+        {
+            for (StoredVariableSet vs : d.variableSets())
+            {
+                for (StoredVariable v : vs.variables())
+                {
+                    if (aVariable.equalsIgnoreCase(v.name()) && v.codelistIds() != null)
+                    {
+                        if (aDataset.equalsIgnoreCase(d.name()))
+                        {
+                            return v.codelistIds();
+                        }
+                        first = first == null ? v.codelistIds() : first;
+                    }
+                }
+            }
+        }
+        for (StoredClass c : product.get().classes())
+        {
+            for (StoredDomain d : c.domains())
+            {
+                if (!aDataset.equalsIgnoreCase(d.name()))
+                {
+                    continue;
+                }
+                for (StoredField f : d.fields())
+                {
+                    if (aVariable.equalsIgnoreCase(f.name()) && f.codelistIds() != null)
+                    {
+                        return f.codelistIds();
+                    }
+                }
+            }
+        }
+        return first == null ? List.of() : first;
     }
 
 
