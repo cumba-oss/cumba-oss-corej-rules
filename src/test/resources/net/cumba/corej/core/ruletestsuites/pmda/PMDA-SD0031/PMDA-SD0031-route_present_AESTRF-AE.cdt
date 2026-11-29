@@ -1,0 +1,34 @@
+#!RuleTest
+#test PMDA-SD0031 expect=noViolation domain=AE
+#note "route: PRESENT AESTRF (subject --STRF, COL); source pmda/PMDA-SD0031/PMDA-SD0031-invalid-AE.cdt pins 2 at rows 1,2; predicted 0 at rows - because AESTRF=BEFORE on every record makes empty(AESTRF) FALSE, which kills the conjunction on rows 1 and 2 that fired in the source"
+#expectViolationCount 0
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AESTDTC  type=Char label="Start Date/Time of Adverse Event"
+col AEENDTC  type=Char label="End Date/Time of Adverse Event"
+col AEENRTPT type=Char label="End Relative to Reference Time Point"
+col AESTRF type=Char
+col AEACN type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESER type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+---
+S1 | AE | 001 | 1 | HEADACHE |            | 2020-01-05 | | BEFORE | DOSE INCREASED | 1 | X | X | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1
+S1 | AE | 001 | 2 | NAUSEA   |            |            | ONGOING | BEFORE | DOSE INCREASED | 1 | X | X | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1
+S1 | AE | 001 | 3 | RASH     | 2020-01-01 | 2020-01-04 | | BEFORE | DOSE INCREASED | 1 | X | X | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1

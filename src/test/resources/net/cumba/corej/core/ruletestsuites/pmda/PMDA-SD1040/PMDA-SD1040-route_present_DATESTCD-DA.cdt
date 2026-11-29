@@ -1,0 +1,40 @@
+#!RuleTest
+#test PMDA-SD1040 expect=violation domain=DA
+#note "route: PRESENT DATESTCD (subject --TESTCD, COL); source BUILD pins 0 at rows -; predicted 1 at rows 1 because row 1 DASCAT=DISPAMT equals DATESTCD=DISPAMT; rows 2-8 hold DASCAT=STUDY MEDICATION, equal to nothing"
+#expectViolationCount 1
+#expectViolationAt row=1 DASEQ=1
+# SDTMIG 3.2 §6.3 (DA) Examples 1-2 (p. 164:5-36); built by lane D-EVT 2026-11-03 from the text layer (method/SCENARIOS.md, Q119 (a)).
+# Exp columns present; DAGRPID and DADY are not printed (empty).
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+dataset DA class="FINDINGS" label="Drug Accountability"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DASEQ type=Num label="Sequence Number"
+col DAGRPID type=Char label="Group ID"
+col DAREFID type=Char label="Reference ID"
+col DASPID type=Char label="Sponsor-Defined Identifier"
+col DATESTCD type=Char label="Short Name of Accountability Assessment"
+col DATEST type=Char label="Name of Accountability Assessment"
+col DACAT type=Char label="Category of Assessment"
+col DAORRES type=Char label="Assessment Result in Original Units"
+col DAORRESU type=Char label="Original Units"
+col DASTRESC type=Char label="Assessment Result in Std Format"
+col DASTRESN type=Num label="Numeric Result/Finding in Standard Units"
+col DASTRESU type=Char label="Assessment Standard Units"
+col VISITNUM type=Num label="Visit Number"
+col EPOCH type=Char label="Epoch"
+col DADTC type=Char label="Date/Time of Accountability Assessment"
+col DADY type=Num label="Study Day of Accountability Assessment"
+col DASCAT type=Char
+---
+ABC | DA | ABC/01001 | 1 |  | XBYCC-E990A | A375827 | DISPAMT | Dispensed Amount | Study Medication | 30 | TABLETS | 30 | 30 | TABLETS | 1 | Study Med Period 1 | 2004-06-15 |  | DISPAMT
+ABC | DA | ABC/01001 | 2 |  | XBYCC-E990A | A375827 | RETAMT | Returned Amount | Study Medication | 5 | TABLETS | 5 | 5 | TABLETS | 2 | Study Med Period 1 | 2004-07-15 |  | STUDY MEDICATION
+ABC | DA | ABC/01001 | 3 |  | XBYCC-E990B | A227588 | DISPAMT | Dispensed Amount | Study Medication | 15 | TABLETS | 15 | 15 | TABLETS | 1 | Study Med Period 1 | 2004-06-15 |  | STUDY MEDICATION
+ABC | DA | ABC/01001 | 4 |  | XBYCC-E990B | A227588 | RETAMT | Returned Amount | Study Medication | 0 | TABLETS | 0 | 0 | TABLETS | 2 | Study Med Period 1 | 2004-07-15 |  | STUDY MEDICATION
+ABC | DA | ABC/01001 | 5 |  |  |  | DISPAMT | Dispensed Amount | Rescue Medication | 10 | TABLETS | 10 | 10 | TABLETS | 1 | Study Med Period 1 | 2004-06-15 |  | STUDY MEDICATION
+ABC | DA | ABC/01001 | 6 |  |  |  | RETAMT | Returned Amount | Rescue Medication | 10 | TABLETS | 10 | 10 | TABLETS | 2 | Study Med Period 1 | 2004-07-15 |  | STUDY MEDICATION
+ABC | DA | ABC/01001 | 1 |  |  | AB001 | DISPAMT | Dispensed Amount | Study Medication | 1 | CONTAINER | 1 | 1 | CONTAINER | 1 |  | 2004-06-15 |  | STUDY MEDICATION
+ABC | DA | ABC/01001 | 2 |  |  | AB002 | DISPAMT | Dispensed Amount | Study Medication | 1 | CONTAINER | 1 | 1 | CONTAINER | 1 |  | 2004-06-15 |  | STUDY MEDICATION
+---

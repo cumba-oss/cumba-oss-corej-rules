@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-SD1271 expect=violation domain=TE
+#note "route: PRESENT TEENRL (subject TEENRL, COL); source pmda/PMDA-SD1271/PMDA-SD1271-invalid-noteenrl-TE.cdt pins 2 at rows (count only); predicted 2 at rows 1,2 because the added TEENRL is the same text on both rows, so (TRT1, Treatment, Randomization, 28 days after start of Element, P28D) still occurs twice"
+#expectViolationCount 2
+#expectViolationAt row=1 ETCD=TRT1
+#expectViolationAt row=2 ETCD=TRT1
+#library standard=sdtmig version=3-4
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+col TEENRL type=Char
+---
+S1 | TE | TRT1 | Treatment | Randomization | P28D | 28 days after start of Element
+S1 | TE | TRT1 | Treatment | Randomization | P28D | 28 days after start of Element
+---

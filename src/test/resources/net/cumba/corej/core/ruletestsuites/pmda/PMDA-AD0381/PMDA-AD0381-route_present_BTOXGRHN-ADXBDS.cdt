@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0381 expect=violation domain=ADXBDS
+#note "route: PRESENT BTOXGRHN (subject BTOXGRHN, COL); source BUILD pins 0 at rows -; predicted 2 at rows 1,2 because both rows share BTOXGRHN=1 and PARAMCD=GLUC but BTOXGRH is GRADE 1 / GRADE 2, a tie, so both rows are flagged"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#library standard=adamig version=1-2
+dataset ADXBDS class="BASIC DATA STRUCTURE"
+col PARAMCD type=Char
+col BTOXGRH type=Char
+col BTOXGRHN type=Num
+col PARAM type=Char
+col STUDYID type=Char
+col USUBJID type=Char
+---
+GLUC | GRADE 1 | 1 | X | X | X
+GLUC | GRADE 2 | 1 | X2 | X | X
+---

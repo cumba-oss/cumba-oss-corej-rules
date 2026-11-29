@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-AD0325 expect=violation domain=ADXAO
+#note "route: PRESENT APERIOD (subject APERIOD, COL); source BUILD pins 0 at rows -; predicted 2 at rows 1,2 because both rows share APERIOD=1 and ASPERC=PERIOD 1 but ASPER is 1 / 2, a tie, so both rows are flagged"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#library standard=adamig version=1-1
+dataset ADXAO class="ADAM OTHER"
+col ASPERC type=Char
+col APERIOD type=Char
+col ASPER type=Char
+---
+PERIOD 1 | 1 | 1
+PERIOD 1 | 1 | 2
+---

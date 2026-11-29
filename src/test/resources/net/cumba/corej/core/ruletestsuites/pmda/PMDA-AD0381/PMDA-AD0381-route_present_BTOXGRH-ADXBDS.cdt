@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-AD0381 expect=noViolation domain=ADXBDS
+#note "route: PRESENT BTOXGRH (subject BTOXGRH, COL); source BUILD pins 0 at rows -; predicted 0 at rows - because BTOXGRH is GRADE 1 on both rows of the one (BTOXGRHN=1, PARAMCD=GLUC) group, a single distinct value, so is_inconsistent_across_dataset flags nothing"
+#expectViolationCount 0
+#library standard=adamig version=1-2
+dataset ADXBDS class="BASIC DATA STRUCTURE"
+col PARAMCD type=Char
+col BTOXGRHN type=Num
+col BTOXGRH type=Char
+col PARAM type=Char
+col STUDYID type=Char
+col USUBJID type=Char
+---
+GLUC | 1 | GRADE 1 | X | X | X
+GLUC | 1 | GRADE 1 | X2 | X | X
+---
