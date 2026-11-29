@@ -628,6 +628,45 @@ public final class RouteCoverageCensus
         {
             return List.of();
         }
+
+
+        /**
+         * The submission values of one codelist ({@code C118971}, CCCAT) in the bound CT; none by
+         * default.
+         *
+         * @param aCtPackages
+         *            the CT package ids bound
+         * @param aCCode
+         *            the codelist's c-code
+         * @return the terms, empty when the store serves none
+         */
+        default Set<String> codelistTermsOf(List<String> aCtPackages, String aCCode)
+        {
+            return Set.of();
+        }
+
+
+        /**
+         * The terms of every bound codelist of a QRS class and role ({@code Clinical
+         * Classification} / {@code Test Code}: every instrument's Test Code list) at a package, as
+         * {@code MetadataProvider.getCodelistsOfClass} serves them (WR-FIX4 (jjj)); none by
+         * default.
+         *
+         * @param aPackageName
+         *            {@code "SDTMIG 3.3"}
+         * @param aCtPackages
+         *            the CT package ids bound
+         * @param aQrsClass
+         *            the QRS class
+         * @param aRole
+         *            the role
+         * @return the terms
+         */
+        default Set<String> classTerms(String aPackageName, List<String> aCtPackages,
+                String aQrsClass, String aRole)
+        {
+            return Set.of();
+        }
     }
 
 
@@ -2715,6 +2754,7 @@ public final class RouteCoverageCensus
         }
         Map<String, Acc> accs = aAccs.get(s.getCoreId());
         Set<String> wildcards = wildcardNames(rule);
+        Set<String> cited = cited(s.getNote());
         String dsClass = isAdam(packageName(pkgKey)) ? null
                 : scenarioClass(primary, aLegit.store(), packageName(pkgKey), code);
         List<Cover> mine = new ArrayList<>();
@@ -2749,6 +2789,11 @@ public final class RouteCoverageCensus
                 }
                 Legit l = legitOf(aLegit, pkgKey, code, structure, concrete, sub.kind() == Kind.PAT,
                         st);
+                if (l == Legit.UNDEFINED && st == State.PRESENT
+                        && allCited(cited, concrete, code, primary.getMetaData().getName()))
+                {
+                    l = Legit.LEGIT; // the file cites the IG text permitting it (WR-FIX4 (aaa))
+                }
                 if ((l == Legit.REQUIRED || l == Legit.UNDEFINED)
                         && acc.where.getOrDefault(st, Map.of()).getOrDefault(Legit.TARGET, Set.of())
                                 .contains(pkgKey + "|" + code))
@@ -3488,6 +3533,39 @@ public final class RouteCoverageCensus
 
 
             @Override
+            public Set<String> codelistTermsOf(List<String> aCtPackages, String aCCode)
+            {
+                MetadataStore store = openStore();
+                if (store == null || aCtPackages.isEmpty())
+                {
+                    return Set.of();
+                }
+                return StoreCtProvider.of(store, aCtPackages).codelistByCCode(aCCode)
+                        .map(l -> (Set<String>) new TreeSet<>(l.termsBySubmissionValue().keySet()))
+                        .orElse(Set.of());
+            }
+
+
+            @Override
+            public Set<String> classTerms(String aPackageName, List<String> aCtPackages,
+                    String aQrsClass, String aRole)
+            {
+                int space = aPackageName.lastIndexOf(' ');
+                if (space < 0 || aCtPackages.isEmpty())
+                {
+                    return Set.of();
+                }
+                String name = aPackageName.substring(0, space).toLowerCase(Locale.ROOT);
+                String version = aPackageName.substring(space + 1).replace('.', '-');
+                Set<String> out = new TreeSet<>();
+                factory.forSdtm(name, version, aCtPackages)
+                        .ifPresent(p -> p.getCodelistsOfClass(aQrsClass, aRole).forEach(
+                                l -> l.getEntries().forEach(e -> out.add(e.getCodeValue()))));
+                return out;
+            }
+
+
+            @Override
             public List<String> ctPackages()
             {
                 MetadataStore store = openStore();
@@ -3549,12 +3627,25 @@ public final class RouteCoverageCensus
 
 
             @Override
+            // the store is opened once per JVM and stays open, read-only (openStore)
+            @SuppressWarnings("PMD.CloseResource")
             public @Nullable String dataType(String aPackageName, String aDataset, String aVariable)
             {
                 Optional<MetadataProvider> p = typed.computeIfAbsent(aPackageName,
                         n -> typedProvider(factory, n));
-                return p.map(x -> x.getVariableMetadata(aDataset, aVariable).get("simpleDatatype"))
+                String t = p
+                        .map(x -> x.getVariableMetadata(aDataset, aVariable).get("simpleDatatype"))
                         .orElse(null);
+                if (t == null)
+                {
+                    // WR-FIX4 (bbb): an ADaM BDS / OCCDS variable (APERIOD) or a CDASH field the
+                    // provider answers no type for - the product's own simpleDatatype, so a TOGGLE
+                    // flip and a BUILD type the column alike
+                    MetadataStore store = openStore();
+                    t = store == null ? null
+                            : productDatatype(store, aPackageName, aDataset, aVariable);
+                }
+                return t;
             }
         };
     }
@@ -3613,6 +3704,129 @@ public final class RouteCoverageCensus
             }
         }
         return first == null ? List.of() : first;
+    }
+
+
+    /**
+     * The simpleDatatype of an ADaM variable (the structure named as the dataset, else the first
+     * structure carrying it) or a CDASH field (the domain named as the dataset) at a package.
+     */
+    static @Nullable String productDatatype(MetadataStore aStore, String aPackageName,
+            String aDataset, String aVariable)
+    {
+        int space = aPackageName.lastIndexOf(' ');
+        if (space < 0)
+        {
+            return null;
+        }
+        String name = aPackageName.substring(0, space).toLowerCase(Locale.ROOT);
+        String version = aPackageName.substring(space + 1).replace('.', '-');
+        String key = name.startsWith("adam") ? "standards/adam/" + name + "-" + version
+                : name.startsWith("cdash") ? "standards/" + name + "/" + version : null;
+        Optional<StoredProduct> product = key == null ? Optional.empty() : aStore.product(key);
+        if (product.isEmpty())
+        {
+            return null;
+        }
+        String first = null;
+        for (StoredDataStructure d : product.get().dataStructures())
+        {
+            for (StoredVariableSet vs : d.variableSets())
+            {
+                for (StoredVariable v : vs.variables())
+                {
+                    if (aVariable.equalsIgnoreCase(v.name()) && v.simpleDatatype() != null)
+                    {
+                        if (aDataset.equalsIgnoreCase(d.name()))
+                        {
+                            return v.simpleDatatype();
+                        }
+                        first = first == null ? v.simpleDatatype() : first;
+                    }
+                }
+            }
+        }
+        for (StoredClass c : product.get().classes())
+        {
+            for (StoredDomain d : c.domains())
+            {
+                if (!aDataset.equalsIgnoreCase(d.name()))
+                {
+                    continue;
+                }
+                for (StoredField f : d.fields())
+                {
+                    if (aVariable.equalsIgnoreCase(f.name()) && f.simpleDatatype() != null)
+                    {
+                        return f.simpleDatatype();
+                    }
+                }
+            }
+        }
+        return first;
+    }
+
+    /** The route clause's citation tail a writer puts in a file's note (WR-FIX4 (aaa)). */
+    static final String CITES = "cites ";
+
+    /**
+     * The {@code DS.COL} names a scenario's note cites from the IG text ({@code ; cites
+     * DS.COL=<ref>,…}, the route writer's {@code --add-col}): such a column is legitimate in that
+     * file - the writer verified the citation against the text layer.
+     *
+     * @param aNote
+     *            the scenario's note, or null
+     * @return the cited names, upper case
+     */
+    static Set<String> cited(@Nullable String aNote)
+    {
+        Set<String> out = new TreeSet<>();
+        if (aNote == null)
+        {
+            return out;
+        }
+        int at = aNote.indexOf("; " + CITES);
+        if (at < 0)
+        {
+            return out;
+        }
+        String tail = aNote.substring(at + 2 + CITES.length());
+        int end = tail.indexOf(';');
+        for (String part : (end < 0 ? tail : tail.substring(0, end)).split(",", -1))
+        {
+            int eq = part.indexOf('=');
+            if (eq > 0)
+            {
+                out.add(part.substring(0, eq).trim().toUpperCase(Locale.ROOT));
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * Whether every member is cited: a qualified one by its own {@code DS.COL}, an unqualified one
+     * on the dataset by its code or its block name.
+     */
+    static boolean allCited(Set<String> aCited, List<String> aMembers, String aCode,
+            @Nullable String aBlock)
+    {
+        if (aCited.isEmpty() || aMembers.isEmpty())
+        {
+            return false;
+        }
+        for (String m : aMembers)
+        {
+            String u = m.toUpperCase(Locale.ROOT);
+            boolean hit = u.indexOf('.') > 0 ? aCited.contains(u)
+                    : aCited.contains(aCode.toUpperCase(Locale.ROOT) + "." + u) || (aBlock != null
+                            && aCited.contains(aBlock.toUpperCase(Locale.ROOT) + "." + u));
+            if (!hit)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
 
