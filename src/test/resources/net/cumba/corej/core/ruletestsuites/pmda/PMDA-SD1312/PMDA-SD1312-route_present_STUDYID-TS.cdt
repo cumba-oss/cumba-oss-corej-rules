@@ -1,8 +1,8 @@
 #!RuleTest
 #test PMDA-SD1312 expect=violation domain=TS
-#note "route: PRESENT STUDYID (subject STUDYID, COL); source BUILD pins 0 at rows -; predicted 1 at rows 8 because the added rows 6 (STYPE=INTERVENTIONAL) and 7 (INTTYPE=DRUG) give both counts 1; the added row 8 PCLAS has TSVAL blank and TSVALNF is absent; only that row has TSPARMCD=PCLAS"
+#note "route: PRESENT STUDYID (subject STUDYID, COL); source BUILD pins 0 at rows -; predicted 1 at rows 8 because the PCLAS record (row 8) has TSVAL and TSVALNF both blank while study XYZ has STYPE=INTERVENTIONAL (row 6) and INTTYPE=DRUG (row 7); TSVAL is populated on other records, so the Message_Folded collapse does not apply"
 #expectViolationCount 1
-#expectViolationAt row=8 TSPARMCD=PCLAS TSSEQ=5
+#expectViolationAt row=8 TSSEQ=5
 # SDTMIG 3.4 §7.4.2 TS Example 2 (pp. 421:50-422:7, 5 rows as printed); every Exp column (TSVAL, TSVALCD, TSVCDREF, TSVCDVER) and the printed Perm columns TSGRPID, TSVALNF present. As printed: TSPARM of the TITLE row is "Trial Type" (already filed: C-34 (c)); row 5 TSVCDVER 2017-03-01 is no CDISC CT package date (C-144).
 #   Built by fix pass FIX-SDTM (COV, 2026-11-12, Q119 (a), A6-R10: its own base); NOT stamped by stamp-igex.py (an -exN body) — hand scenarios <ID>-ig<V>exN-<DOM>.cdt carry the pins (FIX-SDTM/scripts/walk2.py).
 #library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-09-26
@@ -15,16 +15,17 @@ col TSGRPID type=Char
 col TSPARMCD type=Char
 col TSPARM type=Char
 col TSVAL type=Char
+col TSVALNF type=Char
 col TSVALCD type=Char
 col TSVCDREF type=Char
 col TSVCDVER type=Char
 ---
-XYZ | TS | 1 |  | TITLE | Trial Type | A Study Comparing Cardiovascular Effects of Ticagrelor Versus Placebo in Patients With Type 2 Diabetes Mellitus (THEMIS) |  |  | 
-XYZ | TS | 1 |  | TDIGRP | Diagnosis Group | Diabetes mellitus type 2 | 44054006 | SNOMED | 2017-03
-XYZ | TS | 1 |  | INDIC | Trial Indication | Cardiac infarction | 22298006 | SNOMED | 2017-03
-XYZ | TS | 2 |  | INDIC | Trial Indication | Cerebrovascular accident | 230690007 | SNOMED | 2017-01
-XYZ | TS | 1 |  | TINDTP | Trial Intent Type | PREVENTION | C49657 | CDISC CT | 2017-03-01
-XYZ | TS | 3 |  | STYPE | Study Type | INTERVENTIONAL | C98388 | CDISC CT | 
-XYZ | TS | 4 |  | INTTYPE | Intervention Type | DRUG | C1909 | CDISC CT | 
-XYZ | TS | 5 |  | PCLAS | Pharmacologic Class |  |  |  | 
+XYZ | TS | 1 |  | TITLE | Trial Type | A Study Comparing Cardiovascular Effects of Ticagrelor Versus Placebo in Patients With Type 2 Diabetes Mellitus (THEMIS) |  |  |  | 
+XYZ | TS | 1 |  | TDIGRP | Diagnosis Group | Diabetes mellitus type 2 |  | 44054006 | SNOMED | 2017-03
+XYZ | TS | 1 |  | INDIC | Trial Indication | Cardiac infarction |  | 22298006 | SNOMED | 2017-03
+XYZ | TS | 2 |  | INDIC | Trial Indication | Cerebrovascular accident |  | 230690007 | SNOMED | 2017-01
+XYZ | TS | 1 |  | TINDTP | Trial Intent Type | PREVENTION |  | C49657 | CDISC CT | 2017-03-01
+XYZ | TS | 3 |  | STYPE | Study Type | INTERVENTIONAL |  | C98388 | CDISC CT | 
+XYZ | TS | 4 |  | INTTYPE | Intervention Type | DRUG |  | C1909 | CDISC CT | 
+XYZ | TS | 5 |  | PCLAS | Pharmacologic Class |  |  |  |  | 
 ---

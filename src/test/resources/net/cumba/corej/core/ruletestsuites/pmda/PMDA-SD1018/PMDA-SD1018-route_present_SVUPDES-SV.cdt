@@ -1,6 +1,6 @@
 #!RuleTest
 #test PMDA-SD1018 expect=noViolation domain=SV
-#note "route: PRESENT SVUPDES (subject SVUPDES, COL); source BUILD pins 0 at rows -; predicted 0 at rows - because the left join on VISITNUM and VISITDY (VISIT absent on both sides is dropped from the keys) matches rows 1-4 and 6; the unmatched row 5 carries SVUPDES"
+#note "route: PRESENT SVUPDES (subject SVUPDES, COL); source BUILD pins 0 at rows -; predicted 0 at rows - because rows 1-4 and 6 match a TV record on (VISITNUM, VISIT, VISITDY), so TV.VISITNUM is populated, and the unmatched row 5 has SVUPDES populated, so the planned-visit branch is FALSE there"
 #expectViolationCount 0
 # SDTMIG 3.3 §5.5 Example 1 (p. 85); built by lane P1 2026-10-23 (coverage increment, Q119 (a)). The example prints no TV: a minimal invented TV (keys VISITNUM, VISIT, VISITDY of the five planned visits the SV rows name, VISITDY as SV prints it) lets the TV-membership rules walk the example.
 #library-ref standard=sdtmig version=3-3
@@ -10,6 +10,7 @@ col STUDYID type=Char
 col DOMAIN type=Char
 col USUBJID type=Char
 col VISITNUM type=Num
+col VISIT type=Char
 col VISITDY type=Num
 col SVSTDTC type=Char
 col SVENDTC type=Char
@@ -17,23 +18,26 @@ col SVSTDY type=Num
 col SVENDY type=Num
 col SVUPDES type=Char
 ---
-123456 | SV | 101 | 1 | -7 | 2006-01-15 | 2006-01-20 | -6 | -1 | 
-123456 | SV | 101 | 2 | 1 | 2006-01-21 | 2006-01-21 | 1 | 1 | 
-123456 | SV | 101 | 3 | 8 | 2006-01-27 | 2006-01-27 | 7 | 7 | 
-123456 | SV | 101 | 4 | 15 | 2006-02-04 | 2006-02-04 | 15 | 15 | 
-123456 | SV | 101 | 4.1 |  | 2006-02-07 | 2006-02-07 | 18 | 18 | Evaluation of AE
-123456 | SV | 101 | 8 | 71 | 2006-02-15 | 2006-02-15 | 26 | 26 | 
+123456 | SV | 101 | 1 | SCREEN | -7 | 2006-01-15 | 2006-01-20 | -6 | -1 | 
+123456 | SV | 101 | 2 | DAY 1 | 1 | 2006-01-21 | 2006-01-21 | 1 | 1 | 
+123456 | SV | 101 | 3 | WEEK 1 | 8 | 2006-01-27 | 2006-01-27 | 7 | 7 | 
+123456 | SV | 101 | 4 | WEEK 2 | 15 | 2006-02-04 | 2006-02-04 | 15 | 15 | 
+123456 | SV | 101 | 4.1 |  |  | 2006-02-07 | 2006-02-07 | 18 | 18 | Evaluation of AE
+123456 | SV | 101 | 8 | FOLLOW-UP | 71 | 2006-02-15 | 2006-02-15 | 26 | 26 | 
 ---
 
 dataset TV label="Trial Visits"
 col STUDYID type=Char
 col DOMAIN type=Char
 col VISITNUM type=Num
+col VISIT type=Char
 col VISITDY type=Num
+col ARMCD type=Char
+col TVSTRL type=Char
 ---
-123456 | TV | 1 | -7
-123456 | TV | 2 | 1
-123456 | TV | 3 | 8
-123456 | TV | 4 | 15
-123456 | TV | 8 | 71
+123456 | TV | 1 | SCREEN | -7 | X | X
+123456 | TV | 2 | DAY 1 | 1 | X | X
+123456 | TV | 3 | WEEK 1 | 8 | X | X
+123456 | TV | 4 | WEEK 2 | 15 | X | X
+123456 | TV | 8 | FOLLOW-UP | 71 | X | X
 ---
