@@ -1,0 +1,66 @@
+#!RuleTest
+#test CDISC-AD0789 expect=noViolation domain=ADLB
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source BUILD pins 0; predicted 0 at rows none because in every group the only ABLFL=Y record is the baseline row whose AVAL equals the group BASE, so BASE != $baseline_aval is false on every row"
+#expectViolationCount 0
+# ADaM-TTE 1.0 §7.2 (HBeAg seroconversion), Table 7.2.1 source analysis dataset ADLB, pp. 22-24; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (454/455). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaM-TTE 1.0 product its example comes from (product=adam/adam-tte-1-0).
+# All 12 printed columns and 38 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty. Corrections: row 19 SRCSEQ '3008 3009' -> '3008'; row 20 SRCSEQ '' -> '3009'
+#library-ref standard=adamig version=1-3 product=adam/adam-tte-1-0
+#runLevel Info
+dataset ADLB structure=BDS
+col USUBJID type=Char label="Unique Subject Identifier"
+col ASEQ type=Num label="Analysis Sequence Number"
+col PARAM type=Char label="Parameter"
+col PARAMCD type=Char label="Parameter Code"
+col STARTDT type=Date label="Time-to-Event Origin Date for Subject"
+col AVISIT type=Char label="Analysis Visit"
+col AVALC type=Char label="Analysis Value (C)"
+col ADT type=Date label="Analysis Date"
+col ADY type=Num label="Analysis Relative Day"
+col SRCDOM type=Char label="Source Data"
+col SRCVAR type=Char label="Source Variable"
+col SRCSEQ type=Num label="Source Sequence Number"
+col BASETYPE type=Char
+col BASE type=Num
+col AVAL type=Num
+col ABLFL type=Char
+col STUDYID type=Char
+---
+1001-1001 | 1 | Hepatitis B e antigen | HBeAg | 2003-08-11 | Baseline | Positive | 2003-08-11 | -2 | LB | LBSTRESC | 2800 | LAST | 25.3 | 25.3 | Y | X
+1001-1001 | 2 | Hepatitis B e antigen | HBeAg | 2003-08-11 | Week 2 | Negative | 2003-08-27 | 15 | LB | LBSTRESC | 2801 | LAST | 25.3 | 0.5 |  | X
+1001-1001 | 3 | Hepatitis B e antigen | HBeAg | 2003-08-11 | Week 3 | Negative | 2003-09-03 | 22 | LB | LBSTRESC | 2802 | LAST | 25.3 | 0.5 |  | X
+1001-1001 | 4 | Hepatitis B e antigen | HBeAg | 2003-08-11 | Week 4 | Negative | 2003-09-09 | 28 | LB | LBSTRESC | 2803 | LAST | 25.3 | 0.5 |  | X
+1001-1001 | 5 | Hepatitis B e antigen | HBeAg | 2003-08-11 | Week 5 | Negative | 2003-09-16 | 35 | LB | LBSTRESC | 2804 | LAST | 25.3 | 0.5 |  | X
+1001-1001 | 6 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-11 | Baseline | Positive | 2003-08-11 | -2 | LB | LBSTRESC | 2805 | LAST | 18.7 | 18.7 | Y | X
+1001-1001 | 7 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-11 | Week 2 | Positive | 2003-08-27 | 15 | LB | LBSTRESC | 2806 | LAST | 18.7 | 12.0 |  | X
+1001-1001 | 8 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-11 | Week 3 | Positive | 2003-09-03 | 22 | LB | LBSTRESC | 2807 | LAST | 18.7 | 12.0 |  | X
+1001-1001 | 9 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-11 | Week 4 | Positive | 2003-09-09 | 28 | LB | LBSTRESC | 2808 | LAST | 18.7 | 12.0 |  | X
+1001-1001 | 10 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-11 | Week 5 | Positive | 2003-09-16 | 35 | LB | LBSTRESC | 2809 | LAST | 18.7 | 12.0 |  | X
+1001-1002 | 11 | Hepatitis B e antigen | HBeAg | 2003-08-19 | Baseline | Positive | 2003-08-19 | 1 | LB | LBSTRESC | 3000 | LAST | 1.0 | 1.0 | Y | X
+1001-1002 | 12 | Hepatitis B e antigen | HBeAg | 2003-08-19 | Week 2 | Negative | 2003-08-31 | 13 | LB | LBSTRESC | 3001 | LAST | 1.0 | 0.5 |  | X
+1001-1002 | 13 | Hepatitis B e antigen | HBeAg | 2003-08-19 | Week 3 | Negative | 2003-09-07 | 20 | LB | LBSTRESC | 3002 | LAST | 1.0 | 0.5 |  | X
+1001-1002 | 14 | Hepatitis B e antigen | HBeAg | 2003-08-19 | Week 4 | Negative | 2003-09-15 | 28 | LB | LBSTRESC | 3003 | LAST | 1.0 | 0.5 |  | X
+1001-1002 | 15 | Hepatitis B e antigen | HBeAg | 2003-08-19 | Week 5 | Positive | 2003-09-22 | 35 | LB | LBSTRESC | 3004 | LAST | 1.0 | 12.0 |  | X
+1001-1002 | 16 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-19 | Baseline | Negative | 2003-08-19 | 1 | LB | LBSTRESC | 3005 | LAST | 1.0 | 1.0 | Y | X
+1001-1002 | 17 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-19 | Week 2 | Negative | 2003-08-31 | 13 | LB | LBSTRESC | 3006 | LAST | 1.0 | 0.5 |  | X
+1001-1002 | 18 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-19 | Week 3 | Negative | 2003-09-07 | 20 | LB | LBSTRESC | 3007 | LAST | 1.0 | 0.5 |  | X
+1001-1002 | 19 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-19 | Week 4 | Negative | 2003-09-15 | 28 | LB | LBSTRESC | 3008 | LAST | 1.0 | 0.5 |  | X
+1001-1002 | 20 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-19 | Week 5 | Negative | 2003-09-22 | 35 | LB | LBSTRESC | 3009 | LAST | 1.0 | 0.5 |  | X
+1001-1003 | 21 | Hepatitis B e antigen | HBeAg | 2003-08-01 | Baseline | Negative | 2003-08-01 | 1 | LB | LBSTRESC | 3200 | LAST | 0.4 | 0.4 | Y | X
+1001-1003 | 22 | Hepatitis B e antigen | HBeAg | 2003-08-01 | Week 2 | Negative | 2003-08-14 | 14 | LB | LBSTRESC | 3201 | LAST | 0.4 | 0.5 |  | X
+1001-1003 | 23 | Hepatitis B e antigen | HBeAg | 2003-08-01 | Week 3 | Negative | 2003-08-21 | 21 | LB | LBSTRESC | 3202 | LAST | 0.4 | 0.5 |  | X
+1001-1003 | 24 | Hepatitis B e antigen | HBeAg | 2003-08-01 | Week 4 | Negative | 2003-08-28 | 28 | LB | LBSTRESC | 3203 | LAST | 0.4 | 0.5 |  | X
+1001-1003 | 25 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-01 | Baseline | Positive | 2003-08-01 | 1 | LB | LBSTRESC | 3204 | LAST | 1.0 | 1.0 | Y | X
+1001-1003 | 26 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-01 | Week 2 | Positive | 2003-08-14 | 14 | LB | LBSTRESC | 3205 | LAST | 1.0 | 12.0 |  | X
+1001-1003 | 27 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-01 | Week 3 | Positive | 2003-08-21 | 21 | LB | LBSTRESC | 3206 | LAST | 1.0 | 12.0 |  | X
+1001-1003 | 28 | Antibody to Hepatitis B e antigen | HBeAb | 2003-08-01 | Week 4 | Positive | 2003-08-28 | 28 | LB | LBSTRESC | 3207 | LAST | 1.0 | 12.0 |  | X
+1001-1004 | 29 | Hepatitis B e antigen | HBeAg | 2003-09-20 | Baseline | Positive | 2003-09-20 | 1 | LB | LBSTRESC | 3900 | LAST | 30.1 | 30.1 | Y | X
+1001-1004 | 30 | Hepatitis B e antigen | HBeAg | 2003-09-20 | Week 2 | Negative | 2003-10-02 | 13 | LB | LBSTRESC | 3901 | LAST | 30.1 | 0.5 |  | X
+1001-1004 | 31 | Hepatitis B e antigen | HBeAg | 2003-09-20 | Week 3 | Negative | 2003-10-09 | 20 | LB | LBSTRESC | 3902 | LAST | 30.1 | 0.5 |  | X
+1001-1004 | 32 | Hepatitis B e antigen | HBeAg | 2003-09-20 | Week 4 | Negative | 2003-10-17 | 28 | LB | LBSTRESC | 3903 | LAST | 30.1 | 0.5 |  | X
+1001-1004 | 33 | Hepatitis B e antigen | HBeAg | 2003-09-20 | Week 5 | Negative | 2003-10-24 | 35 | LB | LBSTRESC | 3904 | LAST | 30.1 | 0.5 |  | X
+1001-1004 | 34 | Antibody to Hepatitis B e antigen | HBeAb | 2003-09-20 | Baseline | Negative | 2003-09-20 | 1 | LB | LBSTRESC | 3905 | LAST | 0.6 | 0.6 | Y | X
+1001-1004 | 35 | Antibody to Hepatitis B e antigen | HBeAb | 2003-09-20 | Week 2 | Negative | 2003-10-02 | 13 | LB | LBSTRESC | 3906 | LAST | 0.6 | 0.5 |  | X
+1001-1004 | 36 | Antibody to Hepatitis B e antigen | HBeAb | 2003-09-20 | Week 3 | Negative | 2003-10-09 | 20 | LB | LBSTRESC | 3907 | LAST | 0.6 | 0.5 |  | X
+1001-1004 | 37 | Antibody to Hepatitis B e antigen | HBeAb | 2003-09-20 | Week 4 | Negative | 2003-10-17 | 28 | LB | LBSTRESC | 3908 | LAST | 0.6 | 0.5 |  | X
+1001-1004 | 38 | Antibody to Hepatitis B e antigen | HBeAb | 2003-09-20 | Week 5 | Positive | 2003-10-24 | 35 | LB | LBSTRESC | 3909 | LAST | 0.6 | 12.0 |  | X
+---

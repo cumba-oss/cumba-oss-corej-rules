@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0181 expect=noViolation domain=ADLBC
+#note "route: PRESENT BASETYPE (subject BASETYPE, COL); source cdisc/CDISC-AD0181/CDISC-AD0181-invalid-ADLBC.cdt pins 1 at rows 1; predicted 0 at rows none because BASETYPE (added as X) is present so not var_exists('BASETYPE') is false on every row"
+#expectViolationCount 0
+# Rule:Description: BASETYPE is not present, BASE is populated, and BASE is not equal to AVAL where ABLFL is equal to Y for a given value of PARAMCD for a subject
+dataset ADLBC class=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col ABLFL type=Char
+col AVAL type=Num
+col BASE type=Num
+col BASETYPE type=Char
+col PARAM type=Char
+---
+CDISCPILOT01 | 01-701-1015 | GLUC | Y | 100 | 50 | X | X
+---

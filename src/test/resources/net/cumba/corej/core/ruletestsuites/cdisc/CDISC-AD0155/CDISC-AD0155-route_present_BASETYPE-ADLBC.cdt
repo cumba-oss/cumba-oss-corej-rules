@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-AD0155 expect=noViolation domain=ADLBC
+#note "route: PRESENT BASETYPE (subject BASETYPE, COL); source cdisc/CDISC-AD0155/CDISC-AD0155-invalid-ADLBC.cdt pins 1 at rows 1; predicted 0 at rows none because BASETYPE (added as X) is present so not var_exists('BASETYPE') is false on every row"
+#expectViolationCount 0
+# Rule:Description: Within a given PARAMCD for a subject, more than one record has ABLFL equal to Y and BASETYPE is not present
+dataset ADLBC class=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col ABLFL type=Char
+col BASETYPE type=Char
+col PARAM type=Char
+---
+CDISCPILOT01 | 01-701-1015 | GLUC | Y | X | X
+CDISCPILOT01 | 01-701-1015 | GLUC | Y | X | X
+---

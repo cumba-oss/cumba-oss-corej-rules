@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0896 expect=noViolation domain=ADLBC
+#note "route: PRESENT AWTDIFF (subject AWTDIFF, COL); source cdisc/CDISC-AD0896/CDISC-AD0896-invalid-ADLBC.cdt pins 1 at rows 0 (dataset-level, nameOnly=AWU); predicted 0 at rows - because AWTDIFF is now present, so the leaf 'not var_exists(AWTDIFF)' is false and the And is false for the dataset (AWU present, AWLO/AWHI/AWTARGET absent are unchanged)"
+# Rule:Description: AWU is present and AWLO, AWHI, AWTARGET, and AWTDIFF are not present
+#expectViolationCount 0
+# Declared-tier scope: structure= states the ADaM data structure this minimal table stands for;
+# #define is its mandatory carrier (ScenarioDeclaredScopeProvider.install).
+#define standard=adamig version=1-3
+dataset ADLBC structure=BDS
+col AWU type=Char
+col AWTDIFF type=Num
+col PARAM type=Char
+col PARAMCD type=Char
+col STUDYID type=Char
+col USUBJID type=Char
+---
+- | 1 | X | X | X | X
+---

@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-AD0365 expect=noViolation domain=ADSL
+#note "route: PRESENT TRTEDTM (subject TRTEDTM, COL); source cdisc/CDISC-AD0365/CDISC-AD0365-invalid-ADSL.cdt pins 1; predicted 0 at rows none because TRTEDTM is present so $TRTEDTM_EXISTS == false is false"
+#expectViolationCount 0
+# Rule:Description: SDTM.EX is present and neither TRTEDT or TRTEDTM are present
+dataset ADSL
+col STUDYID type=Char
+col TRTEDTM type=Num
+col AGE type=Num
+col AGEU type=Char
+col ARM type=Char
+col RACE type=Char
+col SEX type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col TRT01P type=Char
+col USUBJID type=Char
+---
+CDISCPILOT01 | 1 | 1 | DAYS | X | X | F | X | X | X | X
+---
+
+dataset EX
+col STUDYID type=Char label="Study Identifier"
+---
+CDISCPILOT01
+---
