@@ -350,6 +350,23 @@ class RouteCoverageCensusTest
         assertNotNull(route(r, "COREJ-SDTM-9982", Kind.COL, "C", State.PRESENT));
     }
 
+
+    /**
+     * A computed presence argument that is no reference and no literal
+     * ({@code var_exists(concat(…))}, {@code CDISC-CG0375}) is a {@code CMP} subject spelled as the
+     * rule writes it (I2: the authored spelling is the route identity), never as the engine's AST
+     * record text, which re-keys the roster on any engine refactor of {@code Expr} (P2).
+     */
+    @Test
+    void p2_aComputedPresenceCallIsSpelledAsAuthored() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9983", "SDTMIG", "3.4", domains("AE"), "",
+                "not empty(C) and not var_exists(concat(\"ADSL.\", C))", "");
+        Map<String, Subject> s = RouteCoverageCensus.subjects("COREJ-SDTM-9983", rule);
+        assertTrue(s.containsKey("CMP|concat(\"ADSL.\", C)"), s.keySet().toString());
+        assertTrue(s.keySet().stream().noneMatch(k -> k.contains("Call[")), s.keySet().toString());
+    }
+
     // ---- K4 / K5: wildcard seeding (RV-MFX2 M1, RV-RC L2) -------------------------------------
 
     private static final String ADSL_SCOPE = "  Data_Structures:\n    Include:\n"

@@ -35,6 +35,7 @@ import net.cumba.corej.core.exec.EvaluationContext;
 import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.exec.RuleSpecialiser;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
+import net.cumba.corej.core.expr.ExpressionPrinter;
 import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.expr.eval.BroadcastFold;
@@ -821,7 +822,9 @@ public final class RouteCoverageCensus
                         aNames.add(s);
                     }
                 }
-                default -> aComputed.add(String.valueOf(c.args().getFirst()));
+                // a computed name argument (concat(…), CDISC-CG0375): spelled as authored (I2),
+                // never the AST record text, which an engine refactor of Expr would re-key
+                default -> aComputed.add(ExpressionPrinter.print(c.args().getFirst()));
                 }
             }
             c.args().forEach(a -> presenceWalk(a, aNames, aComputed));
