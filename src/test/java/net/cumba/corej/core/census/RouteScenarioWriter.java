@@ -800,7 +800,11 @@ public final class RouteScenarioWriter
         for (Cover c : all)
         {
             if (!c.rule().equals(aReq.rule()) || c.kind() != aReq.kind()
-                    || !c.subject().equals(aReq.subject()) || c.state() != aOther || !c.counts()
+                    || !c.subject().equals(aReq.subject()) || c.state() != aOther
+                    // the state itself live and legitimate; the file's other subjects are judged
+                    // below (othersLegit), so a named source is still taken and refused at
+                    // completion (K13) though its shape no longer counts (FOLD-CENFIX M2)
+                    || !c.live() || (c.legit() != Legit.LEGIT && c.legit() != Legit.UNKNOWN)
                     || "executionError".equals(c.verdict()))
             {
                 continue;

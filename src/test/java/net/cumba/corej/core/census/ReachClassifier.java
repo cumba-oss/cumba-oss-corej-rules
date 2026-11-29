@@ -145,6 +145,22 @@ public final class ReachClassifier
 
 
         /**
+         * The store's derived walk of a dataset the IG prints no table for (a SUPP / SQ dataset:
+         * {@link MetadataProvider#getStandardVariablesDetailed}, which builds SQAPMH with APID Req
+         * and USUBJID Perm from the model's AP class): name (upper case) → core, or null when the
+         * store serves no walk (FOLD-CENFIX, STORE-AP).
+         *
+         * @param aDataset
+         *            the dataset
+         * @return name → core, or null
+         */
+        default @Nullable Map<String, String> standardCores(String aDataset)
+        {
+            return null;
+        }
+
+
+        /**
          * The SDTM model's walk of one observation class for {@code aDomain}, as the store serves
          * it to the engine ({@link MetadataProvider#getStandardModelVariablesForClass}: the model
          * the IG's {@code modelHref} names, {@code --} substituted with the dataset's code): name →
@@ -476,6 +492,34 @@ public final class ReachClassifier
                         {
                             out.put(name.toUpperCase(Locale.ROOT), String.valueOf(v.get("role")));
                         }
+                    }
+                }
+                return out;
+            }
+
+
+            @Override
+            public @Nullable Map<String, String> standardCores(String aDataset)
+            {
+                if (p == null)
+                {
+                    return null;
+                }
+                List<Map<String, String>> walk = p.getStandardVariablesDetailed(
+                        MockTable.of().name(aDataset).col("DOMAIN", aDataset).build(), _ -> null);
+                if (walk == null || walk.isEmpty())
+                {
+                    return null;
+                }
+                Map<String, String> out = new LinkedHashMap<>();
+                for (Map<String, String> v : walk)
+                {
+                    String name = v.get("name");
+                    if (name != null)
+                    {
+                        String core = v.get("core");
+                        out.put(name.toUpperCase(Locale.ROOT),
+                                core == null ? "" : core.toUpperCase(Locale.ROOT));
                     }
                 }
                 return out;

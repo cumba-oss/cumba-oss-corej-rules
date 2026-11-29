@@ -69,6 +69,21 @@ class RouteCoverageCensusTest
 
         final Map<String, List<String>> adam = new TreeMap<>();
 
+        /** package → dataset → variable → core: the store's derived walk of a SUPP / SQ dataset. */
+        final Map<String, Map<String, Map<String, String>>> walks = new TreeMap<>();
+
+        StubStore walk(String aPkg, String aDataset, String... aVarCore)
+        {
+            Map<String, String> m = walks.computeIfAbsent(aPkg, k -> new TreeMap<>())
+                    .computeIfAbsent(aDataset, k -> new LinkedHashMap<>());
+            for (int i = 0; i < aVarCore.length; i += 2)
+            {
+                m.put(aVarCore[i], aVarCore[i + 1]);
+            }
+            return this;
+        }
+
+
         StubStore dataset(String aPkg, String aDataset, String aClass, String... aVarCore)
         {
             Map<String, String> m = cores.computeIfAbsent(aPkg, k -> new TreeMap<>())
@@ -162,6 +177,13 @@ class RouteCoverageCensusTest
                 {
                     return model.getOrDefault(aPackageName + "|" + aDomain + "|" + aClass,
                             Map.of());
+                }
+
+
+                @Override
+                public @Nullable Map<String, String> standardCores(String aDataset)
+                {
+                    return walks.getOrDefault(aPackageName, Map.of()).get(aDataset);
                 }
             };
         }
@@ -980,26 +1002,320 @@ class RouteCoverageCensusTest
                 must(r, "DRAFT-999001", Kind.COL, "IDVAR", State.ABSENT).demand());
     }
 
-    // ---- RV-RC1 L4: a reader pointed at the evaluated dataset is a route; no Precondition ------
+    // ---- RV-RC1 L4 / CEN-FIX: a foreign reader's columns are the NAMED dataset's ---------------
 
 
-    @Test
-    void aForeignReaderPointedAtTheDatasetItselfReadsARouteOnThatDatasetAlone() throws IOException
+    /** A store with AE (Events) and DS (Events, DSCAT permissible) at SDTMIG 3.4. */
+    private static StubStore aeDsStore()
     {
-        StubStore store = aeStore().dataset(SDTM, "DS", "Events", "STUDYID", "Req", "USUBJID",
-                "Req", "DSTERM", "Req", "DSCAT", "Perm");
+        return aeStore().dataset(SDTM, "DS", "Events", "STUDYID", "Req", "USUBJID", "Req", "DSTERM",
+                "Req", "DSCAT", "Perm");
+    }
+
+
+    /**
+     * CEN-FIX (CDISC-CG0022, CDISC-SEND-0401 / 0403): a column a {@code domain="DS"} reader reads
+     * is DS's column wherever the rule is evaluated — its states sit on every reached dataset (on
+     * DS itself as a column of the evaluated dataset, elsewhere in the run's DS block), its
+     * legitimacy is judged on DS, and its (dataset, package) set names DS. The defect it replaces
+     * gave the column states on DS alone, so no scenario evaluating another dataset could cover it.
+     */
+    @Test
+    void aForeignReadersColumnIsTheNamedDatasetsColumnOnEveryReachedDataset() throws IOException
+    {
         Rule rule = rule("COREJ-SDTM-9992", "SDTMIG", "3.4", domains("AE", "DS"), "",
                 "record_count(domain=\"DS\", group=[USUBJID], filter=(DSCAT == \"X\")) > 1", "");
         Subject s = RouteCoverageCensus.subjects("COREJ-SDTM-9992", rule).get("COL|DSCAT");
         assertNotNull(s, "DSCAT read on DS by a reader pointed at DS");
-        assertEquals("DS", s.onlyAt());
+        assertEquals("DS", s.foreign());
+        String lib = "standard=sdtmig version=3-4";
+        List<ScenarioIn> sc = List.of(
+                scenario("corej", "ds-block-AE.cdt", "COREJ-SDTM-9992", "violation", "AE", lib,
+                        block("AE", AE_BASE, "S | 1 | t")
+                                + block("DS", List.of("STUDYID", "USUBJID", "DSTERM", "DSCAT"),
+                                        "S | 1 | d | X", "S | 1 | e | X")),
+                scenario("corej", "no-block-AE.cdt", "COREJ-SDTM-9992", "noViolation", "AE", lib,
+                        block("AE", AE_BASE, "S | 1 | t")));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), sc, aeDsStore(), List.of());
+        Route absent = must(r, "COREJ-SDTM-9992", Kind.COL, "DSCAT", State.ABSENT);
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED, absent.demand());
+        String where = r.where().get("COREJ-SDTM-9992|COL|DSCAT|ABSENT");
+        assertTrue(where.contains("sdtmig-3-4|DS") && where.contains("sdtmig-3-4|AE>DS"),
+                "states on DS itself and on AE through its DS block: " + where);
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                must(r, "COREJ-SDTM-9992", Kind.COL, "DSCAT", State.PRESENT).coverage(),
+                "the AE scenario's DS block carries DSCAT");
+        assertTrue(
+                r.covers().stream().noneMatch(
+                        c -> c.file().endsWith("no-block-AE.cdt") && "DSCAT".equals(c.subject())),
+                "no DS block: no state (dataset presence)");
+    }
+
+
+    /**
+     * CEN-FIX: the foreign column's legitimacy is the NAMED dataset's — DSTERM is Required in DS,
+     * so its ABSENT state is legitimate nowhere, though AE does not define DSTERM at all.
+     */
+    @Test
+    void aForeignReadersColumnIsJudgedOnTheNamedDataset() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9995", "SDTMIG", "3.4", domains("AE"), "",
+                "record_count(domain=\"DS\", filter=(DSTERM == \"X\")) > 1", "");
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), aeDsStore(), List.of());
+        assertEquals(RouteCoverageCensus.Demand.NOT_LEGIT_REQUIRED,
+                must(r, "COREJ-SDTM-9995", Kind.COL, "DSTERM", State.ABSENT).demand());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "COREJ-SDTM-9995", Kind.COL, "DSTERM", State.PRESENT).demand());
+        assertTrue(r.where().get("COREJ-SDTM-9995|COL|DSTERM|PRESENT").contains("|AE>DS"),
+                r.where().toString());
+    }
+
+
+    /**
+     * CEN-FIX (the CDISC-SEND-0401 shape): a gate entry {@code DS.X} guarantees the reader's X on
+     * every dataset — on DS itself too (a qualified entry naming the evaluated dataset is its own
+     * column) — so X is no route anywhere.
+     */
+    @Test
+    void aForeignColumnTheGateGuaranteesIsNoRoute() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9993", "SDTMIG", "3.4", domains("AE", "DS"),
+                "Requirements:\n  Variables:\n    All:\n    - \"DS.DSCAT\"\n",
+                "record_count(domain=\"DS\", filter=(DSCAT == \"X\")) > 1", "");
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), aeDsStore(), List.of());
+        assertTrue(
+                route(r, "COREJ-SDTM-9993", Kind.COL, "DSCAT", State.PRESENT) == null
+                        && route(r, "COREJ-SDTM-9993", Kind.COL, "DSCAT", State.ABSENT) == null,
+                "DS.DSCAT is gate-guaranteed wherever the reader reads it: " + r.roster());
+    }
+
+
+    /**
+     * CEN-FIX (the COREJ-SEND-7096 shape): {@code domain="--"} is the evaluated dataset's own
+     * family, so its columns are the evaluated dataset's; a reader nested in it reads ITS dataset,
+     * never the outer one's.
+     */
+    @Test
+    void anOwnFamilyReaderReadsTheEvaluatedDatasetAndANestedReaderItsOwn() throws IOException
+    {
+        StubStore store = aeStore().dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req",
+                "USUBJID", "Req", "RFSTDTC", "Exp");
+        store.dataset(SDTM, "AE", "Events", "AESEQ", "Req", "AEDTC", "Perm");
+        Rule rule = rule("COREJ-SDTM-9994", "SDTMIG", "3.4", domains("AE"), "",
+                "max(--SEQ, domain=\"--\", filter=(date(--DTC) > date(min_date(RFSTDTC,"
+                        + " domain=\"DM\", group=[USUBJID]))), group=[USUBJID]) > 0",
+                "");
+        Map<String, Subject> subjects = RouteCoverageCensus.subjects("COREJ-SDTM-9994", rule);
+        Subject dtc = subjects.get("COL|--DTC");
+        assertNotNull(dtc, "--DTC under domain=\"--\" is a column of the evaluated dataset");
+        assertEquals(null, dtc.foreign());
+        Subject rf = subjects.get("COL|RFSTDTC");
+        assertNotNull(rf, "RFSTDTC is read by the nested DM reader");
+        assertEquals("DM", rf.foreign());
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), store, List.of());
+        assertTrue(r.where().get("COREJ-SDTM-9994|COL|--DTC|ABSENT").contains("sdtmig-3-4|AE"),
+                r.where().toString());
+        assertTrue(r.where().get("COREJ-SDTM-9994|COL|RFSTDTC|PRESENT").contains("|AE>DM"),
+                r.where().toString());
+    }
+
+
+    /**
+     * FOLD-CENFIX M2 (RC-Q1 (a), I6 "only such a shape covers"): a cover counts only when EVERY
+     * route subject's state in the scenario is legitimate on its (dataset, package) — the writer's
+     * state check. An AE file without the Required AETERM covers no other route of the rule.
+     */
+    @Test
+    void aCoverOnAShapeWithAnIllegitimateOtherSubjectDoesNotCount() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9988", "SDTMIG", "3.4", domains("AE"), "",
+                "C == \"x\" or AETERM == \"y\"", "");
+        String lib = "standard=sdtmig version=3-4";
+        List<ScenarioIn> bad = List
+                .of(scenario("corej", "no-term-AE.cdt", "COREJ-SDTM-9988", "noViolation", "AE", lib,
+                        block("AE", List.of("STUDYID", "USUBJID", "C"), "S | 1 | x")));
+        Result r = run(packages("corej", "sdtmig-3-4", rule), bad, aeStore(), List.of());
+        assertEquals(RouteCoverageCensus.Coverage.ILLEGIT_ONLY,
+                must(r, "COREJ-SDTM-9988", Kind.COL, "C", State.PRESENT).coverage(),
+                "AETERM is Required: the file is an illegitimate shape for every route");
+        List<ScenarioIn> good = List.of(scenario("corej", "term-AE.cdt", "COREJ-SDTM-9988",
+                "violation", "AE", lib,
+                block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C"), "S | 1 | t | x")));
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                must(run(packages("corej", "sdtmig-3-4", rule), good, aeStore(), List.of()),
+                        "COREJ-SDTM-9988", Kind.COL, "C", State.PRESENT).coverage());
+    }
+
+
+    /**
+     * FOLD-CENFIX H1 (CDISC-CG0554-C): an associated-persons domain parallels every general
+     * observation class domain and DM (SDTMIG-AP 1.0 p6 l17-18), without USUBJID: a rule scoped by
+     * class reaches APAE beside AE, where the structure supplement's AP-- rows judge it, so USUBJID
+     * ABSENT is legitimate there.
+     */
+    @Test
+    void aClassScopedRuleReachesTheAssociatedPersonsParallelDomain() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9987", "SDTMIG", "3.4",
+                "  Classes:\n    Include:\n    - \"EVENTS\"\n", "",
+                "not var_exists(\"USUBJID\") and not var_exists(\"APID\")", "");
+        List<RouteCoverageCensus.Supplement> supp = List.of(
+                new RouteCoverageCensus.Supplement("sdtmig-3-4", "AP--", "APID", "Req",
+                        "SDTMIG-AP 1.0 p6 l31-38"),
+                new RouteCoverageCensus.Supplement("sdtmig-3-4", "AP--", "STUDYID", "Req",
+                        "SDTMIG-AP 1.0 p6 l29"));
+        Result r = RouteCoverageCensus.run(new Inputs(packages("corej", "sdtmig-3-4", rule),
+                List.of(), aeStore(), List.of(), supp));
+        String where = r.where().get("COREJ-SDTM-9987|COL|USUBJID|ABSENT");
+        assertTrue(where.contains("LEGIT=sdtmig-3-4|APAE"), where);
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "COREJ-SDTM-9987", Kind.COL, "USUBJID", State.ABSENT).demand());
+        Result none = run(packages("corej", "sdtmig-3-4", rule), List.of(), aeStore(), List.of());
+        assertFalse(none.where().get("COREJ-SDTM-9987|COL|USUBJID|ABSENT").contains("APAE"),
+                "no AP-- rows for the package: no AP domain reached");
+    }
+
+
+    /**
+     * FOLD-CENFIX L1: a {@code SUPP--} reader resolves as the engine does
+     * ({@code DatasetIdentity.resolveDatasetWildcard}): on APMH it reads SQAPMH, never SUPPAPMH.
+     */
+    @Test
+    void aSuppFamilyReaderResolvesAsTheEngineDoes() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9985", "SDTMIG", "3.4", domains("APMH"), "",
+                "record_count(domain=\"SUPP--\", filter=(QORIG == \"X\")) > 0", "");
+        Subject q = RouteCoverageCensus.subjects("COREJ-SDTM-9985", rule).get("COL|QORIG");
+        assertNotNull(q);
+        assertEquals(List.of("SQAPMH.QORIG"), RouteCoverageCensus.membersAt(q, "APMH", "MH"));
+        assertEquals(List.of("SUPPAE.QORIG"), RouteCoverageCensus.membersAt(q, "AE", "AE"));
+    }
+
+
+    /**
+     * FOLD-CENFIX L5: {@code fires()} (RC-Q1 (a+)) folds with the same dataset facts as the
+     * liveness fold — {@code ds_exists} of the evaluated dataset is TRUE there — so an ABSENT state
+     * of a Required column that definitely fires is DEMANDED-TARGET, not NOT-LEGIT-REQUIRED.
+     */
+    @Test
+    void theFiringTestDecidesTheEvaluatedDatasetsOwnFacts() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9984", "SDTMIG", "3.4", domains("AE"), "",
+                "ds_exists(\"AE\") and not var_exists(\"AETERM\")", "");
+        Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), aeStore(), List.of());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED_TARGET,
+                must(r, "COREJ-SDTM-9984", Kind.COL, "AETERM", State.ABSENT).demand());
+    }
+
+
+    /**
+     * FOLD-CENFIX (COREJ-SDTM-7215, STORE-AP): a SUPP / SQ dataset's cores are the store's derived
+     * walk of THAT dataset ({@code getStandardVariablesDetailed}: SQAPMH gains APID Req, USUBJID
+     * Perm), never the IG's printed SUPPQUAL table, which has no APID.
+     */
+    @Test
+    void aSupplementalDatasetTakesTheStoresWalkNotTheSuppqualTable() throws IOException
+    {
+        StubStore store = aeStore().dataset(SDTM, "SUPPQUAL", "Relationship", "STUDYID", "Req",
+                "RDOMAIN", "Req", "USUBJID", "Req", "IDVAR", "Exp", "QNAM", "Req").walk(SDTM,
+                        "SQAPMH", "STUDYID", "Req", "RDOMAIN", "Req", "USUBJID", "Perm", "APID",
+                        "Req", "IDVAR", "Exp", "QNAM", "Req");
+        Rule rule = rule("COREJ-SDTM-9989", "SDTMIG", "3.4", domains("SQAPMH"), "",
+                "not is_unique_set([RDOMAIN, APID, USUBJID, IDVAR, QNAM])", "");
         Result r = run(packages("corej", "sdtmig-3-4", rule), List.of(), store, List.of());
         assertEquals(RouteCoverageCensus.Demand.DEMANDED,
-                must(r, "COREJ-SDTM-9992", Kind.COL, "DSCAT", State.ABSENT).demand());
-        assertTrue(
-                r.where().get("COREJ-SDTM-9992|COL|DSCAT|ABSENT").contains("sdtmig-3-4|DS")
-                        && !r.where().get("COREJ-SDTM-9992|COL|DSCAT|ABSENT").contains("|AE"),
-                "states on DS alone: " + r.where());
+                must(r, "COREJ-SDTM-9989", Kind.COL, "APID", State.PRESENT).demand(),
+                r.where().toString());
+        assertEquals(RouteCoverageCensus.Demand.DEMANDED,
+                must(r, "COREJ-SDTM-9989", Kind.COL, "USUBJID", State.ABSENT).demand(),
+                "USUBJID is Perm in the walk");
+    }
+
+    // ---- CEN-FIX: the liveness fold decides the scenario's own dataset facts ------------------
+
+    private static final String DM_MATCH = "Match_Datasets:\n- Keys:\n  - \"STUDYID\"\n  - \"USUBJID\"\n"
+            + "  Cardinality: \"n:1\"\n  Name: \"DM\"\n";
+
+    private static final String DM_GATE = "Requirements:\n  Variables:\n    All:\n    - \"STUDYID\"\n"
+            + "    - \"USUBJID\"\n    All_Or_None:\n    - - \"STUDYID\"\n      - \"DM.STUDYID\"\n"
+            + "    - - \"USUBJID\"\n      - \"DM.USUBJID\"\n";
+
+    private static Route liveRoute(Rule aRule, String aId, String aBlocks) throws IOException
+    {
+        StubStore store = aeStore()
+                .dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req", "USUBJID", "Req", "A",
+                        "Perm")
+                .dataset(SDTM, "TS", "Trial Design", "STUDYID", "Req", "TSPARMCD", "Req");
+        List<ScenarioIn> sc = List.of(scenario("corej", "live-AE.cdt", aId, "violation", "AE",
+                "standard=sdtmig version=3-4",
+                block("AE", List.of("STUDYID", "USUBJID", "AETERM", "C"), "S | 1 | t | x")
+                        + aBlocks));
+        return must(run(packages("corej", "sdtmig-3-4", aRule), sc, store, List.of()), aId,
+                Kind.COL, "C", State.PRESENT);
+    }
+
+
+    /**
+     * CEN-FIX (FDA / PMDA-SD1340): {@code var_exists(DM.A)} is the scenario's DM block's fact —
+     * TRUE when the block carries A, FALSE when it does not; the provider-less census context
+     * folded it FALSE always, which masked every other subject of the root.
+     */
+    @Test
+    void aPresenceTestOfASuppliedForeignColumnIsTheBlocksFact() throws IOException
+    {
+        Rule rule = rule("COREJ-SDTM-9996", "SDTMIG", "3.4", domains("AE"), DM_GATE,
+                "C == \"x\" and var_exists(DM.A) and DM.A == \"y\"", DM_MATCH);
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                liveRoute(rule, "COREJ-SDTM-9996",
+                        block("DM", List.of("STUDYID", "USUBJID", "A"), "S | 1 | y")).coverage(),
+                "the DM block carries A");
+        assertEquals(RouteCoverageCensus.Coverage.MASKED_ONLY,
+                liveRoute(rule, "COREJ-SDTM-9996",
+                        block("DM", List.of("STUDYID", "USUBJID"), "S | 1")).coverage(),
+                "the DM block lacks A: var_exists(DM.A) is FALSE and masks C");
+    }
+
+
+    /**
+     * CEN-FIX (COREJ-SDTM-0475 / 0583): {@code ds_exists("DS")} is the scenario's dataset inventory
+     * — TRUE for the evaluated dataset and every block, FALSE otherwise; the census context, which
+     * holds no inventory, folded it FALSE always.
+     */
+    @Test
+    void aDatasetPresenceTestIsTheScenariosInventory() throws IOException
+    {
+        Rule own = rule("COREJ-SDTM-9997", "SDTMIG", "3.4", domains("AE"), "",
+                "ds_exists(\"AE\") and C == \"x\"", "");
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                liveRoute(own, "COREJ-SDTM-9997", "").coverage(), "AE exists: C is live");
+        Rule none = rule("COREJ-SDTM-9998", "SDTMIG", "3.4", domains("AE"), "",
+                "not ds_exists(\"TS\") and C == \"x\"", "");
+        assertEquals(RouteCoverageCensus.Coverage.MASKED_ONLY,
+                liveRoute(none, "COREJ-SDTM-9998",
+                        block("TS", List.of("STUDYID", "TSPARMCD"), "S | STYPE")).coverage(),
+                "a TS block exists: not ds_exists(\"TS\") is FALSE and masks C");
+    }
+
+
+    /**
+     * CEN-FIX (COREJ-SDTM-0480), FOLD-CENFIX M1: {@code ds_class()} is the scenario's class — its
+     * {@code class=} or the store's class of the dataset — decided as {@code ds_exists} is: on AE
+     * (Events) a Check {@code not (ds_class() in ["EVENTS"] and var_exists("C"))} is live for C,
+     * one testing {@code ["FINDINGS"]} is TRUE whatever C is (masked); never the provider-less
+     * context's FALSE.
+     */
+    @Test
+    void aDatasetClassTestIsTheScenariosClass() throws IOException
+    {
+        Rule own = rule("COREJ-SDTM-9999", "SDTMIG", "3.4", domains("AE"), "",
+                "not (ds_class() in [\"EVENTS\"] and var_exists(\"C\"))", "");
+        assertEquals(RouteCoverageCensus.Coverage.COVERED,
+                liveRoute(own, "COREJ-SDTM-9999", "").coverage());
+        Rule other = rule("COREJ-SDTM-9986", "SDTMIG", "3.4", domains("AE"), "",
+                "not (ds_class() in [\"FINDINGS\"] and var_exists(\"C\"))", "");
+        assertEquals(RouteCoverageCensus.Coverage.MASKED_ONLY,
+                liveRoute(other, "COREJ-SDTM-9986", "").coverage(),
+                "AE is no Findings dataset: the leaf is FALSE whatever C is");
     }
 
 

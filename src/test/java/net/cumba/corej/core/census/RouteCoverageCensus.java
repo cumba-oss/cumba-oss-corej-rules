@@ -119,6 +119,19 @@ import org.jspecify.annotations.Nullable;
 public final class RouteCoverageCensus
 {
 
+    /**
+     * The {@code domain=} literal naming the evaluated dataset's own family
+     * ({@code GroupedAggregate.isOwnFamily}): its reader's columns are the evaluated dataset's.
+     */
+    static final String OWN_FAMILY = RuleReadSurface.OWN_FAMILY;
+
+    /**
+     * The classes whose domains an associated-persons domain parallels (SDTMIG-AP 1.0 p6 l17-18:
+     * the general observation classes; DM beside them).
+     */
+    static final Set<String> AP_PARALLEL_CLASSES = Set.of("INTERVENTIONS", "EVENTS", "FINDINGS",
+            "FINDINGS ABOUT");
+
     /** The kind of a route subject (I1). */
     public enum Kind
     {
@@ -232,7 +245,16 @@ public final class RouteCoverageCensus
     /** Why a name is a subject. */
     public enum Reason
     {
-        READ, PRESENCE, ANY_READ, ANY_UNREAD, AON_READ, AON_UNREAD, WILDCARD, COMPUTED, FOREIGN_SELF
+        READ,
+        PRESENCE,
+        ANY_READ,
+        ANY_UNREAD,
+        AON_READ,
+        AON_UNREAD,
+        WILDCARD,
+        COMPUTED,
+        /** A column of a foreign reader ({@code domain="DS"}): DS's column (CEN-FIX). */
+        FOREIGN_READ
     }
 
 
@@ -261,13 +283,16 @@ public final class RouteCoverageCensus
      *            why it is a subject
      * @param groups
      *            {@code ANY}: the authored {@code Any} groups it belongs to; empty otherwise
-     * @param onlyAt
-     *            a dataset the subject has states on alone — a foreign reader pointed at the
-     *            evaluated dataset itself ({@code domain="DS"} evaluated on DS, RV-RC1 L4) — or
-     *            {@code null} for every reached dataset
+     * @param foreign
+     *            the dataset a foreign reader names ({@code domain="DS"}, its literal; a {@code --}
+     *            in it, {@code SUPP--}, resolves at each dataset) when the subject is that reader's
+     *            column, or {@code null} for a column of the evaluated dataset: the column is the
+     *            NAMED dataset's wherever the rule is evaluated — on DS itself a column of the
+     *            evaluated dataset (RV-RC1 L4), elsewhere {@code DS.X} in the run's DS block,
+     *            judged on DS for legitimacy (CEN-FIX; {@link #membersAt})
      */
     public record Subject(String rule, Kind kind, String subject, List<String> members,
-            Set<Reason> reasons, List<List<String>> groups, @Nullable String onlyAt)
+            Set<Reason> reasons, List<List<String>> groups, @Nullable String foreign)
     {
 
         /** Copies the collections. */
@@ -378,23 +403,37 @@ public final class RouteCoverageCensus
      *            whether the state is live there (I5)
      * @param verdict
      *            the scenario's declared verdict
+     * @param shape
+     *            whether every OTHER route subject of the rule has a legitimate state in the
+     *            scenario (RC-Q1 (a), I6 "only such a shape covers": a file lacking a Required /
+     *            Expected route column, or carrying an undefined one, covers no route; FOLD-CENFIX
+     *            M2, the writer's state check)
      */
     public record Cover(String rule, Kind kind, String subject, State state, String file,
-            String pkg, String dataset, Legit legit, boolean live, String verdict)
+            String pkg, String dataset, Legit legit, boolean live, String verdict, boolean shape)
     {
+
+        /** A cover on a legitimate shape. */
+        public Cover(String rule, Kind kind, String subject, State state, String file, String pkg,
+                String dataset, Legit legit, boolean live, String verdict)
+        {
+            this(rule, kind, subject, state, file, pkg, dataset, legit, live, verdict, true);
+        }
+
 
         /** The triage line. */
         public String tsv()
         {
             return String.join("\t", rule, kind.name(), subject, state.name(), file, pkg, dataset,
-                    legit.name(), live ? "live" : "masked", verdict);
+                    legit.name(), live ? "live" : "masked", verdict)
+                    + (shape ? "" : "\tother-illegit");
         }
 
 
         /** Whether this cover counts (I5, I6). */
         boolean counts()
         {
-            return live && (legit == Legit.LEGIT || legit == Legit.UNKNOWN);
+            return live && shape && (legit == Legit.LEGIT || legit == Legit.UNKNOWN);
         }
 
 
@@ -409,7 +448,8 @@ public final class RouteCoverageCensus
          */
         public boolean countsFor(Demand aDemand)
         {
-            return counts() || (live && legit == Legit.TARGET && aDemand == Demand.DEMANDED_TARGET);
+            return counts() || (live && shape && legit == Legit.TARGET
+                    && aDemand == Demand.DEMANDED_TARGET);
         }
     }
 
@@ -785,25 +825,30 @@ public final class RouteCoverageCensus
                         EnumSet.of(Reason.WILDCARD), List.of()));
             }
         }
-        // RV-RC1 L4: a foreign reader pointed at a named dataset reads that dataset's columns; on
-        // the dataset itself (domain="DS" evaluated on DS) they are columns the run reads - a
-        // route by I1, with states on that dataset alone
-        Map<String, Set<String>> selfReads = new LinkedHashMap<>();
-        walked.forEach(e -> foreignReads(e, selfReads));
-        for (Map.Entry<String, Set<String>> f : selfReads.entrySet())
+        // a foreign reader's columns (RV-RC1 L4, CEN-FIX): domain="DS" reads DS's columns
+        // wherever the rule is evaluated, so the subject is DS's column (membersAt), its gate
+        // tests on the qualified spelling DS.X; domain="--" is the evaluated dataset's own family,
+        // so its columns are plain columns of the evaluated dataset. A name the evaluated dataset
+        // also routes keeps the one authored identity (COL|X) of the primary read (I2).
+        Map<String, Set<String>> foreignReads = new LinkedHashMap<>();
+        walked.forEach(e -> foreignReads(e, foreignReads));
+        for (Map.Entry<String, Set<String>> f : foreignReads.entrySet())
         {
+            boolean own = OWN_FAMILY.equals(f.getKey());
             for (String n : f.getValue())
             {
                 String b = bare(n);
-                String upper = b.toUpperCase(Locale.ROOT);
-                if (b.indexOf('.') > 0 || gateOnly.contains(b) || none.contains(b)
-                        || joinKeys.contains(upper) || wildcards.contains(b) || b.contains("${")
-                        || out.containsKey(Kind.COL + "|" + b))
+                String q = own ? b : f.getKey() + "." + b;
+                if (b.indexOf('.') > 0 || gateOnly.contains(q) || none.contains(q)
+                        || joinKeys.contains(q.toUpperCase(Locale.ROOT)) || wildcards.contains(b)
+                        || b.contains("${") || out.containsKey(Kind.COL + "|" + b))
                 {
                     continue;
                 }
-                out.put(Kind.COL + "|" + b, new Subject(aId, Kind.COL, b, List.of(b),
-                        EnumSet.of(Reason.FOREIGN_SELF), List.of(), f.getKey()));
+                out.put(Kind.COL + "|" + b,
+                        new Subject(aId, Kind.COL, b, List.of(b),
+                                EnumSet.of(own ? Reason.READ : Reason.FOREIGN_READ), List.of(),
+                                own ? null : f.getKey()));
             }
         }
         for (String c : computed)
@@ -935,7 +980,10 @@ public final class RouteCoverageCensus
     /**
      * The columns of every foreign reader with a literal {@code domain=} ({@code count(…,
      * domain="DS", filter=…)}): its arguments and keyword arguments but {@code group=} /
-     * {@code domain=}, as {@code RuleReadSurface} attributes them — keyed by the named dataset.
+     * {@code domain=}, as {@code RuleReadSurface} attributes them — keyed by the named dataset
+     * ({@code "--"}: the evaluated dataset's own family). A reader nested in another reads ITS
+     * dataset: its columns are its own key's, never the outer reader's (CEN-FIX, the
+     * {@code COREJ-SEND-7096} shape).
      */
     static void foreignReads(Expr aExpr, Map<String, Set<String>> aOut)
     {
@@ -949,14 +997,14 @@ public final class RouteCoverageCensus
             {
                 Set<String> names = aOut.computeIfAbsent(ds.toUpperCase(Locale.ROOT),
                         k -> new LinkedHashSet<>());
-                c.args().forEach(a -> names.addAll(FoldCapability.referencedColumnNames(a)));
+                c.args().forEach(a -> RuleReadSurface.ownReads(a, names));
                 c.kwargs().forEach((k, v) ->
                 {
                     if (!net.cumba.corej.core.exec.GroupedAggregate.GROUP_PARAMETER.equals(k)
                             && !net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER
                                     .equals(k))
                     {
-                        names.addAll(FoldCapability.referencedColumnNames(v));
+                        RuleReadSurface.ownReads(v, names);
                     }
                 });
             }
@@ -976,6 +1024,65 @@ public final class RouteCoverageCensus
             // a reference or a literal
         }
         }
+    }
+
+
+    /**
+     * A subject's members as the gate and the census judge them at one dataset (CEN-FIX): a column
+     * of the evaluated dataset {@code --}-resolved with its prefix; a foreign reader's column the
+     * named dataset's — plain on that dataset itself (its own column), {@code DS.X} elsewhere (the
+     * run's DS block: state, legitimacy on DS and gate as for a qualified name).
+     *
+     * @param aSub
+     *            the subject
+     * @param aDataset
+     *            the evaluated dataset (its domain code)
+     * @param aPrefix
+     *            its {@code --} prefix
+     * @return the members at the dataset
+     */
+    static List<String> membersAt(Subject aSub, String aDataset, String aPrefix)
+    {
+        String target = foreignAt(aSub, aDataset);
+        if (target == null || target.equalsIgnoreCase(aDataset))
+        {
+            return resolve(aSub.members(), aPrefix);
+        }
+        return aSub.members().stream().map(m -> target + "." + m).toList();
+    }
+
+
+    /**
+     * The dataset a foreign subject's reader names at one evaluated dataset, resolved as the engine
+     * resolves it ({@code SUPP--} on AE is {@code SUPPAE}, on APMH {@code SQAPMH}; FOLD-CENFIX L1),
+     * or {@code null} for a column of the evaluated dataset.
+     */
+    static @Nullable String foreignAt(Subject aSub, String aDataset)
+    {
+        String f = aSub.foreign();
+        return f == null ? null
+                : f.contains("--")
+                        ? net.cumba.corej.core.exec.CensusDatasetNames.resolve(f, aDataset)
+                        : f;
+    }
+
+
+    /**
+     * Whether the gate guarantees a subject at a dataset (I2): a member as resolved there; for a
+     * foreign subject on its own dataset also the gate's qualified entry {@code DS.X} (on DS a
+     * qualified entry naming the evaluated dataset is its own column, CEN-FIX: the
+     * {@code CDISC-SEND-0401} {@code SJ.SJSTDTC} shape).
+     */
+    static boolean guaranteedAt(Subject aSub, List<String> aResolved, Set<String> aGuaranteed,
+            String aDataset)
+    {
+        if (aResolved.stream().anyMatch(aGuaranteed::contains))
+        {
+            return true;
+        }
+        String target = foreignAt(aSub, aDataset);
+        return target != null && target.equalsIgnoreCase(aDataset) && aSub.members().stream()
+                .anyMatch(m -> aGuaranteed.contains((target + "." + m).toUpperCase(Locale.ROOT)));
     }
 
 
@@ -1176,10 +1283,26 @@ public final class RouteCoverageCensus
 
 
         /**
+         * Whether the structure supplement serves the package's generic associated-persons rows
+         * ({@code AP--}): its AP domains are then reached and judged (FOLD-CENFIX H1).
+         *
+         * @param aPkg
+         *            the package name
+         * @return the answer
+         */
+        boolean associatedPersons(String aPkg)
+        {
+            return suppDatasets.containsKey(aPkg + "|AP--");
+        }
+
+
+        /**
          * name → core of a store-defined dataset, or null when the store does not list it. The
          * dataset is looked up as plan A's gap census does ({@code ScenarioReqColumnCensus}): by
-         * its own name, then — a SUPP / SQ dataset — as {@code SUPPQUAL}, the IG's one table for
-         * every {@code SUPP--}, then — a split dataset ({@code QSCG}) — by its two-letter domain.
+         * its own name, then — a SUPP / SQ dataset — the store's derived walk of that dataset
+         * ({@link Library#standardCores}, FOLD-CENFIX), else {@code SUPPQUAL}, the IG's one table
+         * for every {@code SUPP--}, then — a split dataset ({@code QSCG}) — by its two-letter
+         * domain.
          */
         @Nullable
         Map<String, String> cores(String aPkg, String aDataset)
@@ -1203,7 +1326,18 @@ public final class RouteCoverageCensus
                     }
                     table = ladder.stream().filter(lib::defines).findFirst().orElse(null);
                 }
-                if (table != null)
+                // a SUPP / SQ dataset the IG prints no table for: the store's derived walk of THAT
+                // dataset (SQAPMH gains APID Req, USUBJID Perm) before the printed SUPPQUAL table
+                // (FOLD-CENFIX, STORE-AP; the engine reads the same walk)
+                Map<String, String> walk = lib.known() && !lib.defines(aDataset)
+                        && (aDataset.startsWith("SUPP") || aDataset.startsWith("SQ"))
+                                ? lib.standardCores(aDataset)
+                                : null;
+                if (walk != null)
+                {
+                    m = new TreeMap<>(walk);
+                }
+                else if (table != null)
                 {
                     m = new TreeMap<>();
                     for (String v : lib.variables(table))
@@ -1614,8 +1748,8 @@ public final class RouteCoverageCensus
         {
             c = Coverage.COVERED;
         }
-        else if (covers.stream().anyMatch(x -> x.legit() == Legit.LEGIT
-                || x.legit() == Legit.UNKNOWN || (target && x.legit() == Legit.TARGET)))
+        else if (covers.stream().anyMatch(x -> x.shape() && (x.legit() == Legit.LEGIT
+                || x.legit() == Legit.UNKNOWN || (target && x.legit() == Legit.TARGET))))
         {
             c = Coverage.MASKED_ONLY;
         }
@@ -1687,6 +1821,30 @@ public final class RouteCoverageCensus
     /** The datasets of a package a rule reaches (name → class or structure). */
     static SortedMap<String, String> reached(Rule aRule, String aPkg, Store aStore)
     {
+        return reached(aRule, aPkg, aStore, false);
+    }
+
+
+    /**
+     * The datasets of a package a rule reaches (name → class), with — where the structure
+     * supplement serves the package's associated-persons rows
+     * ({@link Legitimacy#associatedPersons}) — the associated-persons domain that parallels each
+     * general-observation-class domain and DM ({@code APAE} beside {@code AE}, of AE's class;
+     * SDTMIG-AP 1.0 p6 l17-18; FOLD-CENFIX H1).
+     *
+     * @param aRule
+     *            the rule
+     * @param aPkg
+     *            the package name
+     * @param aStore
+     *            the store
+     * @param aAssociatedPersons
+     *            whether the package carries associated-persons domains
+     * @return the reached datasets
+     */
+    static SortedMap<String, String> reached(Rule aRule, String aPkg, Store aStore,
+            boolean aAssociatedPersons)
+    {
         List<JsonNode> scopes = new ArrayList<>();
         if (aRule.getScope() != null)
         {
@@ -1728,6 +1886,17 @@ public final class RouteCoverageCensus
                 // class-scoped rule into DEMANDED-UNKNOWN-STORE (I6's USUBJID example)
                 MergeEquivalenceArm.SPONSOR.keySet().forEach(universe::remove);
             }
+            if (aAssociatedPersons)
+            {
+                new TreeMap<>(universe).forEach((d, cls) ->
+                {
+                    if (d.length() == 2 && (AP_PARALLEL_CLASSES.contains(
+                            cls.replace('-', ' ').toUpperCase(Locale.ROOT)) || "DM".equals(d)))
+                    {
+                        universe.putIfAbsent("AP" + d, cls);
+                    }
+                });
+            }
         }
         SortedMap<String, String> out = new TreeMap<>();
         universe.forEach((d, cls) ->
@@ -1745,7 +1914,8 @@ public final class RouteCoverageCensus
             Map<String, Subject> aSubjects, Map<String, Acc> aAccs, Legitimacy aLegit,
             SortedMap<String, Set<String>> aNonRoute)
     {
-        SortedMap<String, String> reached = reached(aRule, aPkg, aLegit.store());
+        SortedMap<String, String> reached = reached(aRule, aPkg, aLegit.store(),
+                aLegit.associatedPersons(aPkg));
         if (reached.isEmpty() && !isAdam(aPkg) && !aLegit.store().library(aPkg).known())
         {
             // a package the store does not hold at all (a TIG leg): no dataset can be placed, so
@@ -1771,12 +1941,12 @@ public final class RouteCoverageCensus
             for (Subject s : aSubjects.values())
             {
                 Acc acc = aAccs.get(s.key());
-                if (s.kind() == Kind.CMP || (s.onlyAt() != null && !s.onlyAt().equals(ds)))
+                if (s.kind() == Kind.CMP)
                 {
                     continue;
                 }
-                List<String> resolved = resolve(s.members(), prefix);
-                if (resolved.stream().anyMatch(guaranteed::contains))
+                List<String> resolved = membersAt(s, ds, prefix);
+                if (guaranteedAt(s, resolved, guaranteed, ds))
                 {
                     continue; // guaranteed here (an AON group: every member, I2)
                 }
@@ -1847,7 +2017,7 @@ public final class RouteCoverageCensus
         Set<String> aonGuaranteed = new TreeSet<>();
         for (Subject s : aSubjects.values())
         {
-            List<String> resolved = resolve(s.members(), aPrefix);
+            List<String> resolved = membersAt(s, aDataset, aPrefix);
             if (s.kind() == Kind.AON)
             {
                 (resolved.stream().anyMatch(aGuaranteed::contains) ? aonGuaranteed : aonMembers)
@@ -1918,14 +2088,14 @@ public final class RouteCoverageCensus
         String want = isPrimary ? col : ds + "." + col;
         for (Subject s : subjects.values())
         {
-            List<String> resolved = resolve(s.members(), prefix);
+            List<String> resolved = membersAt(s, primary, prefix);
             // a template column (plan A reads a Required TRTxxP) binds the concrete names it
             // matches (a Check naming TRT01P), and a PAT subject binds the concrete columns
             boolean hit = resolved.stream()
                     .anyMatch(m -> m.equalsIgnoreCase(want)
                             || (s.kind() == Kind.PAT && !template && matches(m, col))
                             || (template && s.kind() != Kind.PAT && matches(col, m)));
-            boolean guard = resolved.stream().anyMatch(guaranteed::contains);
+            boolean guard = guaranteedAt(s, resolved, guaranteed, primary);
             if (s.kind() == Kind.AON)
             {
                 (guard ? aonGuaranteed : aonMembers).addAll(resolved);
@@ -2136,7 +2306,8 @@ public final class RouteCoverageCensus
             columns.forEach(n -> t.col(n, cells.clone()));
             IDataTable table = t.build();
             Rule spec = RuleSpecialiser.specialise(aRule, table, aDataset);
-            if (spec == null || !definitelyFires(spec, table, prefix))
+            if (spec == null || !definitelyFires(spec, table, prefix, aDataset,
+                    datasetClass(aLegit.store(), aPkg, aDataset)))
             {
                 return false;
             }
@@ -2162,10 +2333,37 @@ public final class RouteCoverageCensus
      */
     static boolean definitelyFires(Rule aSpec, IDataTable aTable, String aPrefix)
     {
+        return definitelyFires(aSpec, aTable, aPrefix, null, null);
+    }
+
+
+    /**
+     * {@link #definitelyFires(Rule, IDataTable, String)} with the evaluated dataset's own facts
+     * decided as the liveness fold decides a scenario's (FOLD-CENFIX L5): {@code ds_exists} of the
+     * dataset is TRUE, of any other dataset and {@code var_exists(DS.X)} undecidable (a conformant
+     * study's inventory is unknown), {@code ds_class()} the dataset's class.
+     *
+     * @param aSpec
+     *            the specialised rule
+     * @param aTable
+     *            the census table
+     * @param aPrefix
+     *            the variable wildcard prefix
+     * @param aDataset
+     *            the evaluated dataset, or null (no facts decided)
+     * @param aClass
+     *            its class, or null
+     * @return whether it definitely fires
+     */
+    static boolean definitelyFires(Rule aSpec, IDataTable aTable, String aPrefix,
+            @Nullable String aDataset, @Nullable String aClass)
+    {
         if (aSpec.getCheckLevelExprs() != null || aSpec.getCheckExpr() != null)
         {
-            return folds(aSpec, rootsAt(aSpec, null), aTable, aPrefix, Set.of()).stream()
-                    .anyMatch(v -> v == Verdict.TRUE);
+            return folds(aSpec,
+                    rootsAt(aSpec, null).stream().map(r -> firingFacts(r, aDataset, aClass))
+                            .toList(),
+                    aTable, aPrefix, Set.of()).stream().anyMatch(v -> v == Verdict.TRUE);
         }
         List<CheckCondition> conditions = new ArrayList<>();
         if (aSpec.getCheckLevels() != null)
@@ -2182,7 +2380,66 @@ public final class RouteCoverageCensus
         {
             conditions.addAll(aSpec.checkConditions());
         }
-        return conditions.stream().anyMatch(c -> tree(c, aSpec, aTable, aPrefix) == Verdict.TRUE);
+        return conditions.stream()
+                .anyMatch(c -> tree(c, aSpec, aTable, aPrefix, aDataset, aClass) == Verdict.TRUE);
+    }
+
+
+    /** A root prepared for the firing test at a dataset (null: as authored). */
+    private static Expr firingFacts(Expr aRoot, @Nullable String aDataset, @Nullable String aClass)
+    {
+        if (aDataset == null)
+        {
+            return aRoot;
+        }
+        Expr decided = withClass(datasetFacts(aRoot, aDataset), aClass);
+        return PresenceFold.standIn(decided, RouteCoverageCensus::readsProviderFact);
+    }
+
+
+    /**
+     * The firing test's dataset facts: {@code ds_exists} of the evaluated dataset TRUE; of another
+     * dataset, and {@code var_exists(DS.X)}, the undecidable stand-in.
+     */
+    static Expr datasetFacts(Expr aRoot, String aDataset)
+    {
+        return switch (aRoot)
+        {
+        case Expr.And a -> new Expr.And(
+                a.parts().stream().map(p -> datasetFacts(p, aDataset)).toList());
+        case Expr.Or o -> new Expr.Or(
+                o.parts().stream().map(p -> datasetFacts(p, aDataset)).toList());
+        case Expr.Not n -> new Expr.Not(datasetFacts(n.inner(), aDataset));
+        case Expr.Call c when BroadcastFold.isExistsCall(c) ->
+        {
+            String name = existsName(c.args().getFirst());
+            if (name == null || name.contains("${"))
+            {
+                yield aRoot;
+            }
+            String upper = name.toUpperCase(Locale.ROOT);
+            if ("ds_exists".equals(c.name()))
+            {
+                yield upper.equals(aDataset.toUpperCase(Locale.ROOT)) ? PresenceFold.constant(true)
+                        : PresenceFold.standInLeaf();
+            }
+            yield upper.indexOf('.') > 0 ? PresenceFold.standInLeaf() : aRoot;
+        }
+        default -> aRoot;
+        };
+    }
+
+
+    /** A dataset's class in the store (an AP-- dataset: its parent's), or null. */
+    static @Nullable String datasetClass(Store aStore, String aPkg, String aDataset)
+    {
+        Library lib = aStore.library(aPkg);
+        String c = lib.classOf(aDataset);
+        if (c == null && aDataset.length() == 4 && aDataset.startsWith("AP"))
+        {
+            c = lib.classOf(aDataset.substring(2));
+        }
+        return c;
     }
 
 
@@ -2190,29 +2447,38 @@ public final class RouteCoverageCensus
     static Verdict tree(@Nullable CheckCondition aCondition, Rule aSpec, IDataTable aTable,
             String aPrefix)
     {
+        return tree(aCondition, aSpec, aTable, aPrefix, null, null);
+    }
+
+
+    /** {@link #tree(CheckCondition, Rule, IDataTable, String)} with the dataset's facts (L5). */
+    static Verdict tree(@Nullable CheckCondition aCondition, Rule aSpec, IDataTable aTable,
+            String aPrefix, @Nullable String aDataset, @Nullable String aClass)
+    {
         return switch (aCondition)
         {
-        case CheckConditionExpression e -> folds(aSpec, List.of(e.expr()), aTable, aPrefix,
-                Set.of()).getFirst();
+        case CheckConditionExpression e -> folds(aSpec,
+                List.of(firingFacts(e.expr(), aDataset, aClass)), aTable, aPrefix, Set.of())
+                        .getFirst();
         case CheckConditionAll a ->
         {
-            List<Verdict> v = a.getConditions().stream().map(c -> tree(c, aSpec, aTable, aPrefix))
-                    .toList();
+            List<Verdict> v = a.getConditions().stream()
+                    .map(c -> tree(c, aSpec, aTable, aPrefix, aDataset, aClass)).toList();
             yield v.contains(Verdict.FALSE) ? Verdict.FALSE
                     : !v.isEmpty() && v.stream().allMatch(x -> x == Verdict.TRUE) ? Verdict.TRUE
                             : Verdict.UNKNOWN;
         }
         case CheckConditionAny a ->
         {
-            List<Verdict> v = a.getConditions().stream().map(c -> tree(c, aSpec, aTable, aPrefix))
-                    .toList();
+            List<Verdict> v = a.getConditions().stream()
+                    .map(c -> tree(c, aSpec, aTable, aPrefix, aDataset, aClass)).toList();
             yield v.contains(Verdict.TRUE) ? Verdict.TRUE
                     : !v.isEmpty() && v.stream().allMatch(x -> x == Verdict.FALSE) ? Verdict.FALSE
                             : Verdict.UNKNOWN;
         }
         case CheckConditionNot n ->
         {
-            Verdict v = tree(n.getCondition(), aSpec, aTable, aPrefix);
+            Verdict v = tree(n.getCondition(), aSpec, aTable, aPrefix, aDataset, aClass);
             yield v == Verdict.TRUE ? Verdict.FALSE : v == Verdict.FALSE ? Verdict.TRUE : v;
         }
         case null -> Verdict.UNKNOWN;
@@ -2350,19 +2616,18 @@ public final class RouteCoverageCensus
         }
         Map<String, Acc> accs = aAccs.get(s.getCoreId());
         Set<String> wildcards = wildcardNames(rule);
+        String dsClass = isAdam(packageName(pkgKey)) ? null
+                : scenarioClass(primary, aLegit.store(), packageName(pkgKey), code);
+        List<Cover> mine = new ArrayList<>();
         for (Subject sub : subjects.values())
         {
             if (sub.kind() == Kind.CMP)
             {
                 continue;
             }
-            if (sub.onlyAt() != null && !sub.onlyAt().equals(code))
-            {
-                continue;
-            }
             Acc acc = accs.get(sub.key());
-            List<String> resolved = resolve(sub.members(), prefix);
-            if (resolved.stream().anyMatch(guaranteed::contains))
+            List<String> resolved = membersAt(sub, code, prefix);
+            if (guaranteedAt(sub, resolved, guaranteed, code))
             {
                 continue;
             }
@@ -2391,16 +2656,29 @@ public final class RouteCoverageCensus
                 {
                     l = Legit.TARGET; // the shape the demand saw fire the rule (RC-Q1 (a+))
                 }
-                boolean live = live(sub, st, run, primary, prefix, concrete, s);
-                Cover cv = new Cover(sub.rule(), sub.kind(), sub.subject(), st, aIn.file(), pkgKey,
-                        code, l, live, s.getExpect().token());
-                aCovers.add(cv);
-                (st == State.PRESENT ? acc.presentCovers : acc.absentCovers).add(cv);
+                boolean live = live(sub, st, run, primary, prefix, concrete, s, dsClass);
+                mine.add(new Cover(sub.rule(), sub.kind(), sub.subject(), st, aIn.file(), pkgKey,
+                        code, l, live, s.getExpect().token()));
                 if (sub.kind() != Kind.PAT || !template)
                 {
                     break; // one state per scenario for a non-wildcard subject
                 }
             }
+        }
+        // RC-Q1 (a), I6: the scenario is a legitimate shape for a route only when every OTHER
+        // subject's state in it is legitimate (FOLD-CENFIX M2; RouteScenarioWriter.vectorProblems)
+        Set<String> illegit = new TreeSet<>();
+        mine.stream().filter(c -> c.legit() != Legit.LEGIT && c.legit() != Legit.UNKNOWN)
+                .forEach(c -> illegit.add(c.kind() + "|" + c.subject()));
+        for (Cover c : mine)
+        {
+            String key = c.kind() + "|" + c.subject();
+            boolean shape = illegit.stream().allMatch(key::equals);
+            Cover cv = new Cover(c.rule(), c.kind(), c.subject(), c.state(), c.file(), c.pkg(),
+                    c.dataset(), c.legit(), c.live(), c.verdict(), shape);
+            aCovers.add(cv);
+            Acc acc = accs.get(key);
+            (c.state() == State.PRESENT ? acc.presentCovers : acc.absentCovers).add(cv);
         }
     }
 
@@ -2448,17 +2726,7 @@ public final class RouteCoverageCensus
     {
         return switch (aSub.kind())
         {
-        case DOT ->
-        {
-            ScopeVariableEntry e = ScopeVariableEntry.parse(aConcrete.getFirst());
-            Set<String> foreign = foreignColumns(aScenario, Objects.requireNonNull(e.qualifier()));
-            if (foreign == null)
-            {
-                yield null;
-            }
-            yield foreign.contains(e.variable().toUpperCase(Locale.ROOT)) ? State.PRESENT
-                    : State.ABSENT;
-        }
+        case DOT -> blockState(aConcrete.getFirst(), aScenario);
         case AON ->
         {
             int present = 0;
@@ -2509,9 +2777,28 @@ public final class RouteCoverageCensus
         }
         default ->
         {
+            // a foreign reader's column away from its own dataset: its block, as a DOT (CEN-FIX)
+            if (aSub.foreign() != null && aConcrete.getFirst().indexOf('.') > 0)
+            {
+                yield blockState(aConcrete.getFirst(), aScenario);
+            }
             yield has(aConcrete.getFirst(), aColumns, aScenario) ? State.PRESENT : State.ABSENT;
         }
         };
+    }
+
+
+    /** A qualified column's state in its block; no block of that dataset: no state. */
+    private static @Nullable State blockState(String aQualified, RuleTestScenario aScenario)
+    {
+        ScopeVariableEntry e = ScopeVariableEntry.parse(aQualified);
+        Set<String> foreign = foreignColumns(aScenario, Objects.requireNonNull(e.qualifier()));
+        if (foreign == null)
+        {
+            return null;
+        }
+        return foreign.contains(e.variable().toUpperCase(Locale.ROOT)) ? State.PRESENT
+                : State.ABSENT;
     }
 
 
@@ -2603,12 +2890,26 @@ public final class RouteCoverageCensus
 
     /**
      * Whether a state is live in a scenario (I5): a {@code DOT} subject and an unread gate subject
-     * are live by the stated exceptions; every other subject is folded on the roots the scenario's
-     * run level evaluates, the scenario's primary columns with their own values, the subject as it
-     * is and flipped.
+     * are live by the stated exceptions — and so is a foreign reader's column read in the run's
+     * block of its dataset ({@code DS.X} at a dataset other than DS: the census context models no
+     * foreign block, the DOT exception's own reason; CEN-FIX); every other subject is folded on the
+     * roots the scenario's run level evaluates, the scenario's primary columns with their own
+     * values, the subject as it is and flipped.
      */
     static boolean live(Subject aSub, State aState, Rule aRun, IDataTable aPrimary, String aPrefix,
             List<String> aConcrete, RuleTestScenario aScenario)
+    {
+        return live(aSub, aState, aRun, aPrimary, aPrefix, aConcrete, aScenario, null);
+    }
+
+
+    /**
+     * {@link #live(Subject, State, Rule, IDataTable, String, List, RuleTestScenario)} with the
+     * scenario's dataset class ({@code ds_class()}, FOLD-CENFIX M1), or {@code null} when nothing
+     * places the dataset (the leaf then stands in).
+     */
+    static boolean live(Subject aSub, State aState, Rule aRun, IDataTable aPrimary, String aPrefix,
+            List<String> aConcrete, RuleTestScenario aScenario, @Nullable String aClass)
     {
         if (aSub.kind() == Kind.DOT || aSub.unread())
         {
@@ -2627,20 +2928,23 @@ public final class RouteCoverageCensus
             return true;
         }
         Set<String> supplied = suppliedForeign(aScenario);
+        Set<String> inventory = inventory(aScenario, aPrimary);
+        List<Expr> decided = roots.stream()
+                .map(r -> withClass(scenarioFacts(r, supplied, inventory), aClass)).toList();
         List<List<Verdict>> variants = new ArrayList<>();
-        variants.add(
-                folds(aRun, roots, table(aPrimary, Set.of(), Set.of(), false), aPrefix, supplied));
+        variants.add(scenarioFolds(aRun, decided, table(aPrimary, Set.of(), Set.of(), false),
+                aPrefix, supplied));
         if (aState == State.PRESENT)
         {
-            variants.add(
-                    folds(aRun, roots, table(aPrimary, local, Set.of(), false), aPrefix, supplied));
+            variants.add(scenarioFolds(aRun, decided, table(aPrimary, local, Set.of(), false),
+                    aPrefix, supplied));
         }
         else
         {
-            variants.add(
-                    folds(aRun, roots, table(aPrimary, Set.of(), local, false), aPrefix, supplied));
-            variants.add(
-                    folds(aRun, roots, table(aPrimary, Set.of(), local, true), aPrefix, supplied));
+            variants.add(scenarioFolds(aRun, decided, table(aPrimary, Set.of(), local, false),
+                    aPrefix, supplied));
+            variants.add(scenarioFolds(aRun, decided, table(aPrimary, Set.of(), local, true),
+                    aPrefix, supplied));
         }
         return !PresenceFold.masked(variants);
     }
@@ -2670,6 +2974,158 @@ public final class RouteCoverageCensus
             }
         }
         return false;
+    }
+
+    /**
+     * The library facts a provider-less census context folds to a definite value it cannot know
+     * (the dataset's class, subclass, structure, label, standard membership): such a leaf stands
+     * in, as the library gates do (F11, CL-TS MED-2 of the message plan; CEN-FIX, the
+     * {@code COREJ-SDTM-0480} {@code ds_class()} shape). {@code ds_name()} / {@code ds_domain()}
+     * are the census table's own name and DOMAIN column, so they stay.
+     */
+    static final Set<String> PROVIDER_FACT_CALLS = Set.of("ds_class", "ds_subclass", "ds_structure",
+            "ds_label", "ds_is_nonstandard");
+
+    /** The scenario's dataset inventory: the evaluated dataset and every block, upper case. */
+    static Set<String> inventory(RuleTestScenario aScenario, IDataTable aPrimary)
+    {
+        Set<String> out = new TreeSet<>();
+        out.add(aPrimary.getMetaData().getName().toUpperCase(Locale.ROOT));
+        aScenario.getDatasets()
+                .forEach(t -> out.add(t.getMetaData().getName().toUpperCase(Locale.ROOT)));
+        return out;
+    }
+
+
+    /**
+     * A root with the scenario's own dataset facts decided (CEN-FIX): {@code ds_exists(DS)} is the
+     * scenario's inventory and {@code var_exists(DS.X)} its DS block's columns — facts the census
+     * context, which holds the evaluated dataset alone, folded FALSE always (the
+     * {@code COREJ-SDTM-0475} / {@code 0583} and {@code FDA-SD1340} shapes). A computed name is
+     * left to the fold.
+     */
+    static Expr scenarioFacts(Expr aRoot, Set<String> aSupplied, Set<String> aInventory)
+    {
+        return switch (aRoot)
+        {
+        case Expr.And a -> new Expr.And(
+                a.parts().stream().map(p -> scenarioFacts(p, aSupplied, aInventory)).toList());
+        case Expr.Or o -> new Expr.Or(
+                o.parts().stream().map(p -> scenarioFacts(p, aSupplied, aInventory)).toList());
+        case Expr.Not n -> new Expr.Not(scenarioFacts(n.inner(), aSupplied, aInventory));
+        case Expr.Call c when BroadcastFold.isExistsCall(c) ->
+        {
+            String name = existsName(c.args().getFirst());
+            if (name == null || name.contains("${"))
+            {
+                yield aRoot;
+            }
+            String upper = name.toUpperCase(Locale.ROOT);
+            if ("ds_exists".equals(c.name()))
+            {
+                yield PresenceFold.constant(aInventory.contains(upper));
+            }
+            yield upper.indexOf('.') > 0 ? PresenceFold.constant(aSupplied.contains(upper)) : aRoot;
+        }
+        default -> aRoot;
+        };
+    }
+
+
+    private static @Nullable String existsName(Expr aArg)
+    {
+        return switch (aArg)
+        {
+        case Expr.Lit lit when lit.value() instanceof String s -> s;
+        case Expr.Ref r when r.kind() != OperandKind.OPERATION_REF
+                && r.kind() != OperandKind.BUILTIN -> r.name();
+        default -> null;
+        };
+    }
+
+
+    /**
+     * The expression with every {@code ds_class()} / {@code ds_class("DATA")} call replaced by the
+     * scenario's class literal (FOLD-CENFIX M1: decided per scenario, as {@code ds_exists} is);
+     * with no class the call stays and stands in ({@link #PROVIDER_FACT_CALLS}).
+     */
+    static Expr withClass(Expr aExpr, @Nullable String aClass)
+    {
+        if (aClass == null)
+        {
+            return aExpr;
+        }
+        return switch (aExpr)
+        {
+        case Expr.Call c when "ds_class".equals(c.name()) && c.kwargs().isEmpty()
+                && (c.args().isEmpty()
+                        || (c.args().size() == 1 && c.args().getFirst() instanceof Expr.Lit l
+                                && "DATA".equals(l.value()))) -> new Expr.Lit(Expr.LitKind.STRING,
+                                        aClass.toUpperCase(Locale.ROOT));
+        case Expr.Call c ->
+        {
+            Map<String, Expr> kw = new LinkedHashMap<>();
+            c.kwargs().forEach((k, v) -> kw.put(k, withClass(v, aClass)));
+            yield new Expr.Call(c.name(), c.args().stream().map(a -> withClass(a, aClass)).toList(),
+                    kw);
+        }
+        case Expr.Binary b -> new Expr.Binary(b.op(), withClass(b.left(), aClass),
+                withClass(b.right(), aClass));
+        case Expr.Not n -> new Expr.Not(withClass(n.inner(), aClass));
+        case Expr.And a -> new Expr.And(a.parts().stream().map(p -> withClass(p, aClass)).toList());
+        case Expr.Or o -> new Expr.Or(o.parts().stream().map(p -> withClass(p, aClass)).toList());
+        default -> aExpr;
+        };
+    }
+
+
+    /**
+     * The scenario's dataset class, as the harness's {@code ds_class("DATA")} reads it where the
+     * census can know it: the {@code class=} declaration, else the store's class of the dataset at
+     * the scenario's package, else (an AP-- dataset) its parent's (SDTMIG-AP 1.0 p6 l17-18); null
+     * when none places it.
+     */
+    static @Nullable String scenarioClass(OverlayDataTable aPrimary, Store aStore, String aPkg,
+            String aCode)
+    {
+        String declared = ScenarioDeclaredScopeProvider.declaredClass(aPrimary);
+        if (declared != null)
+        {
+            return declared;
+        }
+        return datasetClass(aStore, aPkg, aCode);
+    }
+
+
+    /** Whether a leaf calls a library fact the census context cannot serve. */
+    static boolean readsProviderFact(Expr aExpr)
+    {
+        return switch (aExpr)
+        {
+        case Expr.Call c -> PROVIDER_FACT_CALLS.contains(c.name())
+                || c.args().stream().anyMatch(RouteCoverageCensus::readsProviderFact)
+                || c.kwargs().values().stream().anyMatch(RouteCoverageCensus::readsProviderFact);
+        case Expr.Binary b -> readsProviderFact(b.left()) || readsProviderFact(b.right());
+        case Expr.Not n -> readsProviderFact(n.inner());
+        case Expr.And a -> a.parts().stream().anyMatch(RouteCoverageCensus::readsProviderFact);
+        case Expr.Or o -> o.parts().stream().anyMatch(RouteCoverageCensus::readsProviderFact);
+        case Expr.Lit lit when lit.value() instanceof List<?> items -> items.stream()
+                .anyMatch(i -> i instanceof Expr e && readsProviderFact(e));
+        default -> false;
+        };
+    }
+
+
+    /**
+     * {@link #folds} for a scenario's state (I5): its roots already carry the scenario's dataset
+     * facts ({@link #scenarioFacts}); a library fact stands in too ({@link #PROVIDER_FACT_CALLS}).
+     */
+    private static List<Verdict> scenarioFolds(Rule aSpec, List<Expr> aRoots, IDataTable aTable,
+            String aPrefix, Set<String> aSupplied)
+    {
+        return folds(aSpec, aRoots.stream()
+                .map(r -> PresenceFold.standIn(r, RouteCoverageCensus::readsProviderFact)).toList(),
+                aTable, aPrefix, aSupplied);
     }
 
 

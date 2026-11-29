@@ -445,6 +445,30 @@ public final class RouteSensitivity
     }
 
     /**
+     * The route's members where the census states them at a dataset
+     * ({@link RouteCoverageCensus#membersAt}): a foreign reader's column ({@code domain="DS"}) is
+     * {@code DS.X}, mutated in the run's DS block, except on DS itself (FOLD-CENFIX; before, the
+     * pass looked for it on the evaluated dataset and called it NO-COLUMN).
+     *
+     * @param aRule
+     *            the package rule
+     * @param aRoute
+     *            the route
+     * @param aDataset
+     *            the cover's evaluated dataset
+     * @return the members to mutate
+     */
+    static List<String> trialMembers(Rule aRule, Route aRoute, String aDataset)
+    {
+        String prefix = RouteCoverageCensus.prefixOf(aDataset);
+        RouteCoverageCensus.Subject sub = RouteCoverageCensus.subjects(aRoute.rule(), aRule)
+                .get(aRoute.kind() + "|" + aRoute.subject());
+        return sub != null ? RouteCoverageCensus.membersAt(sub, aDataset, prefix)
+                : RouteCoverageCensus.resolve(List.of(aRoute.members().split(",", -1)), prefix);
+    }
+
+
+    /**
      * Whether one cover's outcome depends on its subject, under every criterion: the scenario run
      * as it is and with the subject mutated ({@link #mutate}).
      *
@@ -477,9 +501,8 @@ public final class RouteSensitivity
         {
             return new Trial(Map.of(), Unmeasured.UNLOADABLE);
         }
+        List<String> resolved = trialMembers(aRule, aRoute, aCover.dataset());
         String prefix = RouteCoverageCensus.prefixOf(aCover.dataset());
-        List<String> resolved = RouteCoverageCensus
-                .resolve(List.of(aRoute.members().split(",", -1)), prefix);
         Kind kind = aRoute.kind();
         if (kind == Kind.PAT && aRoute.state() == State.PRESENT
                 && resolved.stream().anyMatch(m -> m.trim().equals("*")))

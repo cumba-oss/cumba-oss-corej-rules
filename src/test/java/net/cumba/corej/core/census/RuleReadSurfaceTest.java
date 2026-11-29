@@ -172,6 +172,65 @@ class RuleReadSurfaceTest
     }
 
 
+    /**
+     * CEN-FIX: {@code domain="--"} is the evaluated dataset's own family, so its reader's columns
+     * are the evaluated dataset's reads ({@code --} resolved there), never a dataset named "--"; a
+     * reader nested in it reads ITS dataset only ({@code COREJ-SEND-7096} shape).
+     */
+    @Test
+    void anOwnFamilyReaderReadsTheEvaluatedDatasetAndANestedReaderItsOwn()
+    {
+        Rule r = ae(
+                """
+                        Bindings:
+                        - name: "$late"
+                          expression: "max(--SEQ, domain=\\"--\\", filter=(date(--DTC) > date(min_date(RFSTDTC,\\
+                            \\ domain=\\"DM\\", group=[USUBJID]))), group=[USUBJID])"
+                        """,
+                "$late > 0 and not empty(AETERM)", "");
+        RuleReadSurface s = RuleReadSurface.of(r, null, "AE", "AE");
+        assertTrue(s.primary().sourcesOf("AEDTC", null).contains(Source.FOREIGN),
+                s.primary().toString());
+        assertTrue(s.primary().sourcesOf("AESEQ", null).contains(Source.FOREIGN),
+                s.primary().toString());
+        assertFalse(s.primary().reads("RFSTDTC"), s.primary().toString());
+        assertEquals(Set.of(Source.FOREIGN), s.other("DM").sourcesOf("RFSTDTC", null));
+        assertFalse(s.other("--").reads("RFSTDTC"),
+                "the outer reader never collects the inner one's");
+    }
+
+
+    /**
+     * CEN-FIX: a {@code --} in a {@code domain=} literal resolves at the dataset (SUPP-- on AE).
+     */
+    @Test
+    void aSuppFamilyReaderReadsTheEvaluatedDatasetsSupplement()
+    {
+        Rule r = ae("""
+                Bindings:
+                - name: "$q"
+                  expression: "record_count(domain=\\"SUPP--\\", filter=(QORIG == \\"X\\"))"
+                """, "$q > 0 and not empty(AETERM)", "");
+        RuleReadSurface s = RuleReadSurface.of(r, null, "AE", "AE");
+        assertEquals(Set.of(Source.FOREIGN), s.other("SUPPAE").sourcesOf("QORIG", null));
+        assertFalse(s.primary().reads("QORIG"));
+    }
+
+
+    /** FOLD-CENFIX L1: {@code SUPP--} on APMH is SQAPMH, as the engine resolves it. */
+    @Test
+    void aSuppFamilyReaderOnAnApDatasetReadsItsSqap()
+    {
+        Rule r = rule("COREJ-SDTM-9102", "SDTMIG", "3.4", "APMH", """
+                Bindings:
+                - name: "$q"
+                  expression: "record_count(domain=\\"SUPP--\\", filter=(QORIG == \\"X\\"))"
+                """, "$q > 0 and not empty(MHTERM)", "");
+        RuleReadSurface s = RuleReadSurface.of(r, null, "APMH", "APMH");
+        assertEquals(Set.of(Source.FOREIGN), s.other("SQAPMH").sourcesOf("QORIG", null));
+    }
+
+
     /** A walk over the dataset's own columns reads every name (a schema pattern). */
     @Test
     void aSchemaWalkReadsEveryName()

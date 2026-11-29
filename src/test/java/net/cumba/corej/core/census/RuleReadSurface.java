@@ -299,6 +299,9 @@ public final class RuleReadSurface
     /** The target key of "every other dataset" (a foreign read the walk cannot attribute). */
     static final String ANY_OTHER = "*";
 
+    /** The {@code domain=} literal of the evaluated dataset's own family. */
+    static final String OWN_FAMILY = "--";
+
     /** The calls that walk the dataset's own columns (a schema read: every name matches). */
     static final Set<String> SCHEMA_CALLS = Set.of("get_column_order_from_dataset",
             "get_dataset_filtered_variables", "variable_names", "variable_count",
@@ -338,6 +341,9 @@ public final class RuleReadSurface
     private final Set<String> selfNames = new TreeSet<>();
 
     private final String datasetName;
+
+    /** The evaluated dataset's domain code (a {@code --} in a {@code domain=} literal). */
+    private String domainCode = "";
 
     /** The compiled bindings by name ({@code $x}), for a computed {@code find_vars} argument. */
     private final Map<String, Expr> bindings = new LinkedHashMap<>();
@@ -392,6 +398,7 @@ public final class RuleReadSurface
         RuleReadSurface s = new RuleReadSurface(prefix == null ? "" : prefix,
                 aRule.isSuppMergeEnabled(), aDatasetName);
         s.selfNames.add(aDomainCode.toUpperCase(Locale.ROOT));
+        s.domainCode = aDomainCode.toUpperCase(Locale.ROOT);
         s.selfNames.add(aDatasetName.toUpperCase(Locale.ROOT));
         Rule spec = RuleSpecialiser.specialise(aRule, aTable, aDomainCode);
         s.rule = aRule;
@@ -639,7 +646,7 @@ public final class RuleReadSurface
                 .get(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER);
         String foreign = domain == null ? null
                 : domain instanceof Expr.Lit lit && lit.value() instanceof String s
-                        ? s.toUpperCase(Locale.ROOT)
+                        ? foreignTarget(s)
                         : ANY_OTHER;
         if (SCHEMA_CALLS.contains(fn))
         {
@@ -945,9 +952,71 @@ public final class RuleReadSurface
     }
 
 
+    /**
+     * The target of a literal {@code domain=} (CEN-FIX): {@code "--"} is the evaluated dataset's
+     * own family (its reads are the evaluated dataset's, {@link #PRIMARY}); another {@code --}
+     * resolves as the engine resolves it ({@code SUPP--} on AE reads {@code SUPPAE}, on APMH
+     * {@code SQAPMH}; FOLD-CENFIX L1); else the named dataset.
+     */
+    private String foreignTarget(String aLiteral)
+    {
+        String ds = aLiteral.toUpperCase(Locale.ROOT);
+        if (OWN_FAMILY.equals(ds))
+        {
+            return PRIMARY;
+        }
+        return ds.contains("--") && !domainCode.isEmpty()
+                ? net.cumba.corej.core.exec.CensusDatasetNames.resolve(ds, domainCode)
+                : ds;
+    }
+
+
+    /**
+     * The column references of one part of a foreign reader, as
+     * {@link FoldCapability#referencedColumnNames} collects them, but never into a nested reader (a
+     * call carrying its own {@code domain=}): that one reads ITS dataset and is attributed there by
+     * its own visit (CEN-FIX, the {@code COREJ-SEND-7096} shape) — the route census keys its
+     * foreign subjects by the same walk.
+     *
+     * @param aExpr
+     *            the part
+     * @param aOut
+     *            the names, in encounter order
+     */
+    static void ownReads(Expr aExpr, Set<String> aOut)
+    {
+        switch (aExpr)
+        {
+        case Expr.Call c when c.kwargs()
+                .containsKey(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER) ->
+        {
+            // a nested reader: its own dataset's columns
+        }
+        case Expr.Call c ->
+        {
+            c.args().forEach(a -> ownReads(a, aOut));
+            c.kwargs().values().forEach(a -> ownReads(a, aOut));
+        }
+        case Expr.Not n -> ownReads(n.inner(), aOut);
+        case Expr.And a -> a.parts().forEach(p -> ownReads(p, aOut));
+        case Expr.Or o -> o.parts().forEach(p -> ownReads(p, aOut));
+        case Expr.Binary b ->
+        {
+            ownReads(b.left(), aOut);
+            ownReads(b.right(), aOut);
+        }
+        case Expr.Lit lit when lit.kind() == Expr.LitKind.LIST -> ((List<?>) lit.value())
+                .forEach(item -> ownReads((Expr) item, aOut));
+        default -> aOut.addAll(FoldCapability.referencedColumnNames(aExpr));
+        }
+    }
+
+
     private void foreignNames(Expr aExpr, String aTarget)
     {
-        for (String n : FoldCapability.referencedColumnNames(aExpr))
+        Set<String> own = new java.util.LinkedHashSet<>();
+        ownReads(aExpr, own);
+        for (String n : own)
         {
             if (n.indexOf('.') > 0)
             {
