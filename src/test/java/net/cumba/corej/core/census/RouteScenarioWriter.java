@@ -3768,6 +3768,12 @@ public final class RouteScenarioWriter
                 String cell = aEmpty ? typer.blank(name)
                         : Objects.requireNonNullElse(aValue, typer.cell(name));
                 String next = CdtText.add(text, ds, typer.colLine(name), cell);
+                if (next == null && !aEmpty && aValue != null)
+                {
+                    // the target's column the base already carries (DRAFT-900001..4: the AE-3.4
+                    // base prints AESOCCD empty): value= gives its cells, the state stays PRESENT
+                    next = CdtText.set(text, ds, name, aValue, List.of());
+                }
                 if (next == null && aEmpty)
                 {
                     // a column the base already carries: EMPTY blanks its cells (WR-FIX2: the

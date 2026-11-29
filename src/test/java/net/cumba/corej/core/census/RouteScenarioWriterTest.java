@@ -1745,4 +1745,22 @@ class RouteScenarioWriterTest
         assertEquals(List.of("AE.WW1", "AE.WW2", "AE.WW3", "AE.WW4", "AE.WW5", "AE.WW6", "DM.VVV"),
                 w.dropped(), w.text());
     }
+
+
+    /**
+     * WR-FIX2 acceptance (P4-9 DRAFT-900001..4): value= fills the target's column when the base
+     * already carries it empty; --set stays refused on the target.
+     */
+    @Test
+    void value_fillsTheTargetsBaseColumn() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9921", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String base = "#library-ref standard=sdtmig version=3-4\n" + RouteCoverageCensusTest.block(
+                "AE", List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "C"),
+                "S | 1 | t | e | f | ", "S | 2 | t | e | f | ");
+        Written w = write(new Request("COREJ-SDTM-9921", Kind.COL, "C", State.PRESENT, null, base,
+                "10017947"), rule, store(), Map.of());
+        assertEquals(List.of("10017947", "10017947"), column(w.text(), "AE", "C"), w.text());
+    }
 }
