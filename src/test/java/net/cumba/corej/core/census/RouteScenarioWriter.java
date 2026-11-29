@@ -975,11 +975,14 @@ public final class RouteScenarioWriter
             gated = gate(flipped, rule, resolved, prefix, primary, aLegit, aSource.pkg(),
                     aSource.dataset(), false, typer, null);
         }
+        StringBuilder notes = new StringBuilder();
         String completed = complete(gated.text(), rule, aSub, aReq.state(), primary,
                 aSource.dataset(), aSource.pkg(), aCensus, aLegit, aRoute, typer);
+        completed = completeOthers(completed, aIn, aLegit, rule, aReq.rule(), primary,
+                aSource.pkg(), declaredAbsent(aReq), notes);
+        completed = sequences(completed, aLegit, aSource.pkg(), notes);
         String name = name(aReq, aSub, resolved, primary);
         String out = prelude(completed, aReq, name, aSource.file(), text);
-        StringBuilder notes = new StringBuilder();
         Cells used = CELLS.get();
         if (used != null && !used.usedFallback.isEmpty())
         {
@@ -1234,6 +1237,8 @@ public final class RouteScenarioWriter
                 ? completed
                 : Objects.requireNonNull(
                         CdtText.drop(completed, primary, n -> n.equals(PresenceFold.STAND_IN)));
+        completed = completeOthers(completed, aIn, aLegit, rule, aReq.rule(), primary, pkgKey,
+                declaredAbsent(aReq), notes);
         // realism of the writer's own cells (WR-FIX2 (ff), (gg), duplicates of D-3), then the edits
         completed = sequences(completed, aLegit, pkgKey, notes);
         completed = pools(completed, primary, pkgKey, resolved, notes);
@@ -1477,6 +1482,67 @@ public final class RouteScenarioWriter
     }
 
 
+    /**
+     * WR-FIX4 (ooo), plan A's completeness (ScenarioReqColumnGuardTest): every block besides the
+     * primary - an IG base's minimal DM, a sidecar, a foreign block - carries its dataset's
+     * Required / Expected columns at the package (an ADaM block its structure's Required), typed by
+     * the store and filled per row by that block's typer. A column a route of the rule names, or a
+     * declared ABSENT co-subject, is left as it is (noted).
+     */
+    static String completeOthers(String aText, Inputs aIn, RouteCoverageCensus.Legitimacy aLegit,
+            Rule aRule, String aRuleId, String aPrimary, String aPkgKey, Set<String> aAbsent,
+            StringBuilder aNotes)
+    {
+        String pkg = RouteCoverageCensus.packageName(aPkgKey);
+        String text = aText;
+        for (CdtText.Block blk : CdtText.blocks(CdtText.lines(aText)))
+        {
+            String name = blk.name();
+            String ds = name.toUpperCase(Locale.ROOT);
+            if (ds.equalsIgnoreCase(aPrimary))
+            {
+                continue;
+            }
+            String structure = RouteCoverageCensus.isAdam(pkg) ? adamStructure(text, name, ds)
+                    : null;
+            Set<String> mandatory = mandatory(aLegit, pkg, ds, structure);
+            if (mandatory.isEmpty())
+            {
+                continue;
+            }
+            Set<String> have = columnsOf(text, name);
+            Set<String> routes = routeColumns(aRule, aRuleId, RouteCoverageCensus.prefixOf(ds));
+            Typer typer = typer(aIn, aLegit, aRule, aPkgKey, name, ds, false, text);
+            int rows = rowsOf(text, name);
+            for (String m : mandatory)
+            {
+                if (have.contains(m))
+                {
+                    continue;
+                }
+                if (routes.contains(m) || aAbsent.contains(ds + "." + m))
+                {
+                    aNotes.append(ds).append('.').append(m)
+                            .append(" left absent (a route column of the rule)\n");
+                    continue;
+                }
+                List<String> cells = new ArrayList<>();
+                for (int i = 0; i < Math.max(1, rows); i++)
+                {
+                    cells.add(typer.cell(m));
+                }
+                String next = CdtText.addEach(text, name, typer.colLine(m), cells);
+                text = next == null ? text : next;
+            }
+        }
+        if (!text.equals(aText))
+        {
+            aNotes.append("secondary blocks completed to their Required / Expected columns\n");
+        }
+        return text;
+    }
+
+
     /** The number of data rows of a block (0 without it). */
     static int rowsOf(String aText, String aBlock)
     {
@@ -1548,6 +1614,21 @@ public final class RouteScenarioWriter
             }
         }
         }
+    }
+
+
+    /** The qualified {@code DS.COL} names a request declares ABSENT, upper case. */
+    static Set<String> declaredAbsent(Request aReq)
+    {
+        Set<String> out = new TreeSet<>();
+        for (With w : aReq.with())
+        {
+            if (w.state() == Declared.ABSENT && w.subject().contains("."))
+            {
+                out.add(w.subject().toUpperCase(Locale.ROOT));
+            }
+        }
+        return out;
     }
 
 
@@ -4584,6 +4665,13 @@ public final class RouteScenarioWriter
             {
                 for (String n : req)
                 {
+                    if (RouteCoverageCensus.isWildcardName(n) && n.contains("xx"))
+                    {
+                        // WR-FIX4 (ooo): a period template (TRTxxP) is carried as period 01
+                        // (COREJ-ADAM-1182's ADSL sidecar lacked TRTxxP)
+                        out.add(n.replace("xx", "01").toUpperCase(Locale.ROOT));
+                        continue;
+                    }
                     if (RouteCoverageCensus.isWildcardName(n))
                     {
                         continue;
@@ -4729,19 +4817,19 @@ public final class RouteScenarioWriter
             Route aRoute, Typer aTyper)
     {
         String pkg = RouteCoverageCensus.packageName(aPkgKey);
-        if (scansNames(aRule))
-        {
-            // WR-FIX4 (mmm): a cursor rule gets no completion (an added column is an added
-            // evaluation) - except the dataset's identifiers every record carries (COREJ-ADAM-0019:
-            // one-column ADSL files)
-            return identifiers(aText, aRule, aRoute.rule(), aSub, aPrimary, aDataset, aPkgKey,
-                    aLegit, aTyper);
-        }
+        // WR-FIX4 (mmm) / (ooo): a cursor rule is completed too - its file carries the dataset's
+        // identifiers (COREJ-ADAM-0019: one-column ADSL files) and plan A's Req / Exp set
+        // (COREJ-SDTM-0121's AE lacked AETERM, AEDECOD, AEACN ...); the engine run predicts what
+        // the added evaluations report
+        String start = scansNames(aRule)
+                ? identifiers(aText, aRule, aRoute.rule(), aSub, aPrimary, aDataset, aPkgKey,
+                        aLegit, aTyper)
+                : aText;
         String structure = RouteCoverageCensus.isAdam(pkg)
-                ? adamStructure(aText, aPrimary, aDataset)
+                ? adamStructure(start, aPrimary, aDataset)
                 : null;
         Set<String> mandatory = mandatory(aLegit, pkg, aDataset, structure);
-        List<String> lines = CdtText.lines(aText);
+        List<String> lines = CdtText.lines(start);
         CdtText.Block b = CdtText.block(lines, aPrimary);
         if (b == null)
         {
@@ -4755,7 +4843,7 @@ public final class RouteScenarioWriter
                 .forEach(m -> own.add(m.toUpperCase(Locale.ROOT)));
         Set<String> routes = routeColumns(aRule, aRoute.rule(), prefix);
         Set<String> grouped = groupedNames(aRule, prefix);
-        String text = aText;
+        String text = start;
         for (String m : mandatory)
         {
             if (have.contains(m))
@@ -4826,7 +4914,7 @@ public final class RouteScenarioWriter
     }
 
 
-    private static @Nullable String adamStructure(String aText, String aPrimary, String aDataset)
+    static @Nullable String adamStructure(String aText, String aPrimary, String aDataset)
     {
         for (String l : CdtText.lines(aText))
         {
@@ -4849,7 +4937,24 @@ public final class RouteScenarioWriter
                 }
             }
         }
-        return MergeEquivalenceArm.ADAM.get(aDataset);
+        String known = MergeEquivalenceArm.ADAM.get(aDataset);
+        if (known != null)
+        {
+            return known;
+        }
+        // WR-FIX4 (ooo): a block named by its data (ADLB, ADAE) takes the structure its columns
+        // show - BDS by its parameter columns, OCCDS by a topic --TERM / --DECOD - so plan A's
+        // Required list completes it (COREJ-ADAM-0162 / 0326: ADLB toggles lacked PARAM)
+        Set<String> cols = columnsOf(aText, aPrimary);
+        if (cols.stream().anyMatch(c -> Set.of("PARAMCD", "PARAM", "AVAL", "AVALC").contains(c)))
+        {
+            return "BASIC DATA STRUCTURE";
+        }
+        if (cols.stream().anyMatch(c -> c.endsWith("TERM") || c.endsWith("DECOD")))
+        {
+            return "OCCURRENCE DATA STRUCTURE";
+        }
+        return null;
     }
 
 

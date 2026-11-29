@@ -345,10 +345,12 @@ class RouteScenarioWriterTest
 
 
     /**
-     * A rule that reads the variable cursor gets no completion: an added column is an evaluation.
+     * A rule that reads the variable cursor is completed like any other (WR-FIX4 (ooo): plan A's
+     * completeness binds every file; the engine run predicts what the added evaluations report -
+     * this replaces the earlier "no completion for a cursor rule").
      */
     @Test
-    void aCursorRuleIsNotCompleted() throws IOException
+    void aCursorRuleIsCompletedToo() throws IOException
     {
         Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9974", "SDTMIG", "3.4",
                 RouteCoverageCensusTest.domains("AE"), "",
@@ -363,7 +365,7 @@ class RouteScenarioWriterTest
                 new Request("COREJ-SDTM-9974", Kind.COL, "C", State.PRESENT, src, null, null), rule,
                 store(), texts);
         assertTrue(w.text().contains("col C type=Char"), w.text());
-        assertFalse(w.text().contains("col E "), "no completion for a cursor rule: " + w.text());
+        assertTrue(w.text().contains("col E "), "a cursor rule is completed: " + w.text());
     }
 
 
@@ -2282,8 +2284,8 @@ class RouteScenarioWriterTest
 
 
     /**
-     * WR-FIX4 (mmm) - COREJ-ADAM-0019 (one-column ADSL files): a cursor rule's BUILD gets no
-     * completion but still carries the dataset's identifiers.
+     * WR-FIX4 (mmm) / (ooo) - COREJ-ADAM-0019 (one-column ADSL files), COREJ-SDTM-0121: a cursor
+     * rule's BUILD carries the dataset's identifiers and its Req / Exp columns.
      */
     @Test
     void mmm_aCursorBuildCarriesTheIdentifiers() throws IOException
@@ -2299,7 +2301,8 @@ class RouteScenarioWriterTest
         {
             assertTrue(w.text().contains("col " + id + " "), id + ": " + w.text());
         }
-        assertFalse(w.text().contains("col E "), "no completion beyond the identifiers");
+        // WR-FIX4 (ooo): and plan A's Req / Exp set beside them
+        assertTrue(w.text().contains("col E "), w.text());
     }
 
 
@@ -2387,5 +2390,97 @@ class RouteScenarioWriterTest
                 new StringBuilder());
         assertEquals(List.of("POOL01", "POOL01"), column(out, "BG", "POOLID"), out);
         assertEquals(List.of("", ""), column(out, "BG", "USUBJID"));
+    }
+
+
+    /**
+     * WR-FIX4 (ooo) - ScenarioReqColumnGuardTest (c)2/(c)3, COREJ-SDTM-0021 EG files: a BUILD on an
+     * IG base completes the base's secondary DM block to its Required / Expected columns, typed by
+     * the store, one cell per row; the DM rows keep their subjects.
+     */
+    @Test
+    void ooo_aSecondaryBlockIsCompletedToItsRequiredAndExpectedColumns() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req", "DOMAIN",
+                "Req", "USUBJID", "Req", "SEX", "Req", "AGE", "Exp", "RFSTDTC", "Exp", "BRTHDTC",
+                "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9907", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String base = "#library-ref standard=sdtmig version=3-4\n"
+                + RouteCoverageCensusTest.block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "E", "F"), "S | 1 | t | e | f",
+                        "S | 2 | t | e | f")
+                + RouteCoverageCensusTest.block("DM", List.of("STUDYID", "USUBJID", "RFSTDTC"),
+                        "S | 1 | 2020-01-01", "S | 2 | 2020-01-02");
+        var pk = RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule);
+        Written w = writeAt(
+                edited("COREJ-SDTM-9907", Kind.COL, "C", State.PRESENT, base, List.of(), List.of(),
+                        edits(List.of(), List.of(), List.of(), List.of())),
+                pk, typed(st, Map.of("DM.AGE", "Num")), Map.of());
+        for (String c : List.of("DOMAIN", "SEX", "AGE"))
+        {
+            assertEquals(2, column(w.text(), "DM", c).size(), c + ": " + w.text());
+        }
+        assertTrue(w.text().contains("col AGE type=Num"), w.text());
+        assertEquals(List.of("1", "2"), column(w.text(), "DM", "USUBJID"));
+        assertFalse(w.text().contains("col BRTHDTC "), "a Perm column is not demanded");
+    }
+
+
+    /**
+     * WR-FIX4 (ooo) ADaM - COREJ-ADAM-0162 / 0326 (ADLB toggles lacking PARAM), 1182 (an ADSL
+     * sidecar lacking AGE ... TRTxxP): a block named by its data takes the structure its columns
+     * show, and a secondary ADSL is completed to its Required list, a period template as period 01.
+     */
+    @Test
+    void ooo_adamBlocksAreCompletedToTheirStructuresRequiredList() throws IOException
+    {
+        StubStore st = new StubStore().adam("ADAMIG 1.3", "SUBJECT LEVEL ANALYSIS DATASET",
+                "STUDYID", "USUBJID", "AGE", "TRTxxP").adam("ADAMIG 1.3", "BASIC DATA STRUCTURE",
+                        "STUDYID", "USUBJID", "PARAM", "PARAMCD");
+        Inputs in = new Inputs(Map.of(), List.of(), st, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        String text = RouteCoverageCensusTest.block("ADLB",
+                List.of("STUDYID", "USUBJID", "PARAMCD", "AVAL"), "S | 1 | ALT | 1")
+                + RouteCoverageCensusTest.block("ADSL", List.of("STUDYID", "USUBJID"), "S | 1");
+        assertEquals("BASIC DATA STRUCTURE",
+                RouteScenarioWriter.adamStructure(text, "ADLB", "ADLB"));
+        assertTrue(
+                RouteScenarioWriter
+                        .mandatory(legit, "ADAMIG 1.3", "ADLB",
+                                RouteScenarioWriter.adamStructure(text, "ADLB", "ADLB"))
+                        .contains("PARAM"));
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-ADAM-9906", "ADaMIG", "1.3",
+                RouteCoverageCensusTest.domains("ADLB"), "", "not empty(C)", "");
+        String out = RouteScenarioWriter.completeOthers(text, in, legit, rule, "COREJ-ADAM-9906",
+                "ADLB", "adamig-1-3", Set.of(), new StringBuilder());
+        assertEquals(List.of("1"), column(out, "ADSL", "USUBJID"), out);
+        assertEquals(1, column(out, "ADSL", "AGE").size(), out);
+        assertEquals(1, column(out, "ADSL", "TRT01P").size(), out);
+        assertFalse(column(out, "ADLB", "STUDYID").isEmpty(), "the primary is complete()'s");
+    }
+
+
+    /**
+     * WR-FIX4 (ooo) TOGGLE: a toggled file is a new file - its secondary blocks are completed
+     * though its source (a frozen minimal file) stays as it is.
+     */
+    @Test
+    void ooo_aToggleCompletesItsSecondaryBlocks() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req", "USUBJID",
+                "Req", "SEX", "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9905", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "AETERM == \"bad\" and empty(C)", "");
+        String src = "corej/COREJ-SDTM-9905/COREJ-SDTM-9905-invalid-AE.cdt";
+        String srcText = text("COREJ-SDTM-9905", "violation", "", RouteCoverageCensusTest.block(
+                "AE", List.of("STUDYID", "USUBJID", "AETERM", "E", "F"), "S | 1 | bad | e | f")
+                + RouteCoverageCensusTest.block("DM", List.of("STUDYID", "USUBJID"), "S | 1"));
+        Written w = write(
+                new Request("COREJ-SDTM-9905", Kind.COL, "C", State.PRESENT, src, null, null), rule,
+                st, Map.of(src, srcText));
+        assertEquals(1, column(w.text(), "DM", "SEX").size(), w.text());
+        assertFalse(srcText.contains("col SEX "), "the source stays");
     }
 }
