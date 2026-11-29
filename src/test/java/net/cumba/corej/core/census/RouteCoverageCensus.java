@@ -23,6 +23,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import net.cumba.cdisc.metadata.store.MetadataStore;
 import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
 import net.cumba.cdisc.metadata.store.standards.SdtmObservationClasses;
 import net.cumba.cdisc.metadata.store.standards.WildcardPattern;
@@ -43,6 +44,8 @@ import net.cumba.corej.core.expr.eval.BroadcastFold.Verdict;
 import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.gen.WildcardExpander;
 import net.cumba.corej.core.gen.WildcardExpander.ExpansionResult;
+import net.cumba.corej.core.metadata.store.StoreCtProvider;
+import net.cumba.corej.core.metadata.store.StoreLibraryProvider;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
 import net.cumba.corej.core.model.CheckCondition;
 import net.cumba.corej.core.model.CheckConditionAll;
@@ -489,6 +492,44 @@ public final class RouteCoverageCensus
         default @Nullable String dataType(String aPackageName, String aDataset, String aVariable)
         {
             return null;
+        }
+
+
+        /**
+         * The codelists of a variable at a package with their terms in the given CT packages, for
+         * the route writer's {@code --set} (WR-FIX2 (v)); none by default.
+         *
+         * @param aPackageName
+         *            {@code "SDTMIG 3.4"}
+         * @param aDataset
+         *            the dataset
+         * @param aVariable
+         *            the variable
+         * @param aCtPackages
+         *            the CT package ids bound (may be empty: then only whether it is codelisted)
+         * @return codelist c-code → its submission values, empty when the variable is not
+         *         codelisted, or null when the store cannot say
+         */
+        default @Nullable Map<String, Set<String>> codelistTerms(String aPackageName,
+                String aDataset, String aVariable, List<String> aCtPackages)
+        {
+            return null;
+        }
+
+
+        /**
+         * The IG key variables of a dataset at a package, for a generated Define-XML's key sequence
+         * (WR-FIX2 (h)); none by default.
+         *
+         * @param aPackageName
+         *            {@code "SDTMIG 3.4"}
+         * @param aDataset
+         *            the dataset
+         * @return the keys in order, empty when the store serves none
+         */
+        default List<String> keyVariables(String aPackageName, String aDataset)
+        {
+            return List.of();
         }
     }
 
@@ -2873,6 +2914,52 @@ public final class RouteCoverageCensus
 
 
             @Override
+            public List<String> keyVariables(String aPackageName, String aDataset)
+            {
+                Optional<MetadataProvider> p = typed.computeIfAbsent(aPackageName,
+                        n -> typedProvider(factory, n));
+                return p.map(x -> x.getKeyVariables(aDataset)).orElse(List.of()).stream()
+                        .map(k -> k.toUpperCase(Locale.ROOT)).toList();
+            }
+
+
+            @Override
+            // the store is opened once per JVM and stays open, read-only (openStore)
+            @SuppressWarnings("PMD.CloseResource")
+            public @Nullable Map<String, Set<String>> codelistTerms(String aPackageName,
+                    String aDataset, String aVariable, List<String> aCtPackages)
+            {
+                MetadataStore store = openStore();
+                if (store == null)
+                {
+                    return null;
+                }
+                int space = aPackageName.lastIndexOf(' ');
+                if (space < 0)
+                {
+                    return null;
+                }
+                List<String> codes = StoreLibraryProvider.over(store).variableCodelistCCodes(
+                        aPackageName.substring(0, space), aPackageName.substring(space + 1),
+                        aDataset, aVariable);
+                Map<String, Set<String>> out = new TreeMap<>();
+                StoreCtProvider ct = aCtPackages.isEmpty() ? null
+                        : StoreCtProvider.of(store, aCtPackages);
+                for (String c : codes)
+                {
+                    Set<String> terms = new TreeSet<>();
+                    if (ct != null)
+                    {
+                        ct.codelistByCCode(c)
+                                .ifPresent(l -> terms.addAll(l.termsBySubmissionValue().keySet()));
+                    }
+                    out.put(c, terms);
+                }
+                return out;
+            }
+
+
+            @Override
             public @Nullable String dataType(String aPackageName, String aDataset, String aVariable)
             {
                 Optional<MetadataProvider> p = typed.computeIfAbsent(aPackageName,
@@ -2883,6 +2970,35 @@ public final class RouteCoverageCensus
         };
     }
 
+
+    /** The seeded store, opened once per JVM (read-only), or null when none resolves. */
+    private static @Nullable MetadataStore openStore()
+    {
+        synchronized (STORE_LOCK)
+        {
+            if (openedStore == null)
+            {
+                Optional<Path> file = MetadataStoreFixture.storeFile();
+                if (file.isEmpty())
+                {
+                    return null;
+                }
+                try
+                {
+                    openedStore = MetadataStore.open(file.get());
+                }
+                catch (IOException e)
+                {
+                    throw new java.io.UncheckedIOException(e);
+                }
+            }
+            return openedStore;
+        }
+    }
+
+    private static final Object STORE_LOCK = new Object();
+
+    private static @Nullable MetadataStore openedStore;
 
     /** The store provider of a package by its name ({@code "SENDIG-DART 1.1"}), for data types. */
     private static Optional<MetadataProvider> typedProvider(StoreMetadataProviderFactory aFactory,

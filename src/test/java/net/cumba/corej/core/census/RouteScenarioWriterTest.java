@@ -78,7 +78,10 @@ class RouteScenarioWriterTest
         Function<String, String> texts = aTexts::get;
         BiFunction<String, String, RuleTestScenario> parse = (t, f) -> RuleTestCdt.parse(t, f,
                 null);
-        return RouteScenarioWriter.write(aReq, in, r, texts, parse);
+        // the sensitivity pre-check (WR-FIX2 (bb)) has its own cases; these planted rules are
+        // not built to fire
+        return RouteScenarioWriter.write(aReq, in, r, texts, parse, RouteScenarioWriter.CORPUS,
+                false);
     }
 
 
@@ -92,7 +95,7 @@ class RouteScenarioWriterTest
         Inputs in = new Inputs(RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", aRule),
                 scenarios, aStore, List.of());
         return RouteScenarioWriter.write(aReq, in, RouteCoverageCensus.run(in), aTexts::get,
-                (t, f) -> RuleTestCdt.parse(t, f, null), aRunner);
+                (t, f) -> RuleTestCdt.parse(t, f, null), aRunner, false);
     }
 
     // ---- TOGGLE --------------------------------------------------------------------------------
@@ -629,7 +632,7 @@ class RouteScenarioWriterTest
                 (f, t) -> scenarios.add(new ScenarioIn("corej", f, RuleTestCdt.parse(t, f, null))));
         Inputs in = new Inputs(aPackages, scenarios, aStore, List.of());
         return RouteScenarioWriter.write(aReq, in, RouteCoverageCensus.run(in), aTexts::get,
-                (t, f) -> RuleTestCdt.parse(t, f, null));
+                (t, f) -> RuleTestCdt.parse(t, f, null), RouteScenarioWriter.CORPUS, false);
     }
 
 
@@ -801,14 +804,23 @@ class RouteScenarioWriterTest
                                 k -> false, k -> false)
                         .stream().anyMatch(p -> p.contains("non-blank cell")),
                 "a declared EMPTY whose cells are filled is refused (review finding 3)");
+        // WR-FIX2 (aa), coordinator: only the TARGET must be live; a declared co-subject that the
+        // Check masks (var_exists(A) and not var_exists(B)) is realised and legitimate, not refused
+        assertEquals(List.of(),
+                RouteScenarioWriter.declaredProblems("R-1", new Written(Mode.BUILD, "n", "corej",
+                        "", "", null, "AE", "sdtmig-3-4", Set.of(), Set.of(),
+                        Map.of("COL|P", RouteScenarioWriter.Declared.PRESENT), Map.of(), List.of()),
+                        List.of(new Cover("R-1", Kind.COL, "P", State.PRESENT, "f", "sdtmig-3-4",
+                                "AE", Legit.LEGIT, false, "noViolation")),
+                        k -> false, k -> true));
         assertTrue(RouteScenarioWriter
                 .declaredProblems("R-1", new Written(Mode.BUILD, "n", "corej", "", "", null, "AE",
                         "sdtmig-3-4", Set.of(), Set.of(),
                         Map.of("COL|P", RouteScenarioWriter.Declared.PRESENT), Map.of(), List.of()),
                         List.of(new Cover("R-1", Kind.COL, "P", State.PRESENT, "f", "sdtmig-3-4",
-                                "AE", Legit.LEGIT, false, "noViolation")),
+                                "AE", Legit.UNDEFINED, true, "noViolation")),
                         k -> false, k -> true)
-                .stream().anyMatch(p -> p.contains("is masked")));
+                .stream().anyMatch(p -> p.contains("illegitimate")), "legitimacy is still proved");
     }
 
 
@@ -951,7 +963,8 @@ class RouteScenarioWriterTest
                 typed(st, Map.of("AE.AESEQ", "Num", "AE.AESTDTC", "Char", "AE.AEOFL", "Char")),
                 Map.of());
         assertTrue(w.text().contains("col AESEQ type=Num"), w.text());
-        assertEquals(List.of("1", "1"), column(w.text(), "AE", "AESEQ"));
+        assertEquals(List.of("1", "2"), column(w.text(), "AE", "AESEQ"),
+                "numbered per subject (WR-FIX2 (gg))");
         assertEquals(List.of("2020-01-01", "2020-01-01"), column(w.text(), "AE", "AESTDTC"));
         assertEquals(List.of("Y", "Y"), column(w.text(), "AE", "AEOFL"));
         assertEquals(List.of("X", "X"), column(w.text(), "AE", "E"));
@@ -1185,5 +1198,551 @@ class RouteScenarioWriterTest
                 }
             }
         }
+    }
+
+    // ---- WR-FIX2: repeated rows, ISO durations, set cells, multi-block drops -------------------
+
+
+    /** A BUILD request carrying WR-FIX2 edits. */
+    private static Request edited(String aRule, Kind aKind, String aSubject, State aState,
+            @Nullable String aBase, List<RouteScenarioWriter.With> aWith, List<String> aBlocks,
+            RouteScenarioWriter.Edits aEdits)
+    {
+        return new Request(aRule, aKind, aSubject, aState, null, aBase, null, aWith, null, null,
+                null, aBlocks, null, aEdits);
+    }
+
+
+    private static RouteScenarioWriter.Edits edits(List<String> aRepeats, List<String> aAddRows,
+            List<String> aSets, List<String> aCt)
+    {
+        return new RouteScenarioWriter.Edits(aRepeats, aAddRows, aSets, aCt);
+    }
+
+    /** An AE base with a sequence and two subjects. */
+    private static final String SEQ_BASE = "#library-ref standard=sdtmig version=3-4\n"
+            + RouteCoverageCensusTest.block("AE",
+                    List.of("STUDYID", "USUBJID", "AESEQ", "AETERM", "E", "F"),
+                    "S | 1 | 1 | t | e | f", "S | 2 | 1 | u | e | f");
+
+    /**
+     * WR-FIX2 (t) - P4-2 1137 / 2141 / 2283, P4-6's uniqueness routes: a repeated base row shares
+     * the rule's other keys (verbatim copy, the dataset's own --SEQ renumbered), so a
+     * {@code not is_unique_set} rule's subject can be decisive; the state check runs on the result.
+     */
+    @Test
+    void t_aRepeatedRowSharesTheOtherKeys() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "AESEQ", "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9932", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "not empty(C) and not is_unique_set([USUBJID, AETERM])", "");
+        Written w = writeAt(
+                edited("COREJ-SDTM-9932", Kind.COL, "C", State.PRESENT, SEQ_BASE, List.of(),
+                        List.of(), edits(List.of("1:2"), List.of(), List.of(), List.of())),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), st, Map.of());
+        assertEquals(List.of("1", "1", "1", "2"), column(w.text(), "AE", "USUBJID"), w.text());
+        assertEquals(List.of("t", "t", "t", "u"), column(w.text(), "AE", "AETERM"));
+        assertEquals(List.of("1", "2", "3", "1"), column(w.text(), "AE", "AESEQ"),
+                "the copies' AESEQ renumbered past the block's highest");
+        assertTrue(w.worksheet().contains("repeated AE row 1 x2"), w.worksheet());
+        Refused r = assertThrows(Refused.class,
+                () -> writeAt(
+                        edited("COREJ-SDTM-9932", Kind.COL, "C", State.PRESENT, SEQ_BASE, List.of(),
+                                List.of(), edits(List.of("3"), List.of(), List.of(), List.of())),
+                        RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), st,
+                        Map.of()));
+        assertTrue(r.getMessage().contains("has 2 data rows"), r.getMessage());
+    }
+
+
+    /**
+     * WR-FIX2 (u) - P4-2 0577 CEELTM: ISO 8601 durations and times get a value of the IG's format,
+     * never the filler X (an X duration makes the leaf unevaluable).
+     */
+    @Test
+    void u_durationsAndTimesAreTypedByTheIgFormat() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "AEELTM", "Exp", "AEDUR", "Exp",
+                "AEEVLINT", "Exp", "AESTTIM", "Exp");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9931", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        Written w = write(
+                new Request("COREJ-SDTM-9931", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, st, Map.of());
+        assertEquals(List.of("PT1H", "PT1H"), column(w.text(), "AE", "AEELTM"), w.text());
+        assertEquals(List.of("P1D", "P1D"), column(w.text(), "AE", "AEDUR"));
+        assertEquals(List.of("-P1D", "-P1D"), column(w.text(), "AE", "AEEVLINT"));
+        assertEquals(List.of("10:00", "10:00"), column(w.text(), "AE", "AESTTIM"));
+    }
+
+
+    /** A typed stub store that also serves one codelist (AE.AEPRESP: NY, terms Y / N). */
+    private static RouteCoverageCensus.Store codelisted(StubStore aStore)
+    {
+        RouteCoverageCensus.Store base = typed(aStore, Map.of());
+        return new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return base.library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return base.adamRequired(aPackageName, aStructure);
+            }
+
+
+            @Override
+            public @Nullable Map<String, Set<String>> codelistTerms(String aPackageName,
+                    String aDataset, String aVariable, List<String> aCtPackages)
+            {
+                return "AEPRESP".equals(aVariable)
+                        ? Map.of("C66742", aCtPackages.isEmpty() ? Set.of() : Set.of("Y", "N"))
+                        : Map.of();
+            }
+        };
+    }
+
+
+    /**
+     * WR-FIX2 (v) / (x) / (y) - P4-6 CG0404 (CEPRESP filler X), P4-8 SD0065 (a keyed SV block),
+     * AD0221 & co. (one constant value): --set gives a non-target cell, per row or every row, on
+     * the primary or a block; a codelisted column takes a term of the bound CT only; the target and
+     * a missing route column are refused; --add-row copies row 1 with the given cells.
+     */
+    @Test
+    void v_x_y_setCellsAndAddRows() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "AEPRESP", "Perm", "AESEQ", "Req")
+                .dataset(SDTM, "DM", "Special Purpose", "STUDYID", "Req", "USUBJID", "Req", "ARMCD",
+                        "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9930", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "var_exists(\"P\") and AETERM == \"bad\" and empty(C)", "");
+        var pk = RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule);
+        List<RouteScenarioWriter.With> withP = List.of(RouteScenarioWriter.With.parse("P=PRESENT"));
+        String ct = "sdtmct-2025-03-28";
+        Written w = writeAt(edited("COREJ-SDTM-9930", Kind.COL, "C", State.PRESENT, SEQ_BASE, withP,
+                List.of("DM"),
+                edits(List.of(), List.of("AE:AETERM=bad"),
+                        List.of("AEPRESP=Y", "P@1=a", "P@2=b", "DM.ARMCD@2=B"), List.of(ct))),
+                pk, codelisted(st), Map.of());
+        assertEquals(List.of("Y", "Y", "Y"), column(w.text(), "AE", "AEPRESP"), w.text());
+        assertEquals(List.of("a", "b", "X"), column(w.text(), "AE", "P"),
+                "a declared co-subject's values vary per row, its state stays PRESENT");
+        assertEquals(List.of("t", "u", "bad"), column(w.text(), "AE", "AETERM"));
+        assertEquals(List.of("1", "1", "2"), column(w.text(), "AE", "AESEQ"),
+                "the added row's AESEQ renumbered");
+        assertEquals("B", column(w.text(), "DM", "ARMCD").get(1), w.text());
+        assertTrue(w.text().contains(" ct=" + ct), "the CT is bound in the header: " + w.text());
+        assertTrue(w.worksheet().contains("set AE.AEPRESP (every row) = \"Y\""), w.worksheet());
+        for (String[] bad : new String[][]
+        {
+                {
+                        "AEPRESP=MAYBE", ct, "is no term of"
+                },
+                {
+                        "AEPRESP=Y", "", "bind a CT package"
+                },
+                {
+                        "C=x", ct, "never touches the target"
+                },
+                {
+                        "ZZQ=x", ct, "is not defined for AE"
+                }
+        })
+        {
+            List<String> cts = bad[1].isEmpty() ? List.of() : List.of(bad[1]);
+            Refused r = assertThrows(Refused.class,
+                    () -> writeAt(
+                            edited("COREJ-SDTM-9930", Kind.COL, "C", State.PRESENT, SEQ_BASE, withP,
+                                    List.of(), edits(List.of(), List.of(), List.of(bad[0]), cts)),
+                            pk, codelisted(st), Map.of()));
+            assertTrue(r.getMessage().contains(bad[2]), bad[0] + ": " + r.getMessage());
+        }
+    }
+
+
+    /**
+     * WR-FIX2 (w) / (z) - P4-6 CG0549 on LB-3.4 (Index 62 of 62), P4-8 / P4-9 on AE-3.4 at
+     * sdtmig-3-1-2 (Index 43 of 41): a base of another version with several blocks drops the
+     * undefined columns of each without indexing past the text; and an EMPTY declaration on a
+     * column the base carries blanks it (it was refused as "carries a non-blank cell").
+     */
+    @Test
+    void w_z_anOtherVersionBaseWithBlocksDropsEachAndEmptyBlanksABaseColumn() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "DM", "Special Purpose", "STUDYID", "Req", "USUBJID",
+                "Req", "ARMCD", "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9929", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "var_exists(\"P\") and AETERM == \"bad\" and empty(C)", "");
+        String base = "#library-ref standard=sdtmig version=3-2\n"
+                + RouteCoverageCensusTest.block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "WWW", "P"),
+                        "S | 1 | t | e | f | w | p", "S | 2 | t | e | f | w | p")
+                + RouteCoverageCensusTest.block("DM", List.of("STUDYID", "USUBJID", "ARMCD", "VVV"),
+                        "S | 1 | A | v", "S | 2 | B | v");
+        Written w = writeAt(
+                edited("COREJ-SDTM-9929", Kind.COL, "C", State.PRESENT, base,
+                        List.of(RouteScenarioWriter.With.parse("P=EMPTY")), List.of(),
+                        edits(List.of(), List.of(), List.of(), List.of())),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), st, Map.of());
+        assertEquals(List.of("AE.WWW", "DM.VVV"), w.dropped(), w.text());
+        assertEquals(List.of("", ""), column(w.text(), "AE", "P"), w.text());
+    }
+
+
+    /**
+     * A planted engine run: the first n calls answer {@code aFirst}, every later one
+     * {@code aLater}.
+     */
+    private static RouteScenarioWriter.Runner planted(int aFirst, ScenarioRunner.EvalOutcome aOwn,
+            ScenarioRunner.EvalOutcome aLater)
+    {
+        int[] calls =
+        {
+                0
+        };
+        return (rl, sc, rel) -> calls[0]++ < aFirst ? aOwn : aLater;
+    }
+
+
+    /**
+     * WR-FIX2 (bb), coordinator 08:36:21Z: a PRESENT file passes the sensitivity pre-check only
+     * when some candidate mutation changes the run's I8 outcome, else NO-SENSITIVITY; only the
+     * boolean leaves the writer - no finding, count or row is printed, stored or returned.
+     */
+    @Test
+    // System.out / System.err are saved and restored, never closed
+    @SuppressWarnings("PMD.CloseResource")
+    void bb_thePreCheckRefusesAnInsensitiveFileAndLeaksNoFinding() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9928", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        ScenarioRunner.EvalOutcome quiet = new ScenarioRunner.EvalOutcome(false, true, false,
+                List.of(), 0, false, null, null);
+        net.cumba.corej.core.exec.Violation found = new net.cumba.corej.core.exec.Violation(4711,
+                Map.of());
+        ScenarioRunner.EvalOutcome fires = new ScenarioRunner.EvalOutcome(true, true, false,
+                List.of(found), 1, false, null, null);
+        var pk = RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule);
+        Request req = new Request("COREJ-SDTM-9928", Kind.COL, "C", State.PRESENT, null, null,
+                null);
+        java.io.PrintStream out = System.out;
+        java.io.PrintStream err = System.err;
+        java.io.ByteArrayOutputStream seen = new java.io.ByteArrayOutputStream();
+        Written w;
+        Refused r;
+        try (java.io.PrintStream capture = new java.io.PrintStream(seen, true,
+                java.nio.charset.StandardCharsets.UTF_8))
+        {
+            System.setOut(capture);
+            System.setErr(capture);
+            Inputs in = new Inputs(pk, List.of(), store(), List.of());
+            Result census = RouteCoverageCensus.run(in);
+            // the state check's run and the pre-check's own run answer quiet, the mutation fires
+            w = RouteScenarioWriter.write(req, in, census, Map.<String, String> of()::get,
+                    (t, f) -> RuleTestCdt.parse(t, f, null), planted(2, quiet, fires), true);
+            r = assertThrows(Refused.class,
+                    () -> RouteScenarioWriter.write(req, in, census, Map.<String, String> of()::get,
+                            (t, f) -> RuleTestCdt.parse(t, f, null), planted(1000, quiet, quiet),
+                            true));
+        }
+        finally
+        {
+            System.setOut(out);
+            System.setErr(err);
+        }
+        assertTrue(w.worksheet().contains("sensitivity pre-check: differs\n"), w.worksheet());
+        assertTrue(r.getMessage().startsWith("NO-SENSITIVITY"), r.getMessage());
+        for (String leak : List.of(w.text(), w.worksheet(), r.getMessage(),
+                seen.toString(java.nio.charset.StandardCharsets.UTF_8)))
+        {
+            assertFalse(leak.contains("4711"), "a finding row leaked: " + leak);
+            assertFalse(leak.matches("(?s).*\\bn=\\d.*|.*level=.*"), "a count leaked: " + leak);
+        }
+    }
+
+
+    /**
+     * WR-FIX2 (cc) - batch 7 0351 RPHASE / 0367 PYSTAT / 0253.1 RELTYPE: a completed codelisted
+     * column takes a term of the bound CT, never X; a BUILD whose file binds none takes the CT the
+     * corpus binds and says so in its header. (dd): a SUPP-- BUILD on a parent the package does not
+     * define moves to one it defines.
+     */
+    @Test
+    void cc_dd_codelistedCellsTakeATermAndSuppPicksADefinedParent() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "AEPRESP", "Exp");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9927", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String src = "corej/COREJ-SDTM-9927/COREJ-SDTM-9927-a-AE.cdt";
+        Map<String, String> texts = Map.of(src,
+                "#!RuleTest\n#test COREJ-SDTM-9927 expect=noViolation domain=AE\n"
+                        + "#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-03-28\n"
+                        + RouteCoverageCensusTest.block("AE",
+                                List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "C"),
+                                "S | 1 | t | e | f | c"));
+        Written w = writeAt(
+                new Request("COREJ-SDTM-9927", Kind.COL, "C", State.PRESENT, null, null, null),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), codelisted(st),
+                texts);
+        assertEquals(List.of("N", "N"), column(w.text(), "AE", "AEPRESP"),
+                "the first term of the bound NY list, never X: " + w.text());
+        assertTrue(w.text().contains("ct=sdtmct-2025-03-28"), w.text());
+        StubStore send = new StubStore()
+                .dataset("SENDIG 3.1.1", "MI", "Findings", "STUDYID", "Req", "USUBJID", "Req")
+                .dataset("SENDIG 3.1.1", "SUPPQUAL", "Relationship", "STUDYID", "Req", "RDOMAIN",
+                        "Req", "USUBJID", "Req", "QNAM", "Req", "QVAL", "Req", "C", "Perm");
+        StringBuilder notes = new StringBuilder();
+        Inputs in = new Inputs(Map.of(), List.of(), send, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        assertEquals("SUPPMI",
+                RouteScenarioWriter.suppParent(legit, "sendig-3-1-1", "SUPPAE", notes),
+                "SENDIG has no AE");
+        assertEquals("SUPPMI",
+                RouteScenarioWriter.suppParent(legit, "sendig-3-1-1", "SUPPMI", notes));
+        assertTrue(notes.toString().contains("SUPP parent AE is not defined"), notes.toString());
+    }
+
+
+    /**
+     * WR-FIX2 (gg) - D-4 MA / MI / OM: a --SEQ the writer left 1 on every row is numbered per
+     * subject; and identical filler rows (D-3: 0323 SUPPAE, 3264, 2719, 7159) are made distinct.
+     */
+    @Test
+    void gg_sequencesRunPerSubjectAndFillerRowsAreDistinct()
+    {
+        StubStore st = store().dataset(SDTM, "AE", "Events", "AESEQ", "Req");
+        Inputs in = new Inputs(Map.of(), List.of(), st, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        String t = "dataset AE\ncol USUBJID type=Char\ncol AESEQ type=Num\ncol AETERM type=Char\n"
+                + "---\n1 | 1 | X\n1 | 1 | X\n2 | 1 | X\n---\n";
+        StringBuilder notes = new StringBuilder();
+        String seq = RouteScenarioWriter.sequences(t, legit, "sdtmig-3-4", notes);
+        assertEquals(List.of("1", "2", "1"), column(seq, "AE", "AESEQ"), seq);
+        String two = "dataset AE\ncol USUBJID type=Char\ncol AETERM type=Char\n---\n1 | X\n1 | X\n"
+                + "---\n";
+        assertEquals(List.of("X", "X2"), column(
+                RouteScenarioWriter.distinctRows(two, "AE", Set.of(), notes), "AE", "AETERM"));
+        assertEquals(two, RouteScenarioWriter.distinctRows(two, "AE", Set.of("AETERM"), notes),
+                "a route column is never changed");
+    }
+
+
+    /**
+     * WR-FIX2 (ff) - D-4 COREJ-SEND-0925 & co.: in SEND a record names a subject or a pool, never
+     * both and never neither.
+     */
+    @Test
+    void ff_aSendRecordIsASubjectsOrAPools()
+    {
+        String t = "dataset BG\ncol USUBJID type=Char\ncol POOLID type=Char\n---\n1 | P1\n | \n"
+                + "---\n";
+        StringBuilder notes = new StringBuilder();
+        String subjects = RouteScenarioWriter.pools(t, "BG", "sendig-3-1-1", List.of("BGSTRESC"),
+                notes);
+        assertEquals(List.of("1", "X"), column(subjects, "BG", "USUBJID"), subjects);
+        assertEquals(List.of("", ""), column(subjects, "BG", "POOLID"));
+        String pooled = RouteScenarioWriter.pools(t, "BG", "sendig-3-1-1", List.of("POOLID"),
+                notes);
+        assertEquals(List.of("1", ""), column(pooled, "BG", "USUBJID"), pooled);
+        assertEquals(List.of("", "POOL1"), column(pooled, "BG", "POOLID"));
+        assertEquals(t, RouteScenarioWriter.pools(t, "BG", "sdtmig-3-4", List.of(), notes),
+                "SDTM untouched");
+    }
+
+
+    /**
+     * WR-FIX2 (ii) - D-4 4149, D-3 2668 & co.: the worksheet's state vector is the written file's;
+     * a default ABSENT the gate required is recorded PRESENT, a contradicted target is refused.
+     */
+    @Test
+    void ii_theRecordedVectorIsTheWrittenFiles()
+    {
+        RouteCoverageCensus.Subject c = new RouteCoverageCensus.Subject("R-1", Kind.COL, "C",
+                List.of("C"), Set.of(), List.of());
+        RouteCoverageCensus.Subject p = new RouteCoverageCensus.Subject("R-1", Kind.COL, "P",
+                List.of("P"), Set.of(), List.of());
+        String t = "dataset AE\ncol C type=Char\ncol P type=Char\n---\nx | y\n---\n";
+        Map<String, String> states = new TreeMap<>(
+                Map.of("COL|C", "PRESENT (target)", "COL|P", "ABSENT (default)"));
+        RouteScenarioWriter.reconcile(states, t, List.of(c, p), c, "AE", "AE", Set.of());
+        assertEquals("PRESENT (gate / completion required)", states.get("COL|P"));
+        Map<String, String> wrong = new TreeMap<>(Map.of("COL|C", "ABSENT (target)"));
+        Refused r = assertThrows(Refused.class,
+                () -> RouteScenarioWriter.reconcile(wrong, t, List.of(c), c, "AE", "AE", Set.of()));
+        assertTrue(r.getMessage().contains("the written file has it PRESENT"), r.getMessage());
+    }
+
+
+    /**
+     * WR-FIX2 (jj) - D-4 0922 / 1235 / 1243: a BUILD byte-identical, apart from notes, to one of
+     * the rule's scenarios adds no evidence and is refused.
+     */
+    @Test
+    void jj_aBuildIdenticalToAnExistingScenarioIsRefused() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9926", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        var pk = RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule);
+        Written first = writeAt(
+                new Request("COREJ-SDTM-9926", Kind.COL, "C", State.PRESENT, null, SEQ_BASE, null),
+                pk, store(), Map.of());
+        String src = "corej/COREJ-SDTM-9926/COREJ-SDTM-9926-same-AE.cdt";
+        String copy = first.text().replace("#note \"", "#note \"another note; ");
+        Refused r = assertThrows(Refused.class,
+                () -> writeAt(
+                        new Request("COREJ-SDTM-9926", Kind.COL, "C", State.PRESENT, null, SEQ_BASE,
+                                null),
+                        pk, store(),
+                        Map.of(src, copy.replace("expect=noViolation", "expect=violation"))));
+        assertTrue(r.getMessage().startsWith("DUPLICATE") && r.getMessage().contains(src),
+                r.getMessage());
+    }
+
+
+    /**
+     * WR-FIX2 (mm) - D-1 ADMH 0685 & co.: an ADaM Required {@code --X} names the SDTM prefix the
+     * dataset carries ({@code MHSEQ}), else it is omitted - a literal {@code --} is never written;
+     * (nn): the gate prefers the dataset's own prefix's member.
+     */
+    @Test
+    void mm_nn_adamDashNamesResolveAndTheGatePrefersTheOwnPrefix() throws IOException
+    {
+        StubStore st = new StubStore().adam("ADAMIG 1.3", "OCCURRENCE DATA STRUCTURE", "STUDYID",
+                "USUBJID", "--SEQ", "--TERM");
+        Inputs in = new Inputs(Map.of(), List.of(), st, List.of());
+        RouteCoverageCensus.Legitimacy legit = new RouteCoverageCensus.Legitimacy(in.store(),
+                in.exceptions(), in.supplement());
+        assertEquals(Set.of("STUDYID", "USUBJID", "MHSEQ", "MHTERM"), RouteScenarioWriter
+                .mandatory(legit, "ADAMIG 1.3", "ADMH", "OCCURRENCE DATA STRUCTURE"));
+        assertEquals(Set.of("STUDYID", "USUBJID"), RouteScenarioWriter.mandatory(legit,
+                "ADAMIG 1.3", "ADXOCC", "OCCURRENCE DATA STRUCTURE"), "no prefix: omitted");
+        assertEquals("MH", RouteScenarioWriter.adamSdtmPrefix("ADMH"));
+        assertNull(RouteScenarioWriter.adamSdtmPrefix("ADSL"));
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9925", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"),
+                "Requirements:\n  Variables:\n    Any:\n    - \"MHSEV\"\n    - \"AESEV\"\n",
+                "not empty(C) and STUDYID == \"S\"", "");
+        StubStore sev = store().dataset(SDTM, "AE", "Events", "AESEV", "Perm", "MHSEV", "Perm");
+        Written w = write(
+                new Request("COREJ-SDTM-9925", Kind.COL, "C", State.PRESENT, null, null, null),
+                rule, sev, Map.of());
+        assertTrue(w.text().contains("col AESEV ") && !w.text().contains("col MHSEV "), w.text());
+    }
+
+
+    /**
+     * WR-FIX2 (oo) - D-2 6608 / 6609, D-3 2702: the worksheet carries the compiled scope of the
+     * package rule; (ll) - D-4 7040: a store-list block carries the class= its sources write; (h)
+     * refinement - D-3 4811: a generated Define-XML keys the dataset with the store's IG keys.
+     */
+    @Test
+    void oo_ll_h_scopeClassAndDefineKeys() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9924", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String src = "corej/COREJ-SDTM-9924/COREJ-SDTM-9924-a-AE.cdt";
+        Map<String, String> texts = Map.of(src,
+                "#!RuleTest\n#test COREJ-SDTM-9924 expect=noViolation domain=AE\n" + LIB
+                        + RouteCoverageCensusTest
+                                .block("AE", List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "C"),
+                                        "S | 1 | t | e | f | c")
+                                .replace("dataset AE\n", "dataset AE class=EVENTS\n"));
+        RouteCoverageCensus.Store keyed = new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return store().library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return null;
+            }
+
+
+            @Override
+            public List<String> keyVariables(String aPackageName, String aDataset)
+            {
+                return List.of("STUDYID", "USUBJID", "AETERM");
+            }
+        };
+        Written w = writeAt(
+                new Request("COREJ-SDTM-9924", Kind.COL, "C", State.PRESENT, null, null, null,
+                        List.of(), null, null, null, List.of(), "generate"),
+                RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule), keyed, texts);
+        assertTrue(w.worksheet().contains("scope (compiled, sdtmig-3-4) "), w.worksheet());
+        assertTrue(w.text().contains("dataset AE class=EVENTS\n"), w.text());
+        String xml = w.sidecars().values().iterator().next();
+        assertTrue(
+                xml.contains("IT.AE.AETERM\" OrderNumber=\"3\" Mandatory=\"No\" KeySequence=\"3\""),
+                xml);
+    }
+
+
+    /**
+     * WR-FIX2 (kk) - D-4 3933: an All_Or_None subject is never mutated by drop (a partial group
+     * proves the gate, not the Check), and a set that only flips the run to a skip does not count.
+     */
+    @Test
+    void kk_aSetMustKeepTheExecutionStateAndAnAonIsNeverDropped() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9923", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        ScenarioRunner.EvalOutcome quiet = new ScenarioRunner.EvalOutcome(false, true, false,
+                List.of(), 0, false, null, null);
+        ScenarioRunner.EvalOutcome skipped = new ScenarioRunner.EvalOutcome(false, false, false,
+                List.of(), 0, false, "skipped", null);
+        var pk = RouteCoverageCensusTest.packages("corej", "sdtmig-3-4", rule);
+        Inputs in = new Inputs(pk, List.of(), store(), List.of());
+        Result census = RouteCoverageCensus.run(in);
+        Refused r = assertThrows(Refused.class,
+                () -> RouteScenarioWriter.write(
+                        new Request("COREJ-SDTM-9923", Kind.COL, "C", State.PRESENT, null, null,
+                                null),
+                        in, census, Map.<String, String> of()::get,
+                        (t, f) -> RuleTestCdt.parse(t, f, null), planted(2, quiet, skipped), true));
+        assertTrue(r.getMessage().startsWith("NO-SENSITIVITY"),
+                "a set that only skips the rule proves nothing: " + r.getMessage());
+    }
+
+
+    /**
+     * WR-FIX2 (w) / (z) alone: six drops in the first block shift the later block past the text.
+     */
+    @Test
+    void w_z_dropsInAnEarlierBlockNeverIndexPastTheText() throws IOException
+    {
+        StubStore st = store().dataset(SDTM, "DM", "Special Purpose", "STUDYID", "Req", "USUBJID",
+                "Req", "ARMCD", "Req");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9922", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and STUDYID == \"S\"", "");
+        String base = "#library-ref standard=sdtmig version=3-2\n"
+                + RouteCoverageCensusTest.block("AE",
+                        List.of("STUDYID", "USUBJID", "AETERM", "E", "F", "WW1", "WW2", "WW3",
+                                "WW4", "WW5", "WW6"),
+                        "S | 1 | t | e | f | 1 | 2 | 3 | 4 | 5 | 6")
+                + RouteCoverageCensusTest.block("DM", List.of("STUDYID", "USUBJID", "ARMCD", "VVV"),
+                        "S | 1 | A | v");
+        Written w = write(
+                new Request("COREJ-SDTM-9922", Kind.COL, "C", State.PRESENT, null, base, null),
+                rule, st, Map.of());
+        assertEquals(List.of("AE.WW1", "AE.WW2", "AE.WW3", "AE.WW4", "AE.WW5", "AE.WW6", "DM.VVV"),
+                w.dropped(), w.text());
     }
 }

@@ -170,6 +170,48 @@ public final class RouteScenarioWriter
 
 
     /**
+     * The cell edits a BUILD applies after its completion, in this order (WR-FIX2): repeated rows,
+     * added rows, set cells; and the CT packages its header binds.
+     *
+     * @param repeats
+     *            {@code <n>[:<k>]}: primary data row n (1-based) copied k times (default once)
+     *            right after itself, so the rule's other keys are shared ((t))
+     * @param addRows
+     *            {@code <DS>:<col>=<value>,…}: a row of block DS, a copy of its first row with the
+     *            given cells ((v), e.g. a TS parameter row)
+     * @param sets
+     *            {@code [<DS>.]<col>[@<row>]=<value>}: a non-target cell (every row, or row n), a
+     *            missing non-route column added ((v), (x), (y))
+     * @param ct
+     *            CT package ids the header binds ({@code ct=}), against which a codelisted cell is
+     *            checked
+     */
+    public record Edits(List<String> repeats, List<String> addRows, List<String> sets,
+            List<String> ct)
+    {
+
+        /** No edits. */
+        public static final Edits NONE = new Edits(List.of(), List.of(), List.of(), List.of());
+
+        /** Copies the lists. */
+        public Edits
+        {
+            repeats = List.copyOf(repeats);
+            addRows = List.copyOf(addRows);
+            sets = List.copyOf(sets);
+            ct = List.copyOf(ct);
+        }
+
+
+        /** Whether there are none. */
+        boolean isEmpty()
+        {
+            return repeats.isEmpty() && addRows.isEmpty() && sets.isEmpty() && ct.isEmpty();
+        }
+    }
+
+
+    /**
      * One route to write.
      *
      * @param rule
@@ -202,11 +244,13 @@ public final class RouteScenarioWriter
      * @param define
      *            BUILD: a Define-XML fixture path of the target version, {@code generate} or
      *            {@code generate:<KEY>,<KEY>…} to generate one, or null for none
+     * @param edits
+     *            BUILD: the cell edits of WR-FIX2 (repeated rows, added rows, set cells, bound CT)
      */
     public record Request(String rule, Kind kind, String subject, State state,
             @Nullable String source, @Nullable String base, @Nullable String value, List<With> with,
             @Nullable String pkg, @Nullable String dataset, @Nullable Path bases,
-            List<String> blocks, @Nullable String define)
+            List<String> blocks, @Nullable String define, Edits edits)
     {
 
         /** Copies the lists. */
@@ -214,6 +258,46 @@ public final class RouteScenarioWriter
         {
             with = List.copyOf(with);
             blocks = List.copyOf(blocks);
+        }
+
+
+        /**
+         * A route with the BUILD declarations of WR-FIX and no repeated rows.
+         *
+         * @param rule
+         *            the rule id
+         * @param kind
+         *            the subject's kind
+         * @param subject
+         *            the subject
+         * @param state
+         *            the target state
+         * @param source
+         *            a source file, or null
+         * @param base
+         *            an IG example base text, or null
+         * @param value
+         *            the target's cell, or null
+         * @param with
+         *            the co-subject declarations
+         * @param pkg
+         *            the package key, or null
+         * @param dataset
+         *            the dataset, or null
+         * @param bases
+         *            the base directory, or null
+         * @param blocks
+         *            the foreign blocks
+         * @param define
+         *            the Define-XML option, or null
+         */
+        public Request(String rule, Kind kind, String subject, State state, @Nullable String source,
+                @Nullable String base, @Nullable String value, List<With> with,
+                @Nullable String pkg, @Nullable String dataset, @Nullable Path bases,
+                List<String> blocks, @Nullable String define)
+        {
+            this(rule, kind, subject, state, source, base, value, with, pkg, dataset, bases, blocks,
+                    define, Edits.NONE);
         }
 
 
@@ -239,7 +323,7 @@ public final class RouteScenarioWriter
                 @Nullable String base, @Nullable String value)
         {
             this(rule, kind, subject, state, source, base, value, List.of(), null, null, null,
-                    List.of(), null);
+                    List.of(), null, Edits.NONE);
         }
 
 
@@ -247,7 +331,7 @@ public final class RouteScenarioWriter
         boolean buildOnly()
         {
             return !with.isEmpty() || pkg != null || dataset != null || !blocks.isEmpty()
-                    || define != null;
+                    || define != null || !edits.isEmpty();
         }
     }
 
@@ -292,6 +376,14 @@ public final class RouteScenarioWriter
             Set<String> followers, Map<String, Declared> declared, Map<String, String> sidecars,
             List<String> dropped)
     {
+
+        /** The same scenario with another worksheet. */
+        Written withWorksheet(String aWorksheet)
+        {
+            return new Written(mode, name, family, text, aWorksheet, source, dataset, pkgKey, mates,
+                    followers, declared, sidecars, dropped);
+        }
+
 
         /** Copies the collections. */
         public Written
@@ -564,6 +656,35 @@ public final class RouteScenarioWriter
             Function<String, String> aText, BiFunction<String, String, RuleTestScenario> aParse,
             Runner aRunner)
     {
+        return write(aReq, aIn, aCensus, aText, aParse, aRunner, true);
+    }
+
+
+    /**
+     * {@link #write(Request, Inputs, Result, Function, BiFunction, Runner)}, the sensitivity
+     * pre-check (WR-FIX2 (bb)) on or off — off only for the unit cases of other writer defects,
+     * whose planted rules are not built to fire.
+     *
+     * @param aReq
+     *            the route
+     * @param aIn
+     *            the census inputs
+     * @param aCensus
+     *            the census result
+     * @param aText
+     *            a scenario's text by its path
+     * @param aParse
+     *            the parser
+     * @param aRunner
+     *            the engine run
+     * @param aSensitivity
+     *            whether a PRESENT file must pass the sensitivity pre-check
+     * @return the written scenario
+     */
+    static Written write(Request aReq, Inputs aIn, Result aCensus, Function<String, String> aText,
+            BiFunction<String, String, RuleTestScenario> aParse, Runner aRunner,
+            boolean aSensitivity)
+    {
         String key = String.join("|", aReq.rule(), aReq.kind().name(), aReq.subject(),
                 aReq.state().name());
         Route route = aCensus.roster().stream().filter(r -> r.key().equals(key)).findFirst()
@@ -585,10 +706,29 @@ public final class RouteScenarioWriter
         boolean forceBuild = aReq.buildOnly()
                 || (sub.kind() == Kind.ANY && sub.unread() && aReq.state() == State.PRESENT);
         Cover source = forceBuild ? null : source(aReq, route, other, aCensus, legit, aText, sub);
-        Written w = source == null ? build(aReq, route, sub, aIn, aCensus, legit, aText)
-                : toggle(aReq, route, sub, source, aIn, aCensus, legit, aText);
-        check(aReq, route, w, aIn, aCensus, aParse, aRunner);
-        return w;
+        CELLS.set(new Cells(aReq.bases()));
+        try
+        {
+            Written w = source == null ? build(aReq, route, sub, aIn, aCensus, legit, aText)
+                    : toggle(aReq, route, sub, source, aIn, aCensus, legit, aText);
+            check(aReq, route, w, aIn, aCensus, aParse, aRunner);
+            if (aSensitivity && aReq.state() == State.PRESENT)
+            {
+                if (!sensitive(aReq, w, sub, aIn, aParse, aRunner))
+                {
+                    throw new Refused("NO-SENSITIVITY: no candidate mutation of " + sub.subject()
+                            + " in " + w.name() + " changes the run outcome (I8) - share the"
+                            + " rule's other keys (--repeat-row) or give the cells a firing needs"
+                            + " (--set / --add-row)");
+                }
+                w = w.withWorksheet(w.worksheet() + "sensitivity pre-check: differs\n");
+            }
+            return w;
+        }
+        finally
+        {
+            CELLS.remove();
+        }
     }
 
 
@@ -783,6 +923,14 @@ public final class RouteScenarioWriter
         String text = aText.apply(aSource.file());
         String primary = Objects.requireNonNullElse(CdtText.primary(text), aSource.dataset());
         String prefix = RouteCoverageCensus.prefixOf(aSource.dataset());
+        Cells cells = Objects.requireNonNull(CELLS.get());
+        cells.bound.addAll(ctOf(text));
+        if (cells.bound.isEmpty())
+        {
+            // a TOGGLE never binds a CT its source does not: terms of the corpus's CT, unbound
+            cells.fallback
+                    .addAll(corpusCt(aIn, aReq.rule(), family(aIn, aReq.rule()), aSource.pkg()));
+        }
         List<String> resolved = RouteCoverageCensus.resolve(aSub.members(), prefix);
         Rule rule = rule(aIn, aReq.rule(), aSource.pkg());
         Typer typer = typer(aIn, aLegit, rule, aSource.pkg(), primary, aSource.dataset(), true,
@@ -904,13 +1052,34 @@ public final class RouteScenarioWriter
             {
                 b.append(" class=\"").append(structure).append('"');
             }
+            else
+            {
+                String cls = sourceClass(aIn, aReq.rule(), family(aIn, aReq.rule()), placed, aText);
+                if (cls != null)
+                {
+                    b.append(" class=").append(cls);
+                    notes.append("block class=").append(cls)
+                            .append(" as the executing sources write it\n");
+                }
+            }
             b.append('\n');
             // one column every BUILD starts from, never a route column (completion adds the rest)
             b.append("col ").append(PresenceFold.STAND_IN).append(" type=Char\n---\n").append(VALUE)
                     .append("1\n").append(VALUE).append("2\n---\n");
             text = b.toString();
         }
+        if (aReq.base() == null && aReq.dataset() == null)
+        {
+            placed = suppParent(aLegit, pkgKey, Objects.requireNonNull(placed), notes);
+        }
         String primary = Objects.requireNonNull(placed);
+        Cells cells = Objects.requireNonNull(CELLS.get());
+        cells.bound.addAll(ctOf(header));
+        cells.bound.addAll(aReq.edits().ct());
+        if (cells.bound.isEmpty())
+        {
+            cells.fallback.addAll(corpusCt(aIn, aReq.rule(), family(aIn, aReq.rule()), pkgKey));
+        }
         String domain = domainCode(aLegit, pkgKey, primary);
         String ds = domain != null ? domain : primary.toUpperCase(Locale.ROOT);
         String prefix = RouteCoverageCensus.prefixOf(ds);
@@ -1007,18 +1176,40 @@ public final class RouteScenarioWriter
                 ? completed
                 : Objects.requireNonNull(
                         CdtText.drop(completed, primary, n -> n.equals(PresenceFold.STAND_IN)));
+        // realism of the writer's own cells (WR-FIX2 (ff), (gg), duplicates of D-3), then the edits
+        completed = sequences(completed, aLegit, pkgKey, notes);
+        completed = pools(completed, primary, pkgKey, resolved, notes);
+        completed = distinctRows(completed, primary, routeColumns(rule, aReq.rule(), prefix),
+                notes);
+        completed = edits(completed, aReq, aIn, aLegit, rule, aSub, resolved, primary, prefix,
+                pkgKey, header, notes);
+        // WR-FIX2 (ii): the declared vector is the written file's - a default ABSENT the gate
+        // required is recorded PRESENT, any other difference is a writer failure
+        reconcile(states, completed, subjects, aSub, prefix, primary, gated.mates());
+        List<String> bind = new ArrayList<>(aReq.edits().ct());
+        bind.addAll(cells.usedFallback);
+        if (!bind.isEmpty() && header.startsWith("#library-ref "))
+        {
+            header = bindCt(header, bind);
+            if (!cells.usedFallback.isEmpty())
+            {
+                notes.append("CT bound for codelisted cells (the corpus's binding) ")
+                        .append(cells.usedFallback).append('\n');
+            }
+        }
         String name = name(aReq, aSub, resolved, primary);
         Map<String, String> sidecars = new TreeMap<>();
         String defineLine = "";
         if (aReq.define() != null)
         {
             String file = name.replace(".cdt", ".define.xml");
-            sidecars.put(file, define(aReq.define(), completed, pkgKey, primary, notes));
+            sidecars.put(file, define(aReq.define(), completed, pkgKey, primary, notes, aIn));
             defineLine = "#define-xml " + file + "\n";
         }
         String head = "#!RuleTest\n#test " + aReq.rule() + " expect=noViolation domain=" + primary
                 + "\n" + header + defineLine;
         String out = prelude(head + completed, aReq, name, null, "");
+        duplicate(out, aIn, aReq.rule(), aText);
         notes.append("declared states (plan 3 (d) 1) ").append(states).append('\n');
         ctx.blockNotes.forEach(n -> notes.append("foreign block ").append(n).append('\n'));
         notes.append(typer.note());
@@ -1026,6 +1217,269 @@ public final class RouteScenarioWriter
                 worksheet(aRoute, rule, Mode.BUILD, null, "", pkgKey, primary, gated.mates(),
                         notes.toString()),
                 null, primary, pkgKey, gated.mates(), followers(aSub), declared, sidecars, dropped);
+    }
+
+
+    /**
+     * WR-FIX2 (gg): a block's own {@code --SEQ} that the writer left constant ({@code 1} on every
+     * row) is numbered 1.. per subject in row order, as the IG asks of a sequence number.
+     */
+    static String sequences(String aText, RouteCoverageCensus.Legitimacy aLegit, String aPkgKey,
+            StringBuilder aNotes)
+    {
+        String text = aText;
+        for (String name : CdtText.blocks(CdtText.lines(text)).stream().map(CdtText.Block::name)
+                .toList())
+        {
+            List<String> lines = CdtText.lines(text);
+            CdtText.Block b = CdtText.block(lines, name);
+            String domain = domainCode(aLegit, aPkgKey, name);
+            if (b == null || domain == null || b.rows().size() < 2)
+            {
+                continue;
+            }
+            List<String> cols = CdtText.columns(lines, b).stream()
+                    .map(c -> c.toUpperCase(Locale.ROOT)).toList();
+            int seq = cols.indexOf(RouteCoverageCensus.prefixOf(domain) + "SEQ");
+            int subj = cols.indexOf("USUBJID") >= 0 ? cols.indexOf("USUBJID")
+                    : cols.indexOf("POOLID");
+            if (seq < 0)
+            {
+                continue;
+            }
+            Set<String> values = new TreeSet<>();
+            for (int r : b.rows())
+            {
+                List<String> c = CdtText.cells(lines.get(r));
+                values.add(seq < c.size() ? c.get(seq) : "");
+            }
+            if (!values.equals(Set.of("1")))
+            {
+                continue; // printed or deliberate numbers stay
+            }
+            Map<String, Integer> next = new TreeMap<>();
+            for (int r : b.rows())
+            {
+                List<String> c = new ArrayList<>(CdtText.cells(lines.get(r)));
+                String who = subj >= 0 && subj < c.size() ? c.get(subj) : "";
+                c.set(seq, String.valueOf(next.merge(who, 1, Integer::sum)));
+                lines.set(r, String.join(" | ", c));
+            }
+            text = String.join("\n", lines);
+            aNotes.append(name.toUpperCase(Locale.ROOT)).append(' ').append(cols.get(seq))
+                    .append(" numbered per subject\n");
+        }
+        return text;
+    }
+
+
+    /**
+     * WR-FIX2 (ff), SEND (COREJ-SEND-0925): a record names a subject or a pool, never both and
+     * never neither - with the target POOLID the first row stays a subject's and the rest are
+     * pooled, otherwise a POOLID beside a populated USUBJID is blanked; a row left with neither
+     * gets the filler subject.
+     */
+    static String pools(String aText, String aPrimary, String aPkgKey, List<String> aTarget,
+            StringBuilder aNotes)
+    {
+        if (!standardVersion(aPkgKey)[0].startsWith("sendig"))
+        {
+            return aText;
+        }
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aPrimary);
+        if (b == null)
+        {
+            return aText;
+        }
+        List<String> cols = CdtText.columns(lines, b).stream().map(c -> c.toUpperCase(Locale.ROOT))
+                .toList();
+        int u = cols.indexOf("USUBJID");
+        int p = cols.indexOf("POOLID");
+        if (u < 0 || p < 0)
+        {
+            return aText;
+        }
+        boolean poolTarget = aTarget.stream().anyMatch("POOLID"::equalsIgnoreCase);
+        boolean changed = false;
+        for (int n = 0; n < b.rows().size(); n++)
+        {
+            int r = b.rows().get(n);
+            List<String> c = new ArrayList<>(CdtText.cells(lines.get(r)));
+            if (Math.max(u, p) >= c.size())
+            {
+                continue;
+            }
+            boolean pooled = poolTarget && (n > 0 || b.rows().size() == 1);
+            String uv = c.get(u);
+            String pv = c.get(p);
+            if (pooled)
+            {
+                c.set(u, "");
+                c.set(p, pv.isEmpty() ? "POOL1" : pv);
+            }
+            else
+            {
+                c.set(p, "");
+                c.set(u, uv.isEmpty() ? VALUE : uv);
+            }
+            if (!c.get(u).equals(uv) || !c.get(p).equals(pv))
+            {
+                lines.set(r, String.join(" | ", c));
+                changed = true;
+            }
+        }
+        if (changed)
+        {
+            aNotes.append("USUBJID / POOLID made exclusive per record (SEND)\n");
+        }
+        return changed ? String.join("\n", lines) : aText;
+    }
+
+
+    /**
+     * Identical primary rows (two copies of the writer's fillers) are a duplicate record real data
+     * does not have: a later row's first filler cell of a non-route, non-key column is numbered.
+     */
+    static String distinctRows(String aText, String aPrimary, Set<String> aRoutes,
+            StringBuilder aNotes)
+    {
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aPrimary);
+        if (b == null)
+        {
+            return aText;
+        }
+        List<String> cols = CdtText.columns(lines, b).stream().map(c -> c.toUpperCase(Locale.ROOT))
+                .toList();
+        Set<String> keys = Set.of("STUDYID", "DOMAIN", "RDOMAIN", "USUBJID", "POOLID");
+        Set<String> seen = new java.util.HashSet<>();
+        boolean changed = false;
+        for (int n = 0; n < b.rows().size(); n++)
+        {
+            int r = b.rows().get(n);
+            if (seen.add(lines.get(r).trim()))
+            {
+                continue;
+            }
+            List<String> c = new ArrayList<>(CdtText.cells(lines.get(r)));
+            for (int i = 0; i < c.size() && i < cols.size(); i++)
+            {
+                if (VALUE.equals(c.get(i)) && !keys.contains(cols.get(i))
+                        && !aRoutes.contains(cols.get(i)))
+                {
+                    c.set(i, VALUE + (n + 1));
+                    lines.set(r, String.join(" | ", c));
+                    seen.add(lines.get(r).trim());
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if (changed)
+        {
+            aNotes.append("identical filler rows made distinct\n");
+        }
+        return changed ? String.join("\n", lines) : aText;
+    }
+
+
+    /**
+     * WR-FIX2 (ii): each recorded state against the written file (every member's column present or
+     * not, a qualified one in its block). A default ABSENT the gate or completion required is
+     * recorded PRESENT with why; a target, declared or mandatory state the file contradicts is a
+     * writer failure.
+     */
+    static void reconcile(Map<String, String> aStates, String aText, List<Subject> aSubjects,
+            Subject aTarget, String aPrefix, String aPrimary, Set<String> aMates)
+    {
+        List<String> lines = CdtText.lines(aText);
+        List<Subject> all = new ArrayList<>(aSubjects);
+        if (all.stream().noneMatch(x -> x.key().equals(aTarget.key())))
+        {
+            all.add(aTarget);
+        }
+        for (Subject o : all)
+        {
+            String recorded = aStates.get(o.key());
+            if (recorded == null || o.kind() == Kind.PAT || o.kind() == Kind.CMP)
+            {
+                continue;
+            }
+            boolean present = true;
+            for (String m : RouteCoverageCensus.resolve(o.members(), aPrefix))
+            {
+                ScopeVariableEntry e = ScopeVariableEntry.parse(m);
+                String ds = e.isQualified() && e.qualifier() != null ? e.qualifier() : aPrimary;
+                String var = e.isQualified() ? e.variable() : m;
+                CdtText.Block b = CdtText.block(lines, ds);
+                present &= b != null
+                        && CdtText.columns(lines, b).stream().anyMatch(var::equalsIgnoreCase);
+            }
+            String actual = present ? "PRESENT" : "ABSENT";
+            if (recorded.startsWith(actual) || (recorded.startsWith("EMPTY") && present))
+            {
+                continue;
+            }
+            if (recorded.endsWith("(default)") || aMates.contains(o.key()))
+            {
+                aStates.put(o.key(),
+                        actual + (present ? " (gate / completion required)" : " (default)"));
+                continue;
+            }
+            throw new Refused("the worksheet's state of " + o.subject() + " is " + recorded
+                    + ", the written file has it " + actual + " (WR-FIX2 (ii))");
+        }
+    }
+
+
+    /**
+     * WR-FIX2 (jj): a BUILD byte-identical, apart from its notes, pins and verdict, to a scenario
+     * the rule already has adds no evidence and is refused.
+     */
+    static void duplicate(String aText, Inputs aIn, String aRule, Function<String, String> aTexts)
+    {
+        String mine = evidence(aText);
+        for (ScenarioIn x : aIn.scenarios())
+        {
+            if (!aRule.equals(x.scenario().getCoreId()))
+            {
+                continue;
+            }
+            String theirs;
+            try
+            {
+                theirs = aTexts.apply(x.file());
+            }
+            catch (RuntimeException e)
+            {
+                continue;
+            }
+            if (theirs != null && evidence(theirs).equals(mine))
+            {
+                throw new Refused("DUPLICATE: the BUILD is byte-identical, apart from its notes,"
+                        + " to " + x.file() + ", so it adds no evidence");
+            }
+        }
+    }
+
+
+    /** A text without notes, pins, comments, verdict or blank lines. */
+    static String evidence(String aText)
+    {
+        StringBuilder b = new StringBuilder();
+        for (String l : CdtText.lines(aText))
+        {
+            String t = l.strip();
+            if (t.isEmpty() || t.startsWith("#note") || t.startsWith("#expect")
+                    || (t.startsWith("#") && !t.startsWith("#test") && !t.startsWith("#library")
+                            && !t.startsWith("#define") && !t.startsWith("#runLevel")))
+            {
+                continue;
+            }
+            b.append(t.startsWith("#test ") ? t.replaceAll(" expect=\\S+", "") : t).append('\n');
+        }
+        return b.toString();
     }
 
 
@@ -1193,14 +1647,33 @@ public final class RouteScenarioWriter
 
         private final Set<String> typed = new TreeSet<>();
 
+        private final Function<String, @Nullable String> preferred;
+
         Typer(Set<String> aNumeric, Function<String, @Nullable String> aStoreType, boolean aAdam,
                 @Nullable String aDomain, @Nullable String aRdomain)
+        {
+            this(aNumeric, aStoreType, aAdam, aDomain, aRdomain, n -> null);
+        }
+
+
+        Typer(Set<String> aNumeric, Function<String, @Nullable String> aStoreType, boolean aAdam,
+                @Nullable String aDomain, @Nullable String aRdomain,
+                Function<String, @Nullable String> aPreferred)
         {
             numeric = aNumeric;
             storeType = aStoreType;
             adam = aAdam;
             domain = aDomain;
             rdomain = aRdomain;
+            preferred = aPreferred;
+        }
+
+
+        /** The realistic value of a character column (a CT term, an IG example's), or null. */
+        @Nullable
+        String preferredOf(String aName)
+        {
+            return preferred.apply(aName.toUpperCase(Locale.ROOT));
         }
 
 
@@ -1246,6 +1719,18 @@ public final class RouteScenarioWriter
             {
                 return ISO_DATE;
             }
+            String iso = isoDurationOrTime(n);
+            if (iso != null)
+            {
+                return iso;
+            }
+            // WR-FIX2 (cc): a codelisted column a CT term of the bound package, else the IG
+            // example's value for the column - never the filler where either exists
+            String real = preferred.apply(n);
+            if (real != null)
+            {
+                return real;
+            }
             return n.endsWith("FL") ? "Y" : VALUE;
         }
 
@@ -1269,6 +1754,637 @@ public final class RouteScenarioWriter
                     + "; DOMAIN " + domain + ", RDOMAIN " + rdomain + ")"
                     + (typed.isEmpty() ? "" : " on " + typed) + "\n";
         }
+    }
+
+    /**
+     * The ISO 8601 cell of a character duration or time variable (WR-FIX2 (u)), by the IG's format:
+     * {@code --ELTM} (planned elapsed time) {@code PT1H}; {@code --DUR} (duration) {@code P1D};
+     * {@code --EVLINT}, {@code --STINT}, {@code --ENINT} (intervals relative to a reference)
+     * {@code -P1D}; a CDASH time field ({@code --TIM}) {@code 10:00}; else null.
+     *
+     * @param aName
+     *            the variable, upper case
+     * @return the cell, or null
+     */
+    static @Nullable String isoDurationOrTime(String aName)
+    {
+        if (aName.endsWith("ELTM"))
+        {
+            return "PT1H";
+        }
+        if (aName.endsWith("DUR"))
+        {
+            return "P1D";
+        }
+        if (aName.endsWith("EVLINT") || aName.endsWith("STINT") || aName.endsWith("ENINT"))
+        {
+            return "-P1D";
+        }
+        return aName.endsWith("TIM") ? "10:00" : null;
+    }
+
+
+    /**
+     * Repeats a primary data row (WR-FIX2 (t), {@code <n>[:<k>]}): row n (1-based) copied verbatim
+     * k times right after itself, so the rule's other keys are shared and the derivation varies
+     * only what it needs; the dataset's own {@code --SEQ} is renumbered past the block's highest
+     * value unless the rule reads it (a route column), and the worksheet records it.
+     */
+    static String repeatRow(String aText, String aPrimary, String aSpec, Set<String> aRoutes,
+            String aPrefix, StringBuilder aNotes)
+    {
+        String[] f = aSpec.split(":", -1);
+        int n;
+        int k;
+        try
+        {
+            n = Integer.parseInt(f[0].trim());
+            k = f.length > 1 ? Integer.parseInt(f[1].trim()) : 1;
+        }
+        catch (NumberFormatException e)
+        {
+            throw new Refused("--repeat-row expects <n>[:<k>], got " + aSpec, e);
+        }
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aPrimary);
+        if (b == null || n < 1 || n > b.rows().size() || k < 1 || f.length > 2)
+        {
+            throw new Refused("--repeat-row " + aSpec + ": the " + aPrimary + " block has "
+                    + (b == null ? 0 : b.rows().size()) + " data rows (n 1-based, k >= 1)");
+        }
+        String row = lines.get(b.rows().get(n - 1));
+        if (row.trim().equals(CdtText.ALL_MISSING))
+        {
+            throw new Refused("--repeat-row " + aSpec + ": row " + n + " is the all-missing row");
+        }
+        List<String> cols = CdtText.columns(lines, b);
+        String seq = aPrefix + "SEQ";
+        int at = -1;
+        for (int i = 0; i < cols.size(); i++)
+        {
+            if (cols.get(i).equalsIgnoreCase(seq) && !aPrefix.isEmpty()
+                    && !aRoutes.contains(seq.toUpperCase(Locale.ROOT)))
+            {
+                at = i;
+            }
+        }
+        long next = 0;
+        if (at >= 0)
+        {
+            for (int r : b.rows())
+            {
+                List<String> cells = CdtText.cells(lines.get(r));
+                try
+                {
+                    next = Math.max(next, Long.parseLong(cells.get(at)));
+                }
+                catch (NumberFormatException | IndexOutOfBoundsException e)
+                {
+                    next = Math.max(next, 0);
+                }
+            }
+        }
+        List<String> copies = new ArrayList<>();
+        List<String> renumbered = new ArrayList<>();
+        for (int c = 0; c < k; c++)
+        {
+            if (at >= 0)
+            {
+                List<String> cells = new ArrayList<>(CdtText.cells(row));
+                cells.set(at, String.valueOf(++next));
+                renumbered.add(String.valueOf(next));
+                copies.add(String.join(" | ", cells));
+            }
+            else
+            {
+                copies.add(row);
+            }
+        }
+        lines.addAll(b.rows().get(n - 1) + 1, copies);
+        aNotes.append("repeated ").append(aPrimary).append(" row ").append(n).append(" x").append(k)
+                .append(" (verbatim")
+                .append(at >= 0 ? ", " + seq.toUpperCase(Locale.ROOT) + " renumbered " + renumbered
+                        : "")
+                .append("; the derivation varies only what it needs)\n");
+        return String.join("\n", lines);
+    }
+
+
+    /**
+     * The WR-FIX2 edits of a BUILD, after its completion: repeated rows, added rows, set cells —
+     * never a cell of the target subject (its state is the route; co-subject states are
+     * {@code --with}'s), a missing route column never added, a numeric column only a number, a
+     * codelisted column only a term of the CT packages the header binds. Each is recorded in the
+     * worksheet; the state-vector check then runs on the result.
+     */
+    static String edits(String aText, Request aReq, Inputs aIn,
+            RouteCoverageCensus.Legitimacy aLegit, Rule aRule, Subject aTarget,
+            List<String> aResolved, String aPrimary, String aPrefix, String aPkgKey, String aHeader,
+            StringBuilder aNotes)
+    {
+        Edits e = aReq.edits();
+        if (e.isEmpty())
+        {
+            return aText;
+        }
+        String text = aText;
+        Set<String> routes = routeColumns(aRule, aReq.rule(), aPrefix);
+        for (String spec : e.repeats())
+        {
+            text = repeatRow(text, aPrimary, spec, routes, aPrefix, aNotes);
+        }
+        List<String> ct = new ArrayList<>(e.ct());
+        for (String f : aHeader.trim().split("\\s+", -1))
+        {
+            if (f.startsWith("ct="))
+            {
+                ct.add(f.substring("ct=".length()));
+            }
+        }
+        boolean hermetic = aHeader.startsWith("#library ");
+        if (hermetic && !e.ct().isEmpty())
+        {
+            throw new Refused("--ct binds a package only on a #library-ref header; this file's is "
+                    + aHeader.trim());
+        }
+        Set<String> target = new TreeSet<>();
+        for (String m : aResolved)
+        {
+            ScopeVariableEntry x = ScopeVariableEntry.parse(m);
+            String ds = x.isQualified() && x.qualifier() != null ? x.qualifier() : aPrimary;
+            String var = x.isQualified() ? x.variable()
+                    : aTarget.kind() == Kind.PAT ? Objects.requireNonNullElse(concrete(m), m) : m;
+            target.add((ds + "." + var).toUpperCase(Locale.ROOT));
+        }
+        for (String spec : e.addRows())
+        {
+            int colon = spec.indexOf(':');
+            if (colon <= 0)
+            {
+                throw new Refused("--add-row expects <DS> <col>=<value>,..., got " + spec);
+            }
+            String ds = spec.substring(0, colon).trim();
+            Map<String, String> cells = new LinkedHashMap<>();
+            for (String kv : spec.substring(colon + 1).split(",", -1))
+            {
+                int eq = kv.indexOf('=');
+                if (eq <= 0)
+                {
+                    throw new Refused("--add-row " + spec + ": not <col>=<value>: " + kv);
+                }
+                cells.put(kv.substring(0, eq).trim().toUpperCase(Locale.ROOT),
+                        kv.substring(eq + 1).trim());
+            }
+            text = addRow(text, ds, cells, target, aIn, aLegit, aPkgKey, aRule, aPrimary, ct,
+                    aNotes);
+        }
+        for (String spec : e.sets())
+        {
+            text = setCell(text, spec, target, routes, aIn, aLegit, aPkgKey, aRule, aPrimary,
+                    aReq.rule(), ct, aNotes);
+        }
+        return text;
+    }
+
+
+    /** The {@code ct=} packages a text's {@code #library-ref} line binds. */
+    static List<String> ctOf(String aText)
+    {
+        List<String> out = new ArrayList<>();
+        for (String l : CdtText.lines(aText))
+        {
+            if (l.startsWith("#library-ref "))
+            {
+                for (String f : l.trim().split("\\s+", -1))
+                {
+                    if (f.startsWith("ct="))
+                    {
+                        out.add(f.substring("ct=".length()));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The parents a SUPP-- BUILD prefers, in order, when the placed one is not defined. */
+    static final List<String> SUPP_PARENTS = List.of("AE", "LB", "CM", "MH", "VS", "MI", "CL", "MA",
+            "BW", "EX", "DS");
+
+    /**
+     * WR-FIX2 (dd): a SUPP-- / SQ-- BUILD on a parent the standard does not define (SENDIG has no
+     * AE) moves to the first parent the package's library defines; any other dataset is kept.
+     */
+    static String suppParent(RouteCoverageCensus.Legitimacy aLegit, String aPkgKey, String aPlaced,
+            StringBuilder aNotes)
+    {
+        String ds = aPlaced.toUpperCase(Locale.ROOT);
+        String head = ds.startsWith("SUPP") ? "SUPP" : ds.startsWith("SQ") ? "SQ" : null;
+        if (head == null || ds.length() <= head.length())
+        {
+            return aPlaced;
+        }
+        var lib = aLegit.store().library(RouteCoverageCensus.packageName(aPkgKey));
+        String parent = ds.substring(head.length());
+        if (!lib.known() || lib.defines(parent) || parent.startsWith("AP"))
+        {
+            return aPlaced;
+        }
+        for (String p : SUPP_PARENTS)
+        {
+            if (lib.defines(p))
+            {
+                aNotes.append("SUPP parent ").append(parent).append(" is not defined at ")
+                        .append(aPkgKey).append(": built on ").append(head).append(p).append('\n');
+                return head + p;
+            }
+        }
+        throw new Refused(
+                ds + ": the package " + aPkgKey + " defines none of the parents " + SUPP_PARENTS);
+    }
+
+    /** The most candidate mutations the sensitivity pre-check runs. */
+    static final int MAX_MUTATIONS = 80;
+
+    /**
+     * The sensitivity pre-check (WR-FIX2 (bb), coordinator 08:36:21Z): whether some candidate
+     * mutation of the target changes the run's I8 outcome (execution state plus each finding's row
+     * and level). The candidates follow plan section 3 (d) 5: {@code drop} for a pure presence
+     * route or an unread {@code Any} member, else {@code set} of one member's cell on one row to
+     * another value (a Check literal, blank, another row's value, a typed alternative). Only the
+     * boolean leaves this method: never a finding, a count or a row, so the pins stay blind (I8),
+     * as with the state check's execution state.
+     */
+    static boolean sensitive(Request aReq, Written aW, Subject aSub, Inputs aIn,
+            BiFunction<String, String, RuleTestScenario> aParse, Runner aRunner)
+    {
+        Rule rule = rule(aIn, aReq.rule(), aW.pkgKey());
+        String rel = aW.family() + "/" + aReq.rule() + "/" + aW.name();
+        String primary = aW.dataset();
+        String own = i8(aW.text(), rule, rel, aW.sidecars(), aParse, aRunner);
+        RuleTestScenario parsed = aParse.apply(aW.text(), rel);
+        String prefix = RouteCoverageCensus.prefixOf(ScenarioRunner.engineDomainOf(parsed));
+        List<String> resolved = RouteCoverageCensus.resolve(aSub.members(), prefix);
+        // drop-to-skip only for a pure presence route or an unread Any member (plan 3 (d) 5); an
+        // All_Or_None group is set, never dropped: a partial group proves the gate, not the Check
+        boolean presence = (aSub.kind() == Kind.ANY && aSub.unread()) || (aSub.kind() != Kind.AON
+                && !aSub.reasons().isEmpty()
+                && aSub.reasons().stream().allMatch(r -> r == RouteCoverageCensus.Reason.PRESENCE));
+        if (presence)
+        {
+            String mutated = RouteSensitivity.mutate(aW.text(), aSub.kind(), resolved,
+                    State.PRESENT, primary);
+            if (mutated == null)
+            {
+                return false;
+            }
+            if (RouteSensitivity.noColumn(mutated, primary))
+            {
+                RouteSensitivity.Filled f = RouteSensitivity.keepAColumn(aW.text(), rule,
+                        aSub.kind(), resolved, primary);
+                if (f.failure() != null || f.own() == null || f.mutated() == null)
+                {
+                    return false;
+                }
+                mutated = f.mutated();
+                own = i8(f.own(), rule, rel, aW.sidecars(), aParse, aRunner);
+            }
+            return !own.equals(i8(mutated, rule, rel, aW.sidecars(), aParse, aRunner));
+        }
+        List<String> strings = new ArrayList<>();
+        List<String> numbers = new ArrayList<>();
+        RouteSensitivity.literals(rule, strings, numbers);
+        int tried = 0;
+        List<String> lines = CdtText.lines(aW.text());
+        for (String m : resolved)
+        {
+            ScopeVariableEntry e = ScopeVariableEntry.parse(m);
+            String ds = e.isQualified() && e.qualifier() != null
+                    ? qualifierAt(e.qualifier(), primary, null)
+                    : primary;
+            String var = e.isQualified() ? e.variable()
+                    : aSub.kind() == Kind.PAT ? Objects.requireNonNullElse(concrete(m), m) : m;
+            CdtText.Block b = CdtText.block(lines, ds);
+            if (b == null)
+            {
+                continue;
+            }
+            List<String> cols = CdtText.columns(lines, b);
+            int at = -1;
+            for (int k = 0; k < cols.size(); k++)
+            {
+                if (cols.get(k).equalsIgnoreCase(var))
+                {
+                    at = k;
+                }
+            }
+            if (at < 0)
+            {
+                continue;
+            }
+            boolean num = lines.get(b.cols().get(at)).contains("type=Num");
+            List<String> column = new ArrayList<>();
+            for (int r : b.rows())
+            {
+                List<String> c = CdtText.cells(lines.get(r));
+                column.add(at < c.size() ? c.get(at) : "");
+            }
+            for (int r = 0; r < column.size() && tried < MAX_MUTATIONS; r++)
+            {
+                for (String v : candidates(column, r, num, strings, numbers))
+                {
+                    if (tried++ >= MAX_MUTATIONS)
+                    {
+                        break;
+                    }
+                    String mutated = CdtText.set(aW.text(), ds, cols.get(at), v, List.of(r + 1));
+                    if (mutated == null)
+                    {
+                        continue;
+                    }
+                    String theirs = i8(mutated, rule, rel, aW.sidecars(), aParse, aRunner);
+                    // a set must keep the execution state and move the findings (WR-FIX2 (kk))
+                    if (!own.equals(theirs) && own.charAt(0) == 'E' && theirs.charAt(0) == 'E')
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+
+    /**
+     * The values a row's cell is set to: Check literals, blank, other rows', a typed alternative.
+     */
+    private static List<String> candidates(List<String> aColumn, int aRow, boolean aNum,
+            List<String> aStrings, List<String> aNumbers)
+    {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        String cur = aColumn.get(aRow);
+        if (aNum)
+        {
+            out.addAll(aNumbers);
+            out.add(".");
+            try
+            {
+                out.add(String.valueOf(Long.parseLong(cur) + 1));
+            }
+            catch (NumberFormatException e)
+            {
+                out.add("2");
+            }
+        }
+        else
+        {
+            out.addAll(aStrings);
+            out.add("");
+            out.add(cur.isEmpty() ? VALUE : cur + "2");
+        }
+        out.addAll(aColumn);
+        out.remove(cur);
+        return new ArrayList<>(out);
+    }
+
+
+    /** The I8 outcome of a text's run, kept inside the pre-check: never returned or printed. */
+    private static String i8(String aText, Rule aRule, String aRel, Map<String, String> aSidecars,
+            BiFunction<String, String, RuleTestScenario> aParse, Runner aRunner)
+    {
+        EvalOutcome o;
+        try
+        {
+            o = aRunner.run(aRule, aParse.apply(aText, aRel), aRel, aSidecars);
+        }
+        catch (RuntimeException e)
+        {
+            return "THREW";
+        }
+        if (o == null)
+        {
+            return "NOT-RUN";
+        }
+        StringBuilder b = new StringBuilder(o.executed() ? "E" : "S").append(o.errored() ? "!" : "")
+                .append(o.totalCount());
+        o.violations()
+                .forEach(v -> b.append('|').append(v.getRow()).append(':').append(v.getLevel()));
+        return b.toString();
+    }
+
+
+    /** The header with {@code ct=} tokens appended to its {@code #library-ref} line. */
+    static String bindCt(String aHeader, List<String> aCt)
+    {
+        List<String> out = new ArrayList<>();
+        for (String l : CdtText.lines(aHeader))
+        {
+            if (l.startsWith("#library-ref "))
+            {
+                StringBuilder b = new StringBuilder(l.stripTrailing());
+                aCt.stream().filter(c -> !l.contains(" ct=" + c))
+                        .forEach(c -> b.append(" ct=").append(c));
+                out.add(b.toString());
+            }
+            else
+            {
+                out.add(l);
+            }
+        }
+        return String.join("\n", out);
+    }
+
+
+    /** One cell value checked against its column: numeric for Num, a term for a codelist. */
+    private static void checkValue(String aDataset, String aColumn, String aValue, boolean aNum,
+            Inputs aIn, String aPkgKey, List<String> aCt)
+    {
+        if (aValue.isEmpty() || ".".equals(aValue))
+        {
+            return; // blank: no value to check
+        }
+        if (aNum)
+        {
+            try
+            {
+                Double.parseDouble(aValue);
+            }
+            catch (NumberFormatException e)
+            {
+                throw new Refused(
+                        aDataset + "." + aColumn + " is numeric: " + aValue + " is no number", e);
+            }
+            return;
+        }
+        Map<String, Set<String>> lists;
+        try
+        {
+            lists = aIn.store().codelistTerms(RouteCoverageCensus.packageName(aPkgKey), aDataset,
+                    aColumn, aCt);
+        }
+        catch (RuntimeException e)
+        {
+            throw new Refused("the CT packages " + aCt + " cannot be bound: " + e.getMessage(), e);
+        }
+        if (lists == null || lists.isEmpty())
+        {
+            return; // not codelisted at the package
+        }
+        if (aCt.isEmpty())
+        {
+            throw new Refused(aDataset + "." + aColumn + " is codelisted " + lists.keySet()
+                    + ": bind a CT package (--ct <id>) to set it");
+        }
+        if (lists.values().stream().noneMatch(t -> t.contains(aValue)))
+        {
+            throw new Refused(aDataset + "." + aColumn + "=" + aValue + " is no term of "
+                    + lists.keySet() + " in " + aCt);
+        }
+    }
+
+
+    /**
+     * {@code --add-row <DS>:<col>=<value>,…}: a copy of block DS's first data row with the given
+     * cells (its own {@code --SEQ} renumbered past the block's highest) — never a target cell, only
+     * columns the block has.
+     */
+    private static String addRow(String aText, String aDataset, Map<String, String> aCells,
+            Set<String> aTarget, Inputs aIn, RouteCoverageCensus.Legitimacy aLegit, String aPkgKey,
+            Rule aRule, String aPrimary, List<String> aCt, StringBuilder aNotes)
+    {
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, aDataset);
+        if (b == null || b.rows().isEmpty())
+        {
+            throw new Refused("--add-row: no " + aDataset + " block with a data row to copy");
+        }
+        List<String> cols = CdtText.columns(lines, b).stream().map(c -> c.toUpperCase(Locale.ROOT))
+                .toList();
+        String ds = b.name().toUpperCase(Locale.ROOT);
+        String domain = domainCode(aLegit, aPkgKey, ds);
+        Typer typer = typer(aIn, aLegit, aRule, aPkgKey, ds, Objects.requireNonNullElse(domain, ds),
+                ds.equalsIgnoreCase(aPrimary), aText);
+        List<String> cells = new ArrayList<>(CdtText.cells(lines.get(b.rows().getFirst())));
+        for (Map.Entry<String, String> c : aCells.entrySet())
+        {
+            int i = cols.indexOf(c.getKey());
+            if (i < 0)
+            {
+                throw new Refused("--add-row: " + aDataset + " has no column " + c.getKey()
+                        + " (set a non-route column first with --set)");
+            }
+            if (aTarget.contains(ds + "." + c.getKey()))
+            {
+                throw new Refused("--add-row never sets the target " + c.getKey());
+            }
+            checkValue(ds, c.getKey(), c.getValue(), typer.num(c.getKey()), aIn, aPkgKey, aCt);
+            cells.set(i, c.getValue());
+        }
+        String seq = Objects.requireNonNullElse(domain, ds) + "SEQ";
+        int at = cols.indexOf(seq);
+        if (at >= 0 && !aCells.containsKey(seq))
+        {
+            long max = 0;
+            for (int r : b.rows())
+            {
+                try
+                {
+                    max = Math.max(max, Long.parseLong(CdtText.cells(lines.get(r)).get(at)));
+                }
+                catch (NumberFormatException | IndexOutOfBoundsException e)
+                {
+                    max = Math.max(max, 0);
+                }
+            }
+            cells.set(at, String.valueOf(max + 1));
+        }
+        lines.add(b.rows().getLast() + 1, String.join(" | ", cells));
+        aNotes.append("added ").append(ds).append(" row (a copy of row 1) with ").append(aCells)
+                .append('\n');
+        return String.join("\n", lines);
+    }
+
+
+    /**
+     * {@code --set [<DS>.]<col>[@<row>]=<value>}: a cell (every data row, or row n) of a non-target
+     * column — a co-subject's column keeps its state, only its values vary ((x)); a block's cell
+     * ((y)); a missing non-route column defined at the version is added first.
+     */
+    private static String setCell(String aText, String aSpec, Set<String> aTarget,
+            Set<String> aRoutes, Inputs aIn, RouteCoverageCensus.Legitimacy aLegit, String aPkgKey,
+            Rule aRule, String aPrimary, String aRuleId, List<String> aCt, StringBuilder aNotes)
+    {
+        int eq = aSpec.indexOf('=');
+        if (eq <= 0)
+        {
+            throw new Refused("--set expects [<DS>.]<col>[@<row>]=<value>, got " + aSpec);
+        }
+        String left = aSpec.substring(0, eq).trim();
+        String value = aSpec.substring(eq + 1);
+        List<Integer> rows = new ArrayList<>();
+        int at = left.indexOf('@');
+        if (at > 0)
+        {
+            try
+            {
+                rows.add(Integer.parseInt(left.substring(at + 1).trim()));
+            }
+            catch (NumberFormatException e)
+            {
+                throw new Refused("--set " + aSpec + ": the row is no number", e);
+            }
+            left = left.substring(0, at);
+        }
+        int dot = left.indexOf('.');
+        String ds = (dot > 0 ? left.substring(0, dot) : aPrimary).toUpperCase(Locale.ROOT);
+        String col = (dot > 0 ? left.substring(dot + 1) : left).toUpperCase(Locale.ROOT);
+        if (aTarget.contains(ds + "." + col))
+        {
+            throw new Refused("--set never touches the target " + col
+                    + ": its state is the route (co-subject states are --with's)");
+        }
+        List<String> lines = CdtText.lines(aText);
+        CdtText.Block b = CdtText.block(lines, ds);
+        if (b == null)
+        {
+            throw new Refused("--set " + aSpec + ": no " + ds + " block (add it with --block)");
+        }
+        if (rows.stream().anyMatch(r -> r < 1 || r > b.rows().size()))
+        {
+            throw new Refused("--set " + aSpec + ": the " + ds + " block has " + b.rows().size()
+                    + " data rows");
+        }
+        String domain = domainCode(aLegit, aPkgKey, ds);
+        Typer typer = typer(aIn, aLegit, aRule, aPkgKey, ds, Objects.requireNonNullElse(domain, ds),
+                ds.equalsIgnoreCase(aPrimary), aText);
+        String text = aText;
+        boolean has = CdtText.columns(lines, b).stream().anyMatch(col::equalsIgnoreCase);
+        if (!has)
+        {
+            boolean route = ds.equalsIgnoreCase(aPrimary) ? aRoutes.contains(col)
+                    : qualifiedRouteColumns(aRule, aRuleId, ds).contains(col);
+            if (route)
+            {
+                throw new Refused("--set " + aSpec + ": " + col + " is a route column the file"
+                        + " lacks - declare its state with --with");
+            }
+            Legit l = aLegit.legit(aPkgKey, Objects.requireNonNullElse(domain, ds), null,
+                    List.of(col), false, State.PRESENT);
+            if (l == Legit.UNDEFINED)
+            {
+                throw new Refused("--set " + aSpec + ": " + col + " is not defined for " + ds
+                        + " at " + aPkgKey);
+            }
+            text = Objects
+                    .requireNonNull(CdtText.add(text, ds, typer.colLine(col), typer.cell(col)));
+        }
+        checkValue(ds, col, value, typer.num(col), aIn, aPkgKey, aCt);
+        String next = CdtText.set(text, ds, col, value, rows);
+        aNotes.append("set ").append(ds).append('.').append(col)
+                .append(rows.isEmpty() ? " (every row)" : " @ row " + rows.getFirst())
+                .append(" = \"").append(value).append('"').append(has ? "" : " (column added)")
+                .append('\n');
+        return next == null ? text : next;
     }
 
     /** The store's numeric data types. */
@@ -1323,7 +2439,174 @@ public final class RouteScenarioWriter
             }
             return t;
         };
-        return new Typer(numeric, types, RouteCoverageCensus.isAdam(pkg), domain, rdomain);
+        Cells cells = CELLS.get();
+        Function<String, @Nullable String> preferred = cells == null ? n -> null
+                : n -> cells.preferred(aIn, pkg, aPkgKey, table, block, n);
+        return new Typer(numeric, types, RouteCoverageCensus.isAdam(pkg), domain, rdomain,
+                preferred);
+    }
+
+    /**
+     * Where a written character cell gets a realistic value (WR-FIX2 (cc)) during one write: the CT
+     * packages the file binds (the header's {@code ct=}, {@code --ct}), the CT the rule's or
+     * family's executing sources bind (taken for a term only when the file binds none; a BUILD then
+     * binds it in its header), and the IG-example base directory.
+     */
+    static final class Cells
+    {
+
+        final List<String> bound = new ArrayList<>();
+
+        final List<String> fallback = new ArrayList<>();
+
+        final @Nullable Path bases;
+
+        final Set<String> usedFallback = new TreeSet<>();
+
+        private final Map<String, @Nullable String> memo = new TreeMap<>();
+
+        Cells(@Nullable Path aBases)
+        {
+            bases = aBases;
+        }
+
+
+        @Nullable
+        String preferred(Inputs aIn, String aPkg, String aPkgKey, String aTable, String aBlock,
+                String aName)
+        {
+            String key = aPkgKey + "|" + aBlock + "|" + aName + "|" + bound;
+            if (memo.containsKey(key))
+            {
+                return memo.get(key);
+            }
+            String v = term(aIn, aPkg, aTable, aName);
+            if (v == null)
+            {
+                v = igValue(aBlock, aName, aPkgKey);
+            }
+            memo.put(key, v);
+            return v;
+        }
+
+
+        private @Nullable String term(Inputs aIn, String aPkg, String aTable, String aName)
+        {
+            List<String> ct = bound.isEmpty() ? fallback : bound;
+            if (ct.isEmpty())
+            {
+                return null;
+            }
+            Map<String, Set<String>> lists;
+            try
+            {
+                lists = aIn.store().codelistTerms(aPkg, aTable, aName, ct);
+            }
+            catch (RuntimeException e)
+            {
+                return null; // a CT the store cannot bind: no term, the next source answers
+            }
+            if (lists == null)
+            {
+                return null;
+            }
+            for (Set<String> terms : lists.values())
+            {
+                if (!terms.isEmpty())
+                {
+                    if (bound.isEmpty())
+                    {
+                        usedFallback.addAll(fallback);
+                    }
+                    return new TreeSet<>(terms).first();
+                }
+            }
+            return null;
+        }
+
+
+        private @Nullable String igValue(String aBlock, String aName, String aPkgKey)
+        {
+            Path file = baseFile(bases, aBlock, aPkgKey);
+            if (file == null)
+            {
+                return null;
+            }
+            try
+            {
+                List<String> lines = CdtText
+                        .lines(Base.parse(Files.readString(file, StandardCharsets.UTF_8)).body());
+                CdtText.Block b = CdtText.block(lines, aBlock);
+                if (b == null)
+                {
+                    return null;
+                }
+                int i = -1;
+                List<String> cols = CdtText.columns(lines, b);
+                for (int k = 0; k < cols.size(); k++)
+                {
+                    if (cols.get(k).equalsIgnoreCase(aName))
+                    {
+                        i = k;
+                    }
+                }
+                for (int r = 0; i >= 0 && r < b.rows().size(); r++)
+                {
+                    List<String> c = CdtText.cells(lines.get(b.rows().get(r)));
+                    if (i < c.size() && !c.get(i).isEmpty() && !".".equals(c.get(i)))
+                    {
+                        return c.get(i);
+                    }
+                }
+                return null;
+            }
+            catch (IOException e)
+            {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+
+    /** The cell sources of the write in progress (one write per thread at a time). */
+    static final ThreadLocal<@Nullable Cells> CELLS = new ThreadLocal<>();
+
+    /**
+     * The CT the rule's own executing sources at the package bind most often, else the family's for
+     * the standard's CT ({@code sdtmct} / {@code sendct}) — the corpus's own binding, used for a
+     * codelisted cell only when the file binds none.
+     */
+    static List<String> corpusCt(Inputs aIn, String aRule, String aFamily, String aPkgKey)
+    {
+        String std = standardVersion(aPkgKey)[0];
+        String prefix = std.startsWith("send") ? "sendct-"
+                : std.startsWith("sdtm") ? "sdtmct-" : std.startsWith("cdash") ? "cdashct-" : null;
+        if (prefix == null)
+        {
+            return List.of();
+        }
+        Map<String, Integer> own = new TreeMap<>();
+        Map<String, Integer> fam = new TreeMap<>();
+        for (ScenarioIn x : aIn.scenarios())
+        {
+            if (!x.family().equals(aFamily) || x.scenario().getLibraryRef() == null)
+            {
+                continue;
+            }
+            for (String c : x.scenario().getLibraryRef().getCtPackages())
+            {
+                if (c.startsWith(prefix))
+                {
+                    fam.merge(c, 1, Integer::sum);
+                    if (aRule.equals(x.scenario().getCoreId()))
+                    {
+                        own.merge(c, 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        Map<String, Integer> pick = own.isEmpty() ? fam : own;
+        return pick.entrySet().stream().max(Map.Entry.comparingByValue())
+                .map(e -> List.of(e.getKey())).orElse(List.of());
     }
 
 
@@ -1593,9 +2876,18 @@ public final class RouteScenarioWriter
             RouteCoverageCensus.Legitimacy aLegit, String aPkgKey, List<String> aDropped)
     {
         String text = aText;
-        List<String> lines = CdtText.lines(text);
-        for (CdtText.Block b : CdtText.blocks(lines))
+        // by name: a drop shifts every later line, so a block list taken before the first drop
+        // indexes past the text (WR-FIX2 (w) / (z): IndexOutOfBounds on LB-3.4 and AE-3.4 bases)
+        List<String> names = CdtText.blocks(CdtText.lines(text)).stream().map(CdtText.Block::name)
+                .toList();
+        for (String name : names)
         {
+            List<String> lines = CdtText.lines(text);
+            CdtText.Block b = CdtText.block(lines, name);
+            if (b == null)
+            {
+                continue;
+            }
             String block = b.name().toUpperCase(Locale.ROOT);
             String domain = domainCode(aLegit, aPkgKey, block);
             String ds = domain != null ? domain : block;
@@ -1623,7 +2915,6 @@ public final class RouteScenarioWriter
                     }
                 }
             }
-            lines = CdtText.lines(text);
         }
         return text;
     }
@@ -1764,7 +3055,8 @@ public final class RouteScenarioWriter
         String primaryDomain = domainCode(aCtx.legit, aCtx.pkgKey, aCtx.primary);
         Typer foreign = new Typer(Set.of(), typer::storeTypeOf, RouteCoverageCensus.isAdam(pkg),
                 domainCode(aCtx.legit, aCtx.pkgKey, aDataset),
-                rdomainCode(aCtx.legit, aCtx.pkgKey, aDataset, primaryDomain, null));
+                rdomainCode(aCtx.legit, aCtx.pkgKey, aDataset, primaryDomain, null),
+                typer::preferredOf);
         Path basePath = baseFile(aCtx.bases, aDataset, aCtx.pkgKey);
         List<String> cols = new ArrayList<>();
         List<List<String>> rows = new ArrayList<>();
@@ -1900,7 +3192,7 @@ public final class RouteScenarioWriter
      * given ({@code generate:<KEY>,…}; default {@code STUDYID}, {@code USUBJID}).
      */
     static String define(String aSpec, String aText, String aPkgKey, String aPrimary,
-            StringBuilder aNotes)
+            StringBuilder aNotes, Inputs aIn)
     {
         String[] sv = standardVersion(aPkgKey);
         String name = defineStandard(sv[0]);
@@ -1945,9 +3237,12 @@ public final class RouteScenarioWriter
                     .append(")\n");
             return xml;
         }
+        List<String> storeKeys = aIn.store().keyVariables(RouteCoverageCensus.packageName(aPkgKey),
+                aPrimary.toUpperCase(Locale.ROOT));
+        // WR-FIX2 (h): the IG key structure the store serves for the dataset, unless given
         List<String> keys = aSpec.startsWith("generate:") ? List
                 .of(aSpec.substring("generate:".length()).toUpperCase(Locale.ROOT).split(",", -1))
-                : List.of("STUDYID", "USUBJID");
+                : storeKeys.isEmpty() ? List.of("STUDYID", "USUBJID") : storeKeys;
         StringBuilder x = new StringBuilder();
         x.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         x.append("<ODM xmlns=\"http://www.cdisc.org/ns/odm/v1.3\""
@@ -2147,10 +3442,25 @@ public final class RouteScenarioWriter
             }
             int pick = -1;
             String pickName = null;
+            // WR-FIX2 (nn): the dataset's own prefix's member first (MHSEV is no ADAE column);
+            // another prefix's only where no own member is legitimate
+            String ownPrefix = RouteCoverageCensus.isAdam(pkg) ? adamSdtmPrefix(aDataset) : aPrefix;
+            List<Integer> order = new ArrayList<>();
+            for (int i = 0; i < members.size(); i++)
+            {
+                order.add(i);
+            }
+            if (ownPrefix != null && !ownPrefix.isEmpty())
+            {
+                String op = ownPrefix.toUpperCase(Locale.ROOT);
+                order.sort(Comparator.comparingInt(
+                        i -> members.get(i).toUpperCase(Locale.ROOT).startsWith(op) ? 0 : 1));
+            }
             for (int pass = 0; pass < 3 && pick < 0; pass++)
             {
-                for (int i = 0; i < members.size() && pick < 0; i++)
+                for (int o = 0; o < order.size() && pick < 0; o++)
                 {
+                    int i = order.get(o);
                     String m = members.get(i).toUpperCase(Locale.ROOT);
                     String name = RouteCoverageCensus.isWildcardName(members.get(i))
                             ? concrete(members.get(i))
@@ -2458,6 +3768,12 @@ public final class RouteScenarioWriter
                 String cell = aEmpty ? typer.blank(name)
                         : Objects.requireNonNullElse(aValue, typer.cell(name));
                 String next = CdtText.add(text, ds, typer.colLine(name), cell);
+                if (next == null && aEmpty)
+                {
+                    // a column the base already carries: EMPTY blanks its cells (WR-FIX2: the
+                    // declaration was refused as "carries a non-blank cell" before)
+                    next = CdtText.set(text, ds, name, cell, List.of());
+                }
                 text = next == null ? text : next;
             }
         }
@@ -2487,10 +3803,28 @@ public final class RouteScenarioWriter
         if (RouteCoverageCensus.isAdam(aPkg))
         {
             Set<String> req = aStructure == null ? null : aLegit.adamRequired(aPkg, aStructure);
+            String sdtm = adamSdtmPrefix(aDataset);
             if (req != null)
             {
-                req.stream().filter(n -> !RouteCoverageCensus.isWildcardName(n))
-                        .forEach(n -> out.add(n.toUpperCase(Locale.ROOT)));
+                for (String n : req)
+                {
+                    if (RouteCoverageCensus.isWildcardName(n))
+                    {
+                        continue;
+                    }
+                    String u = n.toUpperCase(Locale.ROOT);
+                    // WR-FIX2 (mm): an ADaM --X names the SDTM prefix the dataset carries (ADMH:
+                    // MHSEQ); without one the column is omitted - a literal -- is never written
+                    if (u.startsWith("--"))
+                    {
+                        if (sdtm != null)
+                        {
+                            out.add(sdtm + u.substring(2));
+                        }
+                        continue;
+                    }
+                    out.add(u);
+                }
             }
             return out;
         }
@@ -2506,6 +3840,85 @@ public final class RouteScenarioWriter
             });
         }
         return out;
+    }
+
+    /** (family|dataset) → the class= token its executing sources write, or "" for none. */
+    private static final Map<String, String> CLASS_MEMO = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * WR-FIX2 (ll): the {@code class=} token a block of the dataset carries in the rule's own
+     * executing sources, else in the family's (the majority of those that write one), or null.
+     */
+    static @Nullable String sourceClass(Inputs aIn, String aRule, String aFamily, String aDataset,
+            Function<String, String> aText)
+    {
+        String own = classIn(aIn, aFamily, aDataset, aText, aRule::equals);
+        if (own != null)
+        {
+            return own.isEmpty() ? null : own;
+        }
+        String key = aFamily + "|" + aDataset.toUpperCase(Locale.ROOT);
+        String fam = CLASS_MEMO.computeIfAbsent(key, k -> Objects
+                .requireNonNullElse(classIn(aIn, aFamily, aDataset, aText, x -> true), ""));
+        return fam.isEmpty() ? null : fam;
+    }
+
+
+    /** The majority class= of a dataset's primary blocks among matching executing scenarios. */
+    private static @Nullable String classIn(Inputs aIn, String aFamily, String aDataset,
+            Function<String, String> aText, java.util.function.Predicate<String> aRule)
+    {
+        Map<String, Integer> counts = new TreeMap<>();
+        int seen = 0;
+        for (ScenarioIn x : aIn.scenarios())
+        {
+            if (!x.family().equals(aFamily) || !aRule.test(x.scenario().getCoreId())
+                    || x.scenario().getExpect() == RuleTestScenario.Verdict.SKIPPED
+                    || !aDataset.equalsIgnoreCase(x.scenario().getDomain()))
+            {
+                continue;
+            }
+            String text;
+            try
+            {
+                text = aText.apply(x.file());
+            }
+            catch (RuntimeException e)
+            {
+                continue;
+            }
+            if (text == null)
+            {
+                continue;
+            }
+            for (String l : CdtText.lines(text))
+            {
+                String t = l.trim();
+                if (t.startsWith("dataset " + aDataset.toUpperCase(Locale.ROOT) + " ")
+                        || t.equals("dataset " + aDataset.toUpperCase(Locale.ROOT)))
+                {
+                    seen++;
+                    Matcher m = Pattern.compile("\\bclass=(\"[^\"]*\"|\\S+)").matcher(t);
+                    counts.merge(m.find() ? m.group(1) : "", 1, Integer::sum);
+                    break;
+                }
+            }
+        }
+        if (seen == 0)
+        {
+            return null;
+        }
+        return counts.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey)
+                .orElse(null);
+    }
+
+
+    /** The SDTM prefix an ADaM dataset carries ({@code ADMH} → {@code MH}), or null. */
+    static @Nullable String adamSdtmPrefix(String aDataset)
+    {
+        String ds = aDataset.toUpperCase(Locale.ROOT);
+        return ds.length() == 4 && ds.startsWith("AD") && Character.isLetter(ds.charAt(2))
+                && Character.isLetter(ds.charAt(3)) && !"ADSL".equals(ds) ? ds.substring(2) : null;
     }
 
 
@@ -2773,6 +4186,10 @@ public final class RouteScenarioWriter
                 .append(", package ").append(aPkgKey).append(", dataset ").append(aPrimary)
                 .append('\n');
         b.append("check ").append(PresenceFold.roots(aRule)).append('\n');
+        // WR-FIX2 (oo): the scope the package rule runs with, as compiled from rules-src (a
+        // merged or split catalog entry's per-version leg), so the deriver need not rebuild it
+        b.append("scope (compiled, ").append(aPkgKey).append(") ").append(aRule.getScope())
+                .append('\n');
         VariableRequirement vr = aRule.effectiveVariableRequirement();
         b.append("gate ")
                 .append(vr == null ? "-"
@@ -2933,8 +4350,8 @@ public final class RouteScenarioWriter
 
 
     /**
-     * The declared co-subjects' verdicts (WR-FIX (b)): each realised in its declared state, on a
-     * legitimate shape (I6) and live (I5).
+     * The declared co-subjects' verdicts (WR-FIX (b)): each realised in its declared state and on a
+     * legitimate shape (I6); only the target must be live (WR-FIX2 (aa)).
      *
      * @param aRule
      *            the rule
@@ -2980,10 +4397,9 @@ public final class RouteScenarioWriter
                     out.add("the declared co-subject " + k + "=" + d + " is on an illegitimate"
                             + " shape (" + c.legit() + ")");
                 }
-                else if (!c.live())
-                {
-                    out.add("the declared co-subject " + k + "=" + d + " is masked (I5)");
-                }
+                // only the TARGET must be live (WR-FIX2 (aa), coordinator): a declared co-subject
+                // is realised and legitimate - var_exists(A) and not var_exists(B) masks B's
+                // declaration by construction
             }
         });
         return out;
@@ -3045,6 +4461,10 @@ public final class RouteScenarioWriter
         Map<String, String> opt = new LinkedHashMap<>();
         List<With> with = new ArrayList<>();
         List<String> blocks = new ArrayList<>();
+        List<String> repeats = new ArrayList<>();
+        List<String> sets = new ArrayList<>();
+        List<String> addRows = new ArrayList<>();
+        List<String> ct = new ArrayList<>();
         for (int i = 5; i < args.length; i++)
         {
             String a = args[i];
@@ -3058,6 +4478,16 @@ public final class RouteScenarioWriter
                 }
                 k = a.substring(2);
                 v = args[++i];
+                if ("add-row".equals(k))
+                {
+                    // --add-row <DS> <col>=<value>,...: two tokens
+                    if (i + 1 >= args.length)
+                    {
+                        throw new IllegalArgumentException(
+                                "--add-row needs <DS> <col>=<value>,...");
+                    }
+                    v = String.join(":", v, args[++i]);
+                }
             }
             else
             {
@@ -3073,6 +4503,10 @@ public final class RouteScenarioWriter
             {
             case "with" -> with.add(With.parse(v));
             case "block" -> blocks.add(v);
+            case "repeat-row" -> repeats.add(v);
+            case "set" -> sets.add(v);
+            case "ct" -> ct.add(v);
+            case "add-row" -> addRows.add(v);
             case "source", "base", "value", "package", "dataset", "bases", "define" -> opt.put(k,
                     v);
             default -> throw new IllegalArgumentException("unknown option " + k + "; " + USAGE);
@@ -3098,7 +4532,7 @@ public final class RouteScenarioWriter
         Request req = new Request(args[0], Kind.valueOf(args[1]), args[2], State.valueOf(args[3]),
                 opt.get("source"), base, opt.get("value"), with, opt.get("package"),
                 opt.get("dataset"), opt.containsKey("bases") ? Path.of(opt.get("bases")) : null,
-                blocks, opt.get("define"));
+                blocks, opt.get("define"), new Edits(repeats, addRows, sets, ct));
         Written w = write(req, in, r, rel ->
         {
             try
@@ -3140,5 +4574,7 @@ public final class RouteScenarioWriter
     static final String USAGE = "usage: <rule> <kind> <subject> <PRESENT|ABSENT> <out-dir>"
             + " [source=<rel>] [base=<file>] [value=<cell>] [--with <subject>=<PRESENT|EMPTY|ABSENT>]..."
             + " [--package <key>] [--dataset <DS>] [--block <DS>]... [--bases <igex-bases dir>]"
-            + " [--define <file>|generate[:<KEY>,...]]";
+            + " [--define <file>|generate[:<KEY>,...]] [--repeat-row <n>[:<k>]]..."
+            + " [--set [<DS>.]<col>[@<row>]=<value>]... [--add-row <DS> <col>=<value>,...]..."
+            + " [--ct <CT package id>]...";
 }
