@@ -124,6 +124,40 @@ class ScenarioReqColumnCensusTest
     }
 
 
+    /**
+     * DX-2145: two distinct rule objects whose identity hashes collide (the seam forces every rule
+     * into ONE bucket) never share a read surface. The former key
+     * {@code identityHashCode|getId()|…} did — a package rule's {@code getId()} is {@code null} —
+     * so the second rule, which never reads AEDECOD, reported the first rule's read of it (in the
+     * full-corpus JVM COREJ-SDTM-2145 at SDTMIG 3.4 took the surface of COREJ-SDTM-2120 at 3.2,
+     * hash {@code 0x52aa15be} both).
+     */
+    @Test
+    void rulesWhoseIdentityHashesCollideNeverShareAReadSurface()
+    {
+        Rule reads = RuleReadSurfaceTest.rule(AE_ID, "SDTMIG", "3.3", "AE", "", "empty(AEDECOD)",
+                "");
+        Rule readsNot = RuleReadSurfaceTest.rule(AE_ID, "SDTMIG", "3.4", "AE", "", "AESER == \"Y\"",
+                "");
+        StoreMetadataProviderFactory f = store();
+        ScenarioReqColumnCensus c = new ScenarioReqColumnCensus(
+                family -> Map.of("sdtmig-3-3", Map.of(AE_ID, reads), "sdtmig-3-4",
+                        Map.of(AE_ID, readsNot)),
+                ref -> ScenarioLibraryResolver.resolve(ref, f), null, o -> 0);
+        Gap first = gap(
+                blocks(c, ae("violation", "#library-ref standard=sdtmig version=3-3", "", ""))
+                        .getFirst(),
+                Kind.REQ);
+        assertEquals(Set.of("AEDECOD"), first.read(), first.toString());
+        Gap second = gap(
+                blocks(c, ae("noViolation", "#library-ref standard=sdtmig version=3-4", "", ""))
+                        .getFirst(),
+                Kind.REQ);
+        assertEquals(Set.of("AEDECOD"), second.missing(), second.toString());
+        assertEquals(Set.of("AEDECOD"), second.unread(), second.toString());
+    }
+
+
     /** CDASHIG 2.3: the Highly Recommended fields are the one expected set. */
     @Test
     void aCdashBlockIsMeasuredAgainstItsHighlyRecommendedFields()

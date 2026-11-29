@@ -19,6 +19,7 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
@@ -324,7 +325,41 @@ public final class ScenarioReqColumnCensus
 
     private final Map<String, Optional<MetadataProvider>> providerCache = new HashMap<>();
 
-    private final Map<String, RuleReadSurface> surfaceCache = new HashMap<>();
+    /**
+     * The read surfaces built so far, per rule OBJECT and dataset inputs ({@link SurfaceKey}). ⚠
+     * Never key a rule by {@code System.identityHashCode} (at most 31 bits, not unique) or by
+     * {@code getId()} ({@code null} for a package rule, whose identity is its {@code Core.Id} AND
+     * its package): the former key {@code identityHashCode|getId()|…} handed a rule another rule's
+     * surface whenever two hashes collided — a silent wrong read set, decided by the JVM's hash
+     * sequence (DX-2145: in the full-corpus JVM only, COREJ-SDTM-2145 at SDTMIG 3.4 hashed as
+     * COREJ-SDTM-2120 at 3.2 did, and its SUPPAE / SQAPMH files took 2120's surface — every parent
+     * gap read as unread).
+     */
+    private final Map<SurfaceKey, RuleReadSurface> surfaceCache = new HashMap<>();
+
+    /** The bucket of a rule in {@link #surfaceCache}: {@code System.identityHashCode}. */
+    private final ToIntFunction<Object> identityHash;
+
+    /**
+     * A {@link #surfaceCache} key: the rule compared BY REFERENCE (its identity hash only picks the
+     * bucket) and the dataset inputs the surface is built from.
+     */
+    private record SurfaceKey(Rule rule, int bucket, String dataset)
+    {
+
+        @Override
+        public boolean equals(@Nullable Object aOther)
+        {
+            return aOther instanceof SurfaceKey k && k.rule == rule && k.dataset.equals(dataset);
+        }
+
+
+        @Override
+        public int hashCode()
+        {
+            return 31 * bucket + dataset.hashCode();
+        }
+    }
 
     /**
      * A census over the given packages and libraries.
@@ -356,9 +391,22 @@ public final class ScenarioReqColumnCensus
     public ScenarioReqColumnCensus(Function<String, Map<String, Map<String, Rule>>> aPackages,
             Libraries aLibraries, @Nullable SkipCause aSkipCause)
     {
+        this(aPackages, aLibraries, aSkipCause, System::identityHashCode);
+    }
+
+
+    /**
+     * A census whose rules are bucketed by {@code aIdentityHash} — the test seam that proves a
+     * cached read surface is the asking rule's own: a test forces every rule into ONE bucket.
+     */
+    ScenarioReqColumnCensus(Function<String, Map<String, Map<String, Rule>>> aPackages,
+            Libraries aLibraries, @Nullable SkipCause aSkipCause,
+            ToIntFunction<Object> aIdentityHash)
+    {
         packages = aPackages;
         libraries = aLibraries;
         skipCause = aSkipCause;
+        identityHash = aIdentityHash;
     }
 
 
@@ -598,8 +646,8 @@ public final class ScenarioReqColumnCensus
     {
         String code = aPrimary == null ? aPrimaryName
                 : CdiscDomainResolver.cdiscDomainOf(aPrimary, aScenario.resolver());
-        String key = System.identityHashCode(aRule) + "|" + aRule.getId() + "|" + aPrimaryName + "|"
-                + code + "|" + (aPrimary == null ? "" : apKey(aPrimary, code));
+        SurfaceKey key = new SurfaceKey(aRule, identityHash.applyAsInt(aRule),
+                aPrimaryName + "|" + code + "|" + (aPrimary == null ? "" : apKey(aPrimary, code)));
         return surfaceCache.computeIfAbsent(key,
                 k -> RuleReadSurface.of(aRule, aPrimary, code, aPrimaryName));
     }
