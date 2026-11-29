@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-SEND-0200 expect=violation domain=TF
+#note "route: PRESENT TFDIR (subject TFDIR, COL); source cdisc/CDISC-SEND-0200/CDISC-SEND-0200-invalid-TF.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because rows 1,2 repeat their key tuple (TFANTREG/TFLAT absent, dropped from the tuple)"
+#expectViolationCount 2
+#expectViolationAt row=1 TFSEQ=1
+#expectViolationAt row=2 TFSEQ=2
+#library standard=sendig version=3-1-1
+dataset TF class=FINDINGS label="Tumor Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TFSEQ    type=Num  label="Sequence Number"
+col TFSPID   type=Char label="Mass Identifier"
+col TFTESTCD type=Char label="Tumor Examination Short Name"
+col TFORRES  type=Char label="Result or Finding as Collected"
+col TFSPEC   type=Char label="Specimen Material Type"
+col TFDIR type=Char
+col TFDETECT type=Num
+col TFDTHREL type=Char
+col TFRESCAT type=Char
+col TFSTRESC type=Char
+col TFTEST type=Char
+---
+S1 | TF | S1-001 | 1 | MASS 1 | TUMEX | ADENOMA       | LIVER | ACRAL | 1 | N | BENIGN | ACINAR-ISLET CELL TUMOR, BENIGN | Tumor Examination
+S1 | TF | S1-001 | 2 | MASS 1 | TUMEX | ADENOMA       | LIVER | ACRAL | 1 | N | BENIGN | ACINAR-ISLET CELL TUMOR, BENIGN | Tumor Examination
+S1 | TF | S1-001 | 3 | MASS 2 | TUMEX | ADENOCARCINOMA | LIVER | ACRAL | 1 | N | BENIGN | ACINAR-ISLET CELL TUMOR, BENIGN | Tumor Examination

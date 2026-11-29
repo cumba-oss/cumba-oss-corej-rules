@@ -1,0 +1,33 @@
+#!RuleTest
+#test CDISC-SEND-0292 expect=violation domain=PC
+#note "route: PRESENT PCSCAT (subject --SCAT, COL); source cdisc/CDISC-SEND-0292/CDISC-SEND-0292-invalid_tpt_two_tptnum_same_tptref-PC.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because one PCTPT maps to two --TPTNUM values within one within-group, so every row of that group fires"
+#expectViolationCount 2
+#expectViolationAt row=1 PCTPT="1 HOUR" PCTPTNUM=1
+#expectViolationAt row=2 PCTPT="1 HOUR" PCTPTNUM=2
+#library standard=sendig version=3-1-1
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Pharmacokinetic Test Short Name"
+col PCTEST   type=Char label="Pharmacokinetic Test Name"
+col PCORRES  type=Char label="Result or Finding in Original Units"
+col PCTPT    type=Char label="Planned Time Point Name"
+col PCTPTNUM type=Num  label="Planned Time Point Number"
+col PCTPTREF type=Char label="Time Point Reference"
+col PCSCAT type=Char
+col PCELTM type=Char
+col PCLLOQ type=Num
+col PCNOMDY type=Num
+col PCORRESU type=Char
+col PCRFTDTC type=Char
+col PCSPEC type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+---
+S1 | PC | 001 | 1 | DRUGX | Drug X | 412 | 1 HOUR | 1 | DOSE 1 | METABOLITE | PT1H | 1 | 1 | % | 2020-01-01 | ABDOMINAL WALL | X | 1 | %
+S1 | PC | 002 | 1 | DRUGX | Drug X | 388 | 1 HOUR | 2 | DOSE 1 | METABOLITE | PT1H | 1 | 1 | % | 2020-01-01 | ABDOMINAL WALL | X | 1 | %
+S1 | PC | 003 | 1 | DRUGX | Drug X | 350 | 2 HOUR | 3 | DOSE 1 | METABOLITE | PT1H | 1 | 1 | % | 2020-01-01 | ABDOMINAL WALL | X | 1 | %
+---

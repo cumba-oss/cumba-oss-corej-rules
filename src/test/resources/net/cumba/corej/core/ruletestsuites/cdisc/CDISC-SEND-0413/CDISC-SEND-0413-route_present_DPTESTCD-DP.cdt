@@ -1,0 +1,39 @@
+#!RuleTest
+#test CDISC-SEND-0413 expect=violation domain=DP
+#note "route: PRESENT DPTESTCD (subject DPTESTCD, COL); source BUILD pins 0; predicted 2 at rows 6,7 because rows 6,7 repeat their key tuple"
+#expectViolationCount 2
+#expectViolationAt row=6 USUBJID=DEVELOP01a-AN1007 DPSEQ=1
+#expectViolationAt row=7 USUBJID=DEVELOP01a-AN1007 DPSEQ=1
+# SENDIG-DART 1.2 DP Example 1, p. 36 (10 rows as printed; read from the PDF table, words by cell).
+#   Exp columns the example does not print, added EMPTY (Q119 (a)): none.
+#library-ref standard=sendig version=dart-1-2
+#runLevel Info
+dataset DP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DPSEQ type=Num
+col DPTESTCD type=Char
+col DPTEST type=Char
+col DPORRES type=Char
+col DPSTRESC type=Char
+col DPSTAT type=Char
+col DPREASND type=Char
+col DPEXCLFL type=Char
+col DPREASEX type=Char
+col DPDTC type=Char
+col RPHASE type=Char
+col RPPLDY type=Num
+col DPRPDY type=Num
+---
+DEVELOP01a | DP | DEVELOP01a-AN1006 | 1 | PPSIND | Preputial Separation Indicator | Pass | PASS |  |  | Y | Unable to determine date of sexual maturation | 2009-02-18 | POSTNATAL | 38 | 38
+DEVELOP01a | DP | DEVELOP01a-AN1008 | 1 | PPSIND | Preputial Separation Indicator | Fail | FAIL |  |  |  |  | 2009-02-18 | POSTNATAL | 38 | 38
+DEVELOP01a | DP | DEVELOP01a-AN1008 | 2 | PPSIND | Preputial Separation Indicator | Fail | FAIL |  |  |  |  | 2009-02-19 | POSTNATAL | 39 | 39
+DEVELOP01a | DP | DEVELOP01a-AN1008 | 3 | PPSIND | Preputial Separation Indicator | Pass | PASS |  |  |  |  | 2009-02-20 | POSTNATAL | 40 | 40
+DEVELOP01a | DP | DEVELOP01a-AN1010 | 1 | PPSIND | Preputial Separation Indicator | Pass | PASS |  |  | Y | Unable to determine date of sexual maturation | 2009-02-18 | POSTNATAL | 38 | 38
+DEVELOP01a | DP | DEVELOP01a-AN1007 | 1 | VAGOPEN | Vaginal Opening | Fail | FAIL |  |  |  |  | 2009-02-08 | POSTNATAL | 28 | 28
+DEVELOP01a | DP | DEVELOP01a-AN1007 | 1 | VAGOPEN | Vaginal Opening | Pass | PASS |  |  |  |  | 2009-02-08 | POSTNATAL | 29 | 29
+DEVELOP01a | DP | DEVELOP01a-AN1009 | 1 | VAGOPEN | Vaginal Opening | Fail | FAIL |  |  |  |  | 2009-02-08 | POSTNATAL | 28 | 28
+DEVELOP01a | DP | DEVELOP01a-AN1009 | 1 | VAGOPEN | Vaginal Opening | Pass | PASS |  |  |  |  | 2009-02-09 | POSTNATAL | 29 | 29
+DEVELOP01a | DP | DEVELOP01a-AN1011 | 1 | VAGOPEN | Vaginal Opening |  |  | NOT DONE | Missed inadvertently |  |  |  | POSTNATAL | 28 | 
+---

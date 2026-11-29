@@ -1,0 +1,30 @@
+#!RuleTest
+#test CDISC-SEND-0328 expect=violation domain=PC
+#note "route: PRESENT POOLID (subject POOLID, COL); source cdisc/CDISC-SEND-0328/CDISC-SEND-0328-invalid-PC.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because rows 1,2 repeat their key tuple"
+#expectViolationCount 2
+#expectViolationAt row=1 PCTESTCD=DRUGX PCSPEC=PLASMA PCELTM=PT0H PCTPTREF=DOSE1
+#expectViolationAt row=2 PCTESTCD=DRUGX PCSPEC=PLASMA PCELTM=PT0H PCTPTREF=DOSE1
+#library standard=sendig version=3-1-1
+dataset PC label="Pharmacokinetic Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCTPTREF type=Char label="Time Point Reference"
+col PCSPEC   type=Char label="Specimen Material Type"
+col PCELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+col POOLID type=Char
+col PCLLOQ type=Num
+col PCNOMDY type=Num
+col PCORRES type=Char
+col PCORRESU type=Char
+col PCRFTDTC type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCTEST type=Char
+---
+S1 | PC | 001 | 1 | DRUGX | DOSE1 | PLASMA | PT0H | POOL01 | 1 | 1 | X | % | 2020-01-01 | X | 1 | % | X
+S1 | PC | 001 | 2 | DRUGX | DOSE1 | PLASMA | PT0H | POOL01 | 1 | 1 | X | % | 2020-01-01 | X | 1 | % | X
+S1 | PC | 001 | 3 | DRUGX | DOSE1 | PLASMA | PT1H | POOL01 | 1 | 1 | X | % | 2020-01-01 | X | 1 | % | X

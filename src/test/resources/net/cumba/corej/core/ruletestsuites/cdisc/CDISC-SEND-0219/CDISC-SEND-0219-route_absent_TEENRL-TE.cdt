@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0219 expect=violation domain=TE
+#note "route: ABSENT TEENRL (subject TEENRL, ANY); source cdisc/CDISC-SEND-0219/CDISC-SEND-0219-invalid-TE.cdt pins 2 at rows 2,3; predicted 1 at rows 2 because TESTRL of row 2 refers to the treatment epoch; TEENRL is absent and reads blank, so the source row 3 (End of arm in TEENRL) no longer fires"
+#expectViolationCount 1
+#expectViolationAt row=2 ETCD=TRT01
+#library standard=sendig version=3-0
+dataset TE label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL type=Char label="Rule for Start of Element"
+col TEDUR type=Char label="Planned Duration of Element"
+---
+S1 | TE | SCRN | Screen | Start of Pretreatment | P7D
+S1 | TE | TRT01 | Vehicle Control | Start of the treatment epoch | P28D
+S1 | TE | REC | Recovery | End of dosing | P14D
+---
