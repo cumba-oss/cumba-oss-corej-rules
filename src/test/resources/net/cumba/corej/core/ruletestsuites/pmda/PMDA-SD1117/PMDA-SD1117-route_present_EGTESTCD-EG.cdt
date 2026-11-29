@@ -1,11 +1,14 @@
 #!RuleTest
-#test PMDA-SD1117 expect=noViolation domain=EG
-#note "route: PRESENT EGTESTCD (subject --TESTCD, COL); source BUILD pins 0; predicted OWED; fill accepted: EG.EGSEQ (rewritten by the writer, rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]) - accepted: sequence numbers renumbered per subject after the repeated record, as a sponsor assigns them"
+#test PMDA-SD1117 expect=violation domain=EG
+#note "route: PRESENT EGTESTCD (subject --TESTCD, COL); source BUILD pins 0; predicted 2 at rows 1, 2 because rows 1-2 (HRMEAN, the repeated row) agree on USUBJID, EGTESTCD and every natural-key variable (Timing and Record/Result/Variable/Synonym/Grouping Qualifier columns present; they differ only in the Identifier EGSEQ), so both are duplicates; RHYRATE rows 8-9 differ in EGORRES, INTP rows 17-18 in EGEVAL, every other row is unique by test or visit; fill accepted: EG.EGSEQ (rewritten by the writer, rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]) - accepted: sequence numbers renumbered per subject after the repeated record, as a sponsor assigns them"
 # SDTMIG 3.2 §6.3.3 (EG), Examples 1-2 (EG pp. 5-6), one EG table; built by lane S02-EG 2026-10-22 (method/SCENARIOS.md, Q119 (a)).
 # Exp columns of 3.2 (EGORRES, EGSTRESC, EGBLFL, VISITNUM, EGDTC): EGBLFL is printed by Example 2 only, empty on the Example 1 rows.
 #   Example 1 clinical significance lives in SUPPEG at 3.2 (not carried: no EG rule reads it). DM chosen so that the printed EGDY values hold.
 #library-ref standard=sdtmig version=3-1-2
 #runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1 EGTESTCD=HRMEAN EGSEQ=1
+#expectViolationAt row=2 EGTESTCD=HRMEAN EGSEQ=13
 dataset EG
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"
