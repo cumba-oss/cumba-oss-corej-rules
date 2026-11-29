@@ -431,6 +431,14 @@ public final class RouteScenarioWriter
             List<String> dropped)
     {
 
+        /** The same scenario with another text. */
+        Written withText(String aText)
+        {
+            return new Written(mode, name, family, aText, worksheet, source, dataset, pkgKey, mates,
+                    followers, declared, sidecars, dropped);
+        }
+
+
         /** The same scenario with another worksheet. */
         Written withWorksheet(String aWorksheet)
         {
@@ -778,6 +786,13 @@ public final class RouteScenarioWriter
                 if (!fills.isEmpty())
                 {
                     w = w.withWorksheet(w.worksheet() + String.join("\n", fills) + "\n");
+                }
+                // FOLD-WRFIX5 LOW-2: an accepted fill is recorded in the file's own #note
+                List<String> acc = fills.stream().filter(l -> l.contains(" - accepted: "))
+                        .map(l -> l.substring("fill read by the Check: ".length())).toList();
+                if (!acc.isEmpty())
+                {
+                    w = w.withText(noteAccepted(w.text(), acc));
                 }
             }
             if (aSensitivity && aReq.state() == State.PRESENT)
@@ -1616,6 +1631,7 @@ public final class RouteScenarioWriter
             text = spreadKey(text, aPrimary, g, filler, new java.util.LinkedHashSet<>(varied),
                     aAdded);
             text = startBeforeEnd(text, aPrimary, g);
+            markRewritten(aPrimary, g);
             aNotes.append(g).append(" varied per row (the rule groups by it)\n");
         }
         return text;
@@ -1746,6 +1762,7 @@ public final class RouteScenarioWriter
                     out.add(String.join(" | ", copy));
                 }
             }
+            markRewritten(blk.name(), aColumn);
             int first = b.rows().getFirst();
             int last = b.rows().getLast();
             List<String> next = new ArrayList<>(lines.subList(0, first));
@@ -1968,6 +1985,7 @@ public final class RouteScenarioWriter
             {
                 c.set(en, c.get(st));
                 lines.set(r, String.join(" | ", c));
+                markRewritten(aBlock, cols.get(en));
                 changed = true;
             }
         }
@@ -2130,6 +2148,7 @@ public final class RouteScenarioWriter
         if (changed)
         {
             aNotes.append("a blank USUBJID / POOLID filled: every SEND record names one\n");
+            markRewritten(aBlock.name(), CdtText.columns(aLines, aBlock).get(aAt));
         }
         return changed ? String.join("\n", aLines) : aText;
     }
@@ -2167,6 +2186,7 @@ public final class RouteScenarioWriter
                         && !aRoutes.contains(cols.get(i)))
                 {
                     c.set(i, VALUE + (n + 1));
+                    markRewritten(aPrimary, cols.get(i));
                     lines.set(r, String.join(" | ", c));
                     seen.add(lines.get(r).trim());
                     changed = true;
@@ -2819,6 +2839,10 @@ public final class RouteScenarioWriter
             }
         }
         lines.addAll(b.rows().get(n - 1) + 1, copies);
+        if (at >= 0)
+        {
+            markRewritten(aPrimary, seq);
+        }
         aNotes.append("repeated ").append(aPrimary).append(" row ").append(n).append(" x").append(k)
                 .append(" (verbatim")
                 .append(at >= 0 ? ", " + seq.toUpperCase(Locale.ROOT) + " renumbered " + renumbered
@@ -2921,6 +2945,49 @@ public final class RouteScenarioWriter
     }
 
 
+    /** Whether the rule's Check or bindings read the Define-XML key variables. */
+    static boolean readsDefineKeys(Rule aRule)
+    {
+        StringBuilder b = new StringBuilder();
+        PresenceFold.roots(aRule).forEach(b::append);
+        if (aRule.getCompiledBindings() != null)
+        {
+            aRule.getCompiledBindings().forEach(x -> b.append(x.expression()));
+        }
+        return b.toString().toLowerCase(Locale.ROOT).contains("define_key");
+    }
+
+
+    /** The text with its route clause extended by the accepted fills (FOLD-WRFIX5 LOW-2). */
+    static String noteAccepted(String aText, List<String> aAccepted)
+    {
+        List<String> lines = new ArrayList<>(CdtText.lines(aText));
+        for (int i = 0; i < lines.size(); i++)
+        {
+            String l = lines.get(i);
+            if (l.startsWith("#note \"route: ") && l.endsWith("\""))
+            {
+                lines.set(i, l.substring(0, l.length() - 1) + "; fill accepted: "
+                        + String.join("; ", aAccepted).replace('"', '\'') + "\"");
+                break;
+            }
+        }
+        return String.join("\n", lines);
+    }
+
+
+    /** Records the rows of a column an edit authored (FOLD-WRFIX5 M-3). */
+    static void authored(String aBlock, String aColumn, List<Integer> aRows)
+    {
+        Cells c = CELLS.get();
+        if (c != null)
+        {
+            c.authoredRows.computeIfAbsent((aBlock + "." + aColumn).toUpperCase(Locale.ROOT),
+                    k -> new TreeSet<>()).addAll(aRows);
+        }
+    }
+
+
     /** Records a column a writer pass rewrote (WR-FIX5 (rrr)). */
     static void markRewritten(String aBlock, String aColumn)
     {
@@ -2971,27 +3038,7 @@ public final class RouteScenarioWriter
                     .forEach((k, v) -> origin.computeIfAbsent(k, x -> new TreeSet<>()).addAll(v));
         }
         String primary = aW.dataset().toUpperCase(Locale.ROOT);
-        Set<String> authored = new TreeSet<>();
-        for (String spec : aReq.edits().sets())
-        {
-            String left = spec.substring(0, Math.max(0, spec.indexOf('='))).replaceAll("@.*$", "")
-                    .trim().toUpperCase(Locale.ROOT);
-            authored.add(left.indexOf('.') > 0 ? left : primary + "." + left);
-        }
-        for (String spec : aReq.edits().addRows())
-        {
-            int colon = spec.indexOf(':');
-            String ds = colon > 0 ? spec.substring(0, colon).trim().toUpperCase(Locale.ROOT)
-                    : primary;
-            for (String kv : spec.substring(colon + 1).split(",", -1))
-            {
-                int eq = kv.indexOf('=');
-                if (eq > 0)
-                {
-                    authored.add(ds + "." + kv.substring(0, eq).trim().toUpperCase(Locale.ROOT));
-                }
-            }
-        }
+        Map<String, Set<Integer>> authored = cells == null ? Map.of() : cells.authoredRows;
         Set<String> target = new TreeSet<>();
         String prefix = RouteCoverageCensus.prefixOf(primary);
         for (String m : RouteCoverageCensus.resolve(aSub.members(), prefix))
@@ -3000,7 +3047,15 @@ public final class RouteScenarioWriter
             target.add(u.indexOf('.') > 0 ? u : primary + "." + u);
         }
         Map<String, String> accepted = new TreeMap<>();
-        aReq.edits().accepts().forEach((k, v) -> accepted.put(k.toUpperCase(Locale.ROOT), v));
+        aReq.edits().accepts().forEach((k, v) ->
+        {
+            if (v == null || v.isBlank())
+            {
+                throw new Refused("--accept-fill " + k + "=: an accepted fill names its reason");
+            }
+            accepted.put(k.toUpperCase(Locale.ROOT), v.trim());
+        });
+        Set<String> used = new TreeSet<>();
         RuleReadSurface surface = surface(aRule, aLegit, aW.pkgKey(), aW.dataset());
         boolean cursor = scansNames(aRule);
         List<String> lines = CdtText.lines(aW.text());
@@ -3019,30 +3074,76 @@ public final class RouteScenarioWriter
                 {
                     continue; // the route's own, or authored by the base / source as printed
                 }
-                Set<RuleReadSurface.Source> src = surface.view(ds, isPrimary).names().get(col);
-                boolean read = (src != null && src.stream().anyMatch(CHECK_READS::contains))
+                // FOLD-WRFIX5 M-2: every read, a pattern read (TRTxxPN, *, regex, ${}, a foreign
+                // --)
+                // included
+                Set<RuleReadSurface.Source> src = new TreeSet<>(
+                        surface.view(ds, isPrimary).sourcesOf(col, null));
+                src.retainAll(CHECK_READS);
+                boolean presenceOnly = src.equals(Set.of(RuleReadSurface.Source.PRESENCE));
+                // LOW-4: a column only tested for presence decides nothing by its values - listed
+                // only where the writer added it
+                boolean read = (!src.isEmpty() && !(presenceOnly && from.contains(col)))
                         || (cursor && isPrimary);
                 if (!read)
                 {
                     continue;
                 }
                 String how = from.contains(col) ? "rewritten by the writer" : "the writer's fill";
-                if (authored.contains(key))
+                // M-3: authored per row - a partial edit leaves the other rows the writer's
+                Set<Integer> rows = authored.getOrDefault(key, Set.of());
+                List<Integer> fillRows = new ArrayList<>();
+                for (int n = 1; n <= b.rows().size(); n++)
+                {
+                    if (!rows.contains(0) && !rows.contains(n))
+                    {
+                        fillRows.add(n);
+                    }
+                }
+                if (fillRows.isEmpty())
                 {
                     out.add("fill read by the Check: " + key + " (" + how
                             + ") - authored by an edit");
                 }
                 else if (accepted.containsKey(key))
                 {
-                    out.add("fill read by the Check: " + key + " (" + how + ") - accepted: "
-                            + accepted.get(key));
+                    used.add(key);
+                    out.add("fill read by the Check: " + key + " (" + how + ", rows " + fillRows
+                            + ") - accepted: " + accepted.get(key));
                 }
                 else
                 {
-                    out.add("fill read by the Check: " + key + " (" + how + ") - REFUSED");
-                    refused.add(key);
+                    out.add("fill read by the Check: " + key + " (" + how + ", rows " + fillRows
+                            + ") - REFUSED");
+                    refused.add(key + " rows " + fillRows);
                 }
             }
+        }
+        // FOLD-WRFIX5 M-5: a generated Define's KeySequence is the writer's fill too - where the
+        // Check reads the Define keys (CDISC-CG0019 $define_key_variables) it is authored with
+        // --define generate:<keys> or accepted as <DS>.KEYSEQUENCE
+        if ("generate".equals(aReq.define()) && readsDefineKeys(aRule))
+        {
+            String key = primary + ".KEYSEQUENCE";
+            if (accepted.containsKey(key))
+            {
+                used.add(key);
+                out.add("fill read by the Check: " + key + " (the generated Define's keys) -"
+                        + " accepted: " + accepted.get(key));
+            }
+            else
+            {
+                out.add("fill read by the Check: " + key
+                        + " (the generated Define's keys) - REFUSED");
+                refused.add(key);
+            }
+        }
+        Set<String> unmatched = new TreeSet<>(accepted.keySet());
+        unmatched.removeAll(used);
+        if (!unmatched.isEmpty())
+        {
+            throw new Refused("--accept-fill " + unmatched + ": no listed fill the Check reads -"
+                    + " a stale or mistyped accept");
         }
         if (!refused.isEmpty())
         {
@@ -3679,6 +3780,7 @@ public final class RouteScenarioWriter
                 checkValue(ds, c.getKey(), c.getValue(), typer.num(c.getKey()), aIn, aPkgKey, aCt);
             }
             cells.set(i, c.getValue());
+            authored(ds, c.getKey(), List.of(b.rows().size() + 1));
         }
         String seq = Objects.requireNonNullElse(domain, ds) + "SEQ";
         int at = cols.indexOf(seq);
@@ -3789,6 +3891,7 @@ public final class RouteScenarioWriter
             checkValue(ds, col, value, typer.num(col), aIn, aPkgKey, aCt);
         }
         String next = CdtText.set(text, ds, col, value, rows);
+        authored(ds, col, rows.isEmpty() ? List.of(0) : rows);
         aNotes.append("set ").append(isTarget ? "target " : "").append(ds).append('.').append(col)
                 .append(rows.isEmpty() ? " (every row)" : " @ row " + rows.getFirst())
                 .append(" = \"").append(value).append('"').append(has ? "" : " (column added)")
@@ -4027,6 +4130,11 @@ public final class RouteScenarioWriter
         final Map<String, Set<String>> origin = new TreeMap<>();
 
         final Set<String> rewritten = new TreeSet<>();
+
+        /**
+         * FOLD-WRFIX5 M-3: the rows an edit authored per {@code DS.COL} (1-based; 0 = every row).
+         */
+        final Map<String, Set<Integer>> authoredRows = new TreeMap<>();
 
         /** Why each fallback CT package was chosen (the worksheet records it). */
         final List<String> why = new ArrayList<>();
@@ -4749,7 +4857,9 @@ public final class RouteScenarioWriter
         {
             Set<String> foreignRoutes = qualifiedRouteColumns(aCtx.rule, aCtx.ruleId, aDataset);
             List<String> all = new ArrayList<>(keys);
-            for (String m : mandatory(aCtx.legit, pkg, aDataset, null))
+            // FOLD-WRFIX5 LOW-1 / RC-C9: a cursor rule's foreign block carries its keys only
+            for (String m : scansNames(aCtx.rule) ? Set.<String> of()
+                    : mandatory(aCtx.legit, pkg, aDataset, null))
             {
                 if (!all.contains(m) && !foreignRoutes.contains(m))
                 {
@@ -4911,7 +5021,8 @@ public final class RouteScenarioWriter
             List<String> cols = CdtText.columns(lines, b);
             List<String> blockKeys = keys != null && ds.equalsIgnoreCase(aPrimary) ? keys
                     : naturalKeys(aIn, aPkgKey, ds, cols);
-            keyNotes.append(' ').append(ds).append(blockKeys);
+            keyNotes.append(' ').append(ds).append(blockKeys).append(
+                    keys != null && ds.equalsIgnoreCase(aPrimary) ? " (authored)" : " (generated)");
             for (int i = 0; i < cols.size(); i++)
             {
                 String c = cols.get(i).toUpperCase(Locale.ROOT);
@@ -4950,9 +5061,11 @@ public final class RouteScenarioWriter
         aColumns.forEach(c -> have.add(c.toUpperCase(Locale.ROOT)));
         List<String> stored = aIn.store().keyVariables(RouteCoverageCensus.packageName(aPkgKey),
                 aDataset);
-        if (!stored.isEmpty() && have.containsAll(stored))
+        if (!stored.isEmpty())
         {
-            return stored;
+            // FOLD-WRFIX5 M-5: the store's key restricted to the columns the block carries, as a
+            // real Define keeps it (never swapped for a key unique by construction)
+            return stored.stream().filter(have::contains).toList();
         }
         List<String> out = new ArrayList<>();
         for (String k : List.of("STUDYID", "USUBJID", "POOLID",
@@ -5851,7 +5964,8 @@ public final class RouteScenarioWriter
         {
             boolean defined = RouteCoverageCensus.isAdam(pkg) || aLegit.legit(aPkgKey, aDataset,
                     null, List.of(id), false, State.PRESENT) != Legit.UNDEFINED;
-            if (!defined || routes.contains(id) || own.contains(id))
+            if (!defined || routes.contains(id) || own.contains(id)
+                    || noneListed(surface(aRule, aLegit, aPkgKey, aPrimary), aPrimary, true, id))
             {
                 continue;
             }
@@ -5933,11 +6047,16 @@ public final class RouteScenarioWriter
     {
         return switch (aExpr)
         {
+        // FOLD-WRFIX5: every function plan A's read surface knows to enumerate or filter variable
+        // names (find_vars - CDISC-SEND-0114 - get_dataset_filtered_variables - CDISC-CG0562 -,
+        // the schema and metadata walks, the variable_ builtins), not a hand list
         case Expr.Call c -> CURSOR_NAMES.contains(c.name().toLowerCase(Locale.ROOT))
+                || RuleReadSurface.enumeratesNames(c.name())
                 || c.kwargs().containsKey("name_pattern")
                 || c.args().stream().anyMatch(RouteScenarioWriter::cursor)
                 || c.kwargs().values().stream().anyMatch(RouteScenarioWriter::cursor);
-        case Expr.Ref r -> CURSOR_NAMES.contains(r.name().toLowerCase(Locale.ROOT));
+        case Expr.Ref r -> CURSOR_NAMES.contains(r.name().toLowerCase(Locale.ROOT))
+                || RuleReadSurface.enumeratesNames(r.name());
         case Expr.Binary b -> cursor(b.left()) || cursor(b.right());
         case Expr.And a -> a.parts().stream().anyMatch(RouteScenarioWriter::cursor);
         case Expr.Or o -> o.parts().stream().anyMatch(RouteScenarioWriter::cursor);

@@ -2311,7 +2311,7 @@ class RouteScenarioWriterTest
         assertEquals(List.of("X1", "X2"), column(w.text(), "AE", "E"), w.text());
         // an ungrouped one is not varied by (lll) (the duplicate-row repair may still tell the two
         // rows apart through it)
-        assertNotEquals(List.of("X1", "X2"), column(w.text(), "AE", "F"), "an ungrouped one stays");
+        assertEquals(List.of("X", "X2"), column(w.text(), "AE", "F"), "an ungrouped one stays");
     }
 
 
@@ -3234,8 +3234,27 @@ class RouteScenarioWriterTest
                         new RouteScenarioWriter.Edits(List.of(), List.of(), List.of(), List.of(),
                                 Map.of(), Map.of("AE.AESEQ", "an identifier, any value"))),
                 rule, st, "sdtmig-3-4");
-        assertTrue(w.worksheet().contains("AE.AESEQ (the writer's fill) - accepted: an identifier"),
+        assertTrue(
+                w.worksheet().contains(
+                        "AE.AESEQ (the writer's fill, rows [1]) - accepted: an identifier"),
                 w.worksheet());
+        assertTrue(w.text().contains("; fill accepted: AE.AESEQ"),
+                "the #note records it: " + w.text());
+        Refused stale = assertThrows(Refused.class, () -> writeFull(
+                edited("COREJ-SDTM-9889", Kind.COL, "C", State.PRESENT, base, List.of(), List.of(),
+                        new RouteScenarioWriter.Edits(List.of(), List.of(), List.of(), List.of(),
+                                Map.of(),
+                                Map.of("AE.AESEQ", "an identifier", "AE.NOPE", "a typo"))),
+                rule, st, "sdtmig-3-4"));
+        assertTrue(stale.getMessage().contains("AE.NOPE"), stale.getMessage());
+        Refused empty = assertThrows(Refused.class,
+                () -> writeFull(
+                        edited("COREJ-SDTM-9889", Kind.COL, "C", State.PRESENT, base, List.of(),
+                                List.of(),
+                                new RouteScenarioWriter.Edits(List.of(), List.of(), List.of(),
+                                        List.of(), Map.of(), Map.of("AE.AESEQ", " "))),
+                        rule, st, "sdtmig-3-4"));
+        assertTrue(empty.getMessage().contains("names its reason"), empty.getMessage());
     }
 
 
@@ -3274,5 +3293,92 @@ class RouteScenarioWriterTest
         return new Request(aRule, Kind.COL, "C", State.PRESENT, null, null, null, List.of(), null,
                 null, null, List.of(), null, new RouteScenarioWriter.Edits(List.of(), List.of(),
                         List.of(), List.of(), Map.of(), Map.of("AE.STUDYID", "the test's filler")));
+    }
+
+
+    /**
+     * FOLD-WRFIX5 M-3 - a partial edit of a read fill column: --set E@1 authors row 1 only, so the
+     * write stays refused for row 2 (the Check decides on the writer's E there).
+     */
+    @Test
+    void fold5_m3_aPartialEditLeavesTheOtherRowsFill() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9887", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "", "not empty(C) and E == \"e\"", "");
+        String base = "#library-ref standard=sdtmig version=3-4\n" + RouteCoverageCensusTest.block(
+                "AE", List.of("STUDYID", "USUBJID", "AETERM", "C", "F"), "S | 1 | t | c | f",
+                "S | 2 | t | c | f");
+        Refused r = assertThrows(Refused.class, () -> writeFull(
+                edited("COREJ-SDTM-9887", Kind.COL, "C", State.PRESENT, base, List.of(), List.of(),
+                        edits(List.of(), List.of(), List.of("E@1=e"), List.of())),
+                rule, store(), "sdtmig-3-4"));
+        assertTrue(r.getMessage().contains("AE.E rows [2]"), r.getMessage());
+    }
+
+
+    /**
+     * FOLD-WRFIX5 M-2: a column the Check reads through a pattern (TRTxxP -> the completed TRT01P)
+     * is a read fill like any other.
+     */
+    @Test
+    void fold5_m2_aPatternReadFillIsRefused() throws IOException
+    {
+        StubStore st = new StubStore().adam("ADAMIG 1.3", "SUBJECT LEVEL ANALYSIS DATASET",
+                "STUDYID", "USUBJID", "TRTxxP").dataset("ADAMIG 1.3", "ADSL",
+                        "SUBJECT LEVEL ANALYSIS DATASET", "STUDYID", "Req", "USUBJID", "Req", "C",
+                        "Perm");
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-ADAM-9886", "ADaMIG", "1.3",
+                RouteCoverageCensusTest.domains("ADSL"), "",
+                "not empty(C) and TRTxxP == \"PLACEBO\"", "");
+        String base = "#library-ref standard=adamig version=1-3\n" + RouteCoverageCensusTest
+                .block("ADSL", List.of("STUDYID", "USUBJID", "C"), "S | 1 | c");
+        Refused r = assertThrows(Refused.class,
+                () -> writeFull(
+                        edited("COREJ-ADAM-9886", Kind.COL, "C", State.PRESENT, base, List.of(),
+                                List.of(), edits(List.of(), List.of(), List.of(), List.of())),
+                        rule, st, "adamig-1-3"));
+        assertTrue(r.getMessage().contains("ADSL.TRT01P"), r.getMessage());
+    }
+
+
+    /**
+     * FOLD-WRFIX5 M-5 - CDISC-CG0019 ($define_key_variables): a generated Define's KeySequence is
+     * the writer's fill where the Check reads the Define keys - refused until authored or accepted.
+     */
+    @Test
+    void fold5_m5_generatedDefineKeysAreAFillWhereTheCheckReadsThem() throws IOException
+    {
+        Rule rule = RouteCoverageCensusTest.rule("COREJ-SDTM-9885", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("AE"), "",
+                "not empty(C) and not empty($define_key_variables)",
+                "Bindings:\n- name: \"$define_key_variables\"\n  expression: \"define_key_variables()\"\n");
+        assertTrue(RouteScenarioWriter.readsDefineKeys(rule));
+        Request req = new Request("COREJ-SDTM-9885", Kind.COL, "C", State.PRESENT, null, SEQ_BASE,
+                null, List.of(), null, null, null, List.of(), "generate",
+                edits(List.of(), List.of(), List.of(), List.of()));
+        Refused r = assertThrows(Refused.class, () -> writeFull(req, rule, store(), "sdtmig-3-4"));
+        assertTrue(r.getMessage().contains("AE.KEYSEQUENCE"), r.getMessage());
+    }
+
+
+    /**
+     * FOLD-WRFIX5 - CDISC-SEND-0114 (find_vars("/^COVAL[0-9]+$/")), CDISC-CG0562
+     * (get_dataset_filtered_variables): a rule whose Check or bindings enumerate or filter variable
+     * names is a name-scan rule (no completion, RC-C9) - decided from plan A's read surface tables,
+     * not a hand list.
+     */
+    @Test
+    void fold5_scansNamesFollowsTheReadSurface() throws IOException
+    {
+        Rule findVars = RouteCoverageCensusTest.rule("COREJ-SEND-9884", "SENDIG", "3.1.1",
+                RouteCoverageCensusTest.domains("CO"), "", "not is_unique_set([USUBJID, $c])",
+                "Bindings:\n- name: \"$c\"\n  expression: \"find_vars(\\\"/^COVAL[0-9]+$/\\\")\"\n");
+        Rule filtered = RouteCoverageCensusTest.rule("COREJ-SDTM-9883", "SDTMIG", "3.4",
+                RouteCoverageCensusTest.domains("LB"), "", "not is_unique_set([USUBJID, $t])",
+                "Bindings:\n- name: \"$t\"\n  expression: \"get_dataset_filtered_variables("
+                        + "key_name=\\\"role\\\", key_value=\\\"Timing\\\")\"\n");
+        assertTrue(RouteScenarioWriter.scansNames(findVars), "find_vars");
+        assertTrue(RouteScenarioWriter.scansNames(filtered), "get_dataset_filtered_variables");
+        assertFalse(RouteScenarioWriter.scansNames(toggleRule()), "a plain Check");
     }
 }

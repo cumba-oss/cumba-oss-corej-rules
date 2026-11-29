@@ -328,6 +328,24 @@ public final class RuleReadSurface
     /** The dynamic column function: its argument names the columns it reads (an entry). */
     static final String FIND_VARS = "find_vars";
 
+    /**
+     * Whether a function (or builtin) enumerates or filters the variable names of a dataset or
+     * library - a schema walk, a foreign schema walk, {@code find_vars}, a metadata name list, a
+     * variable-cursor builtin: for such a rule an added column is an added evaluation (the route
+     * writer's RC-C9 decision, FOLD-WRFIX5).
+     *
+     * @param aName
+     *            the function or builtin name
+     * @return whether it enumerates names
+     */
+    static boolean enumeratesNames(String aName)
+    {
+        String f = aName.toLowerCase(Locale.ROOT);
+        return SCHEMA_CALLS.contains(f) || FOREIGN_SCHEMA_CALLS.contains(f) || FIND_VARS.equals(f)
+                || METADATA_CALLS.containsKey(f)
+                || VARIABLE_BUILTIN_PREFIXES.stream().anyMatch(f::startsWith);
+    }
+
     private static final Pattern COMPUTED_PART = Pattern.compile("\\$\\{[^}]*}");
 
     private final SortedMap<String, SortedMap<String, Set<Source>>> names = new TreeMap<>();
