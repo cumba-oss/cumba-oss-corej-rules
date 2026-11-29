@@ -30,9 +30,10 @@ Check:
       not empty($country) and (var_exists("CMMODIFY") and is_inconsistent_across_dataset(CMDECOD,
       keep_missings=true, keys=[CMTRT, CMMODIFY, $country]) or not var_exists("CMMODIFY") and
       is_inconsistent_across_dataset(CMDECOD, keys=[CMTRT, $country]))
-    Message: "CMDECOD differs between CM records that share the same CMTRT and CMMODIFY\
-      \ among subjects of the same country (DM.COUNTRY); within one country the same coding\
-      \ input codes to one standardized medication name."
+    Message: "CMDECOD differs between CM records that share the same CMTRT and, where\
+      \ the dataset carries it, the same modified term (CMMODIFY) among subjects of the\
+      \ same country (DM.COUNTRY); within one country the same coding input codes to one\
+      \ standardized medication name."
   INFO:
     expression: >-
       (var_exists("CMMODIFY") and is_inconsistent_across_dataset(CMDECOD, keep_missings=true,
@@ -42,14 +43,15 @@ Check:
       keys=[CMTRT, CMMODIFY, $country]) or not var_exists("CMMODIFY") and
       is_inconsistent_across_dataset(CMDECOD, keys=[CMTRT, $country])))
     Message: "CMDECOD on this record is a minority decode among the CM records that share\
-      \ its CMTRT and CMMODIFY across the study, and the record is not a within-country\
-      \ difference reported at the warning rung (DM.COUNTRY); a trade name may be coded\
-      \ differently per market, so the difference may be correct."
+      \ its CMTRT and, where the dataset carries it, its modified term (CMMODIFY) across\
+      \ the study, and the record is not a within-country difference reported at the warning\
+      \ rung (DM.COUNTRY); a trade name may be coded differently per market, so the difference\
+      \ may be correct."
 Outcome:
-  Message: "CMDECOD differs between CM records that share the same CMTRT and CMMODIFY;\
-    \ CMDECOD is the standardized or dictionary-derived text of CMTRT or CMMODIFY,\
-    \ so records with the same coding input must code to the same standardized medication\
-    \ name."
+  Message: "CMDECOD differs between CM records that share the same CMTRT and, where\
+    \ the dataset carries it, the same modified term (CMMODIFY); CMDECOD is the standardized\
+    \ or dictionary-derived text of CMTRT or of the modified term, so records with\
+    \ the same coding input must code to the same standardized medication name."
 Source:
   Class: "Interventions"
   Domain: "CM"
