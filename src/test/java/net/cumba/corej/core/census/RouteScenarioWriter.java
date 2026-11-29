@@ -1054,7 +1054,7 @@ public final class RouteScenarioWriter
         Set<String> cited = new TreeSet<>();
         aReq.edits().cites().forEach((col, ref) ->
         {
-            verifyCite(col, ref);
+            verifyCite("", col, ref, pkg);
             cited.add(col.toUpperCase(Locale.ROOT));
             notes.append("cited ").append(col.toUpperCase(Locale.ROOT)).append(" (").append(ref)
                     .append(")\n");
@@ -1242,10 +1242,19 @@ public final class RouteScenarioWriter
         // realism of the writer's own cells (WR-FIX2 (ff), (gg), duplicates of D-3), then the edits
         completed = sequences(completed, aLegit, pkgKey, notes);
         completed = pools(completed, primary, pkgKey, resolved, notes);
+        // RV-WRFIX4 H-3: the exactly-one repair on every subject-level SEND block, after keying
+        for (CdtText.Block other : CdtText.blocks(CdtText.lines(completed)))
+        {
+            if (!other.name().equalsIgnoreCase(primary))
+            {
+                completed = pools(completed, other.name(), pkgKey, List.of(), notes);
+            }
+        }
         completed = distinctRows(completed, primary, routeColumns(rule, aReq.rule(), prefix),
                 notes);
         completed = varyGrouped(completed, primary, groupedNames(rule, prefix), resolved,
                 aReq.base() == null ? Set.of() : columnsOf(aReq.base(), primary), typer, notes);
+        completed = sequences(completed, aLegit, pkgKey, notes); // rows a varied key spread
         completed = edits(completed, aReq, aIn, aLegit, rule, aSub, resolved, primary, prefix,
                 pkgKey, header, notes);
         // WR-FIX2 (ii): the declared vector is the written file's - a default ABSENT the gate
@@ -1380,9 +1389,16 @@ public final class RouteScenarioWriter
         {
             // WR-FIX4 (hhh): with one of the two only, a record names it (SEND-0168: an FW row
             // with USUBJID blank and no POOLID)
+            // a target cell the route needs blank is never refilled (RV-WRFIX4 L-8)
+            String only = u >= 0 ? "USUBJID" : "POOLID";
+            if (aTarget.stream().anyMatch(only::equalsIgnoreCase))
+            {
+                return aText;
+            }
             return onlyOne(aText, lines, b, u >= 0 ? u : p, u >= 0 ? VALUE : "POOL1", aNotes);
         }
         boolean poolTarget = aTarget.stream().anyMatch("POOLID"::equalsIgnoreCase);
+        boolean subjectTarget = aTarget.stream().anyMatch("USUBJID"::equalsIgnoreCase);
         boolean changed = false;
         for (int n = 0; n < b.rows().size(); n++)
         {
@@ -1405,7 +1421,7 @@ public final class RouteScenarioWriter
             else
             {
                 c.set(p, "");
-                c.set(u, uv.isEmpty() ? VALUE : uv);
+                c.set(u, uv.isEmpty() && !subjectTarget ? VALUE : uv);
             }
             if (!c.get(u).equals(uv) || !c.get(p).equals(pv))
             {
@@ -1468,6 +1484,7 @@ public final class RouteScenarioWriter
             {
                 continue; // varied already, or not the writer's filler
             }
+            String filler = aTyper.cell(g);
             List<String> varied = aTyper.varied(g, b.rows().size());
             for (int n = 0; n < b.rows().size(); n++)
             {
@@ -1476,6 +1493,7 @@ public final class RouteScenarioWriter
                 lines.set(b.rows().get(n), String.join(" | ", c));
             }
             text = String.join("\n", lines);
+            text = spreadKey(text, aPrimary, g, filler, new java.util.LinkedHashSet<>(varied));
             aNotes.append(g).append(" varied per row (the rule groups by it)\n");
         }
         return text;
@@ -1538,6 +1556,69 @@ public final class RouteScenarioWriter
         if (!text.equals(aText))
         {
             aNotes.append("secondary blocks completed to their Required / Expected columns\n");
+        }
+        return text;
+    }
+
+
+    /**
+     * RV-WRFIX4 M-4: a varied column that another block carries with the single filler value (a
+     * join key the BUILD copied from the primary's one tuple) gets each row once per varied value,
+     * so every primary row still joins.
+     */
+    static String spreadKey(String aText, String aPrimary, String aColumn, String aFiller,
+            Set<String> aValues)
+    {
+        String text = aText;
+        for (CdtText.Block blk : CdtText.blocks(CdtText.lines(aText)))
+        {
+            if (blk.name().equalsIgnoreCase(aPrimary))
+            {
+                continue;
+            }
+            List<String> lines = CdtText.lines(text);
+            CdtText.Block b = CdtText.block(lines, blk.name());
+            if (b == null || b.rows().isEmpty())
+            {
+                continue;
+            }
+            List<String> cols = CdtText.columns(lines, b);
+            int at = -1;
+            for (int i = 0; i < cols.size(); i++)
+            {
+                if (cols.get(i).equalsIgnoreCase(aColumn))
+                {
+                    at = i;
+                }
+            }
+            if (at < 0)
+            {
+                continue;
+            }
+            int col = at;
+            List<List<String>> rows = new ArrayList<>();
+            b.rows().forEach(r -> rows.add(CdtText.cells(lines.get(r))));
+            if (!rows.stream().allMatch(c -> col < c.size() && c.get(col).equals(aFiller))
+                    || b.rows().getLast() - b.rows().getFirst() + 1 != b.rows().size())
+            {
+                continue; // the block's own values stay (or a commented body is not rewritten)
+            }
+            List<String> out = new ArrayList<>();
+            for (String v : aValues)
+            {
+                for (List<String> c : rows)
+                {
+                    List<String> copy = new ArrayList<>(c);
+                    copy.set(col, v);
+                    out.add(String.join(" | ", copy));
+                }
+            }
+            int first = b.rows().getFirst();
+            int last = b.rows().getLast();
+            List<String> next = new ArrayList<>(lines.subList(0, first));
+            next.addAll(out);
+            next.addAll(lines.subList(last + 1, lines.size()));
+            text = String.join("\n", next);
         }
         return text;
     }
@@ -1614,6 +1695,34 @@ public final class RouteScenarioWriter
             }
         }
         }
+    }
+
+
+    /** Whether a block carries the column with a populated cell on some row. */
+    static boolean populated(List<String> aLines, CdtText.Block aBlock, String aColumn)
+    {
+        List<String> cols = CdtText.columns(aLines, aBlock);
+        int at = -1;
+        for (int i = 0; i < cols.size(); i++)
+        {
+            if (cols.get(i).equalsIgnoreCase(aColumn))
+            {
+                at = i;
+            }
+        }
+        if (at < 0)
+        {
+            return false;
+        }
+        for (int r : aBlock.rows())
+        {
+            List<String> c = CdtText.cells(aLines.get(r));
+            if (at < c.size() && !c.get(at).isEmpty())
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
 
@@ -2089,21 +2198,56 @@ public final class RouteScenarioWriter
 
 
         /**
-         * Varied realistic values for a grouped column (WR-FIX4 (lll)): the codelist's terms in
-         * turn, else 1..n for a number, else X1..Xn.
+         * Varied realistic values for a grouped column (WR-FIX4 (lll), RV-WRFIX4 M-4), each in the
+         * column's own format: 1..n for a number, the bound codelist's terms in turn, ISO 8601
+         * dates a day apart for a --DTC, ISO durations an hour / a day apart for --ELTM / --DUR /
+         * the intervals, Y / N for a flag, else X1..Xn.
          */
         List<String> varied(String aName, int aRows)
         {
             String n = aName.toUpperCase(Locale.ROOT);
             typed.add(n);
-            List<String> terms = allTerms.apply(n);
+            List<String> terms = num(n) ? List.of() : allTerms.apply(n);
             List<String> out = new ArrayList<>();
             for (int i = 0; i < Math.max(1, aRows); i++)
             {
-                out.add(num(n) ? String.valueOf(i + 1)
-                        : !terms.isEmpty() ? terms.get(i % terms.size()) : VALUE + (i + 1));
+                out.add(variant(n, terms, i));
             }
             return out;
+        }
+
+
+        private String variant(String aName, List<String> aTerms, int aIndex)
+        {
+            if (num(aName))
+            {
+                return String.valueOf(aIndex + 1);
+            }
+            if (!aTerms.isEmpty())
+            {
+                return aTerms.get(aIndex % aTerms.size());
+            }
+            if (aName.endsWith("DTC"))
+            {
+                java.time.LocalDate d = java.time.LocalDate.parse(isoDate.length() >= 10
+                        && isoDate.substring(0, 10).matches("\\d{4}-\\d{2}-\\d{2}")
+                                ? isoDate.substring(0, 10)
+                                : ISO_DATE);
+                return d.plusDays(aIndex).toString();
+            }
+            String iso = isoDurationOrTime(aName);
+            if (iso != null)
+            {
+                return aName.endsWith("TIM")
+                        ? String.format(Locale.ROOT, "%02d:00", 10 + aIndex % 12)
+                        : aName.endsWith("ELTM") ? "PT" + (aIndex + 1) + "H"
+                                : iso.replace("1", String.valueOf(aIndex + 1));
+            }
+            if (aName.endsWith("FL"))
+            {
+                return aIndex % 2 == 0 ? "Y" : "N";
+            }
+            return VALUE + (aIndex + 1);
         }
 
 
@@ -2698,14 +2842,15 @@ public final class RouteScenarioWriter
         return String.join("\n", out);
     }
 
-    /** CCCAT, the Category of Clinical Classification codelist. */
-    static final String CCCAT = "C118971";
 
     /**
-     * WR-FIX4 (jjj), SDTMIG 3.3 p300 l76-84: an RS test code or name on rows whose RSCAT is a CCCAT
-     * term is bound by that instrument's codelist - a term of a bound codelist the CT classes
-     * (Clinical Classification, Test Code / Test Name) is accepted there (CPS0101, ECOG101,
-     * GCS0101), beside the variable's own IG codelists.
+     * WR-FIX4 (jjj), RV-WRFIX4 M-5, SDTMIG 3.3 p300 l76-84: an RS test code or name on rows whose
+     * RSCAT names a Clinical Classification instrument (a CCCAT term) is bound by THAT instrument's
+     * Test Code / Test Name list - its terms pass there (APCH101 under RSCAT APACHE II), another
+     * instrument's do not, and the row's RSTESTCD / RSTEST pair (one item: the same decode).
+     *
+     * @return true when every targeted row is an instrument row and the value is its term; false
+     *         when a row is no instrument row (the variable's own IG codelists bind it)
      */
     static boolean clinicalClassificationTerm(String aText, String aDataset, String aColumn,
             String aValue, List<Integer> aRows, Inputs aIn, String aPkgKey, List<String> aCt)
@@ -2718,26 +2863,23 @@ public final class RouteScenarioWriter
         {
             return false;
         }
+        String mate = "RSTESTCD".equals(aColumn) ? "RSTEST" : "RSTESTCD";
+        String mateRole = "Test Code".equals(role) ? "Test Name" : "Test Code";
         List<String> lines = CdtText.lines(aText);
         CdtText.Block b = CdtText.block(lines, aDataset);
         if (b == null)
         {
             return false;
         }
-        int cat = -1;
-        List<String> cols = CdtText.columns(lines, b);
-        for (int i = 0; i < cols.size(); i++)
-        {
-            if ("RSCAT".equalsIgnoreCase(cols.get(i)))
-            {
-                cat = i;
-            }
-        }
+        List<String> cols = CdtText.columns(lines, b).stream().map(c -> c.toUpperCase(Locale.ROOT))
+                .toList();
+        int cat = cols.indexOf("RSCAT");
+        int other = cols.indexOf(mate);
         if (cat < 0)
         {
             return false;
         }
-        Set<String> categories = aIn.store().codelistTermsOf(ct, CCCAT);
+        String pkg = RouteCoverageCensus.packageName(aPkgKey);
         for (int n = 1; n <= b.rows().size(); n++)
         {
             if (!aRows.isEmpty() && !aRows.contains(n))
@@ -2745,13 +2887,34 @@ public final class RouteScenarioWriter
                 continue;
             }
             List<String> c = CdtText.cells(lines.get(b.rows().get(n - 1)));
-            if (cat >= c.size() || !categories.contains(c.get(cat)))
+            String category = cat < c.size() ? c.get(cat) : "";
+            Map<String, String> terms = aIn.store().instrumentTerms(pkg, ct,
+                    "Clinical Classification", role, category);
+            if (terms.isEmpty())
             {
-                return false; // a row whose RSCAT is no CCCAT term: the IG codelists bind it
+                return false; // no instrument row: the IG codelists bind it
+            }
+            if (!terms.containsKey(aValue))
+            {
+                throw new Refused(aDataset + "." + aColumn + "=" + aValue + " is no term of the "
+                        + category + " " + role + " list (row " + n + ", RSCAT binds the"
+                        + " instrument's codelist)");
+            }
+            String mateValue = other >= 0 && other < c.size() ? c.get(other) : "";
+            if (!mateValue.isEmpty() && !VALUE.equals(mateValue))
+            {
+                String mateDecode = aIn.store()
+                        .instrumentTerms(pkg, ct, "Clinical Classification", mateRole, category)
+                        .get(mateValue);
+                if (!terms.get(aValue).equals(mateDecode))
+                {
+                    throw new Refused(aDataset + "." + aColumn + "=" + aValue + " and " + mate + "="
+                            + mateValue + " name different items of " + category + " (row " + n
+                            + "): set the pair");
+                }
             }
         }
-        return aIn.store().classTerms(RouteCoverageCensus.packageName(aPkgKey), ct,
-                "Clinical Classification", role).contains(aValue);
+        return true;
     }
 
 
@@ -2973,36 +3136,25 @@ public final class RouteScenarioWriter
 
 
     /**
-     * The route clause's citation tail ({@code ; cites DS.COL=<ref>,…}) the census reads back (a
-     * cited column is legitimate in its file); empty without citations. A deriver keeps it.
+     * WR-FIX4 (aaa), RV-WRFIX4 H-2: a citation {@code <DOC>/<VER>:<page>:<line>[-<line>]} verified
+     * against the IG text layers ({@code -Dcdisc.docs.dir} or {@code CDISC_DOCS_DIR},
+     * {@code text-layers/<DOC>/<VER>.tsv}) by the census's {@code verifyCitation} - the one helper
+     * the docs-required guard runs over the register: the package's own IG or model document at its
+     * version, the column named as a word, the dataset named by the lines or their section.
+     *
+     * @return the register row, its quote the cited lines
      */
-    static String citesClause(Map<String, String> aCites)
+    static RouteCoverageCensus.CitedColumn verifyCite(String aFile, String aColumn, String aRef,
+            String aPackageName)
     {
-        if (aCites.isEmpty())
+        RouteCoverageCensus.CitedColumn row;
+        try
         {
-            return "";
+            row = RouteCoverageCensus.CitedColumn.parse(aFile, aColumn, aRef);
         }
-        List<String> parts = new ArrayList<>();
-        new TreeMap<>(aCites).forEach((k, v) -> parts.add(k.toUpperCase(Locale.ROOT) + "=" + v));
-        return "; " + RouteCoverageCensus.CITES + String.join(",", parts);
-    }
-
-
-    /**
-     * WR-FIX4 (aaa): a citation {@code <DOC>/<VER>:<page>:<line>[-<line>]} resolved in the IG text
-     * layers ({@code -Dcdisc.docs.dir} or {@code CDISC_DOCS_DIR},
-     * {@code text-layers/<DOC>/<VER>.tsv}): the cited lines must name the column, or - a numbered
-     * overflow column such as {@code TSVAL1} - its root followed by {@code n} or a number
-     * ({@code TSVAL1-TSVALn}).
-     */
-    static void verifyCite(String aColumn, String aRef)
-    {
-        Matcher m = Pattern.compile("^([^:]+)/([^:/]+):p?(\\d+):(\\d+)(?:-(\\d+))?$")
-                .matcher(aRef.trim());
-        if (!m.matches())
+        catch (IllegalArgumentException e)
         {
-            throw new Refused("--add-col " + aColumn + ": a citation is <DOC>/<VER>:<page>:<line>"
-                    + "[-<line>], got " + aRef);
+            throw new Refused("--add-col " + e.getMessage(), e);
         }
         String root = Objects.requireNonNullElse(System.getProperty("cdisc.docs.dir"),
                 Objects.requireNonNullElse(System.getenv("CDISC_DOCS_DIR"), ""));
@@ -3011,38 +3163,34 @@ public final class RouteScenarioWriter
             throw new Refused("--add-col " + aColumn + ": the citation needs the IG text layers"
                     + " (-Dcdisc.docs.dir or CDISC_DOCS_DIR)");
         }
-        Path file = Path.of(root, "text-layers", m.group(1), m.group(2) + ".tsv");
-        int page = Integer.parseInt(m.group(3));
-        int from = Integer.parseInt(m.group(4));
-        int to = m.group(5) == null ? from : Integer.parseInt(m.group(5));
-        StringBuilder text = new StringBuilder();
-        try
+        Map<String, RouteCoverageCensus.@Nullable Layer> layers = new TreeMap<>();
+        Function<String, RouteCoverageCensus.@Nullable Layer> load = d -> layers.computeIfAbsent(d,
+                k -> RouteCoverageCensus.layer(Path.of(root), k.substring(0, k.indexOf('/')),
+                        k.substring(k.indexOf('/') + 1)));
+        List<String> problems = RouteCoverageCensus.verifyCitation(row, aPackageName, load);
+        if (!problems.isEmpty())
         {
-            for (String l : Files.readAllLines(file, StandardCharsets.UTF_8))
-            {
-                String[] f = l.split("\t", 3);
-                if (f.length == 3 && f[0].equals(String.valueOf(page))
-                        && Integer.parseInt(f[1]) >= from && Integer.parseInt(f[1]) <= to)
-                {
-                    text.append(f[2]).append(' ');
-                }
-            }
+            throw new Refused("--add-col " + aColumn + ": " + String.join("; ", problems));
         }
-        catch (IOException | NumberFormatException e)
+        RouteCoverageCensus.Layer layer = Objects
+                .requireNonNull(load.apply(row.document() + "/" + row.version()));
+        List<String> texts = new ArrayList<>();
+        for (int n = row.from(); n <= row.to(); n++)
         {
-            throw new Refused(
-                    "--add-col " + aColumn + ": the text layer " + file + " cannot be read", e);
+            texts.add(Objects.requireNonNull(layer.lines().get(row.page() + ":" + n)).strip());
         }
-        String col = aColumn.substring(aColumn.indexOf('.') + 1).toUpperCase(Locale.ROOT);
-        String body = text.toString().toUpperCase(Locale.ROOT).replace('–', '-');
-        String stem = col.replaceAll("\\d+$", "");
-        boolean named = body.contains(col) || (!stem.equals(col)
-                && Pattern.compile(Pattern.quote(stem) + "(N|\\d)").matcher(body).find());
-        if (!named)
-        {
-            throw new Refused("--add-col " + aColumn + ": " + aRef + " does not name " + col + " ("
-                    + text.toString().strip() + ")");
-        }
+        return row.withQuote(String.join(" ", texts));
+    }
+
+
+    /** The register rows of a request's citations for one written file. */
+    static List<RouteCoverageCensus.CitedColumn> citedRows(Request aReq, String aFile,
+            String aPkgKey)
+    {
+        List<RouteCoverageCensus.CitedColumn> out = new ArrayList<>();
+        new TreeMap<>(aReq.edits().cites()).forEach((col, ref) -> out
+                .add(verifyCite(aFile, col, ref, RouteCoverageCensus.packageName(aPkgKey))));
+        return out;
     }
 
 
@@ -3796,6 +3944,12 @@ public final class RouteScenarioWriter
         }
         List<String> have0 = CdtText.columns(lines, p0).stream()
                 .map(c -> c.toUpperCase(Locale.ROOT)).toList();
+        if (!populated(lines, p0, "POOLID"))
+        {
+            // RV-WRFIX4 H-3: POOLID keys a child only to a primary that names a pool - a filler
+            // pool on a subject's records gave CO rows a subject AND a pool no parent has
+            candidates.remove("POOLID");
+        }
         for (String k : candidates)
         {
             // a key that is a route column the file lacks is added only where the dataset requires
@@ -5044,7 +5198,7 @@ public final class RouteScenarioWriter
         String clause = "#note \"route: " + aReq.state() + " " + concrete + " (subject "
                 + aReq.subject() + ", " + aReq.kind() + "); source "
                 + (aSource == null ? "BUILD" : aSource) + " pins " + pinSummary(aSourceText)
-                + "; predicted OWED" + citesClause(aReq.edits().cites()) + "\"";
+                + "; predicted OWED\"";
         out.add(at < 0 ? 0 : at, clause);
         return String.join("\n", out);
     }
@@ -5202,9 +5356,9 @@ public final class RouteScenarioWriter
                                     : "skipped: " + run.notExecutedReason())
                     + ")");
         }
-        Result r = RouteCoverageCensus
-                .run(new Inputs(one, List.of(new ScenarioIn(aW.family(), rel, scenario)),
-                        aIn.store(), aIn.exceptions(), aIn.supplement()));
+        Result r = RouteCoverageCensus.run(
+                new Inputs(one, List.of(new ScenarioIn(aW.family(), rel, scenario)), aIn.store(),
+                        aIn.exceptions(), aIn.supplement(), citedRows(aReq, rel, aW.pkgKey())));
         List<String> problems = vectorProblems(aRoute, aW, r.covers(), aCensus.covers(), rel);
         problems.addAll(declaredProblems(aReq.rule(), aW, r.covers(),
                 k -> carried(aIn, aReq.rule(), aW, k), k -> blank(aIn, aReq.rule(), aW, k)));
@@ -5458,10 +5612,12 @@ public final class RouteScenarioWriter
         Path suites = module.resolve("src/test/resources/net/cumba/corej/core/ruletestsuites");
         Path census = module.resolve("src/test/resources/net/cumba/corej/core/census");
         List<String> failures = new ArrayList<>();
+        Path register = module.resolve(RouteCoverageCensus.CITED_REGISTER);
         Inputs in = new Inputs(packages, RouteCoverageCensus.scenarios(suites, failures),
                 RouteCoverageCensus.storeView(),
                 RouteCoverageCensus.exceptions(census.resolve("route-model-exceptions.tsv")),
-                RouteCoverageCensus.supplement(census.resolve("route-structure-supplement.tsv")));
+                RouteCoverageCensus.supplement(census.resolve("route-structure-supplement.tsv")),
+                RouteCoverageCensus.citedColumns(register));
         Result r = RouteCoverageCensus.run(in);
         String base = opt.containsKey("base")
                 ? Files.readString(Path.of(opt.get("base")), StandardCharsets.UTF_8)
@@ -5502,9 +5658,41 @@ public final class RouteScenarioWriter
                 StandardCharsets.UTF_8);
         Files.writeString(out.resolve(name.replace(".cdt", ".worksheet.txt")), w.worksheet(),
                 StandardCharsets.UTF_8);
+        // RV-WRFIX4 H-1: a cited column's row goes to the committed register (the census reads
+        // only that), keyed to the file's suites path; the docs-required guard re-verifies it
+        appendCited(register,
+                citedRows(req, w.family() + "/" + req.rule() + "/" + name, w.pkgKey()));
         System.out.println("[route-scenario] " + w.mode() + " " + name
                 + (w.source() == null ? "" : " from " + w.source()) + " (" + w.pkgKey() + ", "
                 + w.dataset() + ")");
+    }
+
+
+    /**
+     * Appends register rows not yet present (by file and column; a changed citation replaces the
+     * old row), the header first in a new register.
+     */
+    static void appendCited(Path aRegister, List<RouteCoverageCensus.CitedColumn> aRows)
+        throws IOException
+    {
+        if (aRows.isEmpty())
+        {
+            return;
+        }
+        List<String> lines = Files.isRegularFile(aRegister)
+                ? new ArrayList<>(Files.readAllLines(aRegister, StandardCharsets.UTF_8))
+                : new ArrayList<>(List.of("# The IG-cited columns of route scenarios (RV-WRFIX4"
+                        + " H-1): written by the route writer's --add-col, read by the census,"
+                        + " verified against the text layers by RouteCoverageGuardTest.",
+                        "file\tcolumn\tdocument\tat\tquote"));
+        for (RouteCoverageCensus.CitedColumn r : aRows)
+        {
+            String key = r.file() + "\t" + r.column() + "\t";
+            lines.removeIf(l -> l.startsWith(key));
+            lines.add(r.tsv());
+        }
+        Files.createDirectories(Objects.requireNonNull(aRegister.toAbsolutePath().getParent()));
+        Files.writeString(aRegister, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     }
 
     /** The command line. */

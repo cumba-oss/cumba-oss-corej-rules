@@ -22,6 +22,8 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.cumba.cdisc.metadata.store.MetadataStore;
 import net.cumba.cdisc.metadata.store.StoredClass;
@@ -631,26 +633,10 @@ public final class RouteCoverageCensus
 
 
         /**
-         * The submission values of one codelist ({@code C118971}, CCCAT) in the bound CT; none by
-         * default.
-         *
-         * @param aCtPackages
-         *            the CT package ids bound
-         * @param aCCode
-         *            the codelist's c-code
-         * @return the terms, empty when the store serves none
-         */
-        default Set<String> codelistTermsOf(List<String> aCtPackages, String aCCode)
-        {
-            return Set.of();
-        }
-
-
-        /**
-         * The terms of every bound codelist of a QRS class and role ({@code Clinical
-         * Classification} / {@code Test Code}: every instrument's Test Code list) at a package, as
-         * {@code MetadataProvider.getCodelistsOfClass} serves them (WR-FIX4 (jjj)); none by
-         * default.
+         * The terms of one instrument's codelist of a QRS class and role - the instrument named by
+         * a record's {@code --CAT} value ({@code RSCAT = "APACHE II"} answers APCH1TC / APCH1TN) -
+         * as {@code MetadataProvider.getCodelistsOfInstrument} serves them, submission value to
+         * decode (RV-WRFIX4 M-5); none by default, and none for a category no CCCAT term names.
          *
          * @param aPackageName
          *            {@code "SDTMIG 3.3"}
@@ -659,13 +645,15 @@ public final class RouteCoverageCensus
          * @param aQrsClass
          *            the QRS class
          * @param aRole
-         *            the role
-         * @return the terms
+         *            {@code Test Code} or {@code Test Name}
+         * @param aCategory
+         *            the record's category value
+         * @return submission value to decode
          */
-        default Set<String> classTerms(String aPackageName, List<String> aCtPackages,
-                String aQrsClass, String aRole)
+        default Map<String, String> instrumentTerms(String aPackageName, List<String> aCtPackages,
+                String aQrsClass, String aRole, String aCategory)
         {
-            return Set.of();
+            return Map.of();
         }
     }
 
@@ -701,8 +689,30 @@ public final class RouteCoverageCensus
      */
     public record Inputs(Map<String, Map<String, Map<String, Rule>>> packages,
             List<ScenarioIn> scenarios, Store store, List<ModelExclusion> exceptions,
-            List<Supplement> supplement)
+            List<Supplement> supplement, List<CitedColumn> cited)
     {
+
+        /**
+         * The inputs without cited columns (a planted run).
+         *
+         * @param packages
+         *            family → package key → id → rule
+         * @param scenarios
+         *            the scenarios
+         * @param store
+         *            the store view
+         * @param exceptions
+         *            the model exception list
+         * @param supplement
+         *            the structure supplement
+         */
+        public Inputs(Map<String, Map<String, Map<String, Rule>>> packages,
+                List<ScenarioIn> scenarios, Store store, List<ModelExclusion> exceptions,
+                List<Supplement> supplement)
+        {
+            this(packages, scenarios, store, exceptions, supplement, List.of());
+        }
+
 
         /**
          * The inputs without a structure supplement.
@@ -719,7 +729,7 @@ public final class RouteCoverageCensus
         public Inputs(Map<String, Map<String, Map<String, Rule>>> packages,
                 List<ScenarioIn> scenarios, Store store, List<ModelExclusion> exceptions)
         {
-            this(packages, scenarios, store, exceptions, List.of());
+            this(packages, scenarios, store, exceptions, List.of(), List.of());
         }
     }
 
@@ -1255,8 +1265,7 @@ public final class RouteCoverageCensus
      */
     public static String packageName(String aKey)
     {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.*?)-(\\d.*)$")
-                .matcher(aKey);
+        Matcher m = Pattern.compile("^(.*?)-(\\d.*)$").matcher(aKey);
         if (!m.matches())
         {
             return aKey.toUpperCase(Locale.ROOT);
@@ -1834,10 +1843,12 @@ public final class RouteCoverageCensus
         }
         // coverage: every scenario
         Map<String, Map<String, Map<String, Rule>>> packages = aIn.packages();
+        Map<String, Set<String>> citedByFile = citedByFile(aIn.cited());
         List<Cover> covers = new ArrayList<>();
         for (ScenarioIn si : aIn.scenarios())
         {
-            coverage(si, packages, subjectsByRulePkg, accs, legit, covers, stats);
+            coverage(si, packages, subjectsByRulePkg, accs, legit, covers, stats,
+                    citedByFile.getOrDefault(si.file(), Set.of()));
         }
         List<Route> roster = new ArrayList<>();
         SortedMap<String, String> where = new TreeMap<>();
@@ -2693,7 +2704,7 @@ public final class RouteCoverageCensus
             Map<String, Map<String, Map<String, Rule>>> aPackages,
             Map<String, Map<String, Map<String, Subject>>> aSubjects,
             Map<String, Map<String, Acc>> aAccs, Legitimacy aLegit, List<Cover> aCovers,
-            SortedMap<String, Integer> aStats)
+            SortedMap<String, Integer> aStats, Set<String> aCited)
     {
         RuleTestScenario s = aIn.scenario();
         Map<String, Map<String, Rule>> family = aPackages.get(aIn.family());
@@ -2754,7 +2765,8 @@ public final class RouteCoverageCensus
         }
         Map<String, Acc> accs = aAccs.get(s.getCoreId());
         Set<String> wildcards = wildcardNames(rule);
-        Set<String> cited = cited(s.getNote());
+        // RV-WRFIX4 H-1: the committed register, never the file's own note
+        Set<String> cited = aCited;
         String dsClass = isAdam(packageName(pkgKey)) ? null
                 : scenarioClass(primary, aLegit.store(), packageName(pkgKey), code);
         List<Cover> mine = new ArrayList<>();
@@ -2792,7 +2804,7 @@ public final class RouteCoverageCensus
                 if (l == Legit.UNDEFINED && st == State.PRESENT
                         && allCited(cited, concrete, code, primary.getMetaData().getName()))
                 {
-                    l = Legit.LEGIT; // the file cites the IG text permitting it (WR-FIX4 (aaa))
+                    l = Legit.LEGIT; // the register cites the IG text permitting it (WR-FIX4 (aaa))
                 }
                 if ((l == Legit.REQUIRED || l == Legit.UNDEFINED)
                         && acc.where.getOrDefault(st, Map.of()).getOrDefault(Legit.TARGET, Set.of())
@@ -3533,34 +3545,21 @@ public final class RouteCoverageCensus
 
 
             @Override
-            public Set<String> codelistTermsOf(List<String> aCtPackages, String aCCode)
-            {
-                MetadataStore store = openStore();
-                if (store == null || aCtPackages.isEmpty())
-                {
-                    return Set.of();
-                }
-                return StoreCtProvider.of(store, aCtPackages).codelistByCCode(aCCode)
-                        .map(l -> (Set<String>) new TreeSet<>(l.termsBySubmissionValue().keySet()))
-                        .orElse(Set.of());
-            }
-
-
-            @Override
-            public Set<String> classTerms(String aPackageName, List<String> aCtPackages,
-                    String aQrsClass, String aRole)
+            public Map<String, String> instrumentTerms(String aPackageName,
+                    List<String> aCtPackages, String aQrsClass, String aRole, String aCategory)
             {
                 int space = aPackageName.lastIndexOf(' ');
                 if (space < 0 || aCtPackages.isEmpty())
                 {
-                    return Set.of();
+                    return Map.of();
                 }
                 String name = aPackageName.substring(0, space).toLowerCase(Locale.ROOT);
                 String version = aPackageName.substring(space + 1).replace('.', '-');
-                Set<String> out = new TreeSet<>();
+                Map<String, String> out = new TreeMap<>();
                 factory.forSdtm(name, version, aCtPackages)
-                        .ifPresent(p -> p.getCodelistsOfClass(aQrsClass, aRole).forEach(
-                                l -> l.getEntries().forEach(e -> out.add(e.getCodeValue()))));
+                        .ifPresent(p -> p.getCodelistsOfInstrument(aQrsClass, aRole, aCategory)
+                                .forEach(l -> l.getEntries().forEach(
+                                        e -> out.put(e.getCodeValue(), e.getDecodeValue()))));
                 return out;
             }
 
@@ -3766,41 +3765,337 @@ public final class RouteCoverageCensus
         return first;
     }
 
-    /** The route clause's citation tail a writer puts in a file's note (WR-FIX4 (aaa)). */
-    static final String CITES = "cites ";
+    /** The committed register of IG-cited columns (internal-only: the twin has none). */
+    public static final String CITED_REGISTER = "registers/route-cited-columns.tsv";
 
     /**
-     * The {@code DS.COL} names a scenario's note cites from the IG text ({@code ; cites
-     * DS.COL=<ref>,…}, the route writer's {@code --add-col}): such a column is legitimate in that
-     * file - the writer verified the citation against the text layer.
+     * One row of the cited-column register (RV-WRFIX4 H-1): a column the IG text permits, made
+     * legitimate in one file - the file (relative to the suites root), the column {@code DS.COL},
+     * the document and version of the text layer, the page and line(s), and the cited lines as the
+     * layer prints them (joined by a space). A docs-required guard verifies every row.
      *
-     * @param aNote
-     *            the scenario's note, or null
-     * @return the cited names, upper case
+     * @param file
+     *            the scenario, relative to the suites root
+     * @param column
+     *            {@code DS.COL}, upper case
+     * @param document
+     *            the text layer's document ({@code SDTMIG})
+     * @param version
+     *            its version ({@code 3.4})
+     * @param page
+     *            the page
+     * @param from
+     *            the first line
+     * @param to
+     *            the last line
+     * @param quote
+     *            the cited lines
      */
-    static Set<String> cited(@Nullable String aNote)
+    public record CitedColumn(String file, String column, String document, String version, int page,
+            int from, int to, String quote)
     {
-        Set<String> out = new TreeSet<>();
-        if (aNote == null)
+
+        /** The reference as {@code --add-col} spells it: {@code DOC/VER:page:line[-line]}. */
+        public String ref()
         {
-            return out;
+            return document + "/" + version + ":" + page + ":" + from
+                    + (to == from ? "" : "-" + to);
         }
-        int at = aNote.indexOf("; " + CITES);
-        if (at < 0)
+
+
+        /** The register row. */
+        public String tsv()
         {
-            return out;
+            return String.join("\t", file, column, document + "/" + version,
+                    page + ":" + from + (to == from ? "" : "-" + to), quote);
         }
-        String tail = aNote.substring(at + 2 + CITES.length());
-        int end = tail.indexOf(';');
-        for (String part : (end < 0 ? tail : tail.substring(0, end)).split(",", -1))
+
+
+        /**
+         * A citation parsed from {@code --add-col <DS>.<COL>=<DOC>/<VER>:<page>:<line>[-<line>]},
+         * its quote empty.
+         *
+         * @param aFile
+         *            the scenario
+         * @param aColumn
+         *            {@code DS.COL}
+         * @param aRef
+         *            the reference
+         * @return the row
+         */
+        public static CitedColumn parse(String aFile, String aColumn, String aRef)
         {
-            int eq = part.indexOf('=');
-            if (eq > 0)
+            Matcher m = Pattern.compile("^([^:]+)/([^:/]+):p?(\\d+):(\\d+)(?:-(\\d+))?$")
+                    .matcher(aRef.trim());
+            if (!m.matches() || aColumn.indexOf('.') <= 0)
             {
-                out.add(part.substring(0, eq).trim().toUpperCase(Locale.ROOT));
+                throw new IllegalArgumentException("a citation is <DS>.<COL>=<DOC>/<VER>:<page>:"
+                        + "<line>[-<line>], got " + aColumn + "=" + aRef);
             }
+            int from = Integer.parseInt(m.group(4));
+            return new CitedColumn(aFile, aColumn.toUpperCase(Locale.ROOT), m.group(1), m.group(2),
+                    Integer.parseInt(m.group(3)), from,
+                    m.group(5) == null ? from : Integer.parseInt(m.group(5)), "");
+        }
+
+
+        /** The same row with its quote. */
+        public CitedColumn withQuote(String aQuote)
+        {
+            return new CitedColumn(file, column, document, version, page, from, to, aQuote);
+        }
+    }
+
+    /**
+     * The register's rows; none when the file is absent (the twin). A comment ({@code #}) and the
+     * header are skipped; a malformed row is an error.
+     *
+     * @param aFile
+     *            the register
+     * @return its rows
+     * @throws IOException
+     *             when it cannot be read
+     */
+    public static List<CitedColumn> citedColumns(Path aFile) throws IOException
+    {
+        List<CitedColumn> out = new ArrayList<>();
+        if (!Files.isRegularFile(aFile))
+        {
+            return out;
+        }
+        for (String l : Files.readAllLines(aFile, StandardCharsets.UTF_8))
+        {
+            if (l.isBlank() || l.startsWith("#") || l.startsWith("file\t"))
+            {
+                continue;
+            }
+            String[] f = l.split("\t", -1);
+            if (f.length != 5)
+            {
+                throw new IllegalArgumentException(aFile + ": a row has 5 fields: " + l);
+            }
+            out.add(CitedColumn.parse(f[0], f[1], f[2] + ":" + f[3]).withQuote(f[4]));
         }
         return out;
+    }
+
+
+    /** The cited {@code DS.COL} names by file. */
+    static Map<String, Set<String>> citedByFile(List<CitedColumn> aRows)
+    {
+        Map<String, Set<String>> out = new TreeMap<>();
+        aRows.forEach(r -> out.computeIfAbsent(r.file(), k -> new TreeSet<>()).add(r.column()));
+        return out;
+    }
+
+    /**
+     * One text layer: {@code page:line} to text, and its section map (title, first and last
+     * page:line) where one exists.
+     *
+     * @param lines
+     *            {@code page:line} to text
+     * @param sections
+     *            {@code {title, page, line, end_page, end_line}} rows
+     */
+    public record Layer(Map<String, String> lines, List<String[]> sections)
+    {
+    }
+
+    /**
+     * A layer of {@code <root>/text-layers/<doc>/<ver>.tsv} (and its {@code .sections.tsv}), or
+     * null when the layer file is absent.
+     *
+     * @param aRoot
+     *            the cdisc-docs root
+     * @param aDocument
+     *            the document
+     * @param aVersion
+     *            the version
+     * @return the layer, or null
+     */
+    public static @Nullable Layer layer(Path aRoot, String aDocument, String aVersion)
+    {
+        Path dir = aRoot.resolve("text-layers").resolve(aDocument);
+        Path file = dir.resolve(aVersion + ".tsv");
+        if (!Files.isRegularFile(file))
+        {
+            return null;
+        }
+        try
+        {
+            Map<String, String> lines = new java.util.HashMap<>();
+            for (String l : Files.readAllLines(file, StandardCharsets.UTF_8))
+            {
+                String[] f = l.split("\t", 3);
+                if (f.length == 3)
+                {
+                    lines.put(f[0] + ":" + f[1], f[2]);
+                }
+            }
+            List<String[]> sections = new ArrayList<>();
+            Path sec = dir.resolve(aVersion + ".sections.tsv");
+            if (Files.isRegularFile(sec))
+            {
+                for (String l : Files.readAllLines(sec, StandardCharsets.UTF_8))
+                {
+                    String[] f = l.split("\t", -1);
+                    if (f.length >= 6 && f[2].matches("\\d+") && f[3].matches("\\d+")
+                            && f[4].matches("\\d+") && f[5].matches("\\d+"))
+                    {
+                        sections.add(new String[]
+                        {
+                                f[1], f[2], f[3], f[4], f[5]
+                        });
+                    }
+                }
+            }
+            return new Layer(lines, sections);
+        }
+        catch (IOException e)
+        {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** The model document each IG version implements (its own text may permit a column too). */
+    private static final Map<String, String> MODEL_OF = Map.ofEntries(
+            Map.entry("SDTMIG/3.1.2", "SDTM/1.2"), Map.entry("SDTMIG/3.1.3", "SDTM/1.3"),
+            Map.entry("SDTMIG/3.2", "SDTM/1.4"), Map.entry("SDTMIG/3.3", "SDTM/1.7"),
+            Map.entry("SDTMIG/3.4", "SDTM/2.0"), Map.entry("CDASHIG/2.0", "CDASH-MODEL/1.0"),
+            Map.entry("CDASHIG/2.1", "CDASH-MODEL/1.1"),
+            Map.entry("CDASHIG/2.2", "CDASH-MODEL/1.2"),
+            Map.entry("CDASHIG/2.3", "CDASH-MODEL/1.3"), Map.entry("ADAMIG/1.0", "ADaM/2.1"),
+            Map.entry("ADAMIG/1.1", "ADaM/2.1"), Map.entry("ADAMIG/1.2", "ADaM/2.1"),
+            Map.entry("ADAMIG/1.3", "ADaM/2.1"));
+
+    /**
+     * The documents a column of the package may be cited from: the package's own IG at its version
+     * and the model document that IG version implements ({@code SDTMIG 3.4}: {@code SDTMIG/3.4},
+     * {@code SDTM/2.0}); a SENDIG cites its own IG only.
+     *
+     * @param aPackageName
+     *            {@code "SDTMIG 3.4"}
+     * @return {@code DOC/VER} names, upper case
+     */
+    static Set<String> citableDocuments(String aPackageName)
+    {
+        int space = aPackageName.lastIndexOf(' ');
+        if (space < 0)
+        {
+            return Set.of();
+        }
+        String own = aPackageName.substring(0, space).toUpperCase(Locale.ROOT) + "/"
+                + aPackageName.substring(space + 1);
+        Set<String> out = new TreeSet<>(Set.of(own));
+        String model = MODEL_OF.get(own);
+        if (model != null)
+        {
+            out.add(model.toUpperCase(Locale.ROOT));
+        }
+        return out;
+    }
+
+
+    /**
+     * Verifies one cited column against its text layer (RV-WRFIX4 H-2), the one helper the writer
+     * and the docs-required guard share: the document is the package's own IG (or its model
+     * document) at the version under test; the cited lines exist and, joined, are the row's quote
+     * (when it has one); they name the column as a whole word ({@code \bCOL\b}; a numbered overflow
+     * column {@code TSVAL1} also by its root followed by a lower-case {@code n} or a number); and
+     * the cited lines, or the title of a section holding them, name the dataset or its domain.
+     *
+     * @param aRow
+     *            the row
+     * @param aPackageName
+     *            the scenario's package ({@code "SDTMIG 3.4"})
+     * @param aLayers
+     *            {@code DOC/VER} to its layer, null when absent
+     * @return the problems, empty when the row verifies
+     */
+    public static List<String> verifyCitation(CitedColumn aRow, String aPackageName,
+            Function<String, @Nullable Layer> aLayers)
+    {
+        List<String> out = new ArrayList<>();
+        String doc = aRow.document() + "/" + aRow.version();
+        if (!citableDocuments(aPackageName).contains(doc.toUpperCase(Locale.ROOT)))
+        {
+            out.add(aRow.ref() + " is not " + aPackageName + "'s IG or model document "
+                    + citableDocuments(aPackageName));
+            return out;
+        }
+        Layer layer = aLayers.apply(doc);
+        if (layer == null)
+        {
+            out.add("no text layer " + doc);
+            return out;
+        }
+        List<String> texts = new ArrayList<>();
+        for (int n = aRow.from(); n <= aRow.to(); n++)
+        {
+            String t = layer.lines().get(aRow.page() + ":" + n);
+            if (t == null)
+            {
+                out.add(aRow.ref() + ": the layer has no line " + aRow.page() + ":" + n);
+                return out;
+            }
+            texts.add(t.strip());
+        }
+        String joined = String.join(" ", texts);
+        if (!aRow.quote().isEmpty() && !aRow.quote().equals(joined))
+        {
+            out.add(aRow.ref() + ": the quote is not the cited lines (" + joined + ")");
+        }
+        String body = joined.toUpperCase(Locale.ROOT).replace('\u2013', '-');
+        String ds = aRow.column().substring(0, aRow.column().indexOf('.'));
+        String col = aRow.column().substring(aRow.column().indexOf('.') + 1);
+        String stem = col.replaceAll("\\d+$", "");
+        // the overflow form is the IG's own: the root and a lower-case n or a number, case kept
+        // (TSVAL1 to TSVALn) - LBSTRESN is another variable, never LBSTRES1's root
+        boolean named = word(col).matcher(body).find() || (!stem.equals(col) && Pattern
+                .compile("(?<![A-Za-z0-9_])" + Pattern.quote(stem) + "(n|\\d+)(?![A-Za-z0-9_])")
+                .matcher(joined.replace('\u2013', '-')).find());
+        if (!named)
+        {
+            out.add(aRow.ref() + " does not name " + col + " as a word (" + joined + ")");
+        }
+        Set<String> names = new TreeSet<>(Set.of(ds));
+        if (ds.startsWith("SUPP") && ds.length() > 4)
+        {
+            names.add(ds.substring(4));
+        }
+        else if (ds.length() > 2 && ds.substring(0, 2).matches("[A-Z]{2}"))
+        {
+            names.add(ds.substring(0, 2));
+        }
+        boolean dataset = names.stream().anyMatch(n -> word(n).matcher(body).find());
+        for (String[] sec : layer.sections())
+        {
+            if (!dataset && within(aRow.page(), aRow.from(), sec) && names.stream()
+                    .anyMatch(n -> word(n).matcher(sec[0].toUpperCase(Locale.ROOT)).find()))
+            {
+                dataset = true;
+            }
+        }
+        if (!dataset)
+        {
+            out.add(aRow.ref() + ": neither the cited lines nor their section name " + names);
+        }
+        return out;
+    }
+
+
+    private static Pattern word(String aName)
+    {
+        return Pattern.compile("(?<![A-Z0-9_])" + Pattern.quote(aName) + "(?![A-Z0-9_])");
+    }
+
+
+    private static boolean within(int aPage, int aLine, String[] aSection)
+    {
+        long at = aPage * 100_000L + aLine;
+        long from = Long.parseLong(aSection[1]) * 100_000L + Long.parseLong(aSection[2]);
+        long to = Long.parseLong(aSection[3]) * 100_000L + Long.parseLong(aSection[4]);
+        return at >= from && at <= to;
     }
 
 
@@ -3910,7 +4205,8 @@ public final class RouteCoverageCensus
         Path census = module.resolve("src/test/resources/net/cumba/corej/core/census");
         Result r = run(new Inputs(packages, scenarios, storeView(),
                 exceptions(census.resolve("route-model-exceptions.tsv")),
-                supplement(census.resolve("route-structure-supplement.tsv"))));
+                supplement(census.resolve("route-structure-supplement.tsv")),
+                citedColumns(module.resolve(CITED_REGISTER))));
         long t2 = System.nanoTime();
         List<String> lines = new ArrayList<>();
         r.roster().forEach(x -> lines.add(x.tsv()));

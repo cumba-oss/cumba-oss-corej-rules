@@ -1051,7 +1051,9 @@ public final class RouteSensitivity
         Result r = RouteCoverageCensus.run(new RouteCoverageCensus.Inputs(packages,
                 RouteCoverageCensus.scenarios(suites, failures), RouteCoverageCensus.storeView(),
                 RouteCoverageCensus.exceptions(census.resolve("route-model-exceptions.tsv")),
-                RouteCoverageCensus.supplement(census.resolve("route-structure-supplement.tsv"))));
+                RouteCoverageCensus.supplement(census.resolve("route-structure-supplement.tsv")),
+                RouteCoverageCensus
+                        .citedColumns(module.resolve(RouteCoverageCensus.CITED_REGISTER))));
         SortedMap<String, String> verdicts = pass(r, packages, suites);
         List<String> all = new ArrayList<>();
         List<String> reopened = new ArrayList<>();
