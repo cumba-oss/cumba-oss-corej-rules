@@ -140,6 +140,30 @@ public final class RouteCoverageCensus
     static final Set<String> SUBJECT_ONLY = Set.of("USUBJID", "SPDEVID", "RFSTDTC", "RFENDTC",
             "RFXSTDTC", "RFXENDTC", "RFICDTC", "RFPENDTC", "ARMCD", "ARM", "ACTARMCD", "ACTARM");
 
+    /**
+     * The study-based timing variables an AP domain need not carry whatever the parent's core
+     * (XL-CENFIX M-1), {@code --} resolved with the AP domain's prefix. SDTMIG-AP 1.0 p4 l26-28:
+     * "Domains which describe the progress of a subject through a study, such as SE, SV, and DS,
+     * are not relevant for associated persons because such persons are not in the study, do not
+     * have their own visits, do not participate in epochs, and are not dispositioned"; §2.1.3 p7
+     * l34-37: "Study-based timing variables such as study day variables or visit variables can be
+     * used to place an AP record in the context of the study for the study subject to whom the AP
+     * is related. Since study-based timing variables are really references to timing of a study
+     * subject, their use is not appropriate if the AP is associated only with the study or with a
+     * device which is not a study subject."
+     */
+    static final List<String> AP_TIMING_NOT_MANDATORY = List.of("VISITNUM", "VISIT", "VISITDY",
+            "--DY", "--STDY", "--ENDY", "--BLFL");
+
+    /** Whether a resolved member is one of {@link #AP_TIMING_NOT_MANDATORY} at the prefix. */
+    static boolean apTimingNotMandatory(String aMember, String aPrefix)
+    {
+        String m = aMember.toUpperCase(Locale.ROOT);
+        return AP_TIMING_NOT_MANDATORY.stream().anyMatch(
+                t -> t.equals(m) || PresenceFold.resolved(t, aPrefix).equalsIgnoreCase(m));
+    }
+
+
     /** Whether a dataset is an associated-persons domain ({@code APxx}). */
     static boolean isAssociatedPersons(String aDataset)
     {
@@ -1308,9 +1332,11 @@ public final class RouteCoverageCensus
         {
             Map<String, String> parent = cores(aPkg, aDataset.substring(2));
             boolean unknown = false;
+            String prefix = prefixOf(aDataset);
             for (String m : aMembers)
             {
-                if (SUBJECT_ONLY.contains(m.toUpperCase(Locale.ROOT)))
+                if (SUBJECT_ONLY.contains(m.toUpperCase(Locale.ROOT))
+                        || apTimingNotMandatory(m, prefix))
                 {
                     if (MANDATORY_CORES.contains(aAp.getOrDefault(m, "")))
                     {
@@ -1567,7 +1593,11 @@ public final class RouteCoverageCensus
             {
                 return Legit.UNKNOWN;
             }
-            if (aState == State.ABSENT && isAssociatedPersons(aDataset))
+            // an AP dataset the store defines itself (APDM, APRELSUB: SDTMIG-AP 1.0 3.2's own
+            // tables) is judged on that table like any dataset (XL-CENFIX H-1); only a
+            // parent-derived AP domain borrows its parent's cores
+            if (aState == State.ABSENT && isAssociatedPersons(aDataset)
+                    && !store.library(pkg).defines(aDataset))
             {
                 return apAbsent(pkg, aDataset, c, aMembers, aPattern);
             }

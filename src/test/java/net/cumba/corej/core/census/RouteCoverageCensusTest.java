@@ -1281,6 +1281,40 @@ class RouteCoverageCensusTest
 
 
     /**
+     * XL-CENFIX H-1 / M-1: an AP dataset the store defines itself (APDM, SDTMIG-AP 1.0 3.2 p11:
+     * AGEU Perm) is judged on its OWN table, never on the parent's (DM: AGEU Exp); on a
+     * parent-derived AP domain the study-based timing variables (VISITNUM, --DY, --BLFL …) are not
+     * mandatory (SDTMIG-AP 1.0 p4 l26-28, p7 l34-37) though the parent's core says Exp.
+     */
+    @Test
+    void anApDatasetTheStoreDefinesIsJudgedOnItsOwnTableAndApTimingIsNotMandatory()
+        throws IOException
+    {
+        StubStore store = aeStore()
+                .dataset(SDTM, "DM", "Special-Purpose", "STUDYID", "Req", "USUBJID", "Req", "AGEU",
+                        "Exp")
+                .dataset(SDTM, "APDM", "Special-Purpose", "STUDYID", "Req", "APID", "Req", "AGEU",
+                        "Perm")
+                .dataset(SDTM, "AE", "Events", "VISITNUM", "Exp", "AEBLFL", "Exp");
+        Legitimacy l = new Legitimacy(store, List.of(),
+                List.of(new RouteCoverageCensus.Supplement("sdtmig-3-4", "AP--", "APID", "Req",
+                        "SDTMIG-AP 1.0 p6 l31-38")));
+        assertEquals(Legit.LEGIT,
+                l.legit("sdtmig-3-4", "APDM", null, List.of("AGEU"), false, State.ABSENT),
+                "APDM's own table: AGEU Perm");
+        assertEquals(Legit.REQUIRED,
+                l.legit("sdtmig-3-4", "APAE", null, List.of("AETERM"), false, State.ABSENT),
+                "a parent-derived AP domain keeps the parent's Req topic");
+        assertEquals(Legit.LEGIT,
+                l.legit("sdtmig-3-4", "APAE", null, List.of("VISITNUM"), false, State.ABSENT),
+                "APs do not have their own visits");
+        assertEquals(Legit.LEGIT,
+                l.legit("sdtmig-3-4", "APAE", null, List.of("AEBLFL"), false, State.ABSENT),
+                "study-based timing is not mandatory on AP data");
+    }
+
+
+    /**
      * LF-CENFIX M-2 (COREJ-CDASH-1871): a CDASH domain the IG publishes fields for only in its
      * scenarios (EG) is judged on those scenario fields, as the store serves them
      * ({@code cdashScenarioRoster}), never as a domain that defines no field.

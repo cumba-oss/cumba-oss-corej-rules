@@ -164,9 +164,10 @@ public final class ReachClassifier
          * The fields of a CDASH domain the IG publishes only in its scenarios (no domain-level
          * field table: CDASHIG 2.x EG, LB, …), as the store serves them
          * ({@link MetadataProvider#cdashScenarioRoster}): name (upper case) → core, HR only where
-         * EVERY scenario carries the field as HR (a scenario without it, or with a weaker core,
-         * makes its absence legitimate), else that weaker core; null when the domain has a field
-         * table or no scenario (LF-CENFIX M-2).
+         * EVERY scenario (counted as distinct scenarios) carries the field as HR; a field HR in
+         * only some scenarios reads {@code O} (a scenario without it, or with a weaker core, makes
+         * its absence legitimate); a field never HR keeps its core; null when the domain has a
+         * field table or no scenario (LF-CENFIX M-2, XL-CENFIX L-2).
          *
          * @param aDomain
          *            the domain
@@ -407,6 +408,50 @@ public final class ReachClassifier
     }
 
 
+    /**
+     * The merged cores of a scenario-only CDASH domain ({@link Library#scenarioCores}): HR only
+     * where every DISTINCT scenario carries the field as HR (XL-CENFIX L-2: a field listed twice in
+     * one scenario still counts that scenario once), {@code O} where it is HR in only some, a field
+     * never HR keeps its core.
+     *
+     * @param aDomain
+     *            the domain's scenarios as the store serves them
+     * @return name (upper case) → core
+     */
+    static Map<String, String> mergeScenarioCores(
+            net.cumba.corej.core.exec.CdashScenarioRoster.DomainScenarios aDomain)
+    {
+        Map<String, String> out = new LinkedHashMap<>();
+        Map<String, Set<String>> hrIn = new TreeMap<>();
+        int n = aDomain.scenarios().size();
+        for (net.cumba.corej.core.exec.CdashScenarioRoster.Scenario sc : aDomain.scenarios())
+        {
+            for (net.cumba.cdisc.metadata.store.StoredField f : sc.fields())
+            {
+                String name = f.name() == null ? null : f.name().toUpperCase(Locale.ROOT);
+                if (name == null)
+                {
+                    continue;
+                }
+                String core = f.core() == null ? "" : f.core().toUpperCase(Locale.ROOT);
+                if ("HR".equals(core))
+                {
+                    // distinct scenarios, not occurrences (XL-CENFIX L-2)
+                    hrIn.computeIfAbsent(name, k -> new TreeSet<>()).add(sc.name());
+                }
+                else
+                {
+                    out.put(name, core);
+                }
+                out.putIfAbsent(name, core);
+            }
+        }
+        // HR only where every scenario carries the field as HR
+        hrIn.forEach((name, in) -> out.put(name, in.size() == n ? "HR" : "O"));
+        return out;
+    }
+
+
     private static Library library(StoreMetadataProviderFactory aFactory, String aPkg)
     {
         int space = aPkg.lastIndexOf(' ');
@@ -529,34 +574,7 @@ public final class ReachClassifier
                 {
                     return null;
                 }
-                Map<String, String> out = new LinkedHashMap<>();
-                Map<String, Integer> hrIn = new TreeMap<>();
-                int n = d.get().scenarios().size();
-                for (net.cumba.corej.core.exec.CdashScenarioRoster.Scenario sc : d.get()
-                        .scenarios())
-                {
-                    for (net.cumba.cdisc.metadata.store.StoredField f : sc.fields())
-                    {
-                        String name = f.name() == null ? null : f.name().toUpperCase(Locale.ROOT);
-                        if (name == null)
-                        {
-                            continue;
-                        }
-                        String core = f.core() == null ? "" : f.core().toUpperCase(Locale.ROOT);
-                        if ("HR".equals(core))
-                        {
-                            hrIn.merge(name, 1, Integer::sum);
-                        }
-                        else
-                        {
-                            out.put(name, core);
-                        }
-                        out.putIfAbsent(name, core);
-                    }
-                }
-                // HR only where every scenario carries the field as HR
-                hrIn.forEach((name, k) -> out.put(name, k == n ? "HR" : "O"));
-                return out;
+                return mergeScenarioCores(d.get());
             }
 
 
