@@ -3003,7 +3003,19 @@ public final class RouteScenarioWriter
             RuleReadSurface.Source.CHECK, RuleReadSurface.Source.PRECONDITION,
             RuleReadSurface.Source.BINDING, RuleReadSurface.Source.PRESENCE,
             RuleReadSurface.Source.FOREIGN, RuleReadSurface.Source.GROUP_KEY,
-            RuleReadSurface.Source.MATCH_KEY, RuleReadSurface.Source.GROUPING);
+            RuleReadSurface.Source.MATCH_KEY, RuleReadSurface.Source.GROUPING,
+            // LF-WRFIX5 LOW-1: the pattern-only sources - a ${} name and a computed find_vars
+            // argument (COMPUTED), a foreign -- name without a prefix (WILDCARD)
+            RuleReadSurface.Source.COMPUTED, RuleReadSurface.Source.WILDCARD);
+
+    /** The sources of a read that the compiled Check decides on (LF-WRFIX5 LOW-1). */
+    static Set<RuleReadSurface.Source> checkReads(Set<RuleReadSurface.Source> aSources)
+    {
+        Set<RuleReadSurface.Source> out = new TreeSet<>(aSources);
+        out.retainAll(CHECK_READS);
+        return out;
+    }
+
 
     /**
      * WR-FIX5 (rrr) - COREJ-ADAM-1003 (a completed DESEQ matched by a cursor), COREJ-CDASH-0801 /
@@ -3077,9 +3089,8 @@ public final class RouteScenarioWriter
                 // FOLD-WRFIX5 M-2: every read, a pattern read (TRTxxPN, *, regex, ${}, a foreign
                 // --)
                 // included
-                Set<RuleReadSurface.Source> src = new TreeSet<>(
+                Set<RuleReadSurface.Source> src = checkReads(
                         surface.view(ds, isPrimary).sourcesOf(col, null));
-                src.retainAll(CHECK_READS);
                 boolean presenceOnly = src.equals(Set.of(RuleReadSurface.Source.PRESENCE));
                 // LOW-4: a column only tested for presence decides nothing by its values - listed
                 // only where the writer added it
@@ -3799,6 +3810,7 @@ public final class RouteScenarioWriter
                 }
             }
             cells.set(at, String.valueOf(max + 1));
+            markRewritten(ds, seq); // LF-WRFIX5 LOW-2, as repeatRow
         }
         lines.add(b.rows().getLast() + 1, String.join(" | ", cells));
         aNotes.append("added ").append(ds).append(" row (a copy of row 1) with ").append(aCells)
@@ -6199,7 +6211,9 @@ public final class RouteScenarioWriter
         pins(aSourceText).forEach(p -> b.append("  ").append(p).append('\n'));
         b.append("derive: #test expect=, #expectViolationCount, one #expectViolationAt per finding,"
                 + " the #note clause's 'predicted <m> at rows <...> because <reason>' - BEFORE the"
-                + " run; a PRESENT file also owes its registers/route-sensitivity.tsv row\n");
+                + " run; a PRESENT file also owes its registers/route-sensitivity.tsv row (drop /"
+                + " set), an ABSENT file of a reopened route its add arm (add / add <member>=<value>)"
+                + "\n");
         return b.toString();
     }
 
@@ -6580,8 +6594,15 @@ public final class RouteScenarioWriter
         Files.writeString(out.resolve(name), text.endsWith("\n") ? text : text + "\n",
                 StandardCharsets.UTF_8);
         // WR-FIX5 (vvv): a cursor rule's minimal file carries its plan A admission rows beside it
+        // RV-WRFIX5 LOW-3: the identity at the landed path - relative to the suites when the
+        // out-dir is inside them, else the <family>/<rule>/<name> the landing copies it to
+        Path landed = out.toAbsolutePath().normalize().resolve(name);
+        String landedRel = landed.startsWith(suites.toAbsolutePath().normalize())
+                ? suites.toAbsolutePath().normalize().relativize(landed).toString().replace('\\',
+                        '/')
+                : w.family() + "/" + req.rule() + "/" + name;
         List<String> admitted = admissionRows(text, in, rule(in, req.rule(), w.pkgKey()),
-                req.rule(), w.family(), w.family() + "/" + req.rule() + "/" + name);
+                req.rule(), w.family(), landedRel);
         String sheet = w.worksheet();
         if (!admitted.isEmpty())
         {

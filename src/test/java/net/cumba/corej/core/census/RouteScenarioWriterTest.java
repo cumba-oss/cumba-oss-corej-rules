@@ -3162,8 +3162,9 @@ class RouteScenarioWriterTest
 
 
     /**
-     * WR-FIX5 (5) - CDISC-CG0019 fired on a generated Define keyed STUDYID / USUBJID only: every
-     * block is keyed by a natural key unique by construction (STUDYID, USUBJID, its own --SEQ).
+     * WR-FIX5 (5) - CDISC-CG0019 fired on a generated Define keyed STUDYID / USUBJID only: where
+     * the store serves no key structure, every block is keyed STUDYID, USUBJID (or POOLID) and its
+     * own --SEQ, as far as it carries them (the fallback branch).
      */
     @Test
     void fx5_5_aGeneratedDefineKeysEachBlockNaturally()
@@ -3380,5 +3381,60 @@ class RouteScenarioWriterTest
         assertTrue(RouteScenarioWriter.scansNames(findVars), "find_vars");
         assertTrue(RouteScenarioWriter.scansNames(filtered), "get_dataset_filtered_variables");
         assertFalse(RouteScenarioWriter.scansNames(toggleRule()), "a plain Check");
+    }
+
+
+    /**
+     * LF-WRFIX5 LOW-4 - FOLD-WRFIX5 M-5's restriction branch: a store key structure is kept,
+     * restricted to the columns the block carries (AESTDTC absent), never swapped for the fallback.
+     */
+    @Test
+    void lf5_aStoreKeyIsRestrictedToThePresentColumns()
+    {
+        StubStore st = store();
+        RouteCoverageCensus.Store keyed = new RouteCoverageCensus.Store()
+        {
+
+            @Override
+            public ReachClassifier.Library library(String aPackageName)
+            {
+                return st.library(aPackageName);
+            }
+
+
+            @Override
+            public @Nullable List<String> adamRequired(String aPackageName, String aStructure)
+            {
+                return null;
+            }
+
+
+            @Override
+            public List<String> keyVariables(String aPackageName, String aDataset)
+            {
+                return List.of("STUDYID", "USUBJID", "AETERM", "AESTDTC");
+            }
+        };
+        Inputs in = new Inputs(Map.of(), List.of(), keyed, List.of());
+        assertEquals(List.of("STUDYID", "USUBJID", "AETERM"), RouteScenarioWriter.naturalKeys(in,
+                "sdtmig-3-4", "AE", List.of("STUDYID", "USUBJID", "AESEQ", "AETERM")));
+    }
+
+
+    /**
+     * LF-WRFIX5 LOW-1: a read that carries only a pattern source survives as a Check read - a ${}
+     * name and a computed find_vars argument (COMPUTED), a foreign -- name (WILDCARD); a message
+     * fill does not.
+     */
+    @Test
+    void lf5_patternOnlySourcesAreCheckReads()
+    {
+        for (RuleReadSurface.Source src : List.of(RuleReadSurface.Source.COMPUTED,
+                RuleReadSurface.Source.WILDCARD))
+        {
+            assertEquals(Set.of(src), RouteScenarioWriter.checkReads(Set.of(src)), src.name());
+        }
+        assertEquals(Set.of(),
+                RouteScenarioWriter.checkReads(Set.of(RuleReadSurface.Source.MESSAGE)));
     }
 }
