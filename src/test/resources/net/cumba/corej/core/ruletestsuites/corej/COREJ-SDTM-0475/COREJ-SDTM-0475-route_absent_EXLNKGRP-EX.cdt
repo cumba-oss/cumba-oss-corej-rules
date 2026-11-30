@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-0475 expect=noViolation domain=EX
+#note "route: ABSENT EXLNKGRP (subject EXLNKGRP, ANY); source BUILD pins 0; predicted 0 at rows none because no EX record carries a link identifier: EXLNKID is blank on both rows and EXLNKGRP is absent (empty), so $ex_linked_records = 0 and $ex_linked_records > 0 is false, although EC is present and there is no RELREC"
+#expectViolationCount 0
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-03-28
+dataset EX
+col STUDYID type=Char
+col USUBJID type=Char
+col EXLNKID type=Char
+col DOMAIN type=Char
+col EXDOSE type=Num
+col EXDOSFRM type=Char
+col EXDOSU type=Char
+col EXENDTC type=Char
+col EXSEQ type=Num
+col EXSTDTC type=Char
+col EXTRT type=Char
+---
+ABC | ABC-001 |  | EX | 1 | AEROSOL | % | 2020-01-01 | 1 | 2020-01-01 | PLACEBO
+ABC | ABC-001 |  | EX | 1 | AEROSOL | % | 2020-01-01 | 2 | 2020-01-01 | PLACEBO
+---
+
+dataset EC
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN type=Char
+col ECDOSE type=Num
+col ECDOSFRM type=Char
+col ECDOSU type=Char
+col ECENDTC type=Char
+col ECSEQ type=Num
+col ECSTDTC type=Char
+col ECTRT type=Char
+---
+ABC | ABC-001 | EC | 1 | AEROSOL | % | 2020-01-01 | 1 | 2020-01-01 | PLACEBO
+---
