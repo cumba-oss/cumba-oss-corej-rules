@@ -1,0 +1,42 @@
+#!RuleTest
+#test COREJ-SDTM-7020 expect=noViolation domain=AE
+#note "route: ABSENT AESTDY (subject --STDY, ANY); source corej/COREJ-SDTM-7020/COREJ-SDTM-7020-fires_dm_without_rfstdtc_312-AE.cdt pins withheld from the deriver; predicted 0 at rows - because DM carries no RFSTDTC (Variables.None met) and AEENDY satisfies Variables.Any, so the rule runs, but no leaf is true on any record: AEDY and AESTDY are absent (folded to the empty constant, not empty is false) and AEENDY is blank on both records"
+#expectViolationCount 0
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col SITEID type=Char
+col ARMCD type=Char
+col AGE type=Num
+col AGEU type=Char
+col ARM type=Char
+col COUNTRY type=Char
+col RACE type=Char
+col RFENDTC type=Char
+col SEX type=Char
+---
+S1 | DM | S1-01 | 01 | 10 | A | 1 | DAYS | PLACEBO | USA | AMERICAN INDIAN OR ALASKA NATIVE | 2020-01-12 | F
+---
+
+dataset AE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AEENDY type=Num
+col AEACN type=Char
+col AEBODSYS type=Char
+col AEREL type=Char
+col AESER type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Headache | 2020-01-12 | 2020-01-14 |  | DOSE INCREASED | NERVOUS SYSTEM DISORDERS | X | N
+S1 | AE | S1-01 | 2 | NAUSEA | Nausea | 2020-01-03 |  | | DOSE INCREASED | NERVOUS SYSTEM DISORDERS | X | N
+---
