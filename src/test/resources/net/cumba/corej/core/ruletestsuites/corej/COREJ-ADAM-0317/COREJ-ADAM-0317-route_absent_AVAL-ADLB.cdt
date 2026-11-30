@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-0317 expect=violation domain=ADLB
+#note "route: ABSENT AVAL (subject AVAL, ANY); source corej/COREJ-ADAM-0317/COREJ-ADAM-0317-invalid_lvotfl-ADLB.cdt pins 3; predicted 1 at rows none (one folded dataset finding) because AVAL is absent and AVALC is blank on every record, so both polarity-live empty leaves are decided and the Message_Folded collapse reports the four firing records once; the source fired per record (3, AVAL filled)"
+#expectViolationCount 1
+# R6 probe (keep_missings=true, record_count; BASETYPE absent). S1 LVOTFL=Y twice (rows 0,1 fire); S2 LVOTFL=Y with AVAL/AVALC empty (row 2 fires); S3 single Y with AVAL (silent).
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVALC   type=Char
+col LVOTFL  type=Char
+col PARAM type=Char
+---
+S1 | S1-001 | ALT |  | Y | X
+S1 | S1-001 | ALT |  | Y | X
+S1 | S1-002 | ALT |  | Y | X
+S1 | S1-003 | ALT |  | Y | X
+---

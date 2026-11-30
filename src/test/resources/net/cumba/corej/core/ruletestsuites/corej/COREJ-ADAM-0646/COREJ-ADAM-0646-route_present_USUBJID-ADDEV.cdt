@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-0646 expect=violation domain=ADDEV
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source corej/COREJ-ADAM-0646/COREJ-ADAM-0646-m3_device_only-ADDEV.cdt pins 2; predicted 2 at rows 3,4 because (S1-001, D2, ASEQ 1) occurs twice; rows 1,2 (D1, ASEQ 1 and 2) are unique - the source's pin, USUBJID constant"
+# lane A-MD 2026-10-23 hand case (ADaMIG 1.3 leg): review M3: device-only (no USUBJID): the same finding by device
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=3 SPDEVID=D2 ASEQ=1
+#expectViolationAt row=4 SPDEVID=D2 ASEQ=1
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col BASE type=Num
+col ABLFL type=Char
+col ASEQ type=Num
+col USUBJID type=Char
+col PARAM type=Char
+---
+S1 | D1 | IMP | 5 | 5 | Y | 1 | S1-001 | X
+S1 | D1 | IMP | 6 | 5 |  | 2 | S1-001 | X
+S1 | D2 | IMP | 7 | 7 | Y | 1 | S1-001 | X
+S1 | D2 | IMP | 9 | 7 |  | 1 | S1-001 | X
+---

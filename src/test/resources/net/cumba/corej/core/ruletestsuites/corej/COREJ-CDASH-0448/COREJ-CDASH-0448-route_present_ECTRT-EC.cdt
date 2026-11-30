@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-0448 expect=violation domain=EC
+#note "route: PRESENT ECTRT (subject ECTRT, COL); source BUILD pins 0; predicted 2 at rows 1, 2 because both records hold a zero dose (ECDSTXT 0), ECMOOD is absent (never SCHEDULED) and ECTRT is IBUPROFEN, not PLACEBO"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#library standard=cdashig version=2-0
+dataset EC
+col ECTRT type=Char
+col ECDSTXT type=Char
+col ECSTDAT type=Char
+col SITEID type=Char
+col STUDYID type=Char
+col SUBJID type=Char
+---
+IBUPROFEN | 0 | X | X | X | X
+IBUPROFEN | 0 | X2 | X | X | X
+---

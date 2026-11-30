@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-CDASH-1038 expect=violation domain=PR
+#note "route: PRESENT PRTEST (subject PRTEST, COL); source corej/COREJ-CDASH-1038/COREJ-CDASH-1038-igexC21-PR.cdt pins 0; predicted 1 at rows none (one dataset-level finding) because PRTEST is present, so the var_exists disjunction is true for the dataset; the source carried none of the four names"
+#expectViolationCount 1
+# CDASHIG 2.1 §8.1.4 pp. 108-122 (PR), built by lane A-05 2026-11-03: the HR fields of PR at 2.1 (STUDYID, SITEID, SUBJID, PRTRT) plus every PR-table field the PR rules (and COREJ-CDASH-0032 (now COREJ-CDASH-0031)) read, in the IG order. The PR example CRFs (Example 1 prespecified, Example 2 spontaneously reported) print CRF metadata only; the PRCAT, PRTRT and PRCINTDU values follow their preprinted / permissible values (OUTPATIENT PROCEDURES, PULMONARY ANGIOGRAM, CARDIAC CATHETERIZATION, HOURS), every other value is synthetic (Q119 (a)): subject 001 has two prespecified procedures performed (one interrupted 2 HOURS), subject 002 a prespecified procedure not performed (PROCCUR N), subject 003 answers PRYN Y and has an ongoing free-text procedure with a dose, a dose adjustment with its reason, a medical history link and MedDRA codes, subject 004 answers PRYN N.
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset PR
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col PRYN type=Char
+col PRCAT type=Char
+col PRSCAT type=Char
+col PRTRT type=Char
+col PRPRESP type=Char
+col PROCCUR type=Char
+col PRSTDAT type=Char
+col PRONGO type=Char
+col PRENDAT type=Char
+col PRAENO type=Char
+col PRMHNO type=Char
+col PRDSTXT type=Char
+col PRDOSU type=Char
+col PRLOC type=Char
+col PRLAT type=Char
+col PRDIR type=Char
+col PRPORTOT type=Char
+col PRDOSADJ type=Char
+col PRADJ type=Char
+col PRITRPYN type=Char
+col PRCINTD type=Char
+col PRCINTDU type=Char
+col PRLLTCD type=Char
+col PRPTCD type=Char
+col PRHLTCD type=Char
+col PRHLGTCD type=Char
+col PRSOCCD type=Char
+col PRTEST type=Char
+---
+CDASH01 | 01 | 001 |  | OUTPATIENT PROCEDURES | IMAGING | PULMONARY ANGIOGRAM | Y | Y | 15-JAN-2020 |  | 15-JAN-2020 | 1 |  |  |  | LUNG | LEFT | UPPER | ENTIRE |  |  |  |  |  |  |  |  |  | | X
+CDASH01 | 01 | 001 |  | INPATIENT PROCEDURES |  | CARDIAC CATHETERIZATION | Y | Y | 16-JAN-2020 |  | 16-JAN-2020 |  |  |  |  |  |  |  |  |  |  | Y | 2 | HOURS |  |  |  |  | | X
+CDASH01 | 01 | 002 |  | OUTPATIENT PROCEDURES |  | PULMONARY ANGIOGRAM | Y | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | | X
+CDASH01 | 01 | 003 | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | | X
+CDASH01 | 01 | 003 |  |  |  | RADIOTHERAPY |  |  | 20-JAN-2020 | Y |  |  | 1 | 2 | Gy |  |  |  |  | Y | ADVERSE EVENT | N |  |  | 10061469 | 10061469 | 10042614 | 10042613 | 10042613 | X
+CDASH01 | 01 | 004 | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | | X
+---

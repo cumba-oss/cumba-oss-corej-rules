@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0695 expect=noViolation domain=ADMH
+#note "route: ABSENT MHSEV (subject MHSEV, ANY); source corej/COREJ-ADAM-0695/COREJ-ADAM-0695-adamig11_invalid_mh_not_one_to_one-ADMH.cdt pins 2 at rows 1,3; predicted 0 at rows none because each pair now has one member absent: MHSEV is absent beside MHSEVN, and the gate partner AESEV stands without its own pair mate; has_multiple_values_for excludes blank keys and dependents (D.13), so no disjunct can fire; the source fired on its full pair"
+#expectViolationCount 0
+# FIX-A2b 2026-11-12 hand case (ADaMIG 1.1 leg): MHSEV A coded 1 (row 1) and 2 (row 3) -> rows 1, 3 (OC11-081)
+#library-ref standard=adamig version=1-1
+#define standard=adamig version=1-1
+dataset ADMH structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHSEVN type=Num
+col AESEV type=Char
+col AESER type=Char
+col CMTRT type=Char
+---
+S1 | S1-001 | 1 | ASTHMA | Asthma | 1 | X | X | X
+S1 | S1-001 | 2 | DIABETES | Diabetes mellitus | 3 | X | X | X
+S1 | S1-002 | 1 | GOUT | Gout | 2 | X | X | X
+S1 | S1-002 | 2 | ECZEMA | Eczema | | X | X | X
+---

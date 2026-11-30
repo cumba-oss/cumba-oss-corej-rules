@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-0653 expect=violation domain=ADDEV
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source corej/COREJ-ADAM-0653/COREJ-ADAM-0653-m3_device_only-ADDEV.cdt pins 2; predicted 2 at rows 1,2 because device D1 holds BASE 5 and 6 within (S1-001, IMP) (BASETYPE absent, dropped from the partition); D2 holds 7 only - the source's pin"
+# lane A-MD 2026-10-23 hand case (ADaMIG 1.3 leg): review M3: device-only (no USUBJID): the same finding by device
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=1 SPDEVID=D1 BASE=5
+#expectViolationAt row=2 SPDEVID=D1 BASE=6
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col BASE type=Num
+col ABLFL type=Char
+col USUBJID type=Char
+col PARAM type=Char
+---
+S1 | D1 | IMP | 5 | 5 | Y | S1-001 | X
+S1 | D1 | IMP | 6 | 6 | | S1-001 | X
+S1 | D2 | IMP | 7 | 7 | Y | S1-001 | X
+S1 | D2 | IMP | 9 | 7 | | S1-001 | X
+---

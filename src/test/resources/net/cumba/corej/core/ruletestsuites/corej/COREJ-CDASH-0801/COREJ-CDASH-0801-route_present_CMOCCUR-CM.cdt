@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-0801 expect=noViolation domain=CM
+#note "route: PRESENT CMOCCUR (subject CMOCCUR, COL); source corej/COREJ-CDASH-0801/COREJ-CDASH-0801-fires_prior_ongoing_lowercase_23ongo-CM.cdt pins 1 at rows 1; predicted 0 at rows none because CMOCCUR is N on both records, so the ASPIRIN record of row 2 enters neither $cm_meds nor $cm_prior_end, and row 1's CMYN = N finds no recorded medication; the source fired at row 1 with CMOCCUR absent"
+#expectViolationCount 0
+#runLevel Info
+#library standard=cdashig version=2-3
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMYN type=Char
+col CMTRT type=Char
+col CMPRIOR type=Char
+col CMONGO type=Char
+col CMENDAT type=Char
+col CMOCCUR type=Char
+---
+S1 | 01 | 001 | N |  |  |  | | N
+S1 | 01 | 001 |  | ASPIRIN | Y | yes | | N
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-0642 expect=violation domain=ADDEV
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source corej/COREJ-ADAM-0642/COREJ-ADAM-0642-invalid_device_only_no_baseline-ADDEV.cdt pins 2; predicted 2 at rows 3, 4 because USUBJID is the constant X, which partitions nothing: device D2 still has BASE populated and neither its own nor a blank-SPDEVID flagged record; unchanged against the source"
+#expectViolationCount 2
+#expectViolationAt row=3
+#expectViolationAt row=4
+# lane A-MD 2026-10-23 hand case (ADaMIG 1.3 leg): no USUBJID (device-only): D2 unflagged, its two records
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col BASE type=Num
+col ABLFL type=Char
+col USUBJID type=Char
+col PARAM type=Char
+---
+S1 | D1 | IMP | 5 | 5 | Y | X | X
+S1 | D1 | IMP | 6 | 5 | | X | X
+S1 | D2 | IMP | 7 | 7 | | X | X
+S1 | D2 | IMP | 8 | 7 | | X | X
+---

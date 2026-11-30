@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-0654 expect=violation domain=ADDEV
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source corej/COREJ-ADAM-0654/COREJ-ADAM-0654-m3_device_only-ADDEV.cdt pins 1; predicted 1 at rows 4 because device D2 has two BASETYPE values within (S1-001, IMP) and its BASETYPE B has no ABLFL=Y record and no blank-SPDEVID flagged record - the source's pin"
+# lane A-MD 2026-10-23 hand case (ADaMIG 1.3 leg): review M3: device-only (no USUBJID): the same finding by device
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=4 SPDEVID=D2 BASETYPE=B
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col BASE type=Num
+col ABLFL type=Char
+col BASETYPE type=Char
+col USUBJID type=Char
+col PARAM type=Char
+---
+S1 | D1 | IMP | 5 | 5 | Y | A | S1-001 | X
+S1 | D1 | IMP | 6 | 6 | Y | B | S1-001 | X
+S1 | D2 | IMP | 7 | 7 | Y | A | S1-001 | X
+S1 | D2 | IMP | 8 | 8 |  | B | S1-001 | X
+---
