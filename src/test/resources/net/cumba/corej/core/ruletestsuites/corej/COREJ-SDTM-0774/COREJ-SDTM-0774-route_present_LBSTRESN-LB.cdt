@@ -1,0 +1,78 @@
+#!RuleTest
+#test COREJ-SDTM-0774 expect=violation domain=LB
+#note "route: PRESENT LBSTRESN (subject LBSTRESN, COL); source BUILD pins 0 at rows none; predicted 1 at rows 4 because row 4 has LBSTRESN 374 with LBSTRESU blank and test ALP carries IU/L on other records"
+#expectViolationCount 1
+#expectViolationAt row=4 USUBJID=ABC-001-001 LBSEQ=4
+# SDTMIG 3.2 §LB, Example 1 lb.xpt (LB pp. 5-6, rows 1-12, the table printed in two column parts) only; built by lane S03-LB 2026-10-22.
+# Every 3.2 Exp column (incl. LBBLFL) is printed. The IG's header typos LBSTRNRC and 'LB STAT' are read as LBSTNRC and LBSTAT; the SUPPLB
+#   (LBCLSIG) table is not carried (no LB rule reads it). Examples 2-3 not merged (pilot lesson 4). Synthetic DM: RFSTDTC = RFXSTDTC = 1999-06-21.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset LB
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBTEST   type=Char label="Lab Test or Examination Name"
+col LBCAT    type=Char label="Category for Lab Test"
+col LBSCAT   type=Char label="Subcategory for Lab Test"
+col LBORRES  type=Char label="Result or Finding in Original Units"
+col LBORRESU type=Char label="Original Units"
+col LBORNRLO type=Char label="Reference Range Lower Limit in Orig Unit"
+col LBORNRHI type=Char label="Reference Range Upper Limit in Orig Unit"
+col LBSTRESC type=Char label="Character Result/Finding in Std Format"
+col LBSTRESN type=Num label="Numeric Result/Finding in Standard Units"
+col LBSTRESU type=Char label="Standard Units"
+col LBSTNRLO type=Num label="Reference Range Lower Limit-Std Units"
+col LBSTNRHI type=Num label="Reference Range Upper Limit-Std Units"
+col LBSTNRC  type=Char label="Reference Range for Char Rslt-Std Units"
+col LBNRIND  type=Char label="Reference Range Indicator"
+col LBSTAT   type=Char label="Completion Status"
+col LBREASND type=Char label="Reason Test Not Done"
+col LBBLFL   type=Char label="Baseline Flag"
+col LBFAST   type=Char label="Fasting Status"
+col LBDRVFL  type=Char label="Derived Flag"
+col VISITNUM type=Num label="Visit Number"
+col VISIT    type=Char label="Visit Name"
+col LBDTC    type=Char label="Date/Time of Specimen Collection"
+---
+ABC | LB | ABC-001-001 | 1 | ALB | Albumin | CHEMISTRY |  | 30 | g/L | 35 | 50 | 3.0 | 3.0 | g/dL | 3.5 | 5 |  | LOW |  |  | Y | Y |  | 1 | Week 1 | 1999-06-19
+ABC | LB | ABC-001-001 | 2 | ALP | Alkaline Phosphatase | CHEMISTRY |  | 398 | IU/L | 40 | 160 | 398 | 398 | IU/L | 40 | 160 |  |  |  |  |  | Y |  | 1 | Week 1 | 1999-06-19
+ABC | LB | ABC-001-001 | 3 | ALP | Alkaline Phosphatase | CHEMISTRY |  | 350 | IU/L | 40 | 160 | 350 | 350 | IU/L | 40 | 160 |  |  |  |  |  | Y |  | 1 | Week 1 | 1999-06-20
+ABC | LB | ABC-001-001 | 4 | ALP | Alkaline Phosphatase | CHEMISTRY |  |  |  |  |  | 374 | 374 |  | 40 | 160 |  |  |  |  | Y | Y | Y | 1 | Week 1 | 1999-06-19
+ABC | LB | ABC-001-001 | 5 | WBC | Leukocytes | HEMATOLOGY |  | 5.9 | 10^9/L | 4 | 11 | 5.9 | 5.9 | 10^9/L | 4 | 11 |  |  |  |  | Y | Y |  | 1 | Week 1 | 1999-06-19
+ABC | LB | ABC-001-001 | 6 | LYMLE | Lymphocytes | HEMATOLOGY | DIFFERENTIAL | 6.7 | % | 25 | 40 | 6.7 | 6.7 | % | 25 | 40 |  | LOW |  |  | Y | Y |  | 1 | Week 1 | 1999-06-19
+ABC | LB | ABC-001-001 | 7 | NEUT | Neutrophils | HEMATOLOGY | DIFFERENTIAL | 5.1 | 10^9/L | 2 | 8 | 5.1 | 5.1 | 10^9/L | 2 | 8 |  |  |  |  | Y | Y |  | 1 | Week 1 | 1999-06-19
+ABC | LB | ABC-001-001 | 8 | PH | pH | URINALYSIS |  | 7.5 |  | 5.0 | 9.0 | 7.5 |  |  | 5.00 | 9.00 |  |  |  |  | Y | Y |  | 1 | Week 1 | 1999-06-19
+ABC | LB | ABC-001-001 | 9 | ALB | Albumin | CHEMISTRY |  |  |  |  |  |  |  |  |  |  |  |  | NOT DONE | INSUFFICIENT SAMPLE |  |  |  | 2 | Week 2 | 1999-07-21
+ABC | LB | ABC-001-001 | 10 | CHOL | Cholesterol | CHEMISTRY |  | 229 | mg/dL | 0 | <200 | 229 | 229 | mg/dL | 0 | 199 |  |  |  |  |  |  |  | 2 | Week 2 | 1999-07-21
+ABC | LB | ABC-001-001 | 11 | WBC | Leukocytes | HEMATOLOGY |  | 5.9 | 10^9/L | 4 | 11 | 5.9 | 5.9 | 10^9/L | 4 | 11 |  |  |  |  |  | Y |  | 2 | Week 2 | 1999-07-21
+ABC | LB | ABC-001-001 | 12 | PROT | Protein | URINALYSIS |  | MODERATE |  |  |  | MODERATE |  |  |  |  | NEGATIVE to TRACE | ABNORMAL |  |  |  |  |  | 2 | Week 2 | 1999-07-21
+---
+dataset DM
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RFSTDTC  type=Char label="Subject Reference Start Date/Time"
+col RFXSTDTC type=Char label="Date/Time of First Study Treatment"
+col ACTARM type=Char
+col ACTARMCD type=Char
+col AGE type=Num
+col AGEU type=Char
+col ARM type=Char
+col ARMCD type=Char
+col COUNTRY type=Char
+col DTHDTC type=Char
+col DTHFL type=Char
+col RACE type=Char
+col RFENDTC type=Char
+col RFICDTC type=Char
+col RFPENDTC type=Char
+col RFXENDTC type=Char
+col SEX type=Char
+col SITEID type=Char
+col SUBJID type=Char
+---
+ABC | DM | ABC-001-001 | 1999-06-21 | 1999-06-21 | X | X | 1 | DAYS | X | X | X | | | AMERICAN INDIAN OR ALASKA NATIVE | 1999-06-19 | 1999-06-19 | 1999-06-19 | 1999-06-19 | F | X | X
+---

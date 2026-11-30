@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-0076 expect=violation domain=AE
+#note "route: ABSENT AERLPRC (subject AERLPRC, ANY); source corej/COREJ-SDTM-0076/COREJ-SDTM-0076-every_arm-AE.cdt pins 3; predicted 2 at rows 1,2 because with AERLPRC absent (read as empty) row 3 has no populated judgement; rows 1 (AERLDEV NOT RELATED) and 2 (AERLPRT Y) fire with SPDEVID empty, row 4 carries SPDEVID"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col SPDEVID type=Char
+col AETERM type=Char
+col AERLDEV type=Char
+col AERLPRT type=Char
+col AEACN type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESER type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AESTDTC type=Char
+---
+S1 | AE | S1-001 | 1 |  | SPRAIN | NOT RELATED | | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01
+S1 | AE | S1-001 | 2 |  | SPRAIN |  | Y | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01
+S1 | AE | S1-001 | 3 |  | SPRAIN |  | | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01
+S1 | AE | S1-001 | 4 | HipX22 | OSTEOMYELITIS | PROBABLE | N | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01
+---

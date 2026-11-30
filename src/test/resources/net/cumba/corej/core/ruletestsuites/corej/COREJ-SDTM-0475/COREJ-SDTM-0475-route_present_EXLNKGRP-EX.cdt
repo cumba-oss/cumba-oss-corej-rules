@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-0475 expect=violation domain=EX
+#note "route: PRESENT EXLNKGRP (subject EXLNKGRP, ANY); source BUILD pins 0 at rows none; predicted 1 at rows (dataset level) because EX row 1 carries EXLNKGRP A1, EC is present and no RELREC is submitted, so RELREC holds no EX row"
+#expectViolationCount 1
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-03-28
+dataset EX
+col STUDYID type=Char
+col USUBJID type=Char
+col EXLNKGRP type=Char
+col DOMAIN type=Char
+col EXDOSE type=Num
+col EXDOSFRM type=Char
+col EXDOSU type=Char
+col EXENDTC type=Char
+col EXSEQ type=Num
+col EXSTDTC type=Char
+col EXTRT type=Char
+---
+X | X | A1 | EX | 1 | AEROSOL | % | 2020-01-01 | 1 | 2020-01-01 | X
+X | X |  | EX | 1 | AEROSOL | % | 2020-01-01 | 2 | 2020-01-01 | X
+---
+
+dataset EC
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN type=Char
+col ECDOSE type=Num
+col ECDOSFRM type=Char
+col ECDOSU type=Char
+col ECENDTC type=Char
+col ECSEQ type=Num
+col ECSTDTC type=Char
+col ECTRT type=Char
+---
+X | X | EC | 1 | AEROSOL | % | 2020-01-01 | 1 | 2020-01-01 | X
+---

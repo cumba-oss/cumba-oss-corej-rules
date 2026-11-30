@@ -1,0 +1,55 @@
+#!RuleTest
+#test COREJ-SDTM-0119 expect=noViolation domain=CM
+#note "route: ABSENT CMENRF (subject --ENRF, ANY); source BUILD pins 0; predicted 0 at rows none because the cursor reaches only CMSTRF (the one name ending in STRF or ENRF), which holds AFTER on every row, an allowable SDTMIG 3.3 value"
+#expectViolationCount 0
+# SDTMIG 3.3 §6.1.2 (CM) Examples 1-4 (pp. 95-97; same tables as 3.4 Examples 1-4, 3.3 has no Example 5), one CM table; built by lane S07-CM-AG 2026-10-22.
+#   Synthetic as in CM-3.4.body: CMDECOD (Q122 (b)), Ex2 row 1 CMSEQ 1 -> 4, #dictionaries dummy. Built for the 3.4-unbound 0380.
+#   ⚠ The 0382 stamp is VACUOUS, as in CM-3.4.body (0e fix pass FX-SDTM-B, D23 / review batch 2 L5): silent by construction (no IG term in the dummy dictionary).
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#dictionaries dummy
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMGRPID  type=Char
+col CMTRT    type=Char
+col CMDECOD  type=Char
+col CMCAT    type=Char
+col CMPRESP  type=Char
+col CMOCCUR  type=Char
+col CMSTAT   type=Char
+col CMREASND type=Char
+col CMDOSE   type=Num
+col CMDOSU   type=Char
+col CMDOSFRM type=Char
+col CMDOSFRQ type=Char
+col CMROUTE  type=Char
+col CMRSDISC type=Char
+col CMSTDTC  type=Char
+col CMENDTC  type=Char
+col CMSTRF type=Char
+---
+ABC | CM | ABC-0001 | 1 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | ONCE |  |  | 2004-01-01 | 2004-01-01 | AFTER
+ABC | CM | ABC-0001 | 2 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | ONCE |  |  | 2004-01-02 | 2004-01-02 | AFTER
+ABC | CM | ABC-0001 | 3 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | ONCE |  |  | 2004-01-03 | 2004-01-03 | AFTER
+ABC | CM | ABC-0001 | 4 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | ONCE |  |  | 2004-01-07 | 2004-01-07 | AFTER
+ABC | CM | ABC-0001 | 5 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | ONCE |  |  | 2004-01-07 | 2004-01-07 | AFTER
+ABC | CM | ABC-0001 | 6 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | ONCE |  |  | 2004-01-09 | 2004-01-09 | AFTER
+ABC | CM | ABC-0002 | 1 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | QD |  |  | 2004-01-01 | 2004-01-03 | AFTER
+ABC | CM | ABC-0002 | 2 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | BID |  |  | 2004-01-07 | 2004-01-07 | AFTER
+ABC | CM | ABC-0002 | 3 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | QD |  |  | 2004-01-09 | 2004-01-09 | AFTER
+ABC | CM | ABC-0003 | 1 |  | ASPIRIN | ACETYLSALICYLIC ACID |  |  |  |  |  | 100 | mg |  | PRN |  |  | 2004-01-01 | 2004-01-09 | AFTER
+ABC123 | CM | 1 | 4 |  | LITHIUM | LITHIUM | ANTI-CONVULSANT |  |  |  |  |  |  |  |  |  |  |  | | AFTER
+ABC123 | CM | 2 | 1 |  | VPA | VALPROIC ACID | ANTI-CONVULSANT |  |  |  |  |  |  |  |  |  |  |  | | AFTER
+ABC123 | CM | 1 | 1 |  | ZOLOFT | SERTRALINE |  | Y | Y |  |  |  |  |  |  |  |  |  | | AFTER
+ABC123 | CM | 1 | 2 |  | PROZAC | FLUOXETINE |  | Y | N |  |  |  |  |  |  |  |  |  | | AFTER
+ABC123 | CM | 1 | 3 |  | PAXIL | PAROXETINE |  | Y |  | NOT DONE | Didn't ask due to interruption |  |  |  |  |  |  |  | | AFTER
+ABC123 | CM | ABC123-765 | 1 | 1 | PEGINTRON | PEGINTERFERON ALFA-2B | HCV TREATMENT |  |  |  |  |  |  | INJECTION |  | SUBCUTANEOUS | COMPLETED SCHEDULED TREATMENT |  | | AFTER
+ABC123 | CM | ABC123-765 | 2 | 1 | RIBAVIRIN | RIBAVIRIN | HCV TREATMENT |  |  |  |  |  |  | TABLET |  | ORAL | COMPLETED SCHEDULED TREATMENT |  | | AFTER
+ABC123 | CM | ABC123-765 | 3 | 1 | BOCEPREVIR | BOCEPREVIR | HCV TREATMENT |  |  |  |  |  |  | TABLET |  | ORAL | COMPLETED SCHEDULED TREATMENT |  | | AFTER
+ABC123 | CM | ABC123-899 | 1 | 1 | PEGINTRON | PEGINTERFERON ALFA-2B | HCV TREATMENT |  |  |  |  |  |  | INJECTION |  | SUBCUTANEOUS | TOXICITY/INTOLERANCE |  | | AFTER
+ABC123 | CM | ABC123-899 | 2 | 1 | RIBAVIRIN | RIBAVIRIN | HCV TREATMENT |  |  |  |  |  |  | TABLET |  | ORAL | TOXICITY/INTOLERANCE |  | | AFTER
+ABC123 | CM | ABC123-899 | 3 | 1 | BOCEPREVIR | BOCEPREVIR | HCV TREATMENT |  |  |  |  |  |  | TABLET |  | ORAL | TOXICITY/INTOLERANCE |  | | AFTER
+---
