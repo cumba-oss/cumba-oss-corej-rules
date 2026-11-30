@@ -4,9 +4,9 @@ Core:
   Id: "COREJ-SDTM-1433"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when TSVCDREF names CDISC Controlled Terminology (begins\
-  \ with 'CDISC') and TSVALCD is not a term code of the Controlled Terminology version\
-  \ given in TSVCDVER."
+Description: "Raise an error when TSVCDREF names CDISC Controlled Terminology (is\
+  \ 'CDISC' or 'CDISC CT', leading and trailing blanks ignored) and TSVALCD is not\
+  \ a term code of the Controlled Terminology version given in TSVCDVER."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -26,8 +26,8 @@ Bindings:
   expression: "valid_codelist_dates(ct_package_types=[\"SDTM\"])"
 Check:
   expression: >-
-    prefix(TSVCDREF, 5) == "CDISC" and TSVCDVER in $held_dates and not empty($valid_term_codes) and
-    TSVALCD not in $valid_term_codes
+    trim(TSVCDREF) in ["CDISC", "CDISC CT"] and TSVCDVER in $held_dates and not
+    empty($valid_term_codes) and TSVALCD not in $valid_term_codes
 Outcome:
   Message: "TSVALCD is not a term code of the CDISC Controlled Terminology version\
     \ named in TSVCDVER; TSVALCD is the code of the term in TSVAL, taken from the\

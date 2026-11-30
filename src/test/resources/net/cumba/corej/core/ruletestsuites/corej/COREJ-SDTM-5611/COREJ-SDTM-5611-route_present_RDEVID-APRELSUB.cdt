@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-5611 expect=violation domain=APRELSUB
+#note "route: PRESENT RDEVID (subject RDEVID, COL); source corej/COREJ-SDTM-5611/COREJ-SDTM-5611-fires_32-APRELSUB.cdt pins 2 at rows 1,4 ; predicted 2 at rows 1,4 because adding RDEVID DEV001 to every row keeps the source's duplicate: rows 1 and 4 share APID AP01, RSUBJID S1-001, RDEVID DEV001, SREL MOTHER; rows 2 and 3 differ in SREL; pin unchanged from the source"
+#expectViolationCount 2
+#expectViolationAt row=1 APID=AP01 RSUBJID=S1-001 SREL=MOTHER RDEVID=DEV001
+#expectViolationAt row=4 APID=AP01 RSUBJID=S1-001 SREL=MOTHER RDEVID=DEV001
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+dataset APRELSUB label="Associated Persons Related to Subjects"
+col STUDYID type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+col RDEVID type=Char
+---
+S1 | AP01 | S1-001 | MOTHER | DEV001
+S1 | AP03 | S1-003 | AUNT, BIOLOGICAL PATERNAL | DEV001
+S1 | AP03 | S1-003 | CAREGIVER | DEV001
+S1 | AP01 | S1-001 | MOTHER | DEV001
+---

@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-SD0031 expect=violation domain=CM
+#note "route: ABSENT CMENDTC (subject --ENDTC, ANY); source pmda/PMDA-SD0031/PMDA-SD0031-violation_sd9720_end_branch-CM.cdt pins 1 at rows (count only; by derivation the collapsed finding there anchors at row 2); predicted 1 at rows 1 because CMENRF=AFTER on both rows makes the end disjunction TRUE on both while the three start columns are absent; every polarity-live empty leaf is decided, so the Message_Folded collapse reports one finding anchored at the first firing row"
+#expectViolationCount 1
+#expectViolationAt row=1
+#library standard=sdtmig version=3-4
+dataset CM class=INTERVENTIONS label="Concomitant Medications"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CMSEQ   type=Num  label="Sequence Number"
+col CMTRT   type=Char label="Reported Name of Drug, Med, or Therapy"
+col CMOCCUR type=Char label="CM Occurrence"
+col CMSTAT  type=Char label="Completion Status"
+col CMENRF type=Char
+---
+S1 | CM | 001 | 1 | ASPIRIN | N | | AFTER
+S1 | CM | 001 | 2 | IBUPROFEN | N | | AFTER

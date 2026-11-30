@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-2845 expect=violation domain=OE
+#note "route: ABSENT OESTNRLO (subject OESTNRLO, ANY); source corej/COREJ-SDTM-2845/COREJ-SDTM-2845-fires_stnrc_on_continuous_33-OE.cdt pins 1 at rows 3; predicted 1 at rows 3 because with OESTNRLO absent its not-empty leaf is FALSE everywhere and the Any group rests on OESTNRHI, which still carries 5 on row 3 beside the numeric OESTRESC 4 and OESTNRC NEGATIVE; no change against the source"
+#expectViolationCount 1
+#expectViolationAt row=3 USUBJID=S1-01 OESEQ=3
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+dataset OE class="FINDINGS" label="Ophthalmic Examinations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col OESEQ type=Num
+col OETESTCD type=Char
+col OETEST type=Char
+col OESTRESC type=Char
+col OESTRESN type=Num
+col OESTNRHI type=Num
+col OESTNRC type=Char
+col OEDTC type=Char
+col OEDY type=Num
+col OELAT type=Char
+col OELOBXFL type=Char
+col OELOC type=Char
+col OEMETHOD type=Char
+col OEORRES type=Char
+col OEORRESU type=Char
+col OESTRESU type=Char
+col VISITNUM type=Num
+---
+S1 | OE | S1-01 | 1 | NUMLCOR | Number of Letters Correct | TRACE |  |  | NEGATIVE TO TRACE | 2020-01-01 | 1 | BILATERAL | N | 5TH LUMBAR SPINOUS PROCESS | ACCELERATOR MASS SPECTROMETRY | X | % | % | 1
+S1 | OE | S1-01 | 2 | IOP | Intraocular Pressure | 3 | 3 |  | NEGATIVE TO TRACE | 2020-01-01 | 1 | BILATERAL | N | 5TH LUMBAR SPINOUS PROCESS | ACCELERATOR MASS SPECTROMETRY | X | % | % | 1
+S1 | OE | S1-01 | 3 | IOP | Intraocular Pressure | 4 |  | 5 | NEGATIVE | 2020-01-01 | 1 | BILATERAL | N | 5TH LUMBAR SPINOUS PROCESS | ACCELERATOR MASS SPECTROMETRY | X | % | % | 1
+---

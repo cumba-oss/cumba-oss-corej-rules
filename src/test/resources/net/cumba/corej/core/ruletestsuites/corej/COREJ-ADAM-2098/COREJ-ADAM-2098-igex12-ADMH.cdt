@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-ADAM-2098 expect=skipped domain=ADMH
+#note "IG-example stamp: scenarios/igex-bases/ADMH-1.2.body (sha256 d486d30f9125) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADMH-1.2.overrides.tsv): the example prints none of the columns the rule's variable template reads, so the engine does not run it on this base (Template did not match any columns in dataset); vacuous here, not a defect; its firing and silent hand cases carry it (meta PLAN-corej-q80-neighbour-triage P3-B, lane SA-Q80b/A, rule round 2026-11-SA, 2026-11-27).
+#expect-skip-reason "Template did not match any columns in dataset"
+# ADaMIG-OCCDS 1.1 §12.3 (Example 9: Analysis of Medical History Mapped to MedDRA), Table 12.3.1 Sample Medical History Data for Spontaneously Reported Events, p. 61; stamped at ADaMIG 1.2 (Q60 (a), Q351). Built by lane A-OC-1 2026-10-25 from the PyMuPDF table cells of p. 61.
+# All 11 printed columns and 6 rows kept; the Row column dropped; *DT columns written ISO. The table prints no STUDYID. Example 10 (Table 13.3.1, pre-specified MH, p. 64) is also ADMH and cannot be a second base (one ADMH base per version).
+#library-ref standard=adamig version=1-2
+#runLevel Info
+dataset ADMH structure=OCCDS
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHTERM type=Char label="Reported Term for the Medical History"
+col MHDECOD type=Char label="Dictionary-Derived Term"
+col MHBODSYS type=Char label="Body System or Organ Class"
+col MHCAT type=Char label="Category for Medical History"
+col MHSCAT type=Char label="Subcategory for Medical History"
+col MHSTDTC type=Char label="Start Date/Time of Medical History Event"
+col ASTDT type=Date label="Analysis Start Date"
+col MHENDTC type=Char label="End Date/Time of Medical History Event"
+col AENDT type=Date label="Analysis End Date"
+col MHENRF type=Char label="End Relative to Reference Period"
+---
+ABC-001 | ANEMIA | Anaemia | Blood and lymphatic system disorders | MEDICAL HISTORY | HEMATOLOGICAL/ LYMPHATIC | 2010-02-01 | 2010-02-01 |  |  | ONGOING
+ABC-001 | GERD | Gastroesophageal reflux disease | Gastrointestinal disorders | MEDICAL HISTORY | GASTROINTESTINAL | 2011-01-04 | 2011-01-04 | 2011-01-04 | 2011-01-04 | 
+ABC-001 | NAUSEA | Nausea | Gastrointestinal disorders | MEDICAL HISTORY | GASTROINTESTINAL | 2011-01-10 | 2011-01-10 | 2011-01-10 | 2011-01-10 | 
+ABC-001 | SPLEEN PAIN | Abdominal pain | Gastrointestinal disorders | MEDICAL HISTORY | GASTROINTESTINAL | 2011-01-15 | 2011-01-15 | 2011-01-15 | 2011-01-15 | 
+ABC-001 | ASTHMA | Asthma | Respiratory, thoracic and mediastinal disorders | MEDICAL HISTORY | RESPIRATORY | 2011-01-17 | 2011-01-17 | 2011-01-17 | 2011-01-17 | 
+ABC-002 | SEASONAL ALLERGIES | Seasonal allergy | Immune system disorders | MEDICAL HISTORY | RESPIRATORY | 2011-05-14 | 2011-05-14 | 2011-06-01 | 2011-06-01 | 
+---

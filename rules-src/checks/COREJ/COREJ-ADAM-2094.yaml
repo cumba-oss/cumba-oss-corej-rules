@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2094"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on an ADSL record, a numeric companion *N (a variable\
+  \ whose name ends in N, other than one ending in FN) is populated, its coded variable\
+  \ * (the same name without the final N) is present in the dataset, and * is empty\
+  \ on that record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    not empty(*N) and var_exists(*) and empty(*)
+Outcome:
+  Message: "The numeric companion *N is populated on this record but its coded variable\
+    \ * is empty; *N is the numeric code for * on the same record, so it cannot be\
+    \ populated where * is empty."
+  Message_Folded: "The coded variable * of a populated *N not populated in any record\
+    \ of the dataset, and at least one record meets the rest of the condition: The\
+    \ numeric companion *N is populated on this record but its coded variable * is\
+    \ empty; *N is the numeric code for * on the same record, so it cannot be populated\
+    \ where * is empty."
+wildcardExclude:
+- "*FN"
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "every ADSL coded variable and its N companion — the pairs of\
+    \ COREJ-ADAM-0010"
+  Plain_Text: "Where ADSL contains a coded variable and its N companion, a populated\
+    \ companion must have its coded variable populated on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0010\
+    \ (meta PLAN-corej-q80-neighbour-triage, the amended Q80 method, CLOSE-OUT §D.3;\
+    \ precedent COREJ-ADAM-2077 / 2081, review RV-QADAMBDS MED-2). A numeric code\
+    \ of an empty value codes nothing: an analysis by the companion counts the subject\
+    \ under a group whose label is missing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2094"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2094"
+        Version: "1"
+      Version: "1.0"

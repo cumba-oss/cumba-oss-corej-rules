@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-0448 expect=violation domain=EC
+#note "route: PRESENT ECMOOD (subject ECMOOD, COL); source corej/COREJ-CDASH-0448/COREJ-CDASH-0448-fires_zero_dose_20-EC.cdt pins 1 at rows 2; predicted 1 at rows 2 because row 2 records a zero dose (ECDSTXT 0) with ECMOOD PERFORMED, not SCHEDULED, and ECTRT absent reads as not PLACEBO; row 1's dose is 2; unchanged against the source"
+#expectViolationCount 1
+#expectViolationAt row=2
+#runLevel Info
+#library standard=cdashig version=2-0
+dataset EC
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col ECSTDAT type=Char
+col ECOCCUR type=Char
+col ECDSTXT type=Char
+col ECMOOD type=Char
+---
+S1 | 01 | 001 | 15-JAN-2020 | Y | 2 | PERFORMED
+S1 | 01 | 001 | 16-JAN-2020 | N | 0 | PERFORMED
+---

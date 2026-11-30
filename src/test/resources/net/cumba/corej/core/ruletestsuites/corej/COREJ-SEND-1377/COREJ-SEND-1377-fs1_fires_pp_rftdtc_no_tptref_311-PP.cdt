@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-1377 expect=violation domain=PP
+#note "F-S1 (meta PLAN-corej-q80-neighbour-triage, lane SA-Q80b/E, 2026-11-27) sensitivity arm: PPENINT and PPRFTDTC populated, PPTPTREF empty on row 1 -> 1 (PPRFTDTC is no alternative reference: an IG example never relaxes a rule). RED-FIRST: the PP form accepted PPRFTDTC and is silent. Pin derived before the run."
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PP
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPENINT  type=Char
+col PPTPTREF type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-1 | 1 | PT0H |  | 2008-04-08T09:00
+S1 | PP | S1-1 | 2 | PT0H | Day 1 Dose | 2008-04-08T09:00
+---

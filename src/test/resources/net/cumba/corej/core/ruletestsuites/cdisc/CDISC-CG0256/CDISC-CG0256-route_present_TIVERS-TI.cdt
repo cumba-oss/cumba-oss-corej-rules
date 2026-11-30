@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0256 expect=noViolation domain=TI
+#note "route: PRESENT TIVERS (subject TIVERS, COL); source cdisc/CDISC-CG0256/CDISC-CG0256-invalid-TI.cdt pins 2 at rows 1,2; predicted 0 at rows none because TIVERS is present so not var_exists('TIVERS') is false on every row"
+#expectViolationCount 0
+# Rule:Description: Raise an error when TIVERS is not present and IETESTCD is not unique within the TI dataset.
+dataset TI label="Trial Inclusion/ Exclusion Criteria"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col IETESTCD type=Char label="Incl/Excl Criterion Short Name" format=$IETESTCD.
+col IETEST type=Char label="Inclusion/Exclusion Criterion" format=$IETEST.
+col TIVERS type=Char
+col IECAT type=Char
+---
+CDISCPILOT01 | TI | INCL01 | Males and postmenopausal females at least 50 years of age | X | EXCLUSION
+CDISCPILOT01 | TI | INCL01 | Males and postmenopausal females at least 50 years of age | X | EXCLUSION
+---

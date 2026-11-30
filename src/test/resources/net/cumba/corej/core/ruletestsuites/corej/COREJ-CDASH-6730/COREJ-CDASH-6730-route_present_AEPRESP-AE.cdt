@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-CDASH-6730 expect=violation domain=AE
+#note "route: PRESENT AEPRESP (subject AEPRESP, COL); source corej/COREJ-CDASH-6730/COREJ-CDASH-6730-fires_neither_populated_20-AE.cdt pins 1 at rows 2; predicted 1 at rows 2 because row 2 has neither AESEV nor AETOXGR and, with AEOCCUR absent, the added AEPRESP N makes it a spontaneous event; rows 1 and 3 carry a grading"
+#expectViolationCount 1
+#expectViolationAt row=2
+#runLevel Info
+#library standard=cdashig version=2-0
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AESEV type=Char
+col AETOXGR type=Char
+col AEPRESP type=Char
+col AEOUT type=Char
+col AEREL type=Char
+col AESTDAT type=Char
+---
+S1 | 01 | 001 | HEADACHE | MILD | | N | FATAL | X | X
+S1 | 01 | 001 | NAUSEA |  | | N | FATAL | X | X
+S1 | 01 | 002 | RASH |  | 2 | N | FATAL | X | X
+---

@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0254 expect=violation domain=SUPPMI
+#note "route: PRESENT POOLID (subject POOLID, COL); source cdisc/CDISC-SEND-0254/CDISC-SEND-0254-invalid-SUPPMI.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because rows 1,2 repeat their key tuple"
+#expectViolationCount 2
+#expectViolationAt row=1 QVAL=Myofiber
+#expectViolationAt row=2 QVAL=Primary
+#library standard=sendig version=3-0
+dataset SUPPMI label="Supplemental Qualifiers for MI"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+col QORIG    type=Char label="Origin"
+col QEVAL    type=Char label="Evaluator"
+col POOLID type=Char
+---
+123 | MI | 123-01 | MISEQ | 3 | MIRESMOD | Result Modifiers | Myofiber    | COLLECTED | PATHOLOGIST | X
+123 | MI | 123-01 | MISEQ | 3 | MIRESMOD | Result Modifiers | Primary     | COLLECTED | PATHOLOGIST | X
+123 | MI | 123-01 | MISEQ | 7 | MIRESMOD | Result Modifiers | Multicentric | COLLECTED | PATHOLOGIST | X

@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-SDTM-0498"
   Status: "Published"
   Version: "2"
-Description: "Raise an informational issue when VISIT or VISITDY is populated and\
-  \ VISITNUM is empty or absent on a record."
+Description: "Raise an informational issue when the dataset contains VISIT or VISITDY\
+  \ and does not contain VISITNUM."
 Severity: "Info"
 Executability: "Fully Executable"
 Scope:
@@ -13,36 +13,35 @@ Scope:
     Include:
     - "EX"
     - "SU"
-Requirements:
-  Variables:
-    Any:
-    - "VISIT"
-    - "VISITDY"
 Check:
   expression: >-
-    (not empty(VISIT) or not empty(VISITDY)) and empty(VISITNUM)
+    (var_exists("VISIT") or var_exists("VISITDY")) and not var_exists("VISITNUM")
 Outcome:
-  Message: "VISIT or VISITDY is populated but VISITNUM is empty; VISITNUM may be added\
-    \ as a timing variable when the record occurs within a clinical encounter, and\
-    \ VISIT and VISITDY are then permissible beside it."
-  Message_Folded: "VISITNUM absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: VISIT or VISITDY is\
-    \ populated but VISITNUM is empty; VISITNUM may be added as a timing variable\
-    \ when the record occurs within a clinical encounter, and VISIT and VISITDY are\
-    \ then permissible beside it."
+  Message: "The dataset carries VISIT or VISITDY but not VISITNUM; VISITNUM may be\
+    \ added to the domain as an additional timing variable, and VISIT and VISITDY\
+    \ would then also be permissible qualifiers."
 Source:
   Class: "Interventions"
   Domain: "EX, SU"
-  Variable: "VISITNUM"
-  Plain_Text: "VISIT and VISITDY are permissible only as companions of VISITNUM; where\
-    \ VISIT or VISITDY is populated, VISITNUM should be populated."
+  Variable: "VISIT, VISITDY, VISITNUM"
+  Plain_Text: "A dataset that carries VISIT or VISITDY also carries VISITNUM: Assumption\
+    \ 4a makes VISIT and VISITDY permissible qualifiers only once VISITNUM has been\
+    \ added to the domain."
   Severity: "Info"
   Rationale: "None of VISITNUM, VISIT or VISITDY is in the EX table; Assumption 4a\
-    \ admits them conditionally and in order — VISITNUM first, VISIT/VISITDY then.\
-    \ VISITNUM is the SUBJECT, read ungated with Message folded (which also reports\
-    \ the column-presence form: VISIT carried without a VISITNUM column); VISIT and\
-    \ VISITDY are alternative TRIGGERs, gated as one Any group. A rung two higher\
-    \ would read the conditional as a precondition — a shape S4 and Q24 do not rung."
+    \ admits them as columns, conditionally and in order — VISITNUM added to the domain\
+    \ first, VISITDY and VISIT then permissible. The sentence speaks of adding variables\
+    \ to the domain, so it is a column statement (the presence reading, Q80; route\
+    \ of the Q80N triage): one finding per dataset that carries VISIT or VISITDY without\
+    \ a VISITNUM column, whether they are populated or not. The record-level content\
+    \ of VISITNUM is §4.4.5 / §4.1.4.5's VISITNUM should generally be populated, even\
+    \ for unplanned visits, which the class-wide value rule COREJ-SDTM-7251 carries\
+    \ at WARNING: a record with VISIT or VISITDY populated and VISITNUM empty, where\
+    \ the dataset carries VISITNUM, is that rule's finding, not this one's (until\
+    \ 2026-11-27 this entry read the column statement per record). SU (the merged\
+    \ COREJ-SDTM-0942) reads the same Assumption 4a. A rung two higher would read\
+    \ the conditional as a precondition — a shape S4 and Q24 do not rung. Roles: the\
+    \ dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

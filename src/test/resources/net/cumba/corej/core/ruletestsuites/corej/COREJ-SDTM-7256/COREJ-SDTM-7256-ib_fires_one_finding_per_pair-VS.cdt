@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=violation domain=VS
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: VS, a second Findings domain of the class scope: SYSBP is baselined for A and B; S1-C has three post-baseline SYSBP records on one date (three positions) and no baseline -> one finding for the pair, on C's record with the largest VSSEQ (row 7).; column-absent case: DM has no ARMNRS; VS has no VSLOBXFL"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=7
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A
+S1 | DM | S1-B | 2020-01-10 | A | A
+S1 | DM | S1-C | 2020-01-10 | A | A
+---
+
+dataset VS class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTEST type=Char
+col VSPOS type=Char
+col VSORRES type=Char
+col VSBLFL type=Char
+col VSDTC type=Char
+---
+S1 | VS | S1-A | 1 | SYSBP | Systolic Blood Pressure | SUPINE | 120 | Y | 2020-01-05
+S1 | VS | S1-A | 2 | SYSBP | Systolic Blood Pressure | SUPINE | 120 |  | 2020-02-05
+S1 | VS | S1-B | 3 | SYSBP | Systolic Blood Pressure | SUPINE | 120 | Y | 2020-01-05
+S1 | VS | S1-B | 4 | SYSBP | Systolic Blood Pressure | SUPINE | 120 |  | 2020-02-05
+S1 | VS | S1-C | 5 | SYSBP | Systolic Blood Pressure | SUPINE | 120 |  | 2020-02-05
+S1 | VS | S1-C | 6 | SYSBP | Systolic Blood Pressure | STANDING | 120 |  | 2020-02-05
+S1 | VS | S1-C | 7 | SYSBP | Systolic Blood Pressure | SITTING | 120 |  | 2020-02-05
+---

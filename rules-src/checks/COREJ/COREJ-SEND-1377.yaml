@@ -4,8 +4,7 @@ Core:
   Id: "COREJ-SEND-1377"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PPENINT is populated and both PPTPTREF and PPRFTDTC\
-  \ are empty or absent."
+Description: "Raise an error when --ENINT is populated and --TPTREF is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,52 +13,89 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "PPENINT"
+    - "--ENINT"
 Check:
   expression: >-
-    not empty(PPENINT) and empty(PPTPTREF) and empty(PPRFTDTC)
+    not empty(--ENINT) and empty(--TPTREF)
 Outcome:
-  Message: "PPENINT is populated but neither PPTPTREF nor PPRFTDTC is; PPENINT is\
-    \ the end of an assessment interval relative to the time point reference, so the\
-    \ reference must be named in PPTPTREF or its date/time given in PPRFTDTC."
-  Message_Folded: "PPTPTREF and PPRFTDTC absent or not populated in any record of\
-    \ the dataset, and at least one record meets the rest of the condition: PPENINT\
-    \ is populated but neither PPTPTREF nor PPRFTDTC is; PPENINT is the end of an\
-    \ assessment interval relative to the time point reference, so the reference must\
-    \ be named in PPTPTREF or its date/time given in PPRFTDTC."
+  Message: "--ENINT is populated but --TPTREF is empty; --ENINT is the end of the\
+    \ assessment interval relative to the time point reference --TPTREF, so --TPTREF\
+    \ must be populated wherever --ENINT is."
+  Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ENINT is populated\
+    \ but --TPTREF is empty; --ENINT is the end of the assessment interval relative\
+    \ to the time point reference --TPTREF, so --TPTREF must be populated wherever\
+    \ --ENINT is."
 Source:
   Class: "Findings"
-  Domain: "PP"
-  Variable: "PPTPTREF, PPRFTDTC"
-  Plain_Text: "A PP record whose PPENINT is populated names the reference that end\
-    \ is relative to — in PPTPTREF, or by its date/time in PPRFTDTC."
+  Domain: "ALL"
+  Variable: "--TPTREF"
+  Plain_Text: "Where --ENINT is populated, --TPTREF is populated."
   Severity: "Error"
-  Rationale: "The interval-end form of COREJ-SEND-1376 (COREJ-SDTM-1198's shape)."
+  Rationale: "The record reading of the interval end (family F-S1, meta PLAN-corej-q80-neighbour-triage,\
+    \ ruled by precedent): §4.4.7.2.3 makes the interval relative to the --TPTREF\
+    \ anchor and the SDTM v1.5 row defines it so, and the --EVLINT cells of EG, CV\
+    \ and RE state when the interval variables are filled (used in place of --STINT\
+    \ and --ENINT when --TPTREF is not available), so an interval is recorded in --ENINT\
+    \ only where the record has its --TPTREF (the content sentence, CLOSE-OUT §D.3).\
+    \ PP's own cell defines PPENINT relative to Time Point Reference (PPTPTREF) in\
+    \ every version, so PP takes the class form's reading: the class form COREJ-SEND-7025\
+    \ merges into this entry (R1: the smallest id of the set survives) and its Domains.Exclude:\
+    \ [PP] goes. PPRFTDTC is no alternative reference: until 2026-11-27 this entry\
+    \ accepted a populated PPRFTDTC in place of PPTPTREF, read from the 3.1 and 3.0\
+    \ PP Example 1 alone (PPENINT with PPRFTDTC and no PPTPTREF column, p. 129:19–\
+    23, p. 134:5–9); no sentence names PPRFTDTC as a substitute (the 3.0 / DART 1.2\
+    \ PPTPTREF cell makes PPTPTREF the basis for PPRFTDTC), and an IG example never\
+    \ relaxes a rule (Q6·B26 / Q71): those examples are pinned reporters. SENDIG 3.0:\
+    \ the leg moves to the presence form COREJ-SEND-1537 (Leg moves): SENDIG 3.0 defines\
+    \ --ENINT in PP only, has no --EVLINT and no §4.4.7.2.3 (§4.4.7, p. 31:28, Not\
+    \ all time points will require all of these variables), so the record test at\
+    \ 3.0 is a named gap, as the 3.0 leg of COREJ-SEND-0723 / 7029. SENDIG-DART 1.1\
+    \ / 1.2, SENDIG-GENETOX 1.0 (taken by precedent, F-2's split: the form follows\
+    \ each leg's own sentence): each leg states that it is used in conjunction with\
+    \ (GENETOX: based upon) SENDIG v3.1 (DART 1.1) or v3.1.1 (DART 1.2, GENETOX 1.0),\
+    \ whose §4.4.7.2.3 and --EVLINT cells are the content sentence, and keeps PP by\
+    \ its own §1.3 (DART 1.2 prints the PP cell itself, Appendix G; its PCEVLINT cell\
+    \ states no relation to the interval variables) — so the three legs take the record\
+    \ form, on PP. One operand per entry, as the EG pair: COREJ-SEND-1376 is the other\
+    \ side. A dataset with --ENINT and no --TPTREF column is reported once through\
+    \ the fold. Roles: --TPTREF the SUBJECT, read ungated with Message folded (2-1);\
+    \ --ENINT the TRIGGER, gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SENDIG"
-    Version: "3.0"
+    Version: "3.1"
+    Scope:
+      Classes:
+        Include:
+        - "FINDINGS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1377"
         Version: "1"
       Version: "1.0"
-  - Name: "SENDIG"
-    Version: "3.1"
-    References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
-        Id: "COREJ-SEND-1377"
+        Id: "COREJ-SEND-7025"
         Version: "1"
       Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
+    Scope:
+      Classes:
+        Include:
+        - "FINDINGS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1377"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7025"
         Version: "1"
       Version: "1.0"
   - Name: "SENDIG-DART"

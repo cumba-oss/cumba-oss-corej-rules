@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-2430 expect=violation domain=OM
+#note "route: PRESENT OMPORTOT (subject OMPORTOT, COL); source corej/COREJ-SEND-2430/COREJ-SEND-2430-dup_specimen-OM.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because the toggled column holds one value on all 3 rows, so the source duplicate (SUB1, WEIGHT, LIVER; rows 1-2) survives; row 3 (OWBW) is unique"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=SUB1 OMSEQ=1
+#expectViolationAt row=2 USUBJID=SUB1 OMSEQ=2
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset OM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col OMTESTCD type=Char
+col OMSPEC   type=Char
+col OMPORTOT type=Char
+col OMDTC type=Char
+col OMNOMDY type=Num
+col OMORRES type=Char
+col OMORRESU type=Char
+col OMSEQ type=Num
+col OMSTRESC type=Char
+col OMSTRESN type=Num
+col OMSTRESU type=Char
+col OMTEST type=Char
+---
+MOCK | OM | SUB1 | WEIGHT | LIVER | ALL | 2020-01-01 | 1 | X | % | 1 | X | 1 | % | Circumference
+MOCK | OM | SUB1 | WEIGHT | LIVER | ALL | 2020-01-01 | 1 | X | % | 2 | X | 1 | % | Circumference
+MOCK | OM | SUB1 | OWBW | LIVER | ALL | 2020-01-01 | 1 | X | % | 3 | X | 1 | % | Circumference
+---

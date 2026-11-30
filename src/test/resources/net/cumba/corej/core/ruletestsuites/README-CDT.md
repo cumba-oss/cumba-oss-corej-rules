@@ -555,6 +555,10 @@ The requirements a `skipped` scenario can be built on
 | `Requirements.Datasets` | the whole `dataset` block for that name | the run must carry it |
 | a qualified `DATASET.VARIABLE` entry | the foreign `dataset` block, or that column in it | the foreign metadata decides the entry |
 
+When a scenario lacks several of the columns these requirements name, the rule skips on the FIRST unmet facet
+only, in the gate's order — `All` entry by entry, then `Any`, then `None`, then `All_Or_None` — and its skip reason
+names that one; every other missing column is beside the cause, not the cause.
+
 ⚑⚑ **Field-name note, 2026-08-24.** A variable requirement used to be spelled
 `Scope.Variables.Include` / `.Exclude`; it is now
 `Requirements.Variables.All` / `.None`, with the new `.Any` facet

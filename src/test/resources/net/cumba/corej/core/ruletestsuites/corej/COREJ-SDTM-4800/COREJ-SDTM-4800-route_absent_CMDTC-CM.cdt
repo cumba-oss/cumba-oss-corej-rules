@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-4800 expect=noViolation domain=CM
+#note "route: ABSENT CMDTC (subject --DTC, ANY); source corej/COREJ-SDTM-4800/COREJ-SDTM-4800-fires_interventions_dtc_fallback_32-CM.cdt pins 1 at rows 1; predicted 0 at rows - because row 1 fired in the source only through its collection date CMDTC 1999-07-10; without CMDTC and with CMSTDTC empty, coalesce gives no complete date and is_complete_date_part is false; row 2 CMSTDTC 1999-06-05 lies in the SCREENING element and matches EPOCH"
+#expectViolationCount 0
+#library standard=sdtmig version=3-2
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMSTDTC type=Char
+col EPOCH type=Char
+---
+ABC | CM | ABC-001 | 1 | ASPIRIN |  | SCREENING
+ABC | CM | ABC-001 | 2 | IBUPROFEN | 1999-06-05 | SCREENING
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+---
+ABC | SE | ABC-001 | 1 | SCRN | 1999-06-01 | 1999-06-19 | SCREENING
+ABC | SE | ABC-001 | 2 | TRT | 1999-06-19 | 1999-08-01 | TREATMENT
+---

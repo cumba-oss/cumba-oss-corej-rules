@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1207"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains ATOXGR and\
+  \ ATOXGRN and, among the records on which both are populated, one value of ATOXGR\
+  \ corresponds to more than one value of ATOXGRN."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "ATOXGR"
+    - "ATOXGRN"
+Check:
+  expression: >-
+    has_multiple_values_for(ATOXGRN, ATOXGR)
+Outcome:
+  Message: "ATOXGRN has more than one value for this record's value of ATOXGR, among\
+    \ the records where both are populated; ATOXGRN codes ATOXGR to numeric, one code\
+    \ per ATOXGR value."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "ATOXGRN, ATOXGR"
+  Plain_Text: "Where an OCCDS dataset of SubClass ADVERSE EVENT carries ATOXGR and\
+    \ ATOXGRN, each value of ATOXGR must correspond to exactly one value of ATOXGRN\
+    \ across the dataset, over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "ATOXGRN is the numeric coding of the analysis toxicity grade ATOXGR;\
+    \ an ATOXGR value with two codes is counted under two numeric values in every\
+    \ table sorted or modelled by ATOXGRN."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1207"
+        Version: "1"
+      Version: "1.0"

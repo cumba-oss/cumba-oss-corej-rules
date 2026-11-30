@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-2084 expect=violation domain=ADAE
+# G-ADAM-3 / 2093 firing arm (OCCDS, ADaMIG 1-3): row 1 APHASE and PHSDT populated -> silent; row 2 PHSDT populated, APHASE empty -> reported. RED-FIRST: 2084 keeps BDS before row 10 (an OCCDS dataset is out of Scope). (meta PLAN-corej-q80-neighbour-triage row 10, lane SA-Q80/P3-A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col APHASE type=Char
+col PHSDT type=Num
+---
+S1 | S1-001 | 1 | HEADACHE | Headache | TREATMENT | 21000
+S1 | S1-001 | 2 | NAUSEA | Nausea |  | 21031
+---

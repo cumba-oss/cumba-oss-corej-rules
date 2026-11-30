@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-0676 expect=noViolation domain=ADMH
+#note "route: ABSENT MHSEVN (subject MHSEVN, ANY); source corej/COREJ-ADAM-0676/COREJ-ADAM-0676-adamig12_invalid_mh_value-ADMH.cdt pins 1 at rows 2 (derived from the source body: MHSEVN 4 on row 2, 3 on row 3, row 4 empty); predicted 0 at rows - because MHSEVN is absent and the only read member AESEVN is Num 1 on every row, which is in [1, 2, 3], so the last leaf (value() not in [1, 2, 3]) is false on every cell; the gate Any [AESEVN, MHSEVN] is met by AESEVN, so the rule executes"
+#expectViolationCount 0
+# FIX-A2b 2026-11-12 hand case (ADaMIG 1.2 leg): MHSEVN 4 on row 2 -> one finding (the MH spelling, OC11-081)
+#library-ref standard=adamig version=1-2
+#define standard=adamig version=1-2
+dataset ADMH structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHSEV type=Char
+col AESEVN type=Num
+---
+S1 | S1-001 | 1 | ASTHMA | Asthma | MILD | 1
+S1 | S1-001 | 2 | DIABETES | Diabetes mellitus | MILD | 1
+S1 | S1-002 | 1 | GOUT | Gout | SEVERE | 1
+S1 | S1-002 | 2 | ECZEMA | Eczema | | 1
+---

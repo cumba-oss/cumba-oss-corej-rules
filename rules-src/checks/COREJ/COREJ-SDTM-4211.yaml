@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4211"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the DE dataset contains an Events\
+  \ qualifier the SDTMIG-MD lists as not generally used in DE."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DE"
+Check:
+  expression: >-
+    upper(varname()) in ["DEBODSYS", "DESER", "DEACN", "DEREL", "DERELNST", "DEPATT", "DEOUT",
+    "DESCAN", "DESCONG", "DESDISAB", "DESDTH", "DESHOSP", "DESLIFE", "DESOD", "DESMIE", "DECONTRT",
+    "DETOX", "DETOXGR"]
+Outcome:
+  Message: "This qualifier is one the SDTMIG-MD lists as not generally used in Device\
+    \ Events; DE records events of a device, which these subject-event qualifiers\
+    \ do not describe."
+Source:
+  Class: "Events"
+  Domain: "DE"
+  Variable: "DEBODSYS, DESER, DEACN, DEREL, DERELNST, DEPATT, DEOUT, DESCAN, DESCONG,\
+    \ DESDISAB, DESDTH, DESHOSP, DESLIFE, DESOD, DESMIE, DECONTRT, DETOX, DETOXGR"
+  Plain_Text: "DE does not contain the Events qualifiers that SDTMIG-MD (1.0 and 1.1)\
+    \ lists as not generally used in DE."
+  Severity: "Info"
+  Rationale: "The IG names the Events qualifiers that describe a subject's event (seriousness,\
+    \ outcome, causality) and not a device's; a DE carrying one is unusual and worth\
+    \ a look. The 18 names are the assumption's own list with the DE prefix; the single-hyphen\
+    \ -TOXGR is read as --TOXGR (an IG typo). Roles: the column name the SUBJECT (variable\
+    \ cursor)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4211"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4211"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-7251 expect=violation domain=MH
+#note "Fold FOLD-S1b (RV-FOLD L-4), lane SA-Q80b/S1 2026-11-27, pin derived before the run: the Events reach - an MH dataset carrying VISITNUM with row 2 empty -> 1 at row 2."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MH class=EVENTS label="Medical History"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MHSEQ    type=Num
+col MHTERM   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA       | 1 | SCREENING
+S1 | MH | S1-001 | 2 | HYPERTENSION |   | UNSCHEDULED
+---

@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-SDTM-1198"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --ENINT is populated and both --TPTREF and --RFTDTC\
-  \ are empty or absent."
+Description: "Raise an error when the dataset contains --ENINT and contains neither\
+  \ --TPTREF nor --RFTDTC."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -13,34 +13,31 @@ Scope:
     - "INTERVENTIONS"
     - "EVENTS"
     - "FINDINGS"
-Requirements:
-  Variables:
-    All:
-    - "--ENINT"
 Check:
   expression: >-
-    not empty(--ENINT) and empty(--TPTREF) and empty(--RFTDTC)
+    var_exists("--ENINT") and not var_exists("--TPTREF") and not var_exists("--RFTDTC")
 Outcome:
-  Message: "--ENINT is populated but neither --TPTREF nor --RFTDTC is; --ENINT is\
-    \ the end of an assessment interval relative to the time point reference, so the\
-    \ reference must be named in --TPTREF or its date/time given in --RFTDTC."
-  Message_Folded: "--TPTREF and --RFTDTC absent or not populated in any record of\
-    \ the dataset, and at least one record meets the rest of the condition: --ENINT\
-    \ is populated but neither --TPTREF nor --RFTDTC is; --ENINT is the end of an\
-    \ assessment interval relative to the time point reference, so the reference must\
-    \ be named in --TPTREF or its date/time given in --RFTDTC."
+  Message: "The dataset carries --ENINT but neither --TPTREF nor --RFTDTC; --ENINT\
+    \ is the end of an assessment interval relative to the time point reference, so\
+    \ a dataset that carries --ENINT must also carry --TPTREF or --RFTDTC."
 Source:
   Class: "INTERVENTIONS, EVENTS, FINDINGS"
   Domain: "ALL"
-  Variable: "--TPTREF, --RFTDTC"
-  Plain_Text: "A record whose planned end of assessment interval (--ENINT) is populated\
-    \ names the reference that end is relative to — the time point reference in --TPTREF,\
-    \ or its date/time in --RFTDTC."
+  Variable: "--ENINT, --TPTREF, --RFTDTC"
+  Plain_Text: "A dataset that carries --ENINT (the planned end of an assessment interval,\
+    \ relative to the time point reference) also carries a column naming that reference\
+    \ — the time point reference --TPTREF, or its date/time --RFTDTC."
   Severity: "Error"
-  Rationale: "COREJ-SDTM-1197 for the interval's end; the IG's PP Example 3 gives\
-    \ PPENINT relative to PPRFTDTC alone (3.4 p. 274:51). Roles: --TPTREF and --RFTDTC\
-    \ the SUBJECTs, ungated with Message folded (2-1); --ENINT a TRIGGER (2-2, in\
-    \ Variables.All)."
+  Rationale: "COREJ-SDTM-1197 for the interval's end (the presence reading, Q80 ruling\
+    \ #5): a dataset that carries --ENINT and no column naming the reference carries\
+    \ interval ends relative to nothing — one finding per dataset; the IG's PP Example\
+    \ 3 gives PPENINT relative to PPRFTDTC alone (3.4 p. 274:51), so a --RFTDTC column\
+    \ satisfies the reference. The record-level dependency is not carried: no sentence\
+    \ of SDTMIG 3.2–3.4 or of the SDTM model states it — searched per version: the\
+    \ same sections as COREJ-SDTM-1197 per version, and the model's --ENINT rows (SDTM\
+    \ 1.4 p. 21:13–16, 1.7 p. 10:109–113, 2.0 p. 39:58–68). The publisher's record\
+    \ form FDA-SD9740 no longer ships (removed 2026-11-03, 6ad41ef4e): a named gap\
+    \ (§D.1). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

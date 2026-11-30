@@ -4,32 +4,34 @@ Core:
   Id: "COREJ-SDTM-3701"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when BEPRTYID is populated and BEPARTY is empty or absent."
+Description: "Raise an error when the accountable-party identifier (--PRTYID: BEPRTYID\
+  \ in BE, DTPRTYID in DT) is populated and the party type (--PARTY) is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "BE"
+    - "DT"
 Requirements:
   Variables:
     All:
-    - "BEPRTYID"
+    - "--PRTYID"
 Check:
   expression: >-
-    not empty(BEPRTYID) and empty(BEPARTY)
+    not empty(--PRTYID) and empty(--PARTY)
 Outcome:
-  Message: "BEPRTYID is populated but BEPARTY is empty; BEPRTYID identifies the specific\
-    \ accountable party and is used in conjunction with BEPARTY, the type of that\
-    \ party."
-  Message_Folded: "BEPARTY absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: BEPRTYID is populated but\
-    \ BEPARTY is empty; BEPRTYID identifies the specific accountable party and is\
-    \ used in conjunction with BEPARTY, the type of that party."
+  Message: "--PRTYID is populated but --PARTY is empty; the identifier of the accountable\
+    \ party (BEPRTYID in BE, DTPRTYID in DT) is used in conjunction with --PARTY,\
+    \ the type of that party."
+  Message_Folded: "--PARTY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --PRTYID is populated but\
+    \ --PARTY is empty; the identifier of the accountable party (BEPRTYID in BE, DTPRTYID\
+    \ in DT) is used in conjunction with --PARTY, the type of that party."
 Source:
   Class: "Events"
-  Domain: "BE"
-  Variable: "BEPARTY"
-  Plain_Text: "Where BEPRTYID is populated, BEPARTY is populated."
+  Domain: "BE, DT"
+  Variable: "--PARTY"
+  Plain_Text: "Where --PRTYID is populated (BEPRTYID in BE, DTPRTYID in DT), --PARTY\
+    \ is populated."
   Severity: "Error"
   Rationale: "BEPRTYID names the specific party within the kind of party BEPARTY states;\
     \ without BEPARTY the identifier has no type. The reverse is licensed: Assumption\
@@ -41,9 +43,29 @@ Standards:
   Standards:
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "BE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3701"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4212"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4212"
         Version: "1"
       Version: "1.0"

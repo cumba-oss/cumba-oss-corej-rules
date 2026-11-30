@@ -4,7 +4,8 @@ Core:
   Id: "COREJ-SEND-7053"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when a variable label starts with a lower-case letter."
+Description: "Raise a warning when a variable label's first word starts with a lower-case\
+  \ letter."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -13,7 +14,7 @@ Scope:
     - "ALL"
 Check:
   expression: >-
-    var_label() =~ /^[a-z]/
+    var_label() =~ /^\\s*[a-z]/
 Outcome:
   Message: "This variable label starts with a lower-case letter; variable labels should\
     \ be provided in title case."
@@ -24,16 +25,16 @@ Source:
     \ letter."
   Severity: "Warning"
   Rationale: "A label in title case starts with a capital: the first word is capitalised\
-    \ whatever the minor-word convention, so a label whose first character is a lower-case\
-    \ letter is not in title case — the one shape this entry judges (COREJ-SEND-0320,\
-    \ QLABEL title case, reads the same start-letter test). The label is read from\
-    \ the dataset as written (var_label(), the DATA level, no normalization); a variable\
-    \ without a label is COREJ-SEND-3313's. No SENDIG 3.1 / 3.1.1 leg: both dropped\
-    \ \"in title case\" from the same sentence (3.1 p. 20:31, 3.1.1 p. 22:27: \"Variable\
-    \ descriptive names (labels), up to 40 characters, should be provided as data\
-    \ variable labels.\"), and their only title-case sentence is QLABEL's (0320).\
-    \ None of the SENDIG 3.0 variable labels our metadata store serves starts with\
-    \ a lower-case letter."
+    \ whatever the minor-word convention, so a label whose first word starts with\
+    \ a lower-case letter, a leading blank aside, is not in title case — the one shape\
+    \ this entry judges (COREJ-SEND-0320, QLABEL title case, reads the same start-letter\
+    \ test). The label is read from the dataset (var_label(), the DATA level, right-trimmed\
+    \ only, so a leading blank is kept and skipped by the pattern); a variable without\
+    \ a label is COREJ-SEND-3313's. No SENDIG 3.1 / 3.1.1 leg: both dropped \"in title\
+    \ case\" from the same sentence (3.1 p. 20:31, 3.1.1 p. 22:27: \"Variable descriptive\
+    \ names (labels), up to 40 characters, should be provided as data variable labels.\"\
+    ), and their only title-case sentence is QLABEL's (0320). None of the SENDIG 3.0\
+    \ variable labels our metadata store serves starts with a lower-case letter."
 Standards:
 - Organization: "COREJ"
   Standards:

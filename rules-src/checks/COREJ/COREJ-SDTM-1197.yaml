@@ -4,45 +4,51 @@ Core:
   Id: "COREJ-SDTM-1197"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --STINT is populated and both --TPTREF and --RFTDTC\
-  \ are empty or absent."
+Description: "Raise an error when the dataset contains --STINT and contains neither\
+  \ --TPTREF nor --RFTDTC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "ALL"
-Requirements:
-  Variables:
-    All:
-    - "--STINT"
 Check:
   expression: >-
-    not empty(--STINT) and empty(--TPTREF) and empty(--RFTDTC)
+    var_exists("--STINT") and not var_exists("--TPTREF") and not var_exists("--RFTDTC")
 Outcome:
-  Message: "--STINT is populated but neither --TPTREF nor --RFTDTC is; --STINT is\
-    \ the start of an assessment interval relative to the time point reference, so\
-    \ the reference must be named in --TPTREF or its date/time given in --RFTDTC."
-  Message_Folded: "--TPTREF and --RFTDTC absent or not populated in any record of\
-    \ the dataset, and at least one record meets the rest of the condition: --STINT\
-    \ is populated but neither --TPTREF nor --RFTDTC is; --STINT is the start of an\
-    \ assessment interval relative to the time point reference, so the reference must\
-    \ be named in --TPTREF or its date/time given in --RFTDTC."
+  Message: "The dataset carries --STINT but neither --TPTREF nor --RFTDTC; --STINT\
+    \ is the start of an assessment interval relative to the time point reference,\
+    \ so a dataset that carries --STINT must also carry --TPTREF or --RFTDTC."
 Source:
   Domain: "ALL"
-  Variable: "--TPTREF, --RFTDTC"
-  Plain_Text: "A record whose planned start of assessment interval (--STINT) is populated\
-    \ names the reference that start is relative to — the time point reference in\
-    \ --TPTREF, or its date/time in --RFTDTC."
+  Variable: "--STINT, --TPTREF, --RFTDTC"
+  Plain_Text: "A dataset that carries --STINT (the planned start of an assessment\
+    \ interval, relative to the time point reference) also carries a column naming\
+    \ that reference — the time point reference --TPTREF, or its date/time --RFTDTC."
   Severity: "Error"
-  Rationale: "A start defined relative to a reference has no meaning without the reference.\
-    \ The IG's own PP example names the reference by its date/time alone: SDTMIG 3.4\
-    \ PP Example 3 (p. 274:50–51, \"Time T1 is represented in PPSTINT as the elapsed\
-    \ time since PPRFTDTC\"; 3.3 p. 277:58–59 alike) carries PPSTINT and PPENINT with\
-    \ PPRFTDTC and no PPTPTREF column — so --RFTDTC satisfies the reference as well\
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): --STINT is the start of a planned evaluation or assessment\
+    \ interval relative to the time point reference, so a dataset that carries --STINT\
+    \ and no column naming the reference carries interval starts relative to nothing\
+    \ — one finding per dataset, whether --STINT is populated or not. The IG's own\
+    \ PP example names the reference by its date/time alone: SDTMIG 3.4 PP Example\
+    \ 3 (p. 274:50–51, \"Time T1 is represented in PPSTINT as the elapsed time since\
+    \ PPRFTDTC\"; 3.3 p. 277:58–59 alike) carries PPSTINT and PPENINT with PPRFTDTC\
+    \ and no PPTPTREF column — so a --RFTDTC column satisfies the reference as well\
     \ as --TPTREF, and an entry demanding --TPTREF alone would fire on the IG's example.\
-    \ Roles: --TPTREF and --RFTDTC are the SUBJECTs — either names the reference —\
-    \ read ungated with Message folded (2-1: a dataset that carries neither is reported\
-    \ once); --STINT a TRIGGER read by a positive leaf (2-2, in Variables.All)."
+    \ The record-level dependency is not carried: no sentence of SDTMIG 3.2–3.4 or\
+    \ of the SDTM model states that a populated --STINT needs --TPTREF or --RFTDTC\
+    \ populated on its record — searched per version: the --TPTREF / --RFTDTC paragraphs\
+    \ of §4.1.4.10 (3.2 p. 47:39–48:45) and §4.4.10 (3.3 p. 47:21–48:34, 3.4 p. 46:17–\
+    47:31), none of which names --STINT; the PP assumptions and the PP Example 3 narration\
+    \ (3.3 p. 277:58–59, 3.4 p. 274:50–51, which says where Time T1 is represented,\
+    \ an example's account); the model's --STINT rows (SDTM 1.4 p. 21:9–12, 1.7 p.\
+    \ 10:104–108, 2.0 p. 39:38–48, whose The reference time point is in --TPTREF names\
+    \ where the reference is held, not a condition on the record); searched again\
+    \ at P3 (every SDTMIG 3.2–3.4 mention of STINT is a PP cell, the PP example table\
+    \ or its narration). The publisher's record form FDA-SD9739 no longer ships (removed\
+    \ 2026-11-03, 6ad41ef4e), so no rule carries the record test (a named gap, §D.1).\
+    \ Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

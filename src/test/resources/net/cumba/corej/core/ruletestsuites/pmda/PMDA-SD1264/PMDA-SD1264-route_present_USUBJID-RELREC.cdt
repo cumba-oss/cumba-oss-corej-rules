@@ -1,0 +1,115 @@
+#!RuleTest
+#test PMDA-SD1264 expect=noViolation domain=RELREC
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source BUILD pins 0 at rows -; predicted 0 at rows - because the record with IDVARVAL blank and a --SEQ IDVAR (row 1, AESEQ) carries USUBJID=123456; rows 7 and 8 have IDVAR ...GRPID"
+#expectViolationCount 0
+# SDTMIG 3.2 RELREC Example 1 (§8.2.2 p. 366, 6 rows as printed) plus the §8.3.1 dataset-relationship example (MB/MS, p. 367:8–9, 2 rows as printed; added by FIX-TS 2026-10-25, review R-S-TDM-SPEC L5). Built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Parent datasets AE, CM, LB, MB, MS are MINIMAL and INVENTED (keys only): the parent-record stamps are true by construction and count as no evidence (brief lesson 5).
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE type=Char label="Relationship Type"
+col RELID type=Char label="Relationship Identifier"
+---
+EFC1234 | AE | 123456 | AESEQ |  |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 11 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 12 |  | 1
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 47 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 48 |  | 2
+EFC1234 | MB |  | MBGRPID |  | ONE | A
+EFC1234 | MS |  | MSGRPID |  | MANY | A
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEACN type=Char
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEREL type=Char
+col AESER type=Char
+col AESTDTC type=Char
+col AETERM type=Char
+---
+EFC1234 | AE | 123456 | 5 | DOSE INCREASED | X | X | 2020-01-01 | X | N | 2020-01-01 | X
+---
+dataset CM label="Concomitant Medications"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CMSEQ type=Num label="Sequence Number"
+col CMTRT type=Char
+---
+EFC1234 | CM | 123456 | 11 | X
+EFC1234 | CM | 123456 | 12 | X
+---
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col LBSEQ type=Num label="Sequence Number"
+col LBBLFL type=Char
+col LBCAT type=Char
+col LBDTC type=Char
+col LBNRIND type=Char
+col LBORNRHI type=Char
+col LBORNRLO type=Char
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBSTNRHI type=Num
+col LBSTNRLO type=Num
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBTEST type=Char
+col LBTESTCD type=Char
+col VISITNUM type=Num
+---
+EFC1234 | LB | 123456 | 47 | N | X | 2020-01-01 | X | X | X | X | % | 1 | 1 | X | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | A1AGLP | 1
+EFC1234 | LB | 123456 | 48 | N | X | 2020-01-01 | X | X | X | X | % | 1 | 1 | X | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | A1AGLP | 1
+---
+dataset MB label="Microbiology Specimen"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MBSEQ type=Num label="Sequence Number"
+col MBGRPID type=Char label="Group ID"
+col MBDTC type=Char
+col MBMETHOD type=Char
+col MBORRES type=Char
+col MBRESCAT type=Char
+col MBSTRESC type=Char
+col MBTEST type=Char
+col MBTESTCD type=Char
+col VISITNUM type=Num
+---
+EFC1234 | MB | 123456 | 1 | G1 | 2020-01-01 | X | X | X | X | X | X | 1
+---
+dataset MS label="Microbiology Susceptibility"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MSSEQ type=Num label="Sequence Number"
+col MSGRPID type=Char label="Group ID"
+col MSCAT type=Char
+col MSMETHOD type=Char
+col MSORRES type=Char
+col MSORRESU type=Char
+col MSRESCAT type=Char
+col MSSTRESC type=Char
+col MSSTRESN type=Num
+col MSSTRESU type=Char
+col MSTEST type=Char
+col MSTESTCD type=Char
+col VISITNUM type=Num
+---
+EFC1234 | MS | 123456 | 1 | G1 | X | X | X | % | X | X | 1 | % | X | X | 1
+EFC1234 | MS | 123456 | 2 | G1 | X | X | X | % | X | X | 1 | % | X | X | 1
+---

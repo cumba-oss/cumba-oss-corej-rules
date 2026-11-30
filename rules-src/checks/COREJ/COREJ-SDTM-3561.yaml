@@ -5,8 +5,9 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when EPOCH is populated, SVSTDTC, complete or partial,\
-  \ lies wholly and strictly inside a Subject Elements element of the subject, and\
-  \ EPOCH differs from that element's EPOCH."
+  \ lies wholly and strictly inside a Subject Elements element of the subject or on\
+  \ the start of an element at which no element of the subject ends, and EPOCH differs\
+  \ from that element's EPOCH."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -33,8 +34,11 @@ Match_Datasets:
 Check:
   expression: >-
     not empty(EPOCH) and not empty(SVSTDTC) and not empty(SE.EPOCH) and not empty(SE.SESTDTC) and
-    not empty(SE.SEENDTC) and date(SVSTDTC) > date(SE.SESTDTC) and date(SVSTDTC) < date(SE.SEENDTC)
-    and EPOCH != SE.EPOCH
+    not empty(SE.SEENDTC) and (date(SVSTDTC) > date(SE.SESTDTC) or date(SVSTDTC) == date(SE.SESTDTC)
+    and none(joined((date(SE.SESTDTC) <= date(SVSTDTC) or date_overlaps(date(SE.SESTDTC),
+    date(SVSTDTC)) or empty(earliest_possible(SE.SESTDTC)) or empty(latest_possible(SE.SESTDTC)))
+    and (date_overlaps(date(SE.SEENDTC), date(SVSTDTC)) or empty(SE.SEENDTC))))) and date(SVSTDTC) <
+    date(SE.SEENDTC) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH in SV is not the epoch of the subject's element (SE) in which the\
     \ visit starts; if EPOCH is added to SV, its value must be the one at the start\
@@ -45,21 +49,37 @@ Source:
   Variable: "EPOCH"
   Plain_Text: "Where EPOCH is populated and SVSTDTC falls strictly inside one of the\
     \ subject's SE elements (for a partial SVSTDTC, every date it can stand for),\
-    \ EPOCH is that element's epoch."
+    \ or on the start of one at which no element of the subject ends, EPOCH is that\
+    \ element's epoch."
   Severity: "Error"
   Rationale: "The per-domain shape of EG COREJ-SDTM-0653 (A6-R4) with the anchor the\
     \ assumption names: the value at the start of the visit is the one of the SE element\
-    \ in which SVSTDTC falls. A start on an element boundary belongs to both and is\
-    \ not judged. A partial SVSTDTC (B2 release R4, CDISC-CG0218) is judged exactly\
-    \ where every date it can stand for lies strictly inside one element: the date\
-    \ comparison reads a partial value as the range of its possible completions and\
-    \ holds only on a definite order (the hull rule, rule guide semantics/comparison.md;\
-    \ the reading of COREJ-SDTM-2301 / 2302), so the element at the start of the visit\
-    \ is then determined and the assumption applies unchanged; a partial value whose\
-    \ range reaches an element bound stays silent. The is_complete_date_part(SVSTDTC)\
-    \ guard the entry carried until 2026-11-22 skipped those determined cases. Roles:\
-    \ EPOCH the SUBJECT and SVSTDTC an OPERAND, both read by positive leaves and gated\
-    \ (2-2); the SE columns OPERANDs through the join."
+    \ in which SVSTDTC falls. An interior element boundary — one element's SEENDTC,\
+    \ which is always the next element's SESTDTC (SE Assumption: SDTMIG 3.4 p. 81:22–\
+    23; 3.3 p. 76:55–56; 3.2 p. 76:32; 3.1.3 and 3.1.2 p. 69:31) — belongs to both\
+    \ elements and is not judged, at any precision; a date that an element's SEENDTC\
+    \ may denote (its hull overlaps the date, as a partial SEENDTC does) counts as\
+    \ one, and so does an element whose SEENDTC is empty (an open middle element may\
+    \ end there) — in both cases only an element that does not start definitely after\
+    \ the date, so a later element's partial SEENDTC never reaches back to the first\
+    \ element's start, and the subject's ongoing last element, which starts after\
+    \ a first-element date, does not count. A junk SEENDTC (unpositionable: it overlaps\
+    \ nothing) does not count either; the SE date-format rules and COREJ-SDTM-2007\
+    \ report such an SE. A date on the SESTDTC of an element at which no element of\
+    \ the subject ends (the subject's first element) has that element as its only\
+    \ possible one and is judged: a populated value can then only be that element's,\
+    \ since a date before the first element lies in no element (intake B4 (c), owner\
+    \ 2026-11-28; the none(joined(…)) form of CDISC-CG0217). A partial SVSTDTC (B2\
+    \ release R4, CDISC-CG0218) is judged exactly where every date it can stand for\
+    \ lies strictly inside one element: the date comparison reads a partial value\
+    \ as the range of its possible completions and holds only on a definite order\
+    \ (the hull rule, rule guide semantics/comparison.md; the reading of COREJ-SDTM-2301\
+    \ / 2302), so the element at the start of the visit is then determined and the\
+    \ assumption applies unchanged; a partial value whose range reaches an element\
+    \ bound stays silent. The is_complete_date_part(SVSTDTC) guard the entry carried\
+    \ until 2026-11-22 skipped those determined cases. Roles: EPOCH the SUBJECT and\
+    \ SVSTDTC an OPERAND, both read by positive leaves and gated (2-2); the SE columns\
+    \ OPERANDs through the join."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,54 @@
+#!RuleTest
+#test CDISC-SEND-0131 expect=violation domain=EX
+#note "route: PRESENT EXENDTC (subject EXENDTC, COL); source BUILD pins 0; predicted 2 at rows 1,2 because rows 1,2 repeat the key (subject or pool, EXTRT CX2345, EXSTDTC/EXENDTC 2008-04-08T09:00/09:10)"
+#expectViolationCount 2
+#expectViolationAt row=1 EXSEQ=1
+#expectViolationAt row=2 EXSEQ=5
+# SENDIG 3.0 §6.1.1.2 EX Example 1, p. 55 (4 rows, as printed in two table parts; text layer). Exp columns all present; 3.0 prints no EXSTDY / EXENDY.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset EX
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXDOSE   type=Num label="Dose per Administration"
+col EXDOSU   type=Char label="Dose Units"
+col EXDOSFRM type=Char label="Dose Form"
+col EXDOSFRQ type=Char label="Dosing Frequency Per Interval"
+col EXROUTE  type=Char label="Route of Administration"
+col EXLOT    type=Char label="Lot Number"
+col EXLOC    type=Char label="Location of Dose Administration"
+col EXMETHOD type=Char label="Method of Administration"
+col EXTRTV   type=Char label="Treatment Vehicle"
+col EXVAMT   type=Num label="Amount Administered"
+col EXVAMTU  type=Char label="Amount Administered Units"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+12345 | EX | 12345001 | 1 | CX2345 | 0 | mg/kg | LIQUID | QD | INTRAVENOUS |  | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-08T09:00 | 2008-04-08T09:10 | PT10M
+12345 | EX | 12345001 | 5 | CX2345 | 0 | mg/kg | LIQUID | QD | INTRAVENOUS |  | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-08T09:00 | 2008-04-08T09:10 | PT10M
+12345 | EX | 12345002 | 2 | CX2345 | 20 | mg/kg | LIQUID | QD | INTRAVENOUS | AB789.1 | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-09T09:00 | 2008-04-09T09:10 | PT10M
+12345 | EX | 12345003 | 3 | CX2345 | 40 | mg/kg | LIQUID | QD | INTRAVENOUS | AB789.1 | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-10T09:00 | 2008-04-10T09:10 | PT10M
+12345 | EX | 12345004 | 4 | CX2345 | 100 | mg/kg | LIQUID | QD | INTRAVENOUS | AB789.1 | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-11T09:00 | 2008-04-11T09:10 | PT10M
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+col AGEU type=Char
+col ARMCD type=Char
+col RFENDTC type=Char
+col SETCD type=Char
+col SEX type=Char
+col SUBJID type=Char
+---
+12345 | DM | 12345001 | 2008-04-08 | DAYS | 1 | 2008-04-08 | 1 | F | 1
+12345 | DM | 12345002 | 2008-04-08 | DAYS | 1 | 2008-04-08 | 1 | F | 1
+12345 | DM | 12345003 | 2008-04-08 | DAYS | 1 | 2008-04-08 | 1 | F | 1
+12345 | DM | 12345004 | 2008-04-08 | DAYS | 1 | 2008-04-08 | 1 | F | 1
+---

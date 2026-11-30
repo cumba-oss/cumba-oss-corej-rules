@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-1433 expect=violation domain=TS
+#note "S1F U-C1 (lane SA-COV, 2026-11-27): TSVCDREF ' CDISC' (a leading blank; a loaded cell keeps it, only trailing blanks are removed) is CDISC CT for the engine (isCdiscCt strips) and for the guard (trim strips the same way); row 1's C000000 is no code of sdtmct-2024-09-27 -> 1 finding at row 1. A guard without trim would leave it unjudged. Pin derived from the Check before the run"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#library codelist-attributes sdtmct-2024-09-27 "Term CCODE" C49488 C66731
+#library published-ct-packages sdtmct-2024-09-27
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 | RANDOM | Trial is Randomized | Y | C000000 | " CDISC" | 2024-09-27
+XYZ | TS | 2 | ADDON | Added on to Existing Treatments | Y | C49488 | CDISC | 2024-09-27
+---

@@ -1,0 +1,14 @@
+#!RuleTest
+#test COREJ-ADAM-1180 expect=violation domain=ADLB
+#note "Rule round 2026-11-SA (lane INT-1b, coordinator-taken defect, 2026-11-28): the longest suffix governs - a name ending in DTM is judged on the *DTM-family legs (Table 3.3.3.3 {Datetime}, {Start Datetime}, {End Datetime}), never also on the *TM leg ({Time}), as this corpus's CDISC-AD0504 Check already does on the CDISC *TM row. The twin of adamig11_silent_tm_label_time differing only in the label: 'Follow-up Hour' lacks the *TM phrase 'Time' -> 1 finding (pin derived before the run)."
+#expectViolationCount 1
+#library-ref standard=adamig version=1-1
+dataset ADLB
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col AVAL    type=Num  label="Analysis Value"
+col FUPTM   type=Time label="Follow-up Hour"
+---
+S1 | S1-001 | ALT | 10 | 08:30
+---

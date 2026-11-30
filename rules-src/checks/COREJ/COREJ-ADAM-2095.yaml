@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2095"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of a BDS dataset, one of the numeric\
+  \ companions PARCATyN, AVALCAyN, BASECAyN, CHGCATyN, PCHGCAyN, SHIFTyN or MCRITyMN\
+  \ is populated, the variable it represents (PARCATy, AVALCATy, BASECATy, CHGCATy,\
+  \ PCHGCATy, SHIFTy or MCRITyML respectively) of the same index is present in the\
+  \ dataset, and that variable is empty on the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(PARCATyN) and var_exists("PARCATy") and empty(PARCATy) or not empty(AVALCAyN) and
+    var_exists("AVALCATy") and empty(AVALCATy) or not empty(BASECAyN) and var_exists("BASECATy") and
+    empty(BASECATy) or not empty(CHGCATyN) and var_exists("CHGCATy") and empty(CHGCATy) or not
+    empty(PCHGCAyN) and var_exists("PCHGCATy") and empty(PCHGCATy) or not empty(SHIFTyN) and
+    var_exists("SHIFTy") and empty(SHIFTy) or not empty(MCRITyMN) and var_exists("MCRITyML") and
+    empty(MCRITyML)
+Outcome:
+  Message: "A numeric companion (PARCATyN, AVALCAyN, BASECAyN, CHGCATyN, PCHGCAyN,\
+    \ SHIFTyN or MCRITyMN) is populated on this record but the variable it represents\
+    \ (PARCATy, AVALCATy, BASECATy, CHGCATy, PCHGCATy, SHIFTy or MCRITyML) is empty;\
+    \ a numeric representation of a variable on the same record cannot be populated\
+    \ where that variable is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARCATyN/PARCATy, AVALCAyN/AVALCATy, BASECAyN/BASECATy, CHGCATyN/CHGCATy,\
+    \ PCHGCAyN/PCHGCATy, SHIFTyN/SHIFTy, MCRITyMN/MCRITyML"
+  Plain_Text: "Where a BDS dataset contains one of these numeric companions and the\
+    \ variable it represents, of the same index, a populated companion must have that\
+    \ variable populated on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0252\
+    \ (meta PLAN-corej-q80-neighbour-triage, the amended Q80 method, CLOSE-OUT §D.3;\
+    \ precedent COREJ-ADAM-2077 / 2081, review RV-QADAMBDS MED-2). A numeric representation\
+    \ of an empty value represents nothing: an ordering or analysis by the companion\
+    \ places the record under a category whose text is missing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2095"
+        Version: "1"
+      Version: "1.0"

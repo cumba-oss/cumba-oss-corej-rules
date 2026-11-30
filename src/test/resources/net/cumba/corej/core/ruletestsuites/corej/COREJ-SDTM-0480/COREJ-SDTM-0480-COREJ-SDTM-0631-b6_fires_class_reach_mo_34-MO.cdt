@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0480 expect=violation domain=MO
+# RE-PIN INT-3 2026-11-28 (intake B6 (a)): the rule is class-wide since the merge, so a dataset the scenario declares FINDINGS is in scope at SDTMIG 3.4 whatever its code; it carries MOLAT and neither MOLOC nor MOSPEC -> 1 finding (was: skipped, MO outside the per-domain SDTMIG 3.4 leg Scope)
+#expectViolationCount 1
+#note "SDTMIG 3.4: a dataset declared FINDINGS (MO, no SDTMIG 3.4 domain) is in the class-wide rule's Scope; it carries MOLAT and neither MOLOC nor MOSPEC -> 1; cloned from COREJ-SDTM-0631-COREJ-SDTM-3144-fires_molat_column_empty.cdt"
+#library-ref standard=sdtmig version=3-4
+dataset MO class="FINDINGS" label="MO"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MOSEQ    type=Num
+col MOTESTCD type=Char
+col MOTEST   type=Char
+col MOLAT    type=Char
+---
+S1 | MO | S1-01 | 1 | AREA | Area |
+S1 | MO | S1-01 | 2 | AREA | Area |
+---

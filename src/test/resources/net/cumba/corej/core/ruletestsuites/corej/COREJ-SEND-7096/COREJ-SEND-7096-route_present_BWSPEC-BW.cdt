@@ -1,0 +1,67 @@
+#!RuleTest
+#test COREJ-SEND-7096 expect=violation domain=BW
+#note "route: PRESENT BWSPEC (subject --SPEC, COL); source corej/COREJ-SEND-7096/COREJ-SEND-7096-ib_fires_missing_baseline-BW.cdt pins 1 at rows 6; predicted 1 at rows 6 because BWSPEC is one value on all 6 BW rows, so the grouping is unchanged: S1-C (set 1, non-TK) has no baseline while 2 of 3 post-baseline animals of its set do; its last post-baseline record is BWSEQ 6"
+#expectViolationCount 1
+#expectViolationAt row=6 USUBJID=S1-C BWSEQ=6
+#library-ref standard=sendig version=3-1-1
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col SETCD type=Char
+col AGEU type=Char
+col ARMCD type=Char
+col RFENDTC type=Char
+col SEX type=Char
+col SUBJID type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | 1 | DAYS | X | 2020-01-10 | F | X
+S1 | DM | S1-B | 2020-01-10 | 1 | DAYS | X | 2020-01-10 | F | X
+S1 | DM | S1-C | 2020-01-10 | 1 | DAYS | X | 2020-01-10 | F | X
+S1 | DM | S1-T1 | 2020-01-10 | 2 | DAYS | X | 2020-01-10 | F | X
+S1 | DM | S1-T2 | 2020-01-10 | 2 | DAYS | X | 2020-01-10 | F | X
+S1 | DM | S1-T3 | 2020-01-10 | 2 | DAYS | X | 2020-01-10 | F | X
+S1 | DM | S1-R1 | 2020-01-10 | 3 | DAYS | X | 2020-01-10 | F | X
+S1 | DM | S1-R2 | 2020-01-10 | 3 | DAYS | X | 2020-01-10 | F | X
+---
+
+dataset TX
+col STUDYID type=Char
+col DOMAIN type=Char
+col SETCD type=Char
+col SET type=Char
+col TXSEQ type=Num
+col TXPARMCD type=Char
+col TXPARM type=Char
+col TXVAL type=Char
+---
+S1 | TX | 1 | Main | 1 | TKDESC | Toxicokinetic Description | NON-TK
+S1 | TX | 2 | Satellite | 2 | TKDESC | Toxicokinetic Description | TK
+S1 | TX | 3 | Recovery | 3 | TKDESC | Toxicokinetic Description | non-TK
+---
+
+dataset BW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BWSEQ type=Num
+col BWTESTCD type=Char
+col BWTEST type=Char
+col BWORRES type=Char
+col BWBLFL type=Char
+col BWDTC type=Char
+col BWSPEC type=Char
+col BWNOMDY type=Num
+col BWORRESU type=Char
+col BWSTRESC type=Char
+col BWSTRESN type=Num
+col BWSTRESU type=Char
+---
+S1 | BW | S1-A | 1 | BW | Body Weight | 250 | Y | 2020-01-05 | WHOLE BODY | 1 | % | X | 1 | %
+S1 | BW | S1-A | 2 | BW | Body Weight | 250 |  | 2020-02-05 | WHOLE BODY | 1 | % | X | 1 | %
+S1 | BW | S1-B | 3 | BW | Body Weight | 250 | Y | 2020-01-05 | WHOLE BODY | 1 | % | X | 1 | %
+S1 | BW | S1-B | 4 | BW | Body Weight | 250 |  | 2020-02-05 | WHOLE BODY | 1 | % | X | 1 | %
+S1 | BW | S1-C | 5 | BW | Body Weight | 250 |  | 2020-02-05 | WHOLE BODY | 1 | % | X | 1 | %
+S1 | BW | S1-C | 6 | BW | Body Weight | 250 |  | 2020-03-05 | WHOLE BODY | 1 | % | X | 1 | %
+---

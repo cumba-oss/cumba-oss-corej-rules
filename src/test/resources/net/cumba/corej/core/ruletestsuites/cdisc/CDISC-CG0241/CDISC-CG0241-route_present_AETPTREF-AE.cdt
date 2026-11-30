@@ -1,0 +1,40 @@
+#!RuleTest
+#test CDISC-CG0241 expect=violation domain=AE
+#note "route: PRESENT AETPTREF (subject --TPTREF, COL); source cdisc/CDISC-CG0241/CDISC-CG0241-invalid-AE.cdt pins 2 at rows 1,2; predicted 2 at rows 1, 2 because rows 1 and 2 share the key (AE, 1, DOSE, 1) with AEELTM PT1H vs PT2H, a one-to-one tie, and a tie flags every row of the group; row 3 (AETPTNUM 2) is alone"
+#expectViolationCount 2
+#expectViolationAt row=1 AESEQ=1 USUBJID=01-701-1015
+#expectViolationAt row=2 AESEQ=2 USUBJID=01-701-1015
+# Rule:Description: Raise an error when --ELTM is populated but --ELTM does not have the same value across records that share the same DOMAIN, VISITNUM, --TPTREF, and --TPTNUM.
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col VISITNUM type=Num label="Visit Number"
+col AETPT type=Char label="Planned Time Point Name"
+col AETPTNUM type=Char label="Planned Time Point Number"
+col AEELTM type=Char label="Planned Elapsed Time from Time Point Ref"
+col AETPTREF type=Char
+col AEACN type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESER type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AESTDTC type=Char
+col AETERM type=Char
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | 1 | 1H POST | 1 | PT1H | DOSE | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01 | X
+CDISCPILOT01 | AE | 01-701-1015 | 2 | 1 | 1H POST | 1 | PT2H | DOSE | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01 | X
+CDISCPILOT01 | AE | 01-701-1023 | 1 | 1 | 2H POST | 2 | PT2H | DOSE | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01 | X
+---

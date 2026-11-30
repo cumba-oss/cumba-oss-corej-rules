@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5621"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when an Associated Persons dataset contains\
+  \ RFSTDTC, RFENDTC, RFXSTDTC, RFXENDTC, RFICDTC, RFPENDTC, ARMCD, ARM, ACTARMCD\
+  \ or ACTARM."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Check:
+  expression: >-
+    upper(varname()) in ["RFSTDTC", "RFENDTC", "RFXSTDTC", "RFXENDTC", "RFICDTC", "RFPENDTC",
+    "ARMCD", "ARM", "ACTARMCD", "ACTARM"]
+Outcome:
+  Message: "The Associated Persons dataset carries a reference-period or arm variable\
+    \ (RFSTDTC, RFENDTC, RFXSTDTC, RFXENDTC, RFICDTC, RFPENDTC, ARMCD, ARM, ACTARMCD\
+    \ or ACTARM); these variables are usually only applicable to study subjects and\
+    \ would not generally be used in AP domains."
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "RFSTDTC, RFENDTC, RFXSTDTC, RFXENDTC, RFICDTC, RFPENDTC, ARMCD, ARM,\
+    \ ACTARMCD, ACTARM"
+  Plain_Text: "An AP-- dataset does not generally carry RFSTDTC, RFENDTC, RFXSTDTC,\
+    \ RFXENDTC, RFICDTC, RFPENDTC, ARMCD, ARM, ACTARMCD or ACTARM, which are usually\
+    \ applicable only to study subjects."
+  Severity: "Info"
+  Rationale: "The ten are the subject's reference period and the subject's arm assignment\
+    \ (DM variables): an associated person is not in the study, does not participate\
+    \ in epochs and is not dispositioned (§1.1 p. 4:26–28), so a column of them in\
+    \ an AP dataset usually carries a subject's fact into AP data. The IG hedges twice\
+    \ (generally, usually), so the check is a notice for review, not a defect: a sponsor\
+    \ may have a reason. Exactly the ten listed variables are checked, nothing stricter\
+    \ (Q140). One finding per offending variable. Roles: the variable cursor (each\
+    \ column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5621"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5621"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5621"
+        Version: "1"
+      Version: "1.0"

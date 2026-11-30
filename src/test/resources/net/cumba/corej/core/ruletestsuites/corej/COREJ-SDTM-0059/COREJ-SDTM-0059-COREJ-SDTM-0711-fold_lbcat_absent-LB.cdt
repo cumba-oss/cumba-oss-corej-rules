@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0059 expect=violation domain=LB
+#note "Fold branch: LBCAT absent, LBSCAT populated on 2 records -> one folded finding"
+# PIN (lane S03-LB, written before the run): count 1: Message folded reports one dataset-level finding when the subject column is absent.
+#runLevel Info
+#expectViolationCount 1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBSCAT   type=Char
+---
+S1 | LB | S1-001 | 1 | NEUT | DIFFERENTIAL
+S1 | LB | S1-001 | 2 | LYMLE | DIFFERENTIAL
+---

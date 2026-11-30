@@ -4,49 +4,58 @@ Core:
   Id: "COREJ-SDTM-2520"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when RSLNKGRP is populated and RELREC holds neither a\
-  \ dataset-level relationship for RS on RSLNKGRP nor a relationship for this subject\
-  \ and RSLNKGRP value."
+Description: "Raise an error when --LNKGRP is populated and RELREC holds neither a\
+  \ dataset-level relationship for the dataset's domain on --LNKGRP nor a relationship\
+  \ for this subject and --LNKGRP value."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "RS"
+    - "TR"
 Requirements:
   Variables:
     All:
-    - "RSLNKGRP"
+    - "--LNKGRP"
     - "USUBJID"
 Bindings:
-- name: "$rs_lnkgrp_links"
-  expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(RDOMAIN ==\
-    \ \"RS\" and IDVAR == \"RSLNKGRP\"))"
-- name: "$rs_lnkgrp_dataset_links"
-  expression: "record_count(domain=\"RELREC\", filter=(RDOMAIN == \"RS\" and IDVAR\
-    \ == \"RSLNKGRP\" and empty(USUBJID)))"
+- name: "$domain"
+  expression: "ds_domain()"
+- name: "$link_variable"
+  expression: "concat(upper(ds_domain()), \"LNKGRP\")"
+- name: "$links"
+  expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(upper(RDOMAIN)\
+    \ == upper($domain) and upper(IDVAR) == upper($link_variable)))"
+- name: "$dataset_links"
+  expression: "record_count(domain=\"RELREC\", filter=(upper(RDOMAIN) == upper($domain)\
+    \ and upper(IDVAR) == upper($link_variable) and empty(USUBJID)))"
 Check:
   expression: >-
-    not empty(RSLNKGRP) and $rs_lnkgrp_dataset_links == 0 and tuple(USUBJID, RSLNKGRP) not in
-    $rs_lnkgrp_links
+    not empty(--LNKGRP) and $dataset_links == 0 and tuple(USUBJID, --LNKGRP) not in $links
 Outcome:
-  Message: "RSLNKGRP is populated but no RELREC relationship supports it; records\
-    \ should exist in RELREC for RS on RSLNKGRP (dataset-to-dataset, or for this subject\
-    \ and value) to support the link to the contributing records."
+  Message: "--LNKGRP is populated but no RELREC relationship supports it; records\
+    \ should exist in RELREC for this domain on --LNKGRP (dataset-to-dataset, or for\
+    \ this subject and value) to support the link between the related records."
 Source:
   Class: "Findings"
-  Domain: "RS"
-  Variable: "RSLNKGRP"
-  Plain_Text: "Where RSLNKGRP is populated, RELREC holds a relationship for it: a\
-    \ dataset-level relationship for RS on RSLNKGRP, or a record-level one for the\
-    \ subject and value."
+  Domain: "RS, TR"
+  Variable: "--LNKGRP"
+  Plain_Text: "Where --LNKGRP is populated, RELREC holds a relationship for it - a\
+    \ dataset-level relationship for the dataset's domain on --LNKGRP, or a record-level\
+    \ one for the subject and value."
   Severity: "Error"
-  Rationale: "The link group is only half a relationship; RELREC states what it links\
-    \ to. TR's assumption names the dataset-to-dataset link as the most appropriate\
-    \ (3.4 p. 352:23–26), so a RELREC record for RS on RSLNKGRP with no USUBJID supports\
-    \ every value, and a record-level one supports its own. A study with no RELREC\
-    \ dataset supports none. The RELREC lookup is the COREJ-SDTM-0075 shape. Roles:\
-    \ RSLNKGRP the SUBJECT, read by a positive leaf and gated (2-2: an absent RSLNKGRP\
-    \ links nothing); USUBJID the KEY."
+  Rationale: "The link group is only half of the TR-RS relationship (each of the two\
+    \ domains carries one half, its own --LNKGRP); RELREC states what it links to.\
+    \ The TR assumption names the dataset-to-dataset link as the most appropriate\
+    \ (3.4 p. 352:23-26), so a RELREC record for the domain on --LNKGRP with no USUBJID\
+    \ supports every value, and a record-level one supports its own. A study with\
+    \ no RELREC dataset supports none. The RELREC lookup is the COREJ-SDTM-0075 shape;\
+    \ the domain code and the link variable name it looks for are the evaluated dataset's\
+    \ own (upper(ds_domain()) and that code followed by LNKGRP), read as dataset-level\
+    \ bindings inside the RELREC filters. Severity is the higher rung of the two domain\
+    \ statements of the relationship (Q134). Roles --LNKGRP the SUBJECT, read by a\
+    \ positive leaf and gated (2-2 - an absent --LNKGRP links nothing); USUBJID the\
+    \ KEY."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -58,12 +67,22 @@ Standards:
         Id: "COREJ-SDTM-2520"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2527"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2520"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2527"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -74,11 +93,21 @@ Standards:
         Id: "COREJ-SDTM-2520"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2527"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2520"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2527"
         Version: "2"
       Version: "1.0"

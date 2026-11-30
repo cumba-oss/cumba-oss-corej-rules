@@ -1,0 +1,21 @@
+#!RuleTest
+#test PMDA-AD0221 expect=violation domain=ADXBDS
+#note "route: PRESENT BASEC (subject BASEC, COL); source BUILD pins 0 at rows -; predicted 2 at rows 1,2 because both rows share PARAMCD=ALB and BASEC=30 but BASECAT1 is LOW / HIGH, a 1-1 tie, and is_inconsistent_across_dataset flags every non-blank row of a tied group"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#library standard=adamig version=1-0
+dataset ADXBDS class="BASIC DATA STRUCTURE"
+col PARAMCD type=Char
+col AVAL type=Num
+col AVALC type=Char
+col BASECAT1 type=Char
+col BASEC type=Char
+col PARAM type=Char
+col STUDYID type=Char
+col TRTP type=Char
+col USUBJID type=Char
+---
+ALB | 1 | X1 | LOW | 30 | X | X | X | X
+ALB | 2 | X2 | HIGH | 30 | X | X | X | X
+---

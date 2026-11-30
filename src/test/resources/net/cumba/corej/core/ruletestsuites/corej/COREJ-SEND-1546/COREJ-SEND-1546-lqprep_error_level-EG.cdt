@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-1546 expect=violation domain=EG
+#note "F-3 rung pin (meta PLAN-corej-q80-neighbour-triage, rule round 2026-11-SA, owner ruling F-3 (a) 2026-11-28, lane LQ-PREP, landed LND-Q80): EG stays ERROR in 1546, so a run at level Error reports row 1 (EGRFTDTC populated, EGTPTREF empty). RED-FIRST: on the F-3 state (1546 WARNING) the rule is not evaluated at Error. Pin derived before the run."
+#library standard=sendig version=3-1-1
+#runLevel Error
+#expectViolationCount 1
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGRFTDTC type=Char
+col EGTPTREF type=Char
+---
+S1 | EG | S1-1 | 1 | 2009-04-15T06:00 | 
+S1 | EG | S1-1 | 2 | 2009-04-15T06:00 | Day 1 Dose
+---

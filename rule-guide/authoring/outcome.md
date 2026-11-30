@@ -33,6 +33,15 @@ remedy; one that ends *"…must be in ISO 8601 duration format or empty"* does n
 **Do not name the rule, the engine, or the check.** The identifier is already on the finding, and
 expression syntax means nothing to the reader.
 
+**Name a column only where the dataset is sure to have it.** A `--` name in the message is filled
+with the dataset's own column when the rule runs (`--SCAT` reads `AESCAT` on AE). If the check can
+fire through a branch that does not read that column, the message names a column the reader's
+dataset does not hold: *"--SCAT merely restates the domain"* on TI, whose check fires through
+`not empty(IESCAT)` because TI carries IESCAT and no TISCAT, printed *"TISCAT merely restates the
+domain"*. Keep a `--` name only where every branch that can fire reads it, or where the dataset
+must carry the column (a Required or Expected variable); otherwise name the alternatives in words —
+*"the subcategory (the same domain prefix followed by SCAT; IESCAT in TI)"*.
+
 > **Write the message before the check.** If you cannot state the violation in one sentence a
 > data manager would act on, the requirement is not yet clear enough to author.
 

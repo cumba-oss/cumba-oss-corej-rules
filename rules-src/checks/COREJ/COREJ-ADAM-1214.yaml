@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1214"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, on a record of an adverse-event OCCDS dataset,\
+  \ one of SMQzzSC and SMQzzSCN of the same index is populated and the other is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "SMQzzSC"
+    - "SMQzzSCN"
+Check:
+  expression: >-
+    not empty(SMQzzSC) and empty(SMQzzSCN) or empty(SMQzzSC) and not empty(SMQzzSCN)
+Outcome:
+  Message: "Only one of SMQzzSC and SMQzzSCN is populated on this record; both are\
+    \ left empty exactly for terms that do not meet the SMQ criteria, so a term that\
+    \ meets them carries both."
+wildcards:
+  zz:
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "SMQzzSC, SMQzzSCN"
+  Plain_Text: "Where an OCCDS dataset of SubClass ADVERSE EVENT carries SMQzzSC and\
+    \ SMQzzSCN for the same index, on each record both are populated or both are empty."
+  Severity: "Warning"
+  Rationale: "The scope and its numeric code describe the same thing for the same\
+    \ term; a record with one and not the other is counted in a broad or narrow analysis\
+    \ by one variable and left out by the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1214"
+        Version: "1"
+      Version: "1.0"

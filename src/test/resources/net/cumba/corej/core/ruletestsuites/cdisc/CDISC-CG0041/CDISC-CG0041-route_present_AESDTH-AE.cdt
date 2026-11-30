@@ -1,0 +1,37 @@
+#!RuleTest
+#test CDISC-CG0041 expect=noViolation domain=AE
+#note "route: PRESENT AESDTH (subject AESDTH, COL); source cdisc/CDISC-CG0041/CDISC-CG0041-valid_legacy_criteria-AE.cdt pins 0; predicted 0 at rows none because no seriousness criterion of the rule is Y on any row (the source carries only the legacy AESCAN / AESOD / AESINTV Y values, which the rule does not read) and AESDTH was added as N"
+#expectViolationCount 0
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AESER   type=Char label="Serious Event"
+col AESCAN  type=Char label="Involves Cancer"
+col AESOD   type=Char label="Occurred with Overdose"
+col AESINTV type=Char label="Needs Intervention to Prevent Impairment"
+col AESHOSP type=Char label="Requires or Prolongs Hospitalization"
+col AESDTH type=Char
+col AEACN type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AESTDTC type=Char
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | BASAL CELL CARCINOMA | N | Y | N | N | N | N | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | X | 1 | 2020-01-01
+CDISCPILOT01 | AE | 01-701-1023 | 1 | ACCIDENTAL OVERDOSE | N | N | Y | N | N | N | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | X | 1 | 2020-01-01
+CDISCPILOT01 | AE | 01-701-1028 | 1 | DEVICE MALFUNCTION | N | N | N | Y | N | N | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | X | 1 | 2020-01-01

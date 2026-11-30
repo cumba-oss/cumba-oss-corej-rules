@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=noViolation domain=LB
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: LOW-4 (RV-IB): the SDTMIG 3.4 shape of the excepted subjects: S1-D has null ARMCD / ACTARMCD with ARMNRS SCREEN FAILURE, S1-E null ACTARMCD with ARMNRS ASSIGNED, NOT TREATED (SDTMIG 3.4 p. 65:25 / 65:27, p. 68:107-109); both post-baseline only -> outside the rule, never reported -> silent. (This pins the Check's exclusion; counted, D and E would still leave ALB a majority, 3 of 5 -- the count-side exclusion is pinned by ib_fires_review_shape_not_done_and_scrnfail and ib_silent_excepted_baselined_not_counted.); column-absent case: LB has no LBCAT, LBLOBXFL"
+#library-ref standard=sdtmig version=3-4
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+col ARMNRS type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A | 
+S1 | DM | S1-B | 2020-01-10 | A | A | 
+S1 | DM | S1-G | 2020-01-10 | A | A | 
+S1 | DM | S1-D | 2020-01-10 |  |  | SCREEN FAILURE
+S1 | DM | S1-E | 2020-01-10 | A |  | ASSIGNED, NOT TREATED
+---
+
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBBLFL type=Char
+col LBDTC type=Char
+---
+S1 | LB | S1-A | 1 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-A | 2 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-B | 3 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-B | 4 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-G | 5 | ALB | Albumin | 40 | Y | 2020-01-05
+S1 | LB | S1-G | 6 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-D | 7 | ALB | Albumin | 40 |  | 2020-02-05
+S1 | LB | S1-E | 8 | ALB | Albumin | 40 |  | 2020-02-05
+---

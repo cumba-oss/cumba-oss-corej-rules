@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-6730 expect=violation domain=AE
+#note "lane SA-Q80b/C 2026-11-27 (meta PLAN-corej-q80-neighbour-triage, rule round 2026-11-SA): an AE record with neither AESEV nor AETOXGR populated (row 2) fires; rows 1 and 3 each carry one (CDASHIG 2.0 leg). RED-FIRST: no rule at base. Pin derived before the run."
+#runLevel Info
+#library standard=cdashig version=2-0
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AESEV type=Char
+col AETOXGR type=Char
+---
+S1 | 01 | 001 | HEADACHE | MILD | 
+S1 | 01 | 001 | NAUSEA |  | 
+S1 | 01 | 002 | RASH |  | 2
+---

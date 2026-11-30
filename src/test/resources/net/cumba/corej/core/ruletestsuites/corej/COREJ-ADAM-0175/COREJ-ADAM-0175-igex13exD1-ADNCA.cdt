@@ -1,25 +1,25 @@
 #!RuleTest
 #test COREJ-ADAM-0175 expect=skipped domain=ADNCA
-#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.3-exD1.body (sha256 0a55b4f9bc80) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.3-exD1.body (sha256 28c26ef2bd68) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/igex-bases/ADNCA-1.3-exD1.overrides.tsv): the example prints none, or not all, of what this rule needs (Requirements.Variables.All variable APHASE not present in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
 #expect-skip-reason "Requirements.Variables.All variable APHASE not present in dataset"
-# ADaMIG-NCA 1.0 §5 Dosing Example 1 (Multiple Oral Dosing), p. 13; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (36/36).
+# ADaMIG-NCA 1.0 §5 Dosing Example 1 (Multiple Oral Dosing), p. 13; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (36/36). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaMIG-NCA 1.0 product its example comes from (product=adam/adam-nca-1-0).
 # All 12 printed columns and 3 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
-#library-ref standard=adamig version=1-3
+#library-ref standard=adamig version=1-3 product=adam/adam-nca-1-0
 #runLevel Info
 dataset ADNCA structure=BDS subclass=NCA
-col USUBJID type=Char
-col FANLDTM type=DateTime
-col PCRFTDTM type=DateTime
+col USUBJID type=Char label="Unique Subject Identifier"
+col FANLDTM type=DateTime label="First Datetime of Dose for Analyte"
+col PCRFTDTM type=DateTime label="Reference Datetime of Dose for Analyte"
 col DOSETRT type=Char
-col AVISIT type=Char
-col DOSEP type=Num
-col DOSEA type=Num
-col DOSEU type=Char
-col DOSPCTDF type=Num
-col DOSEFRQ type=Char
-col TRTRINT type=Num
-col TRTRINTU type=Char
+col AVISIT type=Char label="Analysis Visit"
+col DOSEP type=Num label="Planned Treatment Dose"
+col DOSEA type=Num label="Actual Treatment Dose"
+col DOSEU type=Char label="Treatment Dose Units"
+col DOSPCTDF type=Num label="Percent Diff. Nominal vs. Actual Dose"
+col DOSEFRQ type=Char label="Dose Frequency"
+col TRTRINT type=Num label="Planned Treatment Interval"
+col TRTRINTU type=Char label="Planned Treatment Interval Units"
 ---
 001 | 2015-08-12T09:00:00 | 2015-08-12T09:00:00 | DRUGX | DAY 1 | 10 | 10 | mg | 0 | QD | 24 | h
 001 | 2015-08-12T09:00:00 | 2015-08-13T09:00:00 | DRUGX | DAY 2 | 10 | 8 | mg | 20 | QD | 24 | h

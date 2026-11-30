@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-CDASH-6612 expect=noViolation domain=CM
+#note "route: PRESENT CMOCCUR (subject CMOCCUR, COL); source BUILD pins 0 at rows none; predicted 0 at rows none because every subject answering CMYN Y has a medication with CMTRT populated and CMOCCUR blank or Yes"
+#expectViolationCount 0
+# CDASHIG 1.1.1 §5.5 layer pp. 40-51 (printed pp. 36-47) (CM - Prior and Concomitant Medications), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 CM table, all core levels, in table order (rows 1-20: CMYN, CMSPID, CMTRT, CMOCCUR, CMINGRD, CMINDC, CMAENO, CMMHNO, CMDSTXT, CMDOSTOT, CMDOSU, CMDOSFRM, CMDOSFRQ, CMROUTE, CMSTDAT, CMSTTIM, CMPRIOR, CMENDAT, CMENTIM, CMONGO) after the §5.1 identifiers. The 1.1.1 dose field is CMDSTXT (p.45 row 9, a dose text field "mapped to either SDTM IG CMDOSE if numeric or CMDOSTXT if text"); 1.1.1 has no CMDOSE. 1.1.1 prints no example data, so every value is synthetic: subject 001 answers CMYN Yes and has a general medication taken for AE 1 (dose per administration, unit, end date), a prior medication with a partial start date (CMPRIOR checked, total daily dose, ongoing box checked), an occurred medication of interest (CMOCCUR Yes, dose as a range, ongoing) and a medication of interest not taken (CMOCCUR No); subject 002 answers CMYN N; subject 003 answers CMYN Y with one prior ongoing medication. Medications taken during the study have complete start dates; only prior ones are partial (p.47 row 15). Every medication with a dose or total daily dose carries CMDOSU (p.46 row 11). An end date OR the ongoing box, never both (p.51 row 20). CMDOSFRM/CMDOSFRQ/CMROUTE/CMDOSU are submission values of {FRM}/{FREQ}/{ROUTE}/{UNIT}; CMAENO / CMMHNO name AE / MH identifiers outside this one-dataset base (AE 1 headache, MH 1 hypertension in the AE / MH bases). A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMYN type=Char
+col CMSPID type=Char
+col CMTRT type=Char
+col CMOCCUR type=Char
+col CMINGRD type=Char
+col CMINDC type=Char
+col CMAENO type=Char
+col CMMHNO type=Char
+col CMDSTXT type=Char
+col CMDOSTOT type=Char
+col CMDOSU type=Char
+col CMDOSFRM type=Char
+col CMDOSFRQ type=Char
+col CMROUTE type=Char
+col CMSTDAT type=Char
+col CMSTTIM type=Char
+col CMPRIOR type=Char
+col CMENDAT type=Char
+col CMENTIM type=Char
+col CMONGO type=Char
+---
+CDASH01 | 01 | 001 | Y | 1 | TYLENOL |  | Acetaminophen | Headache | 1 |  | 500 |  | mg | TABLET | PRN | ORAL | 15-JAN-2020 | 09:00 |  | 17-JAN-2020 | 18:00 | 
+CDASH01 | 01 | 001 | Y | 2 | NORVASC |  | Amlodipine besilate | Hypertension |  | 1 |  | 5 | mg | TABLET |  | ORAL | UN-MAR-2015 |  | Yes |  |  | Yes
+CDASH01 | 01 | 001 | Y | 3 | WARFARIN | Yes |  | Atrial fibrillation |  |  | 2-5 |  | mg | TABLET | QD | ORAL | 01-FEB-2020 |  |  |  |  | Yes
+CDASH01 | 01 | 001 | Y | 4 | HEPARIN | No |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+CDASH01 | 01 | 003 | Y | 1 | ASPIRIN |  | Acetylsalicylic acid | Prophylaxis for myocardial infarction |  |  | 100 |  | mg | TABLET | QD | ORAL | UN-JUN-2018 |  | Y |  |  | Y
+---

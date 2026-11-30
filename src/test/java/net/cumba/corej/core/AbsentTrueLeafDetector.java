@@ -586,8 +586,15 @@ final class AbsentTrueLeafDetector
                 }
                 String x = reads.iterator().next();
                 String bare = unqualified(x, domain);
+                // review RV-OD2 M1 (rule round 2026-11-SA): a filter comparing the column with one
+                // of the rule's single-valued dataset-level bindings (RDOMAIN == $domain,
+                // $domain: upper(ds_domain())) is the literal comparison's shape - the binding is
+                // an opaque, non-missing value, so an absent column (read "") is never equal to it;
+                // unresolved, the fold decided nothing and the pair went unraised
+                Leaf folded = new Leaf(opaqueScalarBindings(leaf.expr(), raw), leaf.negated());
                 if (x.indexOf('*') >= 0 || targets.stream().anyMatch(bare::equalsIgnoreCase)
-                        || absentVerdict(leaf, x, ctx, expectations) != BroadcastFold.Verdict.FALSE)
+                        || absentVerdict(folded, x, ctx,
+                                expectations) != BroadcastFold.Verdict.FALSE)
                 {
                     continue;
                 }
@@ -597,6 +604,62 @@ final class AbsentTrueLeafDetector
             }
         }
         return new ArrayList<>(out.values());
+    }
+
+    /** The stand-in value of a single-valued dataset-level binding (RV-OD2 M1). */
+    static final String OPAQUE_BINDING_VALUE = "<an opaque dataset-level value>";
+
+    /**
+     * The scalar functions a single-valued dataset-level binding may be built of: the evaluated
+     * dataset's own metadata and element-wise string functions over it — no column, no list.
+     */
+    private static final Set<String> SCALAR_DATASET_LEVEL_CALLS = Set.of("ds_domain", "ds_name",
+            "ds_label", "upper", "lower", "prefix", "suffix", "concat", "substr", "strip");
+
+    /**
+     * {@code e} with every {@code $} reference to a single-valued dataset-level binding of
+     * {@code aBindings} replaced by one opaque, non-missing string literal (review RV-OD2 M1): the
+     * binding reads no column and returns one value (its expression is built of literals and
+     * {@link #SCALAR_DATASET_LEVEL_CALLS} only), so a comparison with it folds as the literal
+     * comparison it stands for. Any other binding stays as written.
+     */
+    static Expr opaqueScalarBindings(Expr e, Map<String, Expr> aBindings)
+    {
+        return switch (e)
+        {
+        case Expr.Ref r when r.kind() == OperandKind.OPERATION_REF
+                && aBindings.containsKey(bindingName(r.name()))
+                && scalarDatasetLevel(aBindings.get(bindingName(r.name()))) -> new Expr.Lit(
+                        Expr.LitKind.STRING, OPAQUE_BINDING_VALUE);
+        case Expr.Call c ->
+        {
+            List<Expr> args = new ArrayList<>();
+            c.args().forEach(a -> args.add(opaqueScalarBindings(a, aBindings)));
+            Map<String, Expr> kwargs = new LinkedHashMap<>();
+            c.kwargs().forEach((k, v) -> kwargs.put(k, opaqueScalarBindings(v, aBindings)));
+            yield new Expr.Call(c.name(), args, kwargs);
+        }
+        case Expr.Binary b -> new Expr.Binary(b.op(), opaqueScalarBindings(b.left(), aBindings),
+                opaqueScalarBindings(b.right(), aBindings));
+        case Expr.Not n -> new Expr.Not(opaqueScalarBindings(n.inner(), aBindings));
+        default -> e;
+        };
+    }
+
+
+    /** Whether {@code e} is built of literals and scalar dataset-level calls only. */
+    static boolean scalarDatasetLevel(@org.jspecify.annotations.Nullable Expr e)
+    {
+        return switch (e)
+        {
+        case null -> false;
+        case Expr.Lit l -> l.kind() == Expr.LitKind.STRING || l.kind() == Expr.LitKind.NUMBER;
+        case Expr.Call c -> SCALAR_DATASET_LEVEL_CALLS.contains(c.name())
+                && c.args().stream().allMatch(AbsentTrueLeafDetector::scalarDatasetLevel)
+                && c.kwargs().values().stream()
+                        .allMatch(AbsentTrueLeafDetector::scalarDatasetLevel);
+        default -> false;
+        };
     }
 
 

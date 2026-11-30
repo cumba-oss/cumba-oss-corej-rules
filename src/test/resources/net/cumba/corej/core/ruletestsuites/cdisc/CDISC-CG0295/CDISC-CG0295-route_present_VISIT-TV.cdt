@@ -1,0 +1,46 @@
+#!RuleTest
+#test CDISC-CG0295 expect=violation domain=TV
+#note "route: PRESENT VISIT (subject VISIT, COL); source BUILD pins 0; predicted 1 at rows 1 because both arms carry the same visit schedule (5 schedule tuples x 2 arms = 10 records, 10 distinct cells), ARMCD populated; Dataset sensitivity reports once at row 1"
+#expectViolationCount 1
+#expectViolationAt row=1
+# SDTMIG 3.2 TV Example 1 (§TV p. 343), first table (specific timings), 5 rows as printed; built by lane T-TDM 2026-11-03 (SDTM thin-domain increment, Q119 (a)).
+#   ARMCD (Exp) is not printed: added blank (synthetic), the one-schedule structure of TV Assumption 1 the example follows; VISIT / VISITDY / ARM (Perm) are not printed.
+#   Labels: the SDTMIG specification labels of TV (the IG prints none in the example).
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col VISITNUM type=Num label="Visit Number"
+col ARMCD type=Char label="Planned Arm Code"
+col TVSTRL type=Char label="Visit Start Rule"
+col TVENRL type=Char label="Visit End Rule"
+col VISIT type=Char
+---
+EX1 | TV | 1 | P | Start of Screen Epoch | 1 hour after start of Visit | SCHEDULED VISIT
+EX1 | TV | 1 | A | Start of Screen Epoch | 1 hour after start of Visit | SCHEDULED VISIT
+EX1 | TV | 2 | P | 30 minutes before end of Screen Epoch | 30 minutes after start of Run-in Epoch | SCHEDULED VISIT
+EX1 | TV | 2 | A | 30 minutes before end of Screen Epoch | 30 minutes after start of Run-in Epoch | SCHEDULED VISIT
+EX1 | TV | 3 | P | 30 minutes before end of Run-in Epoch | 1 hour after start of Treatment Epoch | SCHEDULED VISIT
+EX1 | TV | 3 | A | 30 minutes before end of Run-in Epoch | 1 hour after start of Treatment Epoch | SCHEDULED VISIT
+EX1 | TV | 4 | P | 1 week after start of Treatment Epoch | 1 hour after start of Visit | SCHEDULED VISIT
+EX1 | TV | 4 | A | 1 week after start of Treatment Epoch | 1 hour after start of Visit | SCHEDULED VISIT
+EX1 | TV | 5 | P | 2 weeks after start of Treatment Epoch | 1 hour after start of Visit | SCHEDULED VISIT
+EX1 | TV | 5 | A | 2 weeks after start of Treatment Epoch | 1 hour after start of Visit | SCHEDULED VISIT
+---
+
+dataset TA
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col TAETORD type=Num label="Planned Order of Element within Arm"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col TATRANS type=Char label="Transition Rule"
+col EPOCH type=Char label="Epoch"
+---
+EX1 | TA | P | Placebo | 1 | SCRN | Screen | Randomized to Treatment A |  | Screen
+EX1 | TA | A | Drug A | 1 | SCRN | Screen | Randomized to Treatment A |  | Screen
+---

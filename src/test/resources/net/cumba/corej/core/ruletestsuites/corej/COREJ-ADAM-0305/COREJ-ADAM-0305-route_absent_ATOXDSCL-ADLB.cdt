@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-0305 expect=violation domain=ADLB
+#note "route: ABSENT ATOXDSCL (subject ATOXDSCL, ANY); source corej/COREJ-ADAM-0305/COREJ-ADAM-0305-invalid_dscl_and_dsch_arms-ADLB.cdt pins 2; predicted 1 at rows 3 because ATOXDSCL absent reads blank on every row, so only row 3 (AVAL empty, ATOXDSCH populated) fires; the source's row 2 finding came from its ATOXDSCL cell"
+#expectViolationCount 1
+#expectViolationAt row=3
+# Row 2 ATOXDSCL and row 3 ATOXDSCH populated with AVAL empty.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col ATOXDSCH type=Char
+col PARAM type=Char
+---
+S1 | S1-001 | HGB | 7.4 | Hemoglobin increased | X
+S1 | S1-002 | HGB |  | | X
+S1 | S1-003 | HGB |  | Hemoglobin increased | X
+---

@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0691 expect=violation domain=ADXMDBDS
+#note "route: PRESENT BASEC (subject BASEC, COL); source BUILD pins 0 at rows -; predicted 1 at rows 1 because ABLFL is blank on both rows, so the group (01-701-1015, GLUC, DEV01) has $ablfl_y_count 0 while BASEC=HIGH is populated; one grouped finding anchored at its first flagged row"
+#expectViolationCount 1
+#expectViolationAt row=1
+#library standard=adamig version=1-3
+dataset ADXMDBDS class="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col USUBJID type=Char
+col PARAMCD type=Char
+col SPDEVID type=Char
+col ABLFL type=Char
+col BASEC type=Char
+col PARAM type=Char
+col STUDYID type=Char
+---
+01-701-1015 | GLUC | DEV01 |  | HIGH | X | X
+01-701-1015 | GLUC | DEV01 |  | HIGH | X2 | X
+---

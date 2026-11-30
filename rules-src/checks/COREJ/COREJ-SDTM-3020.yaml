@@ -4,40 +4,53 @@ Core:
   Id: "COREJ-SDTM-3020"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when SCSTRESC is populated and is not a response the\
-  \ SC codetable allows for the record's SCTESTCD."
+Description: "Raise an error when --STRESC is populated, the domain's codetable pairs\
+  \ the record's --TESTCD with a non-extensible response codelist, and --STRESC is\
+  \ not a term it lists for that --TESTCD."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "DD"
+    - "RP"
     - "SC"
 Requirements:
   Variables:
     All:
-    - "SCSTRESC"
-    - "SCTESTCD"
+    - "--STRESC"
+    - "--TESTCD"
 Bindings:
-- name: "$sc_responses"
-  expression: "codetable_terms(codetable=\"SC\", key=SCTESTCD)"
+- name: "$responses"
+  expression: "codetable_terms(codetable=ds_domain(), key=--TESTCD)"
 Check:
   expression: >-
-    count($sc_responses) > 0 and not empty(SCSTRESC) and SCSTRESC not in $sc_responses
+    count($responses) > 0 and not empty(--STRESC) and --STRESC not in $responses
 Outcome:
-  Message: "SCSTRESC is not a response the SC codetable allows for this SCTESTCD;\
-    \ the associations between SC tests and response codelists are described in the\
-    \ SC codetable."
+  Message: "--STRESC is not a response the domain's codetable allows for this --TESTCD;\
+    \ the codetable states which response codelist goes with which test."
 Source:
   Class: "Findings"
-  Domain: "SC"
-  Variable: "SCSTRESC"
-  Plain_Text: "Where the SC codetable associates a response codelist with the record's\
-    \ SCTESTCD, SCSTRESC is a term of that codelist."
+  Domain: "DD, RP, SC"
+  Variable: "--STRESC"
+  Plain_Text: "Where the domain's codetable pairs the record's --TESTCD with a non-extensible\
+    \ response codelist of the bound CT, --STRESC is a term the codetable lists for\
+    \ that test."
   Severity: "Error"
-  Rationale: "As RS COREJ-SDTM-2510 and TU COREJ-SDTM-2510: the codetable is the only\
-    \ statement of which response codelist goes with which test. 3.2 and 3.3 name\
-    \ no SC codetable, so 3.4 only. The codelist binding of SCSTRESC itself is the\
-    \ general CT entries' (Q102 (a)). Roles: SCSTRESC the SUBJECT, SCTESTCD the KEY;\
-    \ both gated."
+  Rationale: "The codetable is the only statement of which response codelist goes\
+    \ with which test (as RS and TU COREJ-SDTM-2510); one rule reads each scoped domain's\
+    \ own codetable, its id the evaluated dataset's domain (codetable=ds_domain(),\
+    \ the scope a finite list of codetable ids). 3.2 and 3.3 name none of these codetables,\
+    \ so 3.4 only. The codelist binding of --STRESC itself is the general CT entries'\
+    \ (Q102 (a)). The standardized result is the column a codelist governs - --ORRES\
+    \ holds the result as originally received or collected (the Death Details Example\
+    \ 1 collects a site's own wording in the original result beside the standard term\
+    \ in the standardized one, 3.4 p. 184:30-31). Two arms are not judged, so the\
+    \ rule is never stricter than the IG (Q140) - a test the codetable pairs with\
+    \ no codelist (a free-text test) answers an empty set, and the count($responses)\
+    \ > 0 guard keeps it silent; a test paired with an extensible codelist also answers\
+    \ empty, because a sponsor term added to an extensible codelist is lawful where\
+    \ the study declares it - the Define-declared-set check COREJ-SDTM-0113 judges\
+    \ it (Q99). Roles --STRESC the SUBJECT, --TESTCD the KEY; both gated."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -47,5 +60,15 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3020"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3021"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3118"
         Version: "1"
       Version: "1.0"

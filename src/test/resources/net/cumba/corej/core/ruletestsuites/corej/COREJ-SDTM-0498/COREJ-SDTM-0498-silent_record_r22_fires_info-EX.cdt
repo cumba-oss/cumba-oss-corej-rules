@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0498 expect=noViolation domain=EX
+# Q80 RE-PIN (meta PLAN-corej-q80-neighbour-triage, lane SA-Q80b/S1, 2026-11-27; pin derived before the run): the presence form reads the column list only — the dataset carries VISITNUM, so silent; was expect=violation at row 2 (the record form read Assumption 4a, a column statement, per record). The record with VISITNUM empty is COREJ-SDTM-7251's finding now (WARNING).
+# P22 PIN (lane P22, written before the run): #runLevel Info: VISIT populated with VISITNUM empty (row 2) -> 1 per record.
+#runLevel Info
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+---
+S1 | EX | S1-001 | 1 | DRUG A | 1 | WEEK 1 | 1
+S1 | EX | S1-001 | 2 | DRUG A |  | WEEK 2 | 
+---

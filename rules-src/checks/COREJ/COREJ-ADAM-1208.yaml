@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1208"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an adverse-event OCCDS dataset contains TOXGGRy\
+  \ and TOXGGRyN of the same index and, among the records on which both are populated,\
+  \ one value of TOXGGRy corresponds to more than one value of TOXGGRyN."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "TOXGGRy"
+    - "TOXGGRyN"
+Check:
+  expression: >-
+    has_multiple_values_for(TOXGGRyN, TOXGGRy)
+Outcome:
+  Message: "TOXGGRyN has more than one value for this record's value of TOXGGRy, among\
+    \ the records where both are populated; TOXGGRyN codes TOXGGRy to numeric, one\
+    \ code per TOXGGRy value."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "TOXGGRyN, TOXGGRy"
+  Plain_Text: "Where an OCCDS dataset of SubClass ADVERSE EVENT carries TOXGGRy and\
+    \ TOXGGRyN of the same index, each value of TOXGGRy must correspond to exactly\
+    \ one value of TOXGGRyN across the dataset, over the records on which both are\
+    \ populated."
+  Severity: "Error"
+  Rationale: "TOXGGRyN is the numeric coding of the pooled toxicity grade group TOXGGRy;\
+    \ a TOXGGRy value with two codes is counted under two numeric values in every\
+    \ table sorted or modelled by TOXGGRyN."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1208"
+        Version: "1"
+      Version: "1.0"

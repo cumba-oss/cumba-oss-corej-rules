@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-ADAM-1025 expect=violation domain=ADAE
+# FIX-ADR 2026-11-27 (meta PLAN-corej-adam-residuals, review RV-ADR M3): hand case, ADaMIG 1.0 / ADaM-ADAE 1.0 leg; pin derived from the entry before any run
+# row 1 AESEV MODERATE vs AE MILD (a Table 4.1.8.1 descriptive row); row 2 AEOUT RECOVERED vs AE RECOVERED/RESOLVED (an AE-named variable outside Table 4.1.8.1: the 1.0 leg compares every AE-named variable, ADaMIG 1.0 §3 item 4); row 3 all equal -> 2 findings
+#library-ref standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AEREL type=Char
+col AEOUT type=Char
+---
+S1 | S1-001 | 1 | NAUSEA | Nausea | MODERATE | NOT RELATED | RECOVERED/RESOLVED
+S1 | S1-001 | 2 | RASH | Rash | MILD | POSSIBLE | RECOVERED
+S1 | S1-002 | 1 | HEADACHE | Headache | MILD | NOT RELATED | RECOVERED/RESOLVED
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AEREL type=Char
+col AEOUT type=Char
+---
+S1 | AE | S1-001 | 1 | NAUSEA | Nausea | MILD | NOT RELATED | RECOVERED/RESOLVED
+S1 | AE | S1-001 | 2 | RASH | Rash | MILD | POSSIBLE | RECOVERED/RESOLVED
+S1 | AE | S1-002 | 1 | HEADACHE | Headache | MILD | NOT RELATED | RECOVERED/RESOLVED
+---

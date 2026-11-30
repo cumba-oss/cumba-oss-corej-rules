@@ -4,15 +4,19 @@ Core:
   Id: "COREJ-CDASH-0020"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when --OCCUR is populated and --PRESP is empty in a\
-  \ dataset that carries --PRESP."
-Severity: "Warning"
+Description: "Raise an error when --OCCUR is populated and --PRESP is empty in a dataset\
+  \ that carries --PRESP."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "AG"
     - "CE"
+    - "CM"
+    - "HO"
+    - "MH"
+    - "ML"
 Requirements:
   Variables:
     All:
@@ -23,35 +27,53 @@ Check:
     not empty(--OCCUR) and empty(--PRESP)
 Outcome:
   Message: "--OCCUR is populated but --PRESP is empty; --OCCUR is used only for prespecified\
-    \ events, and --PRESP should be 'Y' for every prespecified event."
+    \ items, and --PRESP is 'Y' for every prespecified item and empty only for an\
+    \ item reported as free text."
   Message_Folded: "--PRESP not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: --OCCUR is populated but --PRESP\
-    \ is empty; --OCCUR is used only for prespecified events, and --PRESP should be\
-    \ 'Y' for every prespecified event."
+    \ is empty; --OCCUR is used only for prespecified items, and --PRESP is 'Y' for\
+    \ every prespecified item and empty only for an item reported as free text."
 Source:
-  Class: "Events"
-  Domain: "AE, CE"
+  Class: "Events, Interventions"
+  Domain: "AE, AG, CE, CM, HO, MH, ML"
   Variable: "--PRESP"
   Plain_Text: "In a dataset that carries --PRESP, a record with --OCCUR populated\
     \ has --PRESP populated (\"Y\")."
-  Severity: "Warning"
+  Severity: "Error"
   Rationale: "--OCCUR answers the occurrence of a prespecified event and \"should\
     \ not be used for spontaneously reported adverse events\" (the second Ground quote);\
     \ --PRESP is empty exactly for the spontaneously reported ones. A record with\
     \ --OCCUR populated and --PRESP empty therefore breaks one of the two statements,\
-    \ whichever of the two fields is wrong. Where the dataset carries no --PRESP the\
-    \ record is not judged: the --PRESP row lets the field be omitted where all events\
-    \ were free text (the third Ground quote), and the field may be added only when\
-    \ the SDTM-based dataset is created (the first)."
+    \ whichever of the two fields is wrong. Its rung is a tie between two readings\
+    \ of the same --PRESP cell (Severity). One check for every domain that pairs the\
+    \ two fields (F-C2, meta PLAN-corej-q80-neighbour-triage; Q607 R1): the ML, AG,\
+    \ CM, HO and MH rows state the same pair — --OCCUR \"is not used\" for free-text\
+    \ or spontaneously reported items, --PRESP empty for them — so COREJ-CDASH-0671\
+    \ and its per-domain copies merge into this rule, each leg on its own domain's\
+    \ sentences. Where the dataset carries no --PRESP the record is not judged: the\
+    \ --PRESP row lets the field be omitted where all events were free text (the third\
+    \ Ground quote), and the field may be added only when the SDTM-based dataset is\
+    \ created (the first)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "CDASHIG"
     Version: "2.0"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "CE"
+        - "MH"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0020"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3013"
         Version: "2"
       Version: "1.0"
     - Origin: "COREJ Conformance Rules"
@@ -61,6 +83,14 @@ Standards:
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "CE"
+        - "CM"
+        - "HO"
+        - "MH"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
@@ -69,8 +99,23 @@ Standards:
       Version: "1.0"
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
+        Id: "COREJ-CDASH-0812"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3013"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
         Id: "COREJ-CDASH-3062"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3091"
+        Version: "1"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -82,8 +127,33 @@ Standards:
       Version: "1.0"
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
+        Id: "COREJ-CDASH-0671"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0812"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0851"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3013"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
         Id: "COREJ-CDASH-3062"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3091"
+        Version: "1"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -95,6 +165,31 @@ Standards:
       Version: "1.0"
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
+        Id: "COREJ-CDASH-0671"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0812"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0851"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3013"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
         Id: "COREJ-CDASH-3062"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3091"
+        Version: "1"
       Version: "1.0"

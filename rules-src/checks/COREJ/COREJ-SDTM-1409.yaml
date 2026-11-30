@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-1409"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when a TSPARMCD value is paired with more than one TSPARM\
-  \ value, or a TSPARM value with more than one TSPARMCD value."
+Description: "Raise an error when a parameter short name (--PARMCD: TSPARMCD in TS,\
+  \ DIPARMCD in DI) is paired with more than one parameter name (--PARM), or a name\
+  \ with more than one short name."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,20 +15,21 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "TSPARMCD"
-    - "TSPARM"
+    - "--PARMCD"
+    - "--PARM"
 Check:
   expression: >-
-    not is_unique_relationship(TSPARMCD, keys=[TSPARM])
+    not is_unique_relationship(--PARMCD, keys=[--PARM])
 Outcome:
-  Message: "TSPARMCD and TSPARM are not paired one to one in TS; TSPARMCD is the companion\
-    \ short name of the parameter named in TSPARM."
+  Message: "--PARMCD and --PARM are not paired one to one; the parameter short name\
+    \ (TSPARMCD in TS, DIPARMCD in DI) is the companion of the one parameter name\
+    \ in --PARM."
 Source:
-  Class: "Trial Design"
-  Domain: "TS"
-  Variable: "TSPARMCD, TSPARM"
-  Plain_Text: "Within TS, each TSPARMCD goes with one TSPARM and each TSPARM with\
-    \ one TSPARMCD."
+  Class: "Study Reference, Trial Design"
+  Domain: "DI, TS"
+  Variable: "--PARMCD, --PARM"
+  Plain_Text: "Within the dataset (TS, DI), each parameter short name --PARMCD goes\
+    \ with one name --PARM and each name with one short name."
   Severity: "Error"
   Rationale: "The short name is the companion to the parameter name: the two name\
     \ one parameter. Walked: every IG example is consistent within itself (3.4 Example\
@@ -74,4 +76,28 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-1409"
         Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.0"
+    Scope:
+      Domains:
+        Include:
+        - "DI"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4206"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG-MD"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "DI"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4206"
+        Version: "1"
       Version: "1.0"

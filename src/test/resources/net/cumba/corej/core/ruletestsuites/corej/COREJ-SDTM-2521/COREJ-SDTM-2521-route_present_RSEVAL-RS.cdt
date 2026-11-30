@@ -1,0 +1,60 @@
+#!RuleTest
+#test COREJ-SDTM-2521 expect=violation domain=RS
+#note "route: PRESENT RSEVAL (subject RSEVAL, COL); source corej/COREJ-SDTM-2521/COREJ-SDTM-2521-fires_repeated_cc_no_lobxfl_33-RS.cdt pins withheld (FINAL-PASS ruling 4); predicted 1 at rows 1 because RSLOBXFL is absent, HAMD101 is a bound clinical-classification test code, RSDTC 2020-01-05 is before DM.RFXSTDTC 2020-01-10 and rows 1 and 2 share USUBJID, RSCAT, RSTESTCD and RSEVAL INVESTIGATOR (RSEVALID absent, dropped); row 2 is after exposure and row 3 OVRLRESP is no clinical-classification code"
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=S1-01 RSSEQ=1
+#runLevel Info
+#library standard=sdtmig version=3-3
+#library codelist-meta CCCAT ccode=C118971 pref="CDISC Clinical Classification Category Terminology"
+#library codelist-meta HAMD1TC ccode=C100138 pref="CDISC Clinical Classification HAMD 17 Test Code Terminology"
+#library codelist-meta HAMD1TN ccode=C100137 pref="CDISC Clinical Classification HAMD 17 Test Name Terminology"
+#library codelist-terms CCCAT "HAMD 17"
+#library codelist-terms HAMD1TC HAMD101 HAMD102
+#library codelist-terms HAMD1TN "HAMD1-Depressed Mood" "HAMD1-Agitation"
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSTESTCD type=Char
+col RSTEST type=Char
+col RSCAT type=Char
+col RSORRES type=Char
+col VISITNUM type=Num
+col RSDTC type=Char
+col RSEVAL type=Char
+col RSSTRESC type=Char
+---
+S1 | RS | S1-01 | 1 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 2 | 1 | 2020-01-05 | INVESTIGATOR | ABSENT MORPHOLOGIC RESPONSE
+S1 | RS | S1-01 | 2 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 1 | 2 | 2020-02-05 | INVESTIGATOR | ABSENT MORPHOLOGIC RESPONSE
+S1 | RS | S1-01 | 3 | OVRLRESP | Overall Response | RECIST 1.1 | PR | 2 | 2020-02-05 | ADJUDICATION COMMITTEE | ABSENT MORPHOLOGIC RESPONSE
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXSTDTC type=Char
+col ACTARM type=Char
+col ACTARMCD type=Char
+col ACTARMUD type=Char
+col AGE type=Num
+col AGEU type=Char
+col ARM type=Char
+col ARMCD type=Char
+col ARMNRS type=Char
+col COUNTRY type=Char
+col DTHDTC type=Char
+col DTHFL type=Char
+col RACE type=Char
+col RFENDTC type=Char
+col RFICDTC type=Char
+col RFPENDTC type=Char
+col RFSTDTC type=Char
+col RFXENDTC type=Char
+col SEX type=Char
+col SITEID type=Char
+col SUBJID type=Char
+---
+S1 | DM | S1-01 | 2020-01-10 | PLACEBO | PBO | | 1 | DAYS | PLACEBO | PBO | | USA | | | AMERICAN INDIAN OR ALASKA NATIVE | 2020-01-05 | 2020-01-05 | 2020-01-05 | 2020-01-05 | 2020-01-05 | F | 001 | 001
+S1 | DM | S1-02 | 2020-01-10 | PLACEBO | PBO | | 1 | DAYS | PLACEBO | PBO | | USA | | | AMERICAN INDIAN OR ALASKA NATIVE | 2020-01-05 | 2020-01-05 | 2020-01-05 | 2020-01-05 | 2020-01-05 | F | 001 | 001
+---

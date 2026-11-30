@@ -1,0 +1,16 @@
+#!RuleTest
+#test FDA-SD1119 expect=noViolation domain=CO
+#note "route: ABSENT IDVAR (subject IDVAR, ANY); source fda/FDA-SD1119/FDA-SD1119-invalid-idvar-timing-CO.cdt pins 1 at rows 1; predicted 0 at rows - because with IDVAR absent the related-record branch reads only RDOMAIN, which the writer added blank on both rows; CODY=5 alone cannot satisfy the conjunction (the source fired on row 1 through IDVAR=AESEQ)"
+#expectViolationCount 0
+#library standard=sdtmig version=3-4
+dataset CO class="SPECIAL PURPOSE" label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col COVAL    type=Char label="Comment"
+col CODY     type=Num  label="Study Day of Comment"
+---
+S1 | CO |  | 001 | 1 | Comment | 5
+S1 | CO |  | 001 | 2 | Comment | 5

@@ -1,0 +1,63 @@
+#!RuleTest
+#test COREJ-ADAM-1015 expect=noViolation domain=ADAE
+#note "IG-example stamp: scenarios/igex-bases/ADAE-1.0-ex1.body (sha256 7cd022b781d6) — tools/stamp-igex.py; edit the base, not this file"
+# ADaM-ADAE 1.0 §5.3 (Example 1: Analysis of Treatment Emergent Adverse Events), Table 5.3.1 Sample ADAE Data, pp. 29-31 (four column segments joined by Row); stamped at ADaMIG 1.0 (the version the document binds). Built by lane IGEX (SA-ADR, rule round 2026-11-SA, 2026-11-27) with PyMuPDF find_tables over the text layer of the printed table (each cell the words inside the table's ruling lines; 463/463 non-empty printed cells located), every segment checked against a page render; column types from the §5.2 sample metadata (text -> Char; integer with yymmdd10. -> Date; Datetime. -> DateTime; other integer / float -> Num). INT-1 fold 2026-11-28 (rule round 2026-11-SA, RV-INT1 F3): the base declares the ADaM-ADAE 1.0 product its example comes from (product=adam/adam-adae-1-0).
+# All 35 printed columns and 16 rows kept in printed order; the Row column dropped; dates printed ISO, kept as printed; cells wrapped across lines re-joined with a space.
+# Cross-check: the same example reprinted in ADaMIG-OCCDS 1.0 (base ADAE-1.1) agrees cell for cell except row 15 ASTDT / AENDT, which ADaM-ADAE 1.0 prints 2006-05-21 / 2006-05-25 (read from this document).
+# subclass=AE declared (the declared tier, the scenario stand-in for def:SubClass ADVERSE EVENT) so stamp-igex reaches the rules scoped Subclasses: [ADVERSE EVENT]; the engine detects the same sub-class from AEDECOD / AETERM without it (verified: the AE-reaching stamps give the same verdicts with the attribute stripped).
+#library-ref standard=adamig version=1-0 product=adam/adam-adae-1-0
+#runLevel Info
+dataset ADAE structure=OCCDS subclass=AE
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AETERM type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AEBODSYS type=Char label="Body System or Organ Class"
+col TRTEMFL type=Char label="Treatment Emergent Analysis Flag"
+col PREFL type=Char label="Pre-treatment Flag"
+col FUPFL type=Char label="Follow-up Flag"
+col AESTDTC type=Char label="Start Date/Time of Adverse Event"
+col ASTDT type=Date label="Analysis Start Date"
+col ASTDTF type=Char label="Analysis Start Date Imputation Flag"
+col AEENDTC type=Char label="End Date/Time of Adverse Event"
+col AENDT type=Date label="Analysis End Date"
+col AENDTF type=Char label="Analysis End Date Imputation Flag"
+col AESER type=Char label="Serious Event"
+col APHASE type=Char label="Phase"
+col AESEV type=Char label="Severity/Intensity"
+col ASEV type=Char label="Analysis Severity/Intensity"
+col ASEVN type=Num label="Analysis Severity/Intensity (N)"
+col AEREL type=Char label="Causality"
+col RELGR1 type=Char label="Pooled Causality Group 1"
+col RELGR1N type=Num label="Pooled Causality Group 1 (N)"
+col SAFFL type=Char label="Safety Population Flag"
+col AOCCFL type=Char label="1st Occurrence of Any AE Flag"
+col AOCCSFL type=Char label="1st Occurrence of SOC Flag"
+col AOCCPFL type=Char label="1st Occurrence of Preferred Term Flag"
+col TRTA type=Char label="Actual Treatment"
+col TRTAN type=Num label="Actual Treatment (N)"
+col TRTSDT type=Date label="Date of First Exposure to Treatment"
+col TRTEDT type=Date label="Date of Last Exposure to Treatment"
+col AGE type=Num label="Age"
+col AGEGR1 type=Char
+col SEX type=Char label="Sex"
+col RACE type=Char label="Race"
+---
+XYZ | XYZ-001-001 | 1 | HEADACHE | Headache | Nervous system disorders |  | Y |  | 2006-01 | 2006-01-01 | D | 2006-01-22 | 2006-01-22 |  | N | PRE-TREATMENT | MILD | Mild | 1 | NOT RELATED | Not Related | 0 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 2 | CHRONIC BACK PAIN | Back pain | Musculoskeletal and connective tissue disorders |  | Y |  | 2006-01-21 | 2006-01-21 |  | 2006-01-28 | 2006-01-28 |  | N | PRE-TREATMENT | MODERATE | Moderate | 2 | NOT RELATED | Not Related | 0 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 3 | NOSE BLEEDING RIGHT NOSTRIL | Epistaxis | Respiratory, thoracic and mediastinal disorders |  | Y |  | 2006-01-22 | 2006-01-22 |  | 2006-01-22 | 2006-01-22 |  | N | PRE-TREATMENT | MILD | Mild | 1 | NOT RELATED | Not Related | 0 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 4 | PROBLEMS OF HYPOTENSION | Hypotension | Vascular disorders | Y |  |  |  | 2006-01-23 | Y |  | 2006-05-15 | Y | N | TREATMENT | MILD | Mild | 1 | POSSIBLY RELATED | Related | 1 | Y | Y | Y | Y | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 5 | HEADACHE | Headache | Nervous system disorders | Y |  |  | 2006-01-24 | 2006-01-24 |  | 2006-01 | 2006-01-31 | D | N | TREATMENT | MODERATE | Moderate | 2 | PROBABLY RELATED | Related | 1 | Y |  | Y | Y | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 6 | HEADACHE | Headache | Nervous system disorders | Y |  |  | 2006-02 | 2006-02-01 | D | 2006-02-05 | 2006-02-05 |  | N | TREATMENT | SEVERE | Severe | 3 | PROBABLY RELATED | Related | 1 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 7 | LOOSE STOOL | Diarrhoea | Gastrointestinal disorders | Y |  |  | 2006-03-05 | 2006-03-05 |  | 2006-03-06 | 2006-03-06 |  | N | TREATMENT |  | Severe | 3 | DEFINITELY RELATED | Related | 1 | Y |  | Y | Y | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 8 | ABDOMINAL DISCOMFORT | Abdominal discomfort | Gastrointestinal disorders | Y |  |  | 2006-03-05 | 2006-03-05 |  | 2006 | 2006-05-15 | M | N | TREATMENT | MODERATE | Moderate | 2 | DEFINITELY RELATED | Related | 1 | Y |  |  | Y | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 9 | DIARRHEA | Diarrhoea | Gastrointestinal disorders | Y |  |  | 2006-03-17 | 2006-03-17 |  | 2006-03-18 | 2006-03-18 |  | N | TREATMENT | MODERATE | Moderate | 2 | DEFINITELY RELATED | Related | 1 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 10 | ABDOMINAL FULLNESS DUE TO GAS | Abdominal distension | Gastrointestinal disorders | Y |  |  | 2006-03-17 | 2006-03-17 |  | 2006-03-19 | 2006-03-19 |  | N | TREATMENT | MILD | Mild | 1 | DEFINITELY RELATED | Related | 1 | Y |  |  | Y | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 11 | NAUSEA (INTERMITTENT) | Nausea | Gastrointestinal disorders | Y |  |  | 2006-04-20 | 2006-04-20 |  | 2006-04-22 | 2006-04-22 |  | N | TREATMENT | MILD | Mild | 1 | PROBABLY RELATED | Related | 1 | Y |  |  | Y | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 12 | WEAKNESS | Asthenia | General disorders and administration site conditions | Y |  |  | 2006-05-17 | 2006-05-17 |  | 2006-05-20 | 2006-05-20 |  | N | TREATMENT | MILD | Mild | 1 | POSSIBLY RELATED | Related | 1 | Y |  | Y | Y | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 13 | HEADACHE | Headache | Nervous system disorders | Y |  |  | 2006-05-20 | 2006-05-20 |  | 2006-05-22 | 2006-05-22 |  | N | TREATMENT | MILD | Mild | 1 | UNLIKELY RELATED | Not Related | 0 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 14 | HEADACHE | Headache | Nervous system disorders | Y |  |  | 2006-05-23 | 2006-05-23 |  | 2006-06-27 | 2006-06-27 |  | N | TREATMENT | MILD | Mild | 1 | UNLIKELY RELATED | Not Related | 0 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 15 | HYPOTENSIVE | Hypotension | Vascular disorders | Y |  |  | 2006-05-21 | 2006-05-21 |  | 2006-05-25 | 2006-05-25 |  | Y | TREATMENT | SEVERE | Severe | 3 | UNLIKELY RELATED | Not Related | 0 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+XYZ | XYZ-001-001 | 16 | HEADACHE | Headache | Nervous system disorders |  |  | Y | 2006-06-01 | 2006-06-01 |  | 2006-06-01 | 2006-06-01 |  | N | FOLLOW-UP | MILD | Mild | 1 | UNLIKELY RELATED | Not Related | 0 | Y |  |  |  | Drug A | 1 | 2006-01-23 | 2006-05-15 | 54 | <65 | M | ASIAN
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-4218 expect=violation domain=DO
+#note "IG-example stamp: scenarios/igex-bases/DO-SDTMIG-MD-1.0-fig252.body (sha256 b3fed4f6122a) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/DO-SDTMIG-MD-1.0-fig252.overrides.tsv): pinned reporter (Q6.B26, Q71): the 1.0 figure of Device Properties (p. 9:61) prints DO with USUBJID, against SDTMIG-MD 1.0 §2.2 p. 7:20-21 (the DO domain does not contain USUBJID); the figure does not relax the rule
+#expectViolationCount 1
+# SDTMIG-MD 1.0 §2.5 figure of Device Properties (p. 9:59–61), the 1.0 print of the 1.1 Figure 2.5.2: DO with a USUBJID column — synthetic values (no IG text), lane L-MD 2026-11-27 (MD-10). Built from the 1.1 base of the same figure.
+#   Columns the figure does not print, added (Q119 (a); the figure shows a subset of the variables): DOMAIN, DOSEQ (Req). USUBJID kept as printed: the figure contradicts §2.2 p. 7:20–21 (1.0 Figure 2b, p. 9:59–61), so COREJ-SDTM-4218 reports it (pinned reporter, overrides.tsv).
+#library-ref standard=sdtmig version=md-1-0
+#runLevel Info
+dataset DO label="Device Properties"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DOSEQ type=Num
+col DOTESTCD type=Char
+col DOTEST type=Char
+col DOORRES type=Char
+col DOORRESU type=Char
+---
+ST-01 | DO | ST-01-007 | R-500 | 1 | COMPOS | Composition | STEEL | 
+ST-01 | DO | ST-01-007 | R-500 | 2 | MAXLEN | Maximum Length | 9 | cm
+ST-01 | DO | ST-01-007 | R-500 | 3 | MINLEN | Minimum Length | 5 | cm
+---

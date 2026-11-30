@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2090"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of a BDS dataset, ASPERC is populated\
+  \ and ASPER is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ASPERC"
+Check:
+  expression: >-
+    not empty(ASPERC) and empty(ASPER)
+Outcome:
+  Message: "ASPERC is populated on this record but ASPER is empty; ASPERC is a one-to-one\
+    \ mapping to ASPER on the same record, so it cannot be populated where ASPER is\
+    \ empty."
+  Message_Folded: "ASPER absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ASPERC is populated on\
+    \ this record but ASPER is empty; ASPERC is a one-to-one mapping to ASPER on the\
+    \ same record, so it cannot be populated where ASPER is empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASPER; ASPERC"
+  Plain_Text: "Where ASPERC is populated, ASPER must be populated on the same record."
+  Severity: "Error"
+  Rationale: "A character subperiod on a record that names no numeric subperiod maps\
+    \ to nothing: an analysis by ASPER loses the record. §3.1.6 reads the ASPERC cell's\
+    \ reference to ASPER on the same record. ADaMIG 1.0 has neither variable."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2090"
+        Version: "1"
+      Version: "1.0"

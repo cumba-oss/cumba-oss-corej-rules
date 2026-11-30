@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-5627 expect=violation domain=APAE
+#note "unit AP 2026-11-27 (lane L-AP): row 2 RDEVID DEV-09 names no SPDEVID in DI (SDTMIG 3.2 leg; SDTMIG-AP 1.0 §2.1.1 + SDTMIG-MD 1.1 §3.1.1); pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset APAE label="Associated Persons Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col AESEQ type=Num
+col RSUBJID type=Char
+col RDEVID type=Char
+col SREL type=Char
+col AETERM type=Char
+---
+S1 | APAE | OP01 | 1 |  | DEV-01 | DEVICE OPERATOR | BURN
+S1 | APAE | OP02 | 1 |  | DEV-09 | DEVICE OPERATOR | CUT
+---
+
+dataset DI label="Device Identifiers"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+S1 | DI | DEV-01 | 1 | DEVTYPE | Device Type | INFUSION PUMP
+S1 | DI | DEV-02 | 1 | DEVTYPE | Device Type | GLUCOMETER
+---

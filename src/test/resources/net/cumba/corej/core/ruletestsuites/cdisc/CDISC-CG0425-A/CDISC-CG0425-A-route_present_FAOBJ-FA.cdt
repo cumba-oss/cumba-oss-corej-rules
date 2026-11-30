@@ -1,0 +1,42 @@
+#!RuleTest
+#test CDISC-CG0425-A expect=violation domain=FA
+#note "route: PRESENT FAOBJ (subject --OBJ, COL); source BUILD pins 0; predicted 1 at rows 1 because row 1 has numeric FASTRESC 250 with FASTRESU empty and row 8 (VOL/Vomit/GERD) carries FASTRESU mL"
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=XYZ-701-002 FASEQ=1
+# SDTMIG 3.2 §6.4 (FA) FA Example 6 (pp. 291:21-292:6) as printed: its own table, NOT stamped (COV S3, lane L-SDTM, 2026-11-12, Q119 (a), A6-R10). Hand scenarios <ID>-ig32ex6-FA.cdt.
+#   Every FA Exp column at 3.2 (FAORRES, FASTRESC, VISITNUM) is carried; one not printed is carried EMPTY (no synthetic value). 
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col FASEQ type=Num label="Sequence Number"
+col FATESTCD type=Char label="Findings About Test Short Name"
+col FATEST type=Char label="Findings About Test Name"
+col FAOBJ type=Char label="Object of the Observation"
+col FACAT type=Char label="Category for Findings About"
+col FAORRES type=Char label="Result or Finding in Original Units"
+col FAORRESU type=Char label="Original Units"
+col FASTRESC type=Char label="Character Result/Finding in Std Format"
+col FASTRESU type=Char label="Standard Units"
+col FASTAT type=Char label="Completion Status"
+col VISITNUM type=Num label="Visit Number"
+col VISIT type=Char label="Visit Name"
+col FADTC type=Char label="Date/Time of Collection"
+---
+XYZ | FA | XYZ-701-002 | 1 | VOL | Volume | Vomit | GERD | 250 | mL | 250 |  |  | 1 | VISIT 1 | 2006-02-02
+XYZ | FA | XYZ-701-002 | 2 | NUMEPISD | Number of Episodes | Vomit | GERD | >10 |  | >10 | mL |  | 1 | VISIT 1 | 2006-02-02
+XYZ | FA | XYZ-701-002 | 3 | SEV | Severity/Intensity | Vomit | GERD | SEVERE |  | SEVERE | mL |  | 1 | VISIT 1 | 2006-02-02
+XYZ | FA | XYZ-701-002 | 4 | NUMEPISD | Number of Episodes | Diarrhea | GERD | 2 |  | 2 | mL |  | 1 | VISIT 1 | 2006-02-02
+XYZ | FA | XYZ-701-002 | 5 | SEV | Severity/Intensity | Diarrhea | GERD | SEVERE |  | SEVERE | mL |  | 1 | VISIT 1 | 2006-02-02
+XYZ | FA | XYZ-701-002 | 6 | NUMEPISD | Number of Episodes | Nausea | GERD | 1 |  | 1 | mL |  | 1 | VISIT 1 | 2006-02-02
+XYZ | FA | XYZ-701-002 | 7 | SEV | Severity/Intensity | Nausea | GERD | MODERATE |  | MODERATE | mL |  | 1 | VISIT 1 | 2006-02-02
+XYZ | FA | XYZ-701-002 | 8 | VOL | Volume | Vomit | GERD | 0 | mL | 0 | mL |  | 2 | VISIT 2 | 2006-02-03
+XYZ | FA | XYZ-701-002 | 9 | NUMEPISD | Number of Episodes | Vomit | GERD | 0 |  | 0 | mL |  | 2 | VISIT 2 | 2006-02-03
+XYZ | FA | XYZ-701-002 | 10 | SEV | Severity/Intensity | Vomit | GERD | NONE |  | NONE | mL |  | 2 | VISIT 2 | 2006-02-03
+XYZ | FA | XYZ-701-002 | 11 | NUMEPISD | Number of Episodes | Diarrhea | GERD | 1 |  | 1 | mL |  | 2 | VISIT 2 | 2006-02-03
+XYZ | FA | XYZ-701-002 | 12 | SEV | Severity/Intensity | Diarrhea | GERD | SEVERE |  | SEVERE | mL |  | 2 | VISIT 2 | 2006-02-03
+XYZ | FA | XYZ-701-002 | 13 | NUMEPISD | Number of Episodes | Nausea | GERD |  |  |  | mL | NOT DONE | 2 | VISIT 2 | 2006-02-03
+XYZ | FA | XYZ-701-002 | 14 | SEV | Severity/Intensity | Nausea | GERD |  |  |  | mL | NOT DONE | 2 | VISIT 2 | 2006-02-03
+---

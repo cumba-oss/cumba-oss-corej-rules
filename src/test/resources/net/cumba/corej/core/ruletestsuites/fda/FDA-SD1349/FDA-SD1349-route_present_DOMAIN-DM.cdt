@@ -1,0 +1,35 @@
+#!RuleTest
+#test FDA-SD1349 expect=violation domain=DM
+#note "route: PRESENT DOMAIN (subject DOMAIN, COL); source BUILD pins 0; predicted 1 at rows 1 because all six DM rows share the key DOMAIN=DM and the writer set STUDYID@1=ABC999 against ABC123 on rows 2-6, so row 1 is the minority"
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=ABC12301001
+# SDTMIG 3.2 §DM, Example 1 – General Demographics (DM p. 67, three printed column groups joined by row), one DM table; built by lane X03-DM 2026-10-22 (Q119 (a)).
+# Exp columns of 3.2 not printed by Example 1 (DTHDTC, DTHFL) are present and empty; ARMNRS/ACTARMUD do not exist in 3.2. Row 4 is the screen failure in the 3.2 reserved spelling.
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SUBJID type=Char label="Subject Identifier for the Study"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+col RFENDTC type=Char label="Subject Reference End Date/Time"
+col SITEID type=Char label="Study Site Identifier"
+col INVNAM type=Char label="Investigator Name"
+col BRTHDTC type=Char label="Date/Time of Birth"
+col AGE type=Num label="Age"
+col AGEU type=Char label="Age Units"
+col SEX type=Char label="Sex"
+col RACE type=Char label="Race"
+col ETHNIC type=Char label="Ethnicity"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col COUNTRY type=Char label="Country"
+---
+ABC999 | DM | ABC12301001 | 001 | 2006-01-12 | 2006-03-10 | 01 | JOHNSON, M | 1948-12-13 | 57 | YEARS | M | WHITE | HISPANIC OR LATINO | A | Drug A | USA
+ABC123 | DM | ABC12301002 | 002 | 2006-01-15 | 2006-02-28 | 01 | JOHNSON, M | 1955-03-22 | 50 | YEARS | M | WHITE | NOT HISPANIC OR LATINO | P | Placebo | USA
+ABC123 | DM | ABC12301003 | 003 | 2006-01-16 | 2006-03-19 | 01 | JOHNSON, M | 1938-01-19 | 68 | YEARS | F | BLACK OR AFRICAN AMERICAN | NOT HISPANIC OR LATINO | P | Placebo | USA
+ABC123 | DM | ABC12301004 | 004 |  |  | 01 | JOHNSON, M | 1941-07-02 |  |  | M | ASIAN | NOT HISPANIC OR LATINO | SCRNFAIL | Screen Failure | USA
+ABC123 | DM | ABC12302001 | 001 | 2006-02-02 | 2006-03-31 | 02 | GONZALEZ, E | 1950-06-23 | 55 | YEARS | F | AMERICAN INDIAN OR ALASKA NATIVE | NOT HISPANIC OR LATINO | P | Placebo | USA
+ABC123 | DM | ABC12302002 | 002 | 2006-02-03 | 2006-04-05 | 02 | GONZALEZ, E | 1956-05-05 | 49 | YEARS | F | NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDERS | NOT HISPANIC OR LATINO | A | Drug A | USA
+---

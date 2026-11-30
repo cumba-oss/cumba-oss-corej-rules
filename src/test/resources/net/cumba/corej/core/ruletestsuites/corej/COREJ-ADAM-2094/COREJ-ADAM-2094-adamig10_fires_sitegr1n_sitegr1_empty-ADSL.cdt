@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-ADAM-2094 expect=violation domain=ADSL
+#note "Column-absent case: ADSL has no AGE, AGEU, ARM, RACE, SEX, SITEID, SUBJID, TRTxxP."
+# 2094 ADaMIG 1-0 sensitivity arm (review RV-P3B-ADAM LOW-1): row 1 SITEGR1 / SITEGR1N populated -> silent; row 2 SITEGR1N populated, SITEGR1 empty -> reported; row 3 both empty -> silent. RED-FIRST: 2094 had no 1.0 leg. (meta PLAN-corej-q80-neighbour-triage P3-B fold FOLD-A, lane SA-Q80b/A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col SITEGR1 type=Char
+col SITEGR1N type=Num
+---
+S1 | S1-001 | EU | 1
+S1 | S1-002 |  | 2
+S1 | S1-003 |  | 
+---

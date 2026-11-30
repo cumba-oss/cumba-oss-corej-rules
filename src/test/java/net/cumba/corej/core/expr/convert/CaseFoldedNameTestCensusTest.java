@@ -229,7 +229,14 @@ class CaseFoldedNameTestCensusTest
     // 245 -> 236 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24): the
     // folded name tests of the members the per-domain copy merge removed (R-4.33, Q607); the
     // pre-merge tree minus the removed ids measures the same 236; re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 236; // 121 -> 148, COREJ landing 2026-10-26:
+    // 236 -> 238 (meta PLAN-corej-adam-residuals U-ADAE2, rule round 2026-11-SA, lane SA-ADR): the
+    // name folds of COREJ-ADAM-1209 (the ...ORGy index) and COREJ-ADAM-1217 (AOCCzzFL); re-derived
+    // from the run.
+    // 238 -> 240 (rule round 2026-11-SA, lane INT-1b): COREJ-ADAM-0108 and its ADaMIG 1.1 split
+    // COREJ-ADAM-1180 keep a DTM-family name off their *TM leg by AD0504's
+    // `not ends_with(varname(), "DTM", case_sensitive=false)` (one site each); re-derived from the
+    // run.
+    private static final int EXPECTED_FOLDED_RULES = 240; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -332,7 +339,11 @@ class CaseFoldedNameTestCensusTest
     // (lane-measured +9; folded literals 390 + 496 = 886); re-derived from the run.
     // 391 -> 370 (A3, lane A3-FIN3, 2026-11-24): the removed members' sites, as the rule count
     // above (folded literals 370 + 469 = 839); re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 370; // 221 -> 267, COREJ landing 2026-10-26:
+    // 370 -> 372 (meta PLAN-corej-adam-residuals U-ADAE2, lane SA-ADR): one site each of
+    // COREJ-ADAM-1209 and 1217 (folded literals 372 + 469 = 841); re-derived from the run.
+    // 372 -> 374 (rule round 2026-11-SA, lane INT-1b): the DTM exclusion of COREJ-ADAM-0108 and
+    // 1180, one site each (folded literals 374 + 476 = 850); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 374; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -446,7 +457,10 @@ class CaseFoldedNameTestCensusTest
     // pre-merge tree minus the removed ids measures 327) and COREJ-CDASH-2202's decided REWRITE
     // (3.7, proof-gated): its membership now tests substring(upper(varname()), 3), outside this
     // census's shape (-1); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 326; // 64 -> 184, COREJ landing
+    // 326 -> 333 (meta PLAN-corej-sdtm-companion-igs, round 2026-11-SA lane SA-CIG): the
+    // folded membership tests of the new SDTMIG-MD rules, one site each (folded literals
+    // 370 + 476 = 846); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 333; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -536,7 +550,9 @@ class CaseFoldedNameTestCensusTest
     // from the run.
     // 502 -> 469 (A3, lane A3-FIN3, 2026-11-24): as the rule count above (470 without the removed
     // ids' sites, -1 the 2202 REWRITE); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 469; // 160 -> 296, COREJ landing
+    // 469 -> 476 (meta PLAN-corej-sdtm-companion-igs, round 2026-11-SA lane SA-CIG): as the
+    // rule count above, +7 sites (folded literals 370 + 476 = 846); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 476; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

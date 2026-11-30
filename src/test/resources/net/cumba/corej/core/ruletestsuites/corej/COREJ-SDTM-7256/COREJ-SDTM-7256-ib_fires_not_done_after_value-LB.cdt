@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=violation domain=LB
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: CL-IB LOW-A: ALB baselined for A and B; S1-C has a post-baseline value (LBSEQ 5) and a later NOT DONE record (LBSEQ 6) and no baseline -> the anchor is C's largest LBSEQ among its post-baseline VALUES, row 5, reported. Kills the deletion of --STAT != NOT DONE from $last_post_baseline_seq (anchor 6, rejected by the Check, silent).; column-absent case: DM has no ARMNRS; LB has no LBLOBXFL"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=5
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A
+S1 | DM | S1-B | 2020-01-10 | A | A
+S1 | DM | S1-C | 2020-01-10 | A | A
+---
+
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBCAT type=Char
+col LBORRES type=Char
+col LBSTAT type=Char
+col LBBLFL type=Char
+col LBDTC type=Char
+---
+S1 | LB | S1-A | 1 | ALB | Albumin | CHEMISTRY | 40 |  | Y | 2020-01-05
+S1 | LB | S1-A | 2 | ALB | Albumin | CHEMISTRY | 40 |  |  | 2020-02-05
+S1 | LB | S1-B | 3 | ALB | Albumin | CHEMISTRY | 40 |  | Y | 2020-01-05
+S1 | LB | S1-B | 4 | ALB | Albumin | CHEMISTRY | 40 |  |  | 2020-02-05
+S1 | LB | S1-C | 5 | ALB | Albumin | CHEMISTRY | 40 |  |  | 2020-02-05
+S1 | LB | S1-C | 6 | ALB | Albumin | CHEMISTRY |  | NOT DONE |  | 2020-03-05
+---

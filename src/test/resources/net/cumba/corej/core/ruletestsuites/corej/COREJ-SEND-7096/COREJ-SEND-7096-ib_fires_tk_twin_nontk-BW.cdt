@@ -1,0 +1,63 @@
+#!RuleTest
+#test COREJ-SEND-7096 expect=violation domain=BW
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: twin of ib_silent_tk_set: set 2's TKDESC is non-TK (lower case, compared with upper()) -> set 2 is judged: T1, T2 baselined, T3 not -> T3's post-dose record (row 11) is reported; set 3 stays silent per set -> one finding."
+#library-ref standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=11
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col SETCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | 1
+S1 | DM | S1-B | 2020-01-10 | 1
+S1 | DM | S1-C | 2020-01-10 | 1
+S1 | DM | S1-T1 | 2020-01-10 | 2
+S1 | DM | S1-T2 | 2020-01-10 | 2
+S1 | DM | S1-T3 | 2020-01-10 | 2
+S1 | DM | S1-R1 | 2020-01-10 | 3
+S1 | DM | S1-R2 | 2020-01-10 | 3
+---
+
+dataset TX
+col STUDYID type=Char
+col DOMAIN type=Char
+col SETCD type=Char
+col SET type=Char
+col TXSEQ type=Num
+col TXPARMCD type=Char
+col TXPARM type=Char
+col TXVAL type=Char
+---
+S1 | TX | 1 | Main | 1 | TKDESC | Toxicokinetic Description | NON-TK
+S1 | TX | 2 | Satellite | 2 | TKDESC | Toxicokinetic Description | non-TK
+S1 | TX | 3 | Recovery | 3 | TKDESC | Toxicokinetic Description | non-TK
+---
+
+dataset BW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BWSEQ type=Num
+col BWTESTCD type=Char
+col BWTEST type=Char
+col BWORRES type=Char
+col BWBLFL type=Char
+col BWDTC type=Char
+---
+S1 | BW | S1-A | 1 | BW | Body Weight | 250 | Y | 2020-01-05
+S1 | BW | S1-A | 2 | BW | Body Weight | 250 |  | 2020-02-05
+S1 | BW | S1-B | 3 | BW | Body Weight | 250 | Y | 2020-01-05
+S1 | BW | S1-B | 4 | BW | Body Weight | 250 |  | 2020-02-05
+S1 | BW | S1-C | 5 | BW | Body Weight | 250 | Y | 2020-01-05
+S1 | BW | S1-C | 6 | BW | Body Weight | 250 |  | 2020-02-05
+S1 | BW | S1-T1 | 7 | BW | Body Weight | 250 | Y | 2020-01-05
+S1 | BW | S1-T1 | 8 | BW | Body Weight | 250 |  | 2020-02-05
+S1 | BW | S1-T2 | 9 | BW | Body Weight | 250 | Y | 2020-01-05
+S1 | BW | S1-T2 | 10 | BW | Body Weight | 250 |  | 2020-02-05
+S1 | BW | S1-T3 | 11 | BW | Body Weight | 250 |  | 2020-02-05
+S1 | BW | S1-R1 | 12 | BW | Body Weight | 250 |  | 2020-02-05
+S1 | BW | S1-R2 | 13 | BW | Body Weight | 250 |  | 2020-02-05
+---

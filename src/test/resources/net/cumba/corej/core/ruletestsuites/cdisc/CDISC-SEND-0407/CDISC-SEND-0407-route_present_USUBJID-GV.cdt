@@ -1,0 +1,103 @@
+#!RuleTest
+#test CDISC-SEND-0407 expect=violation domain=GV
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source BUILD pins 0; predicted 12 at rows 1,4,7,10,13,16,19,22,25,28,31,34 because rows 1,4,7,10,13,16,19,22,25,28,31,34 repeat their key tuple"
+#expectViolationCount 12
+#expectViolationAt row=1 USUBJID=STDY02-1 GVSEQ=1
+#expectViolationAt row=4 USUBJID=STDY02-1 GVSEQ=4
+#expectViolationAt row=7 USUBJID=STDY02-2 GVSEQ=7
+#expectViolationAt row=10 USUBJID=STDY02-2 GVSEQ=10
+#expectViolationAt row=13 USUBJID=STDY02-3 GVSEQ=13
+#expectViolationAt row=16 USUBJID=STDY02-3 GVSEQ=16
+#expectViolationAt row=19 USUBJID=STDY02-7 GVSEQ=19
+#expectViolationAt row=22 USUBJID=STDY02-7 GVSEQ=22
+#expectViolationAt row=25 USUBJID=STDY02-8 GVSEQ=25
+#expectViolationAt row=28 USUBJID=STDY02-8 GVSEQ=28
+#expectViolationAt row=31 USUBJID=STDY02-9 GVSEQ=31
+#expectViolationAt row=34 USUBJID=STDY02-9 GVSEQ=34
+# SENDIG-GENETOX 1.0 GV Example 1, p. 11 (36 rows as printed; read from the PDF table, words by cell).
+#   Exp columns the example does not print, added EMPTY (Q119 (a)): GV: GVBLFL. Other tables of the example carried as printed: CO.
+#library-ref standard=sendig version=genetox-1-0
+#runLevel Info
+dataset GV
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col GVSEQ type=Num
+col GVREFID type=Char
+col GVTESTCD type=Char
+col GVTEST type=Char
+col GVCAT type=Char
+col GVSCAT type=Char
+col GVORRES type=Char
+col GVORRESU type=Char
+col GVSTRESC type=Char
+col GVSTRESN type=Num
+col GVSTRESU type=Char
+col GVSTAT type=Char
+col GVREASND type=Char
+col GVSPEC type=Char
+col GVSPCCND type=Char
+col GVMETHOD type=Char
+col GVEXCLFL type=Char
+col GVREASEX type=Char
+col GVDTC type=Char
+col GVDY type=Num
+col GVNOMDY type=Num
+col GVTPT type=Char
+col GVTPTNUM type=Num
+col GVELTM type=Char
+col GVTPTREF type=Char
+col GVRFTDTC type=Char
+col GVBLFL type=Char
+---
+STDY02 | GV | STDY02-1 | 1 | 12345 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 200 |  | 200 | 200 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-1 | 2 | 12345 | NCE | Mature Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 300 |  | 300 | 300 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-1 | 3 | 12345 | PCERBC | Polychromatic Erythrocytes/Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 40.00 | % | 40.00 | 40 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-1 | 4 | 12345 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 4000 |  | 4000 | 4000 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-1 | 5 | 12345 | MNPCE | Micronucleated Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 4 |  | 4 | 4 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-1 | 6 | 12345 | MNPCEPCE | Micronucleated PCE/PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 0.10 | % | 0.10 | 0.1 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-2 | 7 | 12346 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY |  |  |  |  |  | NOT DONE | Sample spilled | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-2 | 8 | 12346 | NCE | Mature Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY |  |  |  |  |  | NOT DONE | Sample spilled | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-2 | 9 | 12346 | PCERBC | Polychromatic Erythrocytes/Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY |  |  |  |  |  | NOT DONE | Sample spilled | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-2 | 10 | 12346 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY |  |  |  |  |  | NOT DONE | Sample spilled | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-2 | 11 | 12346 | MNPCE | Micronucleated Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY |  |  |  |  |  | NOT DONE | Sample spilled | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-2 | 12 | 12346 | MNPCEPCE | Micronucleated PCE/PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY |  |  |  |  |  | NOT DONE | Sample spilled | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-3 | 13 | 12347 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 5 |  | 5 | 5 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-3 | 14 | 12347 | NCE | Mature Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 20 |  | 20 | 20 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-3 | 15 | 12347 | PCERBC | Polychromatic Erythrocytes/Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 20.00 | % | 20.00 | 20 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL | Y | Insufficient number of cells | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-3 | 16 | 12347 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY |  |  |  |  |  | NOT DONE | Insufficient number of cells | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-3 | 17 | 12347 | MNPCE | Micronucleated Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY |  |  |  |  |  | NOT DONE | Insufficient number of cells | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-3 | 18 | 12347 | MNPCEPCE | Micronucleated PCE/PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY |  |  |  |  |  | NOT DONE | Insufficient number of cells | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-7 | 19 | 12348 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 339 |  | 339 | 339 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-7 | 20 | 12348 | NCE | Mature Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 161 |  | 161 | 161 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-7 | 21 | 12348 | PCERBC | Polychromatic Erythrocytes/Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 67.80 | % | 67.80 | 67.8 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-7 | 22 | 12348 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 3800 |  | 3800 | 3800 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-7 | 23 | 12348 | MNPCE | Micronucleated Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 2 |  | 2 | 2 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-7 | 24 | 12348 | MNPCEPCE | Micronucleated PCE/PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 0.05 | % | 0.05 | 0.05 | % |  |  | BONE MARROW | Insufficient number | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-8 | 25 | 12349 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 45 |  | 45 | 45 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-8 | 26 | 12349 | NCE | Mature Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 455 |  | 455 | 455 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-8 | 27 | 12349 | PCERBC | Polychromatic Erythrocytes/Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 9.00 | % | 9.00 | 9.00 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-8 | 28 | 12349 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 4000 |  | 4000 | 4000 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-8 | 29 | 12349 | MNPCE | Micronucleated Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 10 |  | 10 | 10 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-8 | 30 | 12349 | MNPCEPCE | Micronucleated PCE/PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 0.25 | % | 0.25 | 0.25 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL | Y | Excessive cytotoxicity | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-9 | 31 | 12350 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 227 |  | 227 | 227 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-9 | 32 | 12350 | NCE | Mature Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 273 |  | 273 | 273 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-9 | 33 | 12350 | PCERBC | Polychromatic Erythrocytes/Erythrocytes | IN VIVO MICRONUCLEUS | CYTOTOXICITY | 45.40 | % | 45.40 | 45.4 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-9 | 34 | 12350 | PCE | Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 8000 |  | 8000 | 8000 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-9 | 35 | 12350 | MNPCE | Micronucleated Polychromatic Erythrocytes | IN VIVO MICRONUCLEUS | GENOTOXICITY | 16 |  | 16 | 16 |  |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+STDY02 | GV | STDY02-9 | 36 | 12350 | MNPCEPCE | Micronucleated PCE/PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 0.20 | % | 0.20 | 0.2 | % |  |  | BONE MARROW |  | FLUORESCENT MICROSCOPY, MANUAL |  |  | 2021-02-22T13:03 | 4 | 4 | 4 hr post dose | 4 | PT4H | Day 4 Dose | 2021-02-22T09:00 | 
+---
+dataset CO
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col IDVAR type=Char
+col IDVARVAL type=Char
+col COREF type=Char
+col COVAL type=Char
+col CODTC type=Char
+---
+STDY02 | CO | GV | STDY02-9 | 1 | GVSEQ | 34 |  | Additional cells scored | 2021-02-22
+---

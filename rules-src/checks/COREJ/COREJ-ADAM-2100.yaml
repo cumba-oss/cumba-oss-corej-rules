@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2100"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of an OCCDS dataset, TRTxxPN or TRTxxAN\
+  \ is populated, the TRTxxP or TRTxxA of the same period is present in the dataset,\
+  \ and it is empty on the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(TRTxxPN) and var_exists("TRTxxP") and empty(TRTxxP) or not empty(TRTxxAN) and
+    var_exists("TRTxxA") and empty(TRTxxA)
+Outcome:
+  Message: "A period treatment code (TRTxxPN or TRTxxAN) is populated on this record\
+    \ but the period treatment (TRTxxP or TRTxxA) of the same period is empty; the\
+    \ code is the numeric code variable for its treatment on the same record, so it\
+    \ cannot be populated where the treatment is empty."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "TRTxxPN/TRTxxP, TRTxxAN/TRTxxA"
+  Plain_Text: "Where a dataset contains a period treatment code and the period treatment\
+    \ of the same period, a populated code must have its treatment populated on the\
+    \ same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-2010\
+    \ (and its merged ADSL 1.0 leg 2037) — meta PLAN-corej-q80-neighbour-triage, the\
+    \ amended Q80 method, CLOSE-OUT §D.3; precedent COREJ-ADAM-2077. A period treatment\
+    \ code of an empty treatment codes nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2100"
+        Version: "1"
+      Version: "1.0"

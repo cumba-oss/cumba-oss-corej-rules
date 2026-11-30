@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-CG0398 expect=violation domain=DS
+#note "route: PRESENT EPOCH (subject EPOCH, COL); source cdisc/CDISC-CG0398/CDISC-CG0398-violation_no_epoch-DS.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because rows 1 and 2 are two DISPOSITION EVENT records of 01-701-1015 in the same EPOCH (BASELINE); row 3 is another subject - the same two findings as the source (EPOCH absent)"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1015
+#library standard=sdtmig version=3-2
+dataset DS label="Disposition"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num  label="Sequence Number"
+col DSCAT    type=Char label="Category for Disposition Event"
+col DSSCAT   type=Char label="Subcategory for Disposition Event"
+col EPOCH type=Char
+col DSDECOD type=Char
+col DSSTDTC type=Char
+col DSTERM type=Char
+---
+CDISCPILOT01 | DS | 01-701-1015 | 1 | DISPOSITION EVENT | STUDY PARTICIPATION | BASELINE | ADVERSE EVENT | 2020-01-01 | X
+CDISCPILOT01 | DS | 01-701-1015 | 2 | DISPOSITION EVENT | STUDY PARTICIPATION | BASELINE | ADVERSE EVENT | 2020-01-01 | X
+CDISCPILOT01 | DS | 01-701-1023 | 3 | DISPOSITION EVENT | STUDY PARTICIPATION | BASELINE | ADVERSE EVENT | 2020-01-01 | X
+---

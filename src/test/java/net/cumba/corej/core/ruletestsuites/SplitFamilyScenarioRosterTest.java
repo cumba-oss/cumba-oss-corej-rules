@@ -45,7 +45,8 @@ class SplitFamilyScenarioRosterTest
     private static final Pattern OWN_FAMILY = Pattern.compile("domain\\s*=\\s*\\\\?\"--\\\\?\"");
 
     private static final Set<String> EXPECTED = Set.of("COREJ-SDTM-3403", "FDA-SD0006",
-            "PMDA-SD0006", "CDISC-CG0077", "COREJ-SDTM-0143", "COREJ-SDTM-0144");
+            "PMDA-SD0006", "CDISC-CG0077", "COREJ-SDTM-0143", "COREJ-SDTM-0144", "COREJ-SDTM-7256",
+            "COREJ-SEND-7096");
 
     private static final Path BASE = Path.of(System.getProperty("projectBasedir"));
 

@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2097"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of an OCCDS dataset, one of the numeric\
+  \ codes AESEVN, MHSEVN, ASEVN, AERELN, MHRELN, ARELN, AETOXGRN, MHTOXGRN or ATOXGRN\
+  \ is populated, its character variable (AESEV, MHSEV, ASEV, AEREL, MHREL, AREL,\
+  \ AETOXGR, MHTOXGR or ATOXGR respectively) is present in the dataset, and that variable\
+  \ is empty on the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(AESEVN) and var_exists("AESEV") and empty(AESEV) or not empty(MHSEVN) and
+    var_exists("MHSEV") and empty(MHSEV) or not empty(ASEVN) and var_exists("ASEV") and empty(ASEV)
+    or not empty(AERELN) and var_exists("AEREL") and empty(AEREL) or not empty(MHRELN) and
+    var_exists("MHREL") and empty(MHREL) or not empty(ARELN) and var_exists("AREL") and empty(AREL)
+    or not empty(AETOXGRN) and var_exists("AETOXGR") and empty(AETOXGR) or not empty(MHTOXGRN) and
+    var_exists("MHTOXGR") and empty(MHTOXGR) or not empty(ATOXGRN) and var_exists("ATOXGR") and
+    empty(ATOXGR)
+Outcome:
+  Message: "A numeric code (AESEVN, MHSEVN, ASEVN, AERELN, MHRELN, ARELN, AETOXGRN,\
+    \ MHTOXGRN or ATOXGRN) is populated on this record but its character variable\
+    \ (AESEV, MHSEV, ASEV, AEREL, MHREL, AREL, AETOXGR, MHTOXGR or ATOXGR) is empty;\
+    \ the numeric variable is the code of its character variable on the same record,\
+    \ so it cannot be populated where that variable is empty."
+  Message_Folded: "AESEV, MHSEV, ASEV, AEREL, MHREL, AREL, AETOXGR, MHTOXGR or ATOXGR\
+    \ not populated in any record of the dataset, and at least one record meets the\
+    \ rest of the condition: A numeric code (AESEVN, MHSEVN, ASEVN, AERELN, MHRELN,\
+    \ ARELN, AETOXGRN, MHTOXGRN or ATOXGRN) is populated on this record but its character\
+    \ variable (AESEV, MHSEV, ASEV, AEREL, MHREL, AREL, AETOXGR, MHTOXGR or ATOXGR)\
+    \ is empty; the numeric variable is the code of its character variable on the\
+    \ same record, so it cannot be populated where that variable is empty."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AESEVN/AESEV, MHSEVN/MHSEV, ASEVN/ASEV, AERELN/AEREL, MHRELN/MHREL,\
+    \ ARELN/AREL, AETOXGRN/AETOXGR, MHTOXGRN/MHTOXGR, ATOXGRN/ATOXGR"
+  Plain_Text: "Where an OCCDS dataset contains one of these numeric codes and its\
+    \ character variable, a populated code must have its character variable populated\
+    \ on the same record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entries COREJ-ADAM-0686,\
+    \ 0687, 0689, 0690, 0692 and 1053 (meta PLAN-corej-q80-neighbour-triage, the amended\
+    \ Q80 method, CLOSE-OUT §D.3; precedent COREJ-ADAM-2077 / 2081, review RV-QADAMBDS\
+    \ MED-2). Each OCCDS cell defines the numeric variable as the code of its character\
+    \ variable (\"Code ASEV to numeric\"), and §3.1.6 reads that reference on the\
+    \ same record: a code of an empty value codes nothing, and a severity, causality\
+    \ or toxicity analysis by the code counts the record under a grade whose text\
+    \ is missing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2097"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2097"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2097"
+        Version: "1"
+      Version: "1.0"

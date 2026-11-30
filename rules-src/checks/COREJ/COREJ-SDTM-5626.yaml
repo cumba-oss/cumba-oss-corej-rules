@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5626"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RSUBJID is populated and SREL equals a term of\
+  \ the RELSUB codelist only when letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "RSUBJID"
+    - "SREL"
+Bindings:
+- name: "$relsub_terms"
+  expression: "codelist_terms(codelists=[\"RELSUB\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    not empty(RSUBJID) and not empty(SREL) and upper(SREL) in upper($relsub_terms) and SREL not in
+    $relsub_terms
+Outcome:
+  Message: "SREL matches a term of the Relationship to Subject (RELSUB) codelist only\
+    \ when letter case is ignored; when an associated person is related to a subject,\
+    \ the RELSUB codelist is consulted for SREL, and a term from controlled terminology\
+    \ is written in the case in which the codelist publishes it."
+Source:
+  Domain: "AP--, APRELSUB"
+  Variable: "SREL"
+  Plain_Text: "Where RSUBJID is populated, an SREL value that equals a term of the\
+    \ RELSUB codelist only when letter case is ignored is written in the case in which\
+    \ the codelist publishes that term."
+  Severity: "Warning"
+  Rationale: "The SREL twin of COREJ-SDTM-1194, which reads the codelist the Library\
+    \ binds to a variable and does not reach SREL in an AP dataset — measured: silent\
+    \ on father, biological in APMH. A case variant of a published term is the published\
+    \ term written wrongly, not a sponsor extension, so the extensible codelist does\
+    \ not excuse it (COREJ-SDTM-5625 catalogues the membership form, which is not\
+    \ detectable). Only where RSUBJID is populated: the IG asks the codelist for a\
+    \ relationship to a subject and lets a device relationship take other terminology\
+    \ (p. 9:8–9). The codelist is read by name from the run's bound SDTM CT through\
+    \ our metadata store (codelist_terms, MDAP-D5); a run whose bound CT has no RELSUB\
+    \ is SKIPPED with the reason. SDTMIG 3.2 states another constraint (the data's\
+    \ case agrees with the Define-XML's terminology, COREJ-SDTM-7040, general scope),\
+    \ so 3.2 is not bound, as at 1194. Roles: SREL the SUBJECT, RSUBJID a TRIGGER\
+    \ — both read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5626"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5626"
+        Version: "1"
+      Version: "1.0"

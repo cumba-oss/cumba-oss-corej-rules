@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1407 expect=violation domain=TS
+#note "G-S planted arm (Q80 presence form, lane SA-Q80b/S1 2026-11-27; pin derived before the run): the TS dataset carries TSVCDVER, empty on every record, and no TSVCDREF -> ONE dataset finding; the record form saw no populated TSVCDVER and stayed silent. Twin: silent_record_version_without_reference-v34 (TSVCDREF present, empty on a record -> silent)."
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 |  | ADDON | Added on to Existing Treatments | Y |  | C49488 |
+XYZ | TS | 1 |  | PLANSUB | Planned Number of Subjects | 300 |  |  |
+---

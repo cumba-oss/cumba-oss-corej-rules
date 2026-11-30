@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5622"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an Associated Persons record has RSUBJID and RDEVID\
+  \ empty and SREL not 'MULTIPLE', and a study day variable (--DY, --STDY, --ENDY)\
+  \ or a visit variable (VISIT, VISITNUM, VISITDY) is populated."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Requirements:
+  Variables:
+    Any:
+    - "--DY"
+    - "--STDY"
+    - "--ENDY"
+    - "VISIT"
+    - "VISITNUM"
+    - "VISITDY"
+Check:
+  expression: >-
+    empty(RSUBJID) and empty(RDEVID) and SREL != "MULTIPLE" and (not empty(--DY) or not
+    empty(--STDY) or not empty(--ENDY) or not empty(VISIT) or not empty(VISITNUM) or not
+    empty(VISITDY))
+Outcome:
+  Message: "A study day or visit variable is populated on an Associated Persons record\
+    \ that relates the associated person to the study only (RSUBJID and RDEVID empty);\
+    \ study-based timing variables refer to the timing of a study subject, so they\
+    \ stay empty when the associated person is related to no subject."
+  Keep_Row_Findings:
+  - "RSUBJID"
+  - "RDEVID"
+  - "SREL"
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "--DY, --STDY, --ENDY, VISIT, VISITNUM, VISITDY"
+  Plain_Text: "An AP-- record with RSUBJID and RDEVID both empty and SREL other than\
+    \ MULTIPLE leaves the study day variables (--DY, --STDY, --ENDY) and the visit\
+    \ variables (VISIT, VISITNUM, VISITDY) empty."
+  Severity: "Error"
+  Rationale: "A study day or visit counts from a subject's reference start or schedule;\
+    \ on the record of an associated person related to the study only there is no\
+    \ subject whose timing it could refer to, so the value is meaningless. The record\
+    \ states that case itself — RSUBJID and RDEVID empty (the SREL cell) — and SREL\
+    \ MULTIPLE is exempt: such an AP may have several subject relationships recorded\
+    \ in APRELSUB with RSUBJID empty (§4.1 p. 28:7–8, MULTIPLE may also appear in\
+    \ RSUBJID), where the IG asks only for caution (p. 7:36–37). The second case of\
+    \ the sentence, a related device that is not a study subject, cannot be told from\
+    \ the AP record (RDEVID names the device, not whether it is a subject's), so it\
+    \ is not checked. \"such as study day variables or visit variables\" names two\
+    \ kinds: the study day variables --DY, --STDY, --ENDY and the visit variables\
+    \ VISIT, VISITNUM, VISITDY are checked, nothing wider (Q140). Roles: the six timing\
+    \ columns SUBJECTS read by positive leaves (one Any group, R-4.29: the rule needs\
+    \ at least one); RSUBJID and RDEVID TRIGGERS whose absent reading is intended\
+    \ (an absent column relates to nothing) and SREL an EXEMPTION — Type 1, ungated,\
+    \ in Keep row findings."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5622"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5622"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5622"
+        Version: "1"
+      Version: "1.0"

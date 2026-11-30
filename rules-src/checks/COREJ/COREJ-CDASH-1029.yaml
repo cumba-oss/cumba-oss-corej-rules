@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-CDASH-1029"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when --PORTOT is populated and --LOC is empty in a dataset\
-  \ that collects --LOC."
+Description: "Raise an error when the dataset contains --PORTOT and does not contain\
+  \ --LOC."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,35 +16,41 @@ Scope:
     - "MH"
     - "PE"
     - "PR"
-Requirements:
-  Variables:
-    All:
-    - "--PORTOT"
-    - "--LOC"
 Check:
   expression: >-
-    not empty(--PORTOT) and empty(--LOC)
+    var_exists("--PORTOT") and not var_exists("--LOC")
 Outcome:
-  Message: "--PORTOT is populated but --LOC is empty; the portion or totality further\
-    \ describes the anatomical location recorded in --LOC, which must be populated."
-  Message_Folded: "--LOC not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: --PORTOT is populated but --LOC\
-    \ is empty; the portion or totality further describes the anatomical location\
-    \ recorded in --LOC, which must be populated."
+  Message: "The dataset carries --PORTOT but not --LOC; the portion or totality further\
+    \ describes the anatomical location in --LOC, so a dataset that carries --PORTOT\
+    \ must also carry --LOC."
 Source:
   Class: "Interventions, Events, Findings, Findings About"
   Domain: "AE, CE, FA, MH, PE, PR"
-  Variable: "--LOC"
-  Plain_Text: "In a dataset that collects --LOC, a record with --PORTOT populated\
-    \ has --LOC populated."
+  Variable: "--PORTOT, --LOC"
+  Plain_Text: "A dataset that carries --PORTOT also carries --LOC, the anatomical\
+    \ location the portion or totality further describes."
   Severity: "Error"
-  Rationale: "The portion or totality qualifies a location; without the location it\
-    \ describes nothing. The --LOC row of each of these domains carries the same Implementation\
-    \ Note at every version that defines the domain (AE, CE, PE); the AE row is quoted.\
-    \ The same rows let the location be collected or preprinted, so a dataset without\
-    \ --LOC is not judged, and a dataset that carries --LOC empty on every record\
-    \ is reported once. Domains with their own entry for this qualifier are not in\
-    \ scope."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): the --LOC Implementation Note says \"LAT, DIR, PORTOT are used\
+    \ to further describe the anatomical location\", so a dataset that carries --PORTOT\
+    \ and no --LOC column carries a portion or totality of no location — one finding\
+    \ per dataset, whether --PORTOT is populated or not. The record-level co-population\
+    \ is not carried (re-shaped from not empty(--PORTOT) and empty(--LOC)): the note\
+    \ says what the qualifier is for, and no sentence of CDASHIG 2.0–2.3 or of the\
+    \ CDASH Model states that a populated --PORTOT needs --LOC on its record — searched\
+    \ twice (the --LOC / --PORTOT rows of EC, AE, PR, VS and the other domains in\
+    \ scope; the CDASH Model --LOC row \"--LOC is used only to specify the anatomical\
+    \ location\" and --PORTOT row, Model 1.0–1.3; the CDASHIG 2.3 general sections;\
+    \ the Model 1.0–1.3 layers for qualifier: only the definitional --LAT / --DIR\
+    \ / --PORTOT rows and the --ANTREG / --SPEC sentence). CG-Q5 (the owner's SDTM\
+    \ Variable Qualifier ruling) is not taken by analogy: the CDASH Model prints no\
+    \ sentence of the SDTM model's §2.1 kind. The SDTM twin COREJ-SDTM-0560 carries\
+    \ the same presence form; no publisher CDASH rule carries the record test (§D.1).\
+    \ The --LOC row of each of these domains carries the same Implementation Note\
+    \ at every version that defines the domain (AE, CE, PE); the AE row is quoted.\
+    \ Domains with their own entry for this qualifier are not in scope. Roles: the\
+    \ dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

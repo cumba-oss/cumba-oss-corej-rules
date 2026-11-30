@@ -1,0 +1,34 @@
+#!RuleTest
+#test PMDA-SD1132 expect=violation domain=AE
+#note "route: PRESENT AESCONG (subject AESCONG, COL); source pmda/PMDA-SD1132/PMDA-SD1132-invalid-empty-aeser-AE.cdt pins 1 at rows 1; predicted 1 at rows 1 because row 1 AESLIFE=Y with AESER blank fires as in the source; the added AESCONG=N on both rows adds no arm"
+#expectViolationCount 1
+#expectViolationAt row=1 AESLIFE=Y
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AESER   type=Char label="Serious Event"
+col AESLIFE type=Char label="Is Life Threatening"
+col AESCONG type=Char
+col AEACN type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AESTDTC type=Char
+---
+S1 | AE | 001 | 1 | ANAPHYLAXIS | | Y | N | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | X | 1 | 2020-01-01
+S1 | AE | 001 | 2 | HEADACHE    | | N | N | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | X | 1 | 2020-01-01

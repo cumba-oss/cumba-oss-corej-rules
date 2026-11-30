@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-6608 expect=noViolation domain=MH
+#note "route: PRESENT MHOCCUR (subject --OCCUR, COL); source corej/COREJ-CDASH-6608/COREJ-CDASH-6608-COREJ-CDASH-6617-fires_no_with_record_111ct-MH.cdt pins 1 at rows 1; predicted 0 at rows none because the added MHOCCUR is N on every row, so no MH record counts as an event and subject 001 with MHYN N has $events 0"
+#expectViolationCount 0
+#runLevel Info
+#library standard=cdashig version=1-1-1
+dataset MH
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MHYN type=Char
+col MHTERM type=Char
+col MHOCCUR type=Char
+---
+S1 | 01 | 001 | N | | N
+S1 | 01 | 001 |  | ASTHMA | N
+S1 | 01 | 002 | Y | | N
+S1 | 01 | 002 |  | DIABETES | N
+---

@@ -2,6 +2,7 @@ package net.cumba.corej.core.census;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -14,6 +15,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
+import net.cumba.cdisc.metadata.store.StoredField;
+import net.cumba.cdisc.metadata.store.StoredScenario;
+import net.cumba.cdisc.metadata.store.standards.CdashDomain;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.SuppressFBWarnings;
 import net.cumba.corej.core.census.PerDomainCopyCensus.Census;
@@ -22,6 +26,7 @@ import net.cumba.corej.core.census.PerDomainCopyCensus.SetClass;
 import net.cumba.corej.core.census.ReachClassifier.Leg;
 import net.cumba.corej.core.census.ReachClassifier.Library;
 import net.cumba.corej.core.census.ReachClassifier.Reach;
+import net.cumba.corej.core.exec.CdashScenarioRoster;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -76,6 +81,20 @@ class ReachClassifierTest
             public Set<String> classVariables(String aClass)
             {
                 return aFindingsTable;
+            }
+
+
+            @Override
+            public Map<String, String> modelVariables(String aDomain, String aClass)
+            {
+                Map<String, String> out = new TreeMap<>();
+                if ("FINDINGS".equals(aClass))
+                {
+                    aFindingsTable
+                            .forEach(v -> out.put(v.startsWith("--") ? aDomain + v.substring(2) : v,
+                                    "Record Qualifier"));
+                }
+                return out;
             }
         };
     }
@@ -230,5 +249,87 @@ class ReachClassifierTest
         assertNotEquals(Reach.INERT, mb33.reach(), mb33.toString());
         assertTrue(gained.stream().noneMatch(l -> l.why().startsWith("no store product")),
                 "the store was not read for some SDTMIG package: " + gained);
+    }
+
+
+    /**
+     * The store library serves a variable's core designation (the arm-B question of
+     * {@code PLAN-corej-absent-column-message-instrument} section 2 (a); the route census's
+     * {@code Library.core}, {@code PLAN-corej-route-coverage} RC-C6): SDTMIG {@code Req} /
+     * {@code Perm}, CDASHIG {@code O}; null for a name the dataset does not define.
+     */
+    @Test
+    void theStoreServesTheCoreDesignation()
+    {
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertEquals("Req", sdtm.core("AE", "AETERM"));
+        assertEquals("Perm", sdtm.core("AE", "AESCAT"));
+        assertNull(sdtm.core("AE", "AENOSUCH"));
+        assertEquals("O",
+                ReachClassifier.storeLibraries().apply("CDASHIG 2.3").core("AE", "AECAT"));
+    }
+
+
+    /**
+     * The store library serves the SDTM model's walk of an observation class at a dataset
+     * ({@code Library.modelVariables}, added for the route census's §2.5 model rule,
+     * {@code PLAN-corej-route-coverage} RC-C17): roles as the model names them, the
+     * {@code GENERAL OBSERVATIONS} walk the Identifiers and Timing; nothing for an unknown class or
+     * an ADaM package — and {@link Library#classVariables} answers nothing on the store, which is
+     * why the method exists beside it.
+     */
+    @Test
+    void theStoreServesTheModelWalkOfAClassAtADataset()
+    {
+        Library send = ReachClassifier.storeLibraries().apply("SENDIG 3.1.1");
+        assertEquals("Variable Qualifier",
+                send.modelVariables("EX", "INTERVENTIONS").get("EXPRESP"));
+        assertTrue(send.modelVariables("EX", "NO SUCH CLASS").isEmpty());
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertEquals("Timing", sdtm.modelVariables("VS", "GENERAL OBSERVATIONS").get("VSSTDTC"));
+        assertEquals("Identifier",
+                sdtm.modelVariables("VS", "GENERAL OBSERVATIONS").get("USUBJID"));
+        assertTrue(sdtm.classVariables("Findings").isEmpty());
+        assertTrue(ReachClassifier.storeLibraries().apply("ADAMIG 1.3")
+                .modelVariables("ADSL", "GENERAL OBSERVATIONS").isEmpty(), "no ADaM walk");
+    }
+
+
+    /**
+     * RV-RC1 M2: on the store, a leg whose Requirements name a model variable the IG table lacks —
+     * a Timing variable SDTMIG 3.4 section 2.5 lets any general-observation dataset carry — is LIVE
+     * (it read INERT while the classifier asked the empty {@link Library#classVariables}); a
+     * qualifier of another class stays INERT.
+     */
+    @Test
+    void aModelTimingVariableTheIgTableLacksKeepsTheLegLiveOnTheStore()
+    {
+        Library sdtm = ReachClassifier.storeLibraries().apply("SDTMIG 3.4");
+        assertTrue(!sdtm.variables("VS").contains("VSSTDTC"), "VS does not define VSSTDTC");
+        assertEquals(Reach.LIVE, ReachClassifier
+                .classifyDomainLeg("k", "SDTMIG 3.4", "VS", List.of("VSSTDTC"), sdtm).reach());
+        assertEquals(
+                Reach.INERT, ReachClassifier
+                        .classifyDomainLeg("k", "SDTMIG 3.4", "VS", List.of("VSSER"), sdtm).reach(),
+                "an Events qualifier is no Findings addition");
+    }
+
+
+    /**
+     * XL-CENFIX L-2: a scenario-only CDASH domain's merged cores count DISTINCT scenarios — a field
+     * listed twice as HR in one scenario and missing from the other is not HR in every scenario.
+     */
+    @Test
+    void aScenarioFieldListedTwiceInOneScenarioIsNotHrInEveryScenario()
+    {
+        StoredField hr = StoredField.builder().name("EGPOS").core("HR").build();
+        StoredField id = StoredField.builder().name("STUDYID").core("HR").build();
+        CdashDomain eg = new CdashDomain("EG", "ECG", "Findings", List.of(),
+                List.of(new StoredScenario("Central", "EG", "EG", "1", List.of(id, hr, hr)),
+                        new StoredScenario("Local", "EG", "EG", "2", List.of(id))));
+        Map<String, String> m = ReachClassifier.mergeScenarioCores(
+                CdashScenarioRoster.of("CDASHIG 2-1", List.of(eg)).domain("EG").orElseThrow());
+        assertEquals("HR", m.get("STUDYID"));
+        assertEquals("O", m.get("EGPOS"), "HR in one of two scenarios only");
     }
 }

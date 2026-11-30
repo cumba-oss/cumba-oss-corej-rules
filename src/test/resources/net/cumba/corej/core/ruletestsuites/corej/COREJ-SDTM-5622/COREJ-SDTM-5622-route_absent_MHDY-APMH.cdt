@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-5622 expect=violation domain=APMH
+#note "route: ABSENT MHDY (subject --DY, ANY); source corej/COREJ-SDTM-5622/COREJ-SDTM-5622-fires_32-APMH.cdt pins 1 at rows 2; predicted 1 at rows 2 because row 2 has RSUBJID and RDEVID empty, SREL CAREGIVER and VISITNUM 2 populated, so the Or holds without MHDY; row 1 is related to subject S1-001"
+#expectViolationCount 1
+#expectViolationAt row=2 MHSEQ=2
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset APMH label="Associated Persons Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col MHSEQ type=Num
+col RSUBJID type=Char
+col RDEVID type=Char
+col SREL type=Char
+col MHTERM type=Char
+col VISITNUM type=Num
+---
+S1 | APMH | AP01 | 1 | S1-001 |  | MOTHER, BIOLOGICAL | ASTHMA | 1
+S1 | APMH | AP02 | 2 |  |  | CAREGIVER | ASTHMA | 2
+---

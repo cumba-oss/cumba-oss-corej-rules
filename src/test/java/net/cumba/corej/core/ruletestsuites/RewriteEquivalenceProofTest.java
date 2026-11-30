@@ -59,6 +59,19 @@ import org.junit.jupiter.api.Test;
  * {@code rewrite-proof.rc} beside it ({@code 0} only when nothing differs) — the record a
  * decision's {@code Rewrite_Proof} run names once copied to
  * {@code registers/rule-inventory/per-domain-copy-runs/}.
+ *
+ * <p>
+ * Listed movements, each counted on the summary line and never a difference: the
+ * {@code dataset_name} value a {@code ds_name()} rewrite adds, the skip reason naming the untyped
+ * {@code DOMAIN} (R-4.31), and — for a rewrite with domain-neutral {@code Bindings} and {@code --}
+ * names ({@code PLAN-feature-corej-own-domain-in-cross-dataset-filters}, rule round 2026-11-SA) —
+ * renamed or added {@code $}-binding values with every row and column value equal, and, under the
+ * {@code DOMAIN=XX} plant only, the SKIP of a {@code --} requirement resolved against the planted
+ * code ({@code (resolved XX…)}: the wildcard prefix follows the {@code DOMAIN} cell, as every
+ * per-domain merge's does). A member-RENAME plant (review RV-OD2 M2) runs each scenario under a
+ * name that does not carry the domain, DOMAIN as written: a rewrite that reads the domain from the
+ * name while its {@code --} names follow the DOMAIN cell differs there.
+ * </p>
  */
 class RewriteEquivalenceProofTest
 {
@@ -76,6 +89,40 @@ class RewriteEquivalenceProofTest
      * (the ride-along Requirements edit, R-4.31 — A3-FIN3's listed movement).
      */
     private static int untypedOnly;
+
+    /**
+     * Outcomes whose only difference is the {@code $}-binding values a finding reports (OD,
+     * {@code PLAN-feature-corej-own-domain-in-cross-dataset-filters}): a rewrite whose
+     * {@code Bindings} are domain-neutral renames the members' bindings ({@code $tr_links} →
+     * {@code $links}) and reports the new dataset-level ones ({@code $domain=TR}). Taken only when
+     * the verdict, the rows and every non-{@code $} value are equal and each row's member {@code $}
+     * values are still among the rewritten row's ({@link #bindingsRenamedOnly}).
+     */
+    private static int bindingRenamed;
+
+    /**
+     * Outcomes of the {@code DOMAIN=XX} plant whose only difference is that the rewrite's
+     * {@code --} names resolve against the planted {@code DOMAIN} (OD): the rewritten rule is
+     * SKIPPED by a {@code Requirements.Variables} entry spelled {@code --} — the variable wildcard
+     * prefix follows the {@code DOMAIN} cell, as every per-domain merge's {@code --} spelling does
+     * (R-4.33), while the member named its own literal columns ({@link #wildcardFollowsPlant}).
+     */
+    private static int wildcardPlant;
+
+    /**
+     * Outcomes whose only difference is a SKIP reason naming the rewrite's {@code --} spelling of
+     * the member's own variable (OD): the same SKIPPED verdict, the reason's {@code --X (resolved
+     * Y)} read as {@code Y} and a bare {@code --X} as the member's code + {@code X}
+     * ({@link #wildcardSkipReasonOnly}) — the R-4.31 movement's shape for a {@code --} name.
+     */
+    private static int wildcardReason;
+
+    /** One {@code $}-binding entry of a rendered finding's values. */
+    private static final java.util.regex.Pattern BINDING_VALUE = java.util.regex.Pattern
+            .compile("(, )?\\$[A-Za-z0-9_]+=([^,}]*)");
+
+    /** The label suffix of the plant that writes another domain code into every row. */
+    private static final String XX_PLANT = " [DOMAIN=XX on every row]";
 
     private static final Path RESOURCE_BASE = Path.of(System.getProperty("projectBasedir"))
             .resolve("src/test/resources/net/cumba/corej/core/ruletestsuites/corej");
@@ -220,14 +267,15 @@ class RewriteEquivalenceProofTest
                     differences.add(rel + ": unresolved");
                     continue;
                 }
-                mine += compare(differences, rel, file, s, a, b, primary, null);
+                mine += compare(differences, rel, file, s, a, b, primary, null, domain);
                 if (primary.getMetaData().getColumnIndex("DOMAIN") >= 0)
                 {
                     mine += compare(differences, rel + " [DOMAIN=XX on every row]", file, s, a, b,
-                            primary, t -> fill(t, "DOMAIN", "XX"));
+                            primary, t -> fill(t, "DOMAIN", "XX"), domain);
                     mine += compare(differences, rel + " [DOMAIN lower-cased]", file, s, a, b,
                             primary, t -> fill(t, "DOMAIN", domain == null ? "xx"
-                                    : domain.toLowerCase(java.util.Locale.ROOT)));
+                                    : domain.toLowerCase(java.util.Locale.ROOT)),
+                            domain);
                 }
                 String name = primary.getMetaData().getName();
                 if (name != null && !name.equals(name.toLowerCase(java.util.Locale.ROOT)))
@@ -244,10 +292,21 @@ class RewriteEquivalenceProofTest
                                 {
                                     t.setTableName(lower);
                                     fill(t, "DOMAIN", domain);
-                                });
+                                }, domain);
                     }
                     mine += compare(differences, rel + " [member name lower-cased]", file, s, a, b,
-                            primary, t -> t.setTableName(lower));
+                            primary, t -> t.setTableName(lower), domain);
+                }
+                if (name != null && domain != null
+                        && primary.getMetaData().getColumnIndex("DOMAIN") >= 0)
+                {
+                    // review RV-OD2 M2: a member whose NAME does not carry its domain, DOMAIN as
+                    // written - the scope admits it as a split by its base (RESPONSE with DOMAIN =
+                    // TR); a rewrite reading the domain from the name (prefix(ds_name(), 2)) while
+                    // its -- names follow the DOMAIN cell diverges here, and no other plant renames
+                    String renamed = "QZ" + name.toUpperCase(java.util.Locale.ROOT) + "X";
+                    mine += compare(differences, rel + " [member renamed " + renamed + "]", file, s,
+                            a, b, primary, t -> t.setTableName(renamed), domain);
                 }
             }
             compared += mine;
@@ -266,7 +325,10 @@ class RewriteEquivalenceProofTest
                 + skipped.size() + "), compared " + compared + ", differences " + differences.size()
                 + "; report-value movement (dataset_name added," + " verdict equal) on " + valueOnly
                 + " outcomes; skip reason naming the untyped DOMAIN (R-4.31) on " + untypedOnly
-                + " outcomes");
+                + " outcomes; renamed or added $-binding values (rows and column values equal) on "
+                + bindingRenamed + " outcomes; -- names resolved against the planted DOMAIN=XX on "
+                + wildcardPlant + " outcomes; a skip reason naming the -- spelling of the member's"
+                + " own variable on " + wildcardReason + " outcomes");
         lines.forEach(System.out::println);
         Files.writeString(work.resolve("rewrite-proof.log"), String.join("\n", lines) + "\n",
                 UTF_8);
@@ -410,7 +472,7 @@ class RewriteEquivalenceProofTest
 
     private static int compare(List<String> aDifferences, String aLabel, Path aFile,
             RuleTestScenario aScenario, Rule aBase, Rule aRewritten, OverlayDataTable aPrimary,
-            @Nullable Consumer<OverlayDataTable> aPlant)
+            @Nullable Consumer<OverlayDataTable> aPlant, @Nullable String aDomain)
     {
         OverlayDataTable table = aPrimary;
         if (aPlant != null)
@@ -437,9 +499,119 @@ class RewriteEquivalenceProofTest
                 valueOnly++;
                 return 1;
             }
+            if (bindingsRenamedOnly(x, y))
+            {
+                bindingRenamed++;
+                return 1;
+            }
+            if (aLabel.endsWith(XX_PLANT) && wildcardFollowsPlant(y))
+            {
+                wildcardPlant++;
+                return 1;
+            }
+            if (wildcardSkipReasonOnly(x, y, aDomain))
+            {
+                wildcardReason++;
+                return 1;
+            }
             aDifferences.add(aLabel + ":\n  as written " + x + "  rewritten  " + y);
         }
         return 1;
+    }
+
+
+    /**
+     * Whether two rendered outcomes differ only in their {@code $}-binding values
+     * ({@link #bindingRenamed}): with every {@code $name=value} entry removed they are equal, line
+     * by line, and each line's member {@code $} values (a multiset) are contained in the rewritten
+     * line's — a renamed binding keeps reporting its value, a new one only adds.
+     */
+    static boolean bindingsRenamedOnly(String aWritten, String aRewritten)
+    {
+        String[] written = aWritten.split("\n", -1);
+        String[] rewritten = aRewritten.split("\n", -1);
+        if (aWritten.equals(aRewritten) || written.length != rewritten.length)
+        {
+            return false;
+        }
+        for (int i = 0; i < written.length; i++)
+        {
+            if (!withoutBindings(written[i]).equals(withoutBindings(rewritten[i])))
+            {
+                return false;
+            }
+            List<String> left = new ArrayList<>(bindingValues(rewritten[i]));
+            for (String value : bindingValues(written[i]))
+            {
+                if (!left.remove(value))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+
+    /**
+     * Whether a rewritten outcome is the SKIP of a {@code --}-spelled requirement
+     * ({@link #wildcardPlant}).
+     */
+    static boolean wildcardFollowsPlant(String aRewritten)
+    {
+        String state = aRewritten.lines().findFirst().orElse("");
+        return state.startsWith("state executed=false errored=false violated=false count=0")
+                && state.contains("reason=SKIPPED: Rule skipped — ")
+                && state.contains("Requirements.Variables") && state.contains("--")
+                // review RV-OD2 L1: the -- name resolved against the PLANTED code, nothing wider
+                && state.contains("(resolved XX");
+    }
+
+
+    /**
+     * Whether two rendered outcomes are the same SKIP whose reasons differ only in the rewrite's
+     * {@code --} spelling of the member's variable ({@link #wildcardReason}).
+     */
+    static boolean wildcardSkipReasonOnly(String aWritten, String aRewritten,
+            @Nullable String aDomain)
+    {
+        String skipped = "state executed=false errored=false violated=false count=0";
+        if (aDomain == null || !aWritten.startsWith(skipped) || !aRewritten.startsWith(skipped))
+        {
+            return false;
+        }
+        // the resolved name as the scope matches it: a lower-cased DOMAIN resolves --X to "rsX",
+        // which the case-insensitive column lookup reads as the member's RSX
+        java.util.regex.Matcher resolved = java.util.regex.Pattern
+                .compile("--([A-Za-z0-9_]+) \\(resolved ([A-Za-z0-9_]+)\\)").matcher(aRewritten);
+        StringBuilder sb = new StringBuilder();
+        while (resolved.find())
+        {
+            resolved.appendReplacement(sb, java.util.regex.Matcher
+                    .quoteReplacement(resolved.group(2).toUpperCase(java.util.Locale.ROOT)));
+        }
+        resolved.appendTail(sb);
+        String read = sb.toString().replaceAll("--([A-Za-z0-9_]+)",
+                java.util.regex.Matcher.quoteReplacement(aDomain) + "$1");
+        return read.equals(aWritten);
+    }
+
+
+    private static String withoutBindings(String aLine)
+    {
+        return BINDING_VALUE.matcher(aLine).replaceAll("").replace("{, ", "{");
+    }
+
+
+    private static List<String> bindingValues(String aLine)
+    {
+        List<String> out = new ArrayList<>();
+        java.util.regex.Matcher m = BINDING_VALUE.matcher(aLine);
+        while (m.find())
+        {
+            out.add(m.group(2));
+        }
+        return out;
     }
 
 

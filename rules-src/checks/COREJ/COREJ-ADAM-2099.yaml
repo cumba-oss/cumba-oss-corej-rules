@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2099"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DOSEU is populated on a record on which DOSEON and\
+  \ DOSCUMA are both empty, in an OCCDS dataset that contains DOSEU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "DOSEU"
+Check:
+  expression: >-
+    not empty(DOSEU) and empty(DOSEON) and empty(DOSCUMA)
+Outcome:
+  Message: "DOSEU is populated on this record but DOSEON and DOSCUMA are both empty;\
+    \ DOSEU is the unit associated with DOSEON and/or DOSCUMA on the same record,\
+    \ so it cannot be populated where neither is."
+  Message_Folded: "DOSEON and DOSCUMA absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: DOSEU is populated\
+    \ on this record but DOSEON and DOSCUMA are both empty; DOSEU is the unit associated\
+    \ with DOSEON and/or DOSCUMA on the same record, so it cannot be populated where\
+    \ neither is."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "DOSEU, DOSEON, DOSCUMA"
+  Plain_Text: "A populated DOSEU must have a populated DOSEON or DOSCUMA on the same\
+    \ record."
+  Severity: "Error"
+  Rationale: "The record-level value rule beside the column-presence entry COREJ-ADAM-0685\
+    \ (meta PLAN-corej-q80-neighbour-triage, the amended Q80 method, CLOSE-OUT §D.3;\
+    \ precedent COREJ-ADAM-2086). A unit with no dose to qualify on its record is\
+    \ a unit of nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2099"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    Scope:
+      Data_Structures:
+        Include:
+        - "OCCURRENCE DATA STRUCTURE"
+        - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2099"
+        Version: "1"
+      Version: "1.0"

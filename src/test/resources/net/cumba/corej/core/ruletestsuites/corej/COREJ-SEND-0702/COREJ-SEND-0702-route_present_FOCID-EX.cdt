@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-0702 expect=violation domain=EX
+#note "route: PRESENT FOCID (subject FOCID, COL); source corej/COREJ-SEND-0702/COREJ-SEND-0702-dup_interval-EX.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because the toggle fills FOCID 1 on every row, so A1 rows 1 and 2 keep one tuple over one interval; rows 3-4 have EXSTDTC empty"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=A1 EXSEQ=1
+#expectViolationAt row=2 USUBJID=A1 EXSEQ=2
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXDOSE  type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+col FOCID type=Char
+col EXDOSFRM type=Char
+col EXDOSFRQ type=Char
+col EXDOSU type=Char
+col EXLOT type=Char
+col EXROUTE type=Char
+col EXTRTV type=Char
+---
+ABC | EX | A1 | 1 | CX2345 | 20 | 2008-04-08T09:00 | 2008-04-08T09:10 | 1 | AEROSOL | 1 TIME PER WEEK | % | X | AURICULAR (OTIC) | X
+ABC | EX | A1 | 2 | CX2345 | 40 | 2008-04-08T09:00 | 2008-04-08T09:10 | 1 | AEROSOL | 1 TIME PER WEEK | % | X | AURICULAR (OTIC) | X
+ABC | EX | A1 | 3 | CX2345 | 20 |  | | 1 | AEROSOL | 1 TIME PER WEEK | % | X | AURICULAR (OTIC) | X
+ABC | EX | A1 | 4 | CX2345 | 20 |  | | 1 | AEROSOL | 1 TIME PER WEEK | % | X | AURICULAR (OTIC) | X
+---

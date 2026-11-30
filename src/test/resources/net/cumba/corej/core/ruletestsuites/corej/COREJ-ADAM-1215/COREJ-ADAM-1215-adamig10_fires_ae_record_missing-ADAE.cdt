@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-ADAM-1215 expect=violation domain=ADAE
+# L-NEW 2026-11-27 (meta PLAN-corej-adam-residuals U-ADAE2): hand case, ADaMIG 1.0 / ADaM-ADAE 1.0; pin derived from the entry before any run
+# AE S1-001 AESEQ 3 (subject in ADSL) has no ADAE record -> one finding per dataset; S1-900 (screen failure, not in ADSL) is exempt
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | S1-001 | 1 | NAUSEA | Nausea
+S1 | S1-001 | 2 | RASH | Rash
+---
+
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | NAUSEA | Nausea
+S1 | AE | S1-001 | 2 | RASH | Rash
+S1 | AE | S1-001 | 3 | DIZZINESS | Dizziness
+S1 | AE | S1-900 | 1 | HEADACHE | Headache
+---
+
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col SAFFL type=Char
+---
+S1 | S1-001 | Y
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-3016 expect=noViolation domain=MH
+#note "route: PRESENT MHOCCUR (subject MHOCCUR, COL); source corej/COREJ-CDASH-3016/COREJ-CDASH-3016-fires_anchor_23ongo-MH.cdt pins 1 at rows 1; predicted 0 at rows none because MHOCCUR is N on every record, so (empty(MHOCCUR) or MHOCCUR == 'Y') is false everywhere; the source fired at row 1 with MHOCCUR absent"
+#expectViolationCount 0
+#runLevel Info
+#library standard=cdashig version=2-3
+dataset MH
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MHTERM type=Char
+col MHENDAT type=Char
+col MHONGO type=Char
+col MHOCCUR type=Char
+---
+S1 | 01 | 001 | ASTHMA |  | YESTERDAY | N
+S1 | 01 | 002 | ASTHMA |  | Yes | N
+S1 | 01 | 003 | ASTHMA | 12-MAR-2020 | | N
+---

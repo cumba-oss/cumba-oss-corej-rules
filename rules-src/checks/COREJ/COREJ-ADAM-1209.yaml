@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1209"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable of an adverse-event OCCDS dataset is\
+  \ named DECDORG0, BDSYORG0, HLGTORG0, HLTORG0, LLTORG0 or LLTNORG0: the suffix y\
+  \ of an original or prior coding variable is an integer 1-9."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Check:
+  expression: >-
+    upper(varname()) =~ /^(DECDORG|BDSYORG|HLGTORG|HLTORG|LLTORG|LLTNORG)0$/
+Outcome:
+  Message: "The suffix y of this original or prior coding variable is 0; in DECDORGy,\
+    \ BDSYORGy, HLGTORGy, HLTORGy, LLTORGy and LLTNORGy the suffix y is an integer\
+    \ 1-9 corresponding to a previous dictionary version."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "DECDORGy, BDSYORGy, HLGTORGy, HLTORGy, LLTORGy, LLTNORGy"
+  Plain_Text: "In an OCCDS dataset of SubClass ADVERSE EVENT, a variable named from\
+    \ one of the original or prior coding templates (DECDORGy, BDSYORGy, HLGTORGy,\
+    \ HLTORGy, LLTORGy, LLTNORGy) with a one-digit suffix y uses an integer 1–9 for\
+    \ it, never 0."
+  Severity: "Warning"
+  Rationale: "The suffix numbers the previous dictionary version a set of coding variables\
+    \ comes from; a 0 suffix numbers no previous version, so the set cannot be told\
+    \ apart from, or ordered against, the others."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1209"
+        Version: "1"
+      Version: "1.0"

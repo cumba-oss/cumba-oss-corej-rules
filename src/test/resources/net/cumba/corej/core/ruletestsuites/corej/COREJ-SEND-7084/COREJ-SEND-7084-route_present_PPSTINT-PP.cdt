@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SEND-7084 expect=violation domain=PP
+#note "route: PRESENT PPSTINT (subject PPSTINT, COL); source corej/COREJ-SEND-7084/COREJ-SEND-7084-fold_all_undated_v311-PP.cdt pins 1 at rows 1; predicted 1 at rows dataset level (nameOnly=PPRFTDTC) because rows 1-2 (CMAX) and 3-4 (TMAX) repeat their tuples; PPRFTDTC is blank on every record, so the record findings collapse to ONE dataset-level finding under Message_Folded"
+#expectViolationCount 1
+#expectViolationAt nameOnly=PPRFTDTC
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPSPEC type=Char
+col PPNOMDY type=Num
+col PPTPTREF type=Char
+col PPRFTDTC type=Char
+col PPSTINT type=Char
+col PPORRES type=Char
+col PPORRESU type=Char
+col PPSTRESC type=Char
+col PPSTRESN type=Num
+col PPSTRESU type=Char
+col PPTEST type=Char
+---
+S1 | PP |  | P1 | 1 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | | -P1D | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 2 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | | -P1D | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 3 | TMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | | -P1D | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 4 | TMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | | -P1D | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 5 | CMAX | LMN-123 | PLASMA | 14 | Day 14 Dose | | -P1D | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+---

@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-ADAM-2099 expect=violation domain=ADDE
+# 2099 MDOCCDS reach at ADaMIG 1-2: Scope @1.2 names OCCURRENCE DATA STRUCTURE only, and an MDOCCDS dataset detects as [MEDICAL DEVICE OCCURRENCE DATA STRUCTURE, OCCURRENCE DATA STRUCTURE] (the is-a set), so the rule reaches it as the OCCDS subtype (the entry's Inference: engine reach, as 2097 / 2098); row 1 DOSEU populated, DOSEON and DOSCUMA empty -> reported. Measured 2026-11-30: a skip was expected first; the run reported 1 (rule round 2026-11-SA close, review RV-CLOSE M2, lane FIX-CLOSE)
+#library-ref standard=adamig version=1-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset ADDE structure=MD-OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col AETERM type=Char
+col DOSEON type=Num
+col DOSCUMA type=Num
+col DOSEU type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AENDT type=Num
+col AENDY type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESEQ type=Num
+col AESER type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AESTDTC type=Char
+col ASTDT type=Num
+col ASTDY type=Num
+col TRTEMFL type=Char
+---
+S1 | S1-001 | DEV01 | SWELLING |  |  | mg | 10018065 | General disorders and administration site conditions | Pain | 2020-01-08 | General system disorders NEC | 10018073 | Pain and discomfort NEC | 10033372 | Pain | 10033371 | 21922 | 8 | 10033371 | NOT RELATED | 1 | N | General disorders and administration site conditions | 10018065 | 2020-01-05 | 21919 | 5 | Y
+---

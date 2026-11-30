@@ -1,0 +1,22 @@
+#!RuleTest
+#test PMDA-SD1236 expect=violation domain=DO
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source pmda/PMDA-SD1236/PMDA-SD1236-invalid-nousubjid-DO.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because USUBJID=01-701-1015 on every row adds the same component to each tuple, so (DOSEQ 1, DO, D1, 01-701-1015) still occurs on rows 1 and 2; row 3 (D2) is unique"
+#expectViolationCount 2
+#expectViolationAt row=1 SPDEVID=D1
+#expectViolationAt row=2 SPDEVID=D1
+#library standard=sdtmig version=3-4
+dataset DO
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col SPDEVID type=Char label="Sponsor Device Identifier"
+col DOSEQ   type=Num  label="Sequence Number"
+col DOPARMCD type=Char label="Device Property Short Name"
+col USUBJID type=Char
+col DOORRES type=Char
+col DOORRESU type=Char
+col DOTEST type=Char
+col DOTESTCD type=Char
+---
+S1 | DO | D1 | 1 | MODEL | 01-701-1015 | X | X | X | X
+S1 | DO | D1 | 1 | SERIAL | 01-701-1015 | X | X | X | X
+S1 | DO | D2 | 1 | MODEL | 01-701-1015 | X | X | X | X

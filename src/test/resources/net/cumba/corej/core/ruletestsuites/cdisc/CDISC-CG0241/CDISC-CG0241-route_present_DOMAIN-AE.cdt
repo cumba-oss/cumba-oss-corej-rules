@@ -1,0 +1,84 @@
+#!RuleTest
+#test CDISC-CG0241 expect=violation domain=AE
+#note "route: PRESENT DOMAIN (subject DOMAIN, COL); source BUILD pins 0; predicted 1 at row 2 because rows 1-3 share the key (AE, 1, DOSE, 1) and AEELTM is PT1H, PT2H, PT1H: row 2 is the minority"
+#expectViolationCount 1
+#expectViolationAt row=2 AESEQ=2 USUBJID=123101
+# SDTMIG 3.4 §6.2.1 (AE), Example 1 (pp. 140-141), one AE table + a minimal DM; built by lane X01-AE 2026-10-22 (method/SCENARIOS.md, Q119 (a)).
+# Exp columns of 3.4 not printed by Example 1 (AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBDSYCD, AESOC, AESOCCD) are present and empty, in model order.
+# DM carries only RFSTDTC = 2005-10-13: the example states Day 1 was the day treatment started and row 2 (AESTDTC 2005-10-13T13:05) has AESTDY 1.
+# Examples 2-6 (AEPRESP, AEGRPID, device and seriousness-criterion tables) are hand scenarios (lesson 4).
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEMODIFY type=Char
+col AELLT type=Char
+col AELLTCD type=Num
+col AEDECOD type=Char
+col AEPTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEBODSYS type=Char
+col AEBDSYCD type=Num
+col AESOC type=Char
+col AESOCCD type=Num
+col AESEV type=Char
+col AESER type=Char
+col AEACN type=Char
+col AEREL type=Char
+col AEOUT type=Char
+col AESCONG type=Char
+col AESDISAB type=Char
+col AESDTH type=Char
+col AESHOSP type=Char
+col AESLIFE type=Char
+col AESMIE type=Char
+col EPOCH type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AESTDY type=Num
+col AEENDY type=Num
+col AEENRF type=Char
+col AETPT type=Char
+col AETPTNUM type=Num
+col VISITNUM type=Num
+col AETPTREF type=Char
+col AEELTM type=Char
+---
+ABC123 | AE | 123101 | 1 | POUNDING HEADACHE | HEADACHE |  |  | Headache |  |  |  |  |  | Nervous system disorders |  |  |  | SEVERE | N | NOT APPLICABLE | DEFINITELY NOT RELATED | RECOVERED/RESOLVED |  |  |  |  |  |  | SCREENING | 2005-10-12 | 2005-10-12 | -1 | -1 |  | 1 HOUR POST DOSE | 1 | 1 | DOSE | PT1H
+ABC123 | AE | 123101 | 2 | BACK PAIN FOR 6 HOURS | BACK PAIN |  |  | Back pain |  |  |  |  |  | Musculoskeletal and connective tissue disorders |  |  |  | MODERATE | N | DOSE REDUCED | PROBABLY RELATED | RECOVERED/RESOLVED |  |  |  |  |  |  | TREATMENT | 2005-10-13T13:05 | 2005-10-13T19:00 | 1 | 1 |  | 1 HOUR POST DOSE | 1 | 1 | DOSE | PT2H
+ABC123 | AE | 123101 | 3 | PULMONARY EMBOLISM |  |  |  | Pulmonary embolism |  |  |  |  |  | Vascular disorders |  |  |  | MODERATE | Y | DOSE REDUCED | PROBABLY NOT RELATED | RECOVERING/RESOLVING |  |  |  | Y | Y |  | TREATMENT | 2005-10-21 |  | 9 |  | AFTER | 1 HOUR POST DOSE | 1 | 1 | DOSE | PT1H
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ACTARM type=Char
+col ACTARMCD type=Char
+col AGE type=Num
+col AGEU type=Char
+col ARM type=Char
+col ARMCD type=Char
+col COUNTRY type=Char
+col DTHDTC type=Char
+col DTHFL type=Char
+col RACE type=Char
+col RFENDTC type=Char
+col RFICDTC type=Char
+col RFPENDTC type=Char
+col RFXENDTC type=Char
+col RFXSTDTC type=Char
+col SEX type=Char
+col SITEID type=Char
+col SUBJID type=Char
+---
+ABC123 | DM | 123101 | 2005-10-13 | X | X | 1 | DAYS | X | X | X | | | X | 2005-10-12 | 2005-10-12 | 2005-10-12 | 2005-10-12 | 2005-10-12 | F | X | X
+---

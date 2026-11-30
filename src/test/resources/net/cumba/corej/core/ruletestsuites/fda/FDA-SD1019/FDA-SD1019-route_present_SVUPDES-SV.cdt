@@ -1,0 +1,43 @@
+#!RuleTest
+#test FDA-SD1019 expect=noViolation domain=SV
+#note "route: PRESENT SVUPDES (subject SVUPDES, COL); source BUILD pins 0; predicted 0 at rows - because the only unplanned visit (row 5, SVUPDES populated) has VISITDY blank, and no VISIT contains UNSCHEDUL / UNPLAN"
+#expectViolationCount 0
+# SDTMIG 3.2 §SV Example (p. 82); built by lane P1 2026-10-23 (coverage increment, Q119 (a)). The example prints no TV: a minimal invented TV (keys VISITNUM, VISIT, VISITDY of the five planned visits the SV rows name, VISITDY as SV prints it) lets the TV-membership rules walk the example.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset SV label="Subject Visits"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col VISITNUM type=Num label="Visit Number"
+col VISIT type=Char label="Visit Name"
+col VISITDY type=Num label="Planned Study Day of Visit"
+col SVSTDTC type=Char label="Start Date/Time of Visit"
+col SVENDTC type=Char label="End Date/Time of Visit"
+col SVSTDY type=Num label="Study Day of Start of Visit"
+col SVENDY type=Num label="Study Day of End of Visit"
+col SVUPDES type=Char label="Description of Unplanned Visit"
+---
+123456 | SV | 101 | 1 | SCREEN | -7 | 2006-01-15 | 2006-01-20 | -6 | -1 | 
+123456 | SV | 101 | 2 | DAY 1 | 1 | 2006-01-21 | 2006-01-21 | 1 | 1 | 
+123456 | SV | 101 | 3 | WEEK 1 | 8 | 2006-01-27 | 2006-01-27 | 7 | 7 | 
+123456 | SV | 101 | 4 | WEEK 2 | 15 | 2006-02-04 | 2006-02-04 | 15 | 15 | 
+123456 | SV | 101 | 4.1 |  |  | 2006-02-07 | 2006-02-07 | 18 | 18 | Evaluation of AE
+123456 | SV | 101 | 8 | FOLLOW-UP | 71 | 2006-02-15 | 2006-02-15 | 26 | 26 | 
+---
+
+dataset TV label="Trial Visits"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col VISITNUM type=Num label="Visit Number"
+col VISIT type=Char label="Visit Name"
+col VISITDY type=Num label="Planned Study Day of Visit"
+col ARMCD type=Char
+col TVSTRL type=Char
+---
+123456 | TV | 1 | SCREEN | -7 | X | X
+123456 | TV | 2 | DAY 1 | 1 | X | X
+123456 | TV | 3 | WEEK 1 | 8 | X | X
+123456 | TV | 4 | WEEK 2 | 15 | X | X
+123456 | TV | 8 | FOLLOW-UP | 71 | X | X
+---

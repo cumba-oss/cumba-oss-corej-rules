@@ -1,0 +1,23 @@
+#!RuleTest
+#test PMDA-SD1290 expect=violation domain=DS
+#note "route: PRESENT EPOCH (subject EPOCH, COL); source pmda/PMDA-SD1290/PMDA-SD1290-violation_no_epoch-DS.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because EPOCH=BASELINE on every row, so (DISPOSITION EVENT, 01-701-1015, BASELINE) occurs on rows 1 and 2 while 01-701-1023 is unique, as in the source where EPOCH was absent"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1015
+#library standard=sdtmig version=3-2
+dataset DS label="Disposition"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num  label="Sequence Number"
+col DSCAT    type=Char label="Category for Disposition Event"
+col DSSCAT   type=Char label="Subcategory for Disposition Event"
+col EPOCH type=Char
+col DSDECOD type=Char
+col DSSTDTC type=Char
+col DSTERM type=Char
+---
+CDISCPILOT01 | DS | 01-701-1015 | 1 | DISPOSITION EVENT | STUDY PARTICIPATION | BASELINE | ADVERSE EVENT | 2020-01-01 | X
+CDISCPILOT01 | DS | 01-701-1015 | 2 | DISPOSITION EVENT | STUDY PARTICIPATION | BASELINE | ADVERSE EVENT | 2020-01-01 | X
+CDISCPILOT01 | DS | 01-701-1023 | 3 | DISPOSITION EVENT | STUDY PARTICIPATION | BASELINE | ADVERSE EVENT | 2020-01-01 | X
+---

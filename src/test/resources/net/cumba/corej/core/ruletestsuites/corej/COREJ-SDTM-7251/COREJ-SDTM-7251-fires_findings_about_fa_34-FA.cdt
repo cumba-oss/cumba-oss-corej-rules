@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7251 expect=violation domain=FA
+#note "Fold FOLD-S1 (RV-P3B-SDTM LOW-2), lane SA-Q80b/S1 2026-11-27, pin derived before the run: Findings About is reached through FINDINGS (ScopeMatcher) - an FA dataset carrying VISITNUM with row 1 empty -> 1 at row 1."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col FASEQ    type=Num
+col FATESTCD type=Char
+col FATEST   type=Char
+col FAOBJ    type=Char
+col FAORRES  type=Char
+col VISITNUM type=Num
+---
+S1 | FA | S1-001 | 1 | SEV | Severity/Intensity | INJECTION SITE REACTION | MILD |
+S1 | FA | S1-001 | 2 | SEV | Severity/Intensity | INJECTION SITE REACTION | MILD | 2
+---

@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=noViolation domain=LB
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: CL-IB LOW-E, the same-day edge: ALB baselined and post-baseline for A and B; S1-C's only ALB record is dated on its RFSTDTC (2020-01-10), not after it -> not a post-baseline value -> silent. Kills `>` -> `>=` in the post-baseline comparisons (C post-baseline, 2 of 3, reported). A datetime after a time-stamped RFSTDTC on the same day is certainly after it and counts (the engine's date hull); a datetime beside a date-only RFSTDTC of that day is not.; column-absent case: DM has no ARMNRS; LB has no LBLOBXFL"
+#library-ref standard=sdtmig version=3-4
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A
+S1 | DM | S1-B | 2020-01-10 | A | A
+S1 | DM | S1-C | 2020-01-10 | A | A
+---
+
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBCAT type=Char
+col LBORRES type=Char
+col LBSTAT type=Char
+col LBBLFL type=Char
+col LBDTC type=Char
+---
+S1 | LB | S1-A | 1 | ALB | Albumin | CHEMISTRY | 40 |  | Y | 2020-01-05
+S1 | LB | S1-A | 2 | ALB | Albumin | CHEMISTRY | 40 |  |  | 2020-02-05
+S1 | LB | S1-B | 3 | ALB | Albumin | CHEMISTRY | 40 |  | Y | 2020-01-05
+S1 | LB | S1-B | 4 | ALB | Albumin | CHEMISTRY | 40 |  |  | 2020-02-05
+S1 | LB | S1-C | 5 | ALB | Albumin | CHEMISTRY | 40 |  |  | 2020-01-10
+---

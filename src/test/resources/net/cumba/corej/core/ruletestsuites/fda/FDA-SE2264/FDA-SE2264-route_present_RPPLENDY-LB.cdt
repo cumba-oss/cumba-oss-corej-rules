@@ -1,0 +1,34 @@
+#!RuleTest
+#test FDA-SE2264 expect=violation domain=LB
+#note "route: PRESENT RPPLENDY (subject RPPLENDY, COL); source fda/FDA-SE2264/FDA-SE2264-invalid-LB.cdt pins 2 at rows 1, 2 (blind: not read, derived for the source = this file minus RPPLENDY); predicted 2 at rows 1, 2 because RPHASE is blank on rows 1, 2 and 4 and a Repro Phase timing variable is populated on rows 1 (LBRPDY=5, RPPLENDY) and 2 (RPPLDY=3, RPPLENDY); row 3 has RPHASE=GESTATION; row 4 has every timing variable blank or absent; RPHASE is filled on row 3, so the Message_Folded collapse does not apply"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=001 LBSEQ=1
+#expectViolationAt row=2 USUBJID=001 LBSEQ=2
+#library standard=sendig-dart version=1-1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col RPHASE   type=Char label="Repro Phase"
+col RPPLDY   type=Num  label="Planned Repro Phase Day of Observation"
+col LBRPDY   type=Num  label="Actual Repro Phase Day of Observation"
+col RPPLENDY type=Num
+col LBBLFL type=Char
+col LBCAT type=Char
+col LBDTC type=Char
+col LBMETHOD type=Char
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBSPEC type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBTEST type=Char
+col LBUSCHFL type=Char
+---
+S1 | LB | 001 | 1 | ALB |  |  | 5 | 10 | N | GENERAL | 2020-01-01 | X | NORMAL | % | ABDOMINAL WALL | NORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | N
+S1 | LB | 001 | 2 | GLUC |  | 3 |  | 10 | N | GENERAL | 2020-01-01 | X | NORMAL | % | ABDOMINAL WALL | NORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | N
+S1 | LB | 001 | 3 | ALB | GESTATION | 7 | 7 | 10 | N | GENERAL | 2020-01-01 | X | NORMAL | % | ABDOMINAL WALL | NORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | N
+S1 | LB | 001 | 4 | CHOL |  |  |  |  | N | GENERAL | 2020-01-01 | X | NORMAL | % | ABDOMINAL WALL | NORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | N

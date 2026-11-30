@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0498 expect=violation domain=EX
+#note "G-S planted arm (Q80 presence form, lane SA-Q80b/S1 2026-11-27; pin derived before the run): the EX dataset carries VISITDY, empty on every record, and no VISITNUM -> ONE dataset finding; the record form saw no populated VISIT / VISITDY and stayed silent. Twin: silent_record_r22_fires_info-EX (VISITNUM present, empty on a record -> silent)."
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col VISITDY  type=Num
+---
+S1 | EX | S1-001 | 1 | DRUG A |
+S1 | EX | S1-001 | 2 | DRUG A |
+---

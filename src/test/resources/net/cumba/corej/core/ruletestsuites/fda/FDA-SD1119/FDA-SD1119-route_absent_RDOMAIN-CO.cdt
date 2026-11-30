@@ -1,0 +1,17 @@
+#!RuleTest
+#test FDA-SD1119 expect=violation domain=CO
+#note "route: ABSENT RDOMAIN (subject RDOMAIN, ANY); source fda/FDA-SD1119/FDA-SD1119-invalid-idvar-timing-CO.cdt pins 1 at rows 1; predicted 1 at rows 1 because row 1 carries IDVAR=AESEQ with CODY=5; row 2 has IDVAR blank and RDOMAIN is absent"
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=001 COSEQ=1
+#library standard=sdtmig version=3-4
+dataset CO class="SPECIAL PURPOSE" label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col IDVAR    type=Char label="Identifying Variable"
+col COVAL    type=Char label="Comment"
+col CODY     type=Num  label="Study Day of Comment"
+---
+S1 | CO | 001 | 1 | AESEQ | Comment | 5
+S1 | CO | 001 | 2 |  | Comment | 5

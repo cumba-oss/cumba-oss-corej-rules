@@ -5,7 +5,9 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when a count parameter (TSPARMCD equal to 'PLANSUB',\
-  \ 'NARMS' or 'ACTSUB') has a TSVAL that is not a whole number or is below zero."
+  \ 'NARMS' or 'ACTSUB') has a TSVAL that is not a whole number or is below zero,\
+  \ or when a planned count (TSPARMCD equal to 'PLANSUB' or 'NARMS') has a TSVAL of\
+  \ 0."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -19,21 +21,26 @@ Requirements:
 Check:
   expression: >-
     TSPARMCD in ["PLANSUB", "NARMS", "ACTSUB"] and not empty(TSVAL) and (not is_integer(TSVAL) or
-    num(TSVAL) < 0)
+    num(TSVAL) < 0 or TSPARMCD in ["PLANSUB", "NARMS"] and num(TSVAL) == 0)
 Outcome:
-  Message: "TSVAL of this count parameter is not a whole number of zero or more; PLANSUB,\
-    \ NARMS and ACTSUB give a number of subjects or arms."
+  Message: "TSVAL of this count parameter is not a whole number in its range; PLANSUB\
+    \ and NARMS give a planned number of subjects or arms, 1 or more, and ACTSUB an\
+    \ actual number of subjects, 0 or more."
 Source:
   Class: "Trial Design"
   Domain: "TS"
   Variable: "TSVAL"
   Plain_Text: "Where TSPARMCD is PLANSUB, NARMS or ACTSUB, a populated TSVAL is a\
-    \ whole number, not below zero."
+    \ whole number, not below zero; for the planned counts PLANSUB and NARMS, above\
+    \ zero."
   Severity: "Error"
   Rationale: "The rows give the format number, and the parameters count subjects or\
-    \ arms. Zero is not refused: an actual number of subjects can be 0, and the IG\
-    \ sets no lower bound. Walked: 3.3/3.2 Example 1 (300, 3, 304) and 3.4 Example\
-    \ 4 (1, 30, 2, 500); no finding."
+    \ arms. A planned count of 0 is reported (the Inference): PLANSUB and NARMS are\
+    \ the Planned Number of Subjects and of Arms, and a trial plans at least one arm\
+    \ and at least one subject. Zero is not refused for ACTSUB: an actual number of\
+    \ subjects can be 0 (a study stopped before enrolment), and the IG sets no lower\
+    \ bound. Walked: 3.3/3.2 Example 1 (300, 3, 304) and 3.4 Example 4 (1, 30, 2,\
+    \ 500); no finding."
 Standards:
 - Organization: "COREJ"
   Standards:

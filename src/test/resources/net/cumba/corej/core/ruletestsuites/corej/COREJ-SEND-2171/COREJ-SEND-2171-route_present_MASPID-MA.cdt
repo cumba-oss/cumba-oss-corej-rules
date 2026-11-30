@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SEND-2171 expect=violation domain=MA
+#note "route: PRESENT MASPID (subject MASPID, COL); source corej/COREJ-SEND-2171/COREJ-SEND-2171-dup_finding-MA.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because the toggled column holds one value on all 3 rows, so the source duplicate (rows 1-2, MAORRES Bulla) survives; row 3 (Adhesion) is unique"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=123456-1001 MASEQ=1
+#expectViolationAt row=2 USUBJID=123456-1001 MASEQ=2
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset MA
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MATESTCD type=Char
+col MASPEC   type=Char
+col MAORRES  type=Char
+col MASPID type=Char
+col MASEQ type=Num
+col MASTRESC type=Char
+col MATEST type=Char
+---
+123456 | MA | 123456-1001 | GROSPATH | LUNG | Bulla | MASS 1 | 1 | X | Clinical Signs Follow-up
+123456 | MA | 123456-1001 | GROSPATH | LUNG | Bulla | MASS 1 | 2 | X | Clinical Signs Follow-up
+123456 | MA | 123456-1001 | GROSPATH | LUNG | Adhesion | MASS 1 | 3 | X | Clinical Signs Follow-up
+---

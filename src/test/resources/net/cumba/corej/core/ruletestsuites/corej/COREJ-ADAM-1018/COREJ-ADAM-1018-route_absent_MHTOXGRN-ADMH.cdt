@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-1018 expect=noViolation domain=ADMH
+#note "route: ABSENT MHTOXGRN (subject MHTOXGRN, ANY); source corej/COREJ-ADAM-1018/COREJ-ADAM-1018-adamig11_invalid_mh_inverted_order-ADMH.cdt pins 1 at rows 2; predicted 0 at rows none because with MHTOXGRN absent every MH threshold binding is the max of an absent column (empty), so each MH arm's not empty($...) leaf is false, and the AE arms compare an absent AETOXGR that never equals a grade"
+#expectViolationCount 0
+# A2b 2026-11-12 hand case (ADaMIG 1.1 leg): the MH pair inverted -> rows [2] (OC11-081)
+#library-ref standard=adamig version=1-1
+#define standard=adamig version=1-1
+dataset ADMH structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHTOXGR type=Char
+col AETOXGRN type=Num
+col AESER type=Char
+col CMTRT type=Char
+---
+S1 | S1-001 | 1 | ASTHMA | Asthma | 1 | 1 | X | X
+S1 | S1-001 | 2 | DIABETES | Diabetes mellitus | 3 | 1 | X | X
+S1 | S1-002 | 1 | GOUT | Gout | 1 | 1 | X | X
+S1 | S1-002 | 2 | ECZEMA | Eczema | | 1 | X | X
+---

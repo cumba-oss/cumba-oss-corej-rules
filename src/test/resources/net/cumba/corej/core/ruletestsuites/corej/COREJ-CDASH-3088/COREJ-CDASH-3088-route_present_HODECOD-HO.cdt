@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-3088 expect=noViolation domain=HO
+#note "route: PRESENT HODECOD (subject HODECOD, COL); source corej/COREJ-CDASH-3088/COREJ-CDASH-3088-fires_prespecified_all_no_23-HO.cdt pins 1 at rows 1; predicted 0 at rows none because row 1 carries HODECOD HOSPITAL with HOOCCUR blank, so it counts as a recorded event and $ho_events is 1 for the subject; row 1's HOYN = Y therefore does not fire; the source fired at row 1 with HODECOD absent"
+#expectViolationCount 0
+#runLevel Info
+#library standard=cdashig version=2-3
+dataset HO
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col HOYN type=Char
+col HOTERM type=Char
+col HOOCCUR type=Char
+col HODECOD type=Char
+---
+S1 | 01 | 001 | Y |  | | HOSPITAL
+S1 | 01 | 001 |  | ICU | N | HOSPITAL
+---

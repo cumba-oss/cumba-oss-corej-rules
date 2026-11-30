@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-SD0031 expect=violation domain=CM
+#note "route: PRESENT CMENRF (subject --ENRF, ANY); source pmda/PMDA-SD0031/PMDA-SD0031-violation_sd9720_end_branch-CM.cdt pins 1 at rows (count only; by derivation the collapsed finding there anchors at row 2); predicted 1 at rows 1 because CMENRF=AFTER now makes row 1 fire beside row 2 (CMENDTC); start columns absent, every live empty leaf decided, so one collapsed finding, anchored at row 1 instead of the source row 2"
+#expectViolationCount 1
+#expectViolationAt row=1
+#library standard=sdtmig version=3-4
+dataset CM class=INTERVENTIONS label="Concomitant Medications"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CMSEQ   type=Num  label="Sequence Number"
+col CMTRT   type=Char label="Reported Name of Drug, Med, or Therapy"
+col CMOCCUR type=Char label="CM Occurrence"
+col CMSTAT  type=Char label="Completion Status"
+col CMENDTC type=Char label="End Date/Time of Medication"
+col CMENRF type=Char
+---
+S1 | CM | 001 | 1 | ASPIRIN   | N |          | | AFTER
+S1 | CM | 001 | 2 | IBUPROFEN | N |          | 2023-04-05 | AFTER

@@ -1,0 +1,44 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1212"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AESTDTC or AEENDTC is populated in an adverse-event\
+  \ OCCDS dataset with a value that is not a valid ISO 8601 date or date-time."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Check:
+  expression: >-
+    not empty(AESTDTC) and not is_valid_date(AESTDTC) or not empty(AEENDTC) and not
+    is_valid_date(AEENDTC)
+Outcome:
+  Message: "AESTDTC or AEENDTC on this record is not a valid ISO 8601 date or date-time;\
+    \ both are character dates in ISO 8601, copied from SDTM AE."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "AESTDTC, AEENDTC"
+  Plain_Text: "In an OCCDS dataset of SubClass ADVERSE EVENT, a populated AESTDTC\
+    \ or AEENDTC must be a valid ISO 8601 date or date-time."
+  Severity: "Error"
+  Rationale: "ASTDT / AENDT are derived by \"converting AE.AESTDTC from character\
+    \ ISO8601 format to numeric date format\" (p. 12:21–22); a value that is not ISO\
+    \ 8601 cannot be converted, compared with its SDTM source or traced."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1212"
+        Version: "1"
+      Version: "1.0"

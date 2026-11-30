@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-2057 expect=violation domain=ADXX
+#note "Rule round 2026-11-SA (lane INT-1c, owner ruling LBL-Q2 2026-11-28: label comparisons are exact): IETESTCD carries its published SDTM label as written, but the submitted IE variable's label differs from it in letter case only ('Inclusion/Exclusion criterion short name'), so the ADaM label is not the submitted one -> 1 finding. Red-first: the folding Check before the ruling passed it. Conformant twin: adamig13_valid_label_of_the_submitted_variable (the same data, the IE label as published)."
+#expectViolationCount 1
+#library-ref standard=adamig version=1-3
+dataset ADXX structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+---
+S1 | S1-001 | X | 1 | IN01
+---
+dataset IE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IETESTCD type=Char label="Inclusion/Exclusion criterion short name"
+---
+S1 | IE | S1-001 | 1 | IN01
+---

@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SEND-1554 expect=violation domain=EG
+#note "route: PRESENT EGDRVFL (subject EGDRVFL, COL); source corej/COREJ-SEND-1554/COREJ-SEND-1554-dup_30-EG.cdt pins 2; predicted 2 at rows 1,2 because EGCAT is absent, both records are dated, and the added EGDRVFL holds N on both rows, so rows 1-2 still share USUBJID S1-1, EGTESTCD QTMEAN, EGDTC 2009-04-15T07:00 and EGDRVFL (EGREFID is not keyed): the source's duplicate pair is unchanged"
+#expectViolationCount 2
+#expectViolationAt row=1 EGSEQ=1
+#expectViolationAt row=2 EGSEQ=2
+#library standard=sendig version=3-0
+#runLevel Info
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGREFID  type=Char
+col EGTESTCD type=Char
+col EGDTC    type=Char
+col EGDRVFL type=Char
+col EGBLFL type=Char
+col EGCSTATE type=Char
+col EGLEAD type=Char
+col EGMETHOD type=Char
+col EGORRES type=Char
+col EGORRESU type=Char
+col EGPOS type=Char
+col EGSTRESC type=Char
+col EGSTRESN type=Num
+col EGSTRESU type=Char
+col EGTEST type=Char
+col VISITDY type=Num
+---
+S1 | EG | S1-1 | 1 | A1 | QTMEAN | 2009-04-15T07:00 | N | N | CONSCIOUS | LEAD AXIAL | 10 LEAD STANDARD | X | % | DECUBITUS | 1ST DEGREE AV BLOCK | 1 | % | Acute Myocardial Ischemia ECG Change | 1
+S1 | EG | S1-1 | 2 | A2 | QTMEAN | 2009-04-15T07:00 | N | N | CONSCIOUS | LEAD AXIAL | 10 LEAD STANDARD | X | % | DECUBITUS | 1ST DEGREE AV BLOCK | 1 | % | Acute Myocardial Ischemia ECG Change | 1
+---

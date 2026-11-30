@@ -7,7 +7,9 @@ Core:
 Description: "Raise an error when a variable named with one of the producer-defined\
   \ timing suffixes of Table 3.3.3.3, and not itself a standard variable, has a label\
   \ that does not contain the bracketed phrase of that suffix's standard label (for\
-  \ example 'Date' for a name ending in DT, 'Start Time' for one ending in STM)."
+  \ example 'Date' for a name ending in DT, 'Start Time' for one ending in STM); a\
+  \ name ending in DTM is judged by its datetime suffix ('Datetime'), not by the TM\
+  \ suffix ('Time')."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -17,7 +19,8 @@ Check:
   expression: >-
     not empty(label_template("LIBRARY", stem="*DT")) and not matches_label_template(var_label(),
     label_template("LIBRARY", stem="*DT")) or not empty(label_template("LIBRARY", stem="*TM")) and
-    not matches_label_template(var_label(), label_template("LIBRARY", stem="*TM")) or not
+    not ends_with(varname(), "DTM", case_sensitive=false) and not
+    matches_label_template(var_label(), label_template("LIBRARY", stem="*TM")) or not
     empty(label_template("LIBRARY", stem="*DTM")) and not matches_label_template(var_label(),
     label_template("LIBRARY", stem="*DTM")) or not empty(label_template("LIBRARY", stem="*ADY")) and
     not matches_label_template(var_label(), label_template("LIBRARY", stem="*ADY")) or not

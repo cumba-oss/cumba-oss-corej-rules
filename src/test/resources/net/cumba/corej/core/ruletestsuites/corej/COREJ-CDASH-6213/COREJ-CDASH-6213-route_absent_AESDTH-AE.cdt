@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-CDASH-6213 expect=violation domain=AE
+#note "route: ABSENT AESDTH (subject AESDTH, ANY); source corej/COREJ-CDASH-6213/COREJ-CDASH-6213-fires_criterion_y_not_serious_20-AE.cdt pins 2 at rows 2,4; predicted 1 at rows 2 because row 2 has AESHOSP Y with AESER N; the source row 4 fired on AESDTH Y, which is now absent and reads blank, and its other criteria are blank"
+#expectViolationCount 1
+#expectViolationAt row=2
+#runLevel Info
+#library standard=cdashig version=2-0
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AESER type=Char
+col AESCONG type=Char
+col AESDISAB type=Char
+col AESHOSP type=Char
+col AESLIFE type=Char
+col AESMIE type=Char
+col AEOUT type=Char
+col AEREL type=Char
+col AESTDAT type=Char
+---
+S1 | 01 | 001 | HEADACHE | N | N | N | N | N | N | FATAL | X | X
+S1 | 01 | 001 | FRACTURE | N | N | N | Y | N | N | FATAL | X | X
+S1 | 01 | 001 | STROKE | Y | N | N | Y | N | N | FATAL | X | X
+S1 | 01 | 001 | NAUSEA |  |  |  |  |  | | FATAL | X | X
+---

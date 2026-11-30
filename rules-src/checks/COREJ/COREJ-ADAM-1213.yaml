@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1213"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEDUR is populated in an adverse-event OCCDS dataset\
+  \ with a value that is not a valid ISO 8601 duration."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "AEDUR"
+Check:
+  expression: >-
+    not empty(AEDUR) and not is_valid_duration(AEDUR, negative=false)
+Outcome:
+  Message: "AEDUR is not a valid ISO 8601 duration; AEDUR holds the collected duration\
+    \ of the adverse event in ISO 8601, copied from SDTM AE."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "AEDUR"
+  Plain_Text: "In an OCCDS dataset of SubClass ADVERSE EVENT, a populated AEDUR must\
+    \ be a valid ISO 8601 duration."
+  Severity: "Error"
+  Rationale: "AEDUR is kept for traceability beside the derived ADURN (p. 14:33–35);\
+    \ a value that is not an ISO 8601 duration cannot be compared with it or traced\
+    \ to SDTM."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1213"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SDTM-7256 expect=violation domain=FA
+#note "IB 2026-11-28 (meta PLAN-corej-q80-neighbour-triage unit IB, owner option (c), lane LQ-IB), red first; pin derived before the run: twin of ib_silent_fa_object_key: S1-C also has a post-dose OCCUR/MIGRAINE record (row 8) and no MIGRAINE baseline -> MIGRAINE is 2 of 3 baselined, C reported once; INJECTION SITE PAIN stays silent.; column-absent case: DM has no ARMNRS"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=8
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | A | A
+S1 | DM | S1-B | 2020-01-10 | A | A
+S1 | DM | S1-C | 2020-01-10 | A | A
+---
+
+dataset FA class="FINDINGS ABOUT"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+col FABLFL type=Char
+col FADTC type=Char
+---
+S1 | FA | S1-A | 1 | OCCUR | Occurrence Indicator | MIGRAINE | Y | Y | 2020-01-05
+S1 | FA | S1-A | 2 | OCCUR | Occurrence Indicator | MIGRAINE | Y |  | 2020-02-05
+S1 | FA | S1-B | 3 | OCCUR | Occurrence Indicator | MIGRAINE | Y | Y | 2020-01-05
+S1 | FA | S1-B | 4 | OCCUR | Occurrence Indicator | MIGRAINE | Y |  | 2020-02-05
+S1 | FA | S1-A | 5 | OCCUR | Occurrence Indicator | INJECTION SITE PAIN | Y |  | 2020-02-05
+S1 | FA | S1-B | 6 | OCCUR | Occurrence Indicator | INJECTION SITE PAIN | Y |  | 2020-02-05
+S1 | FA | S1-C | 7 | OCCUR | Occurrence Indicator | INJECTION SITE PAIN | Y |  | 2020-02-05
+S1 | FA | S1-C | 8 | OCCUR | Occurrence Indicator | MIGRAINE | Y |  | 2020-02-05
+---

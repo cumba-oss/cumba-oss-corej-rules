@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-CDASH-0823 expect=violation domain=CM
+#note "route: PRESENT SITEID (subject SITEID, COL); source BUILD pins 0; predicted 2 at rows 1,2 because $rficdat reads DM RFICDAT 15-JAN-2020 for (S1, 01, 001); CMSTDAT UN-MAR-2020 is partial and its hull lies wholly after the consent date, so the consent arm is true on both rows (CMPRIOR absent, no fold key)"
+#expectViolationCount 2
+#expectViolationAt row=1 SUBJID=001
+#expectViolationAt row=2 SUBJID=001
+#library standard=cdashig version=2-3
+dataset CM
+col STUDYID type=Char
+col SUBJID type=Char
+col SITEID type=Char
+col CMSTDAT type=Char
+col CMTRT type=Char
+---
+S1 | 001 | 01 | UN-MAR-2020 | IBUPROFEN
+S1 | 001 | 01 | UN-MAR-2020 | IBUPROFEN
+---
+
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col RFICDAT type=Char
+---
+S1 | 01 | 001 | 15-JAN-2020
+S1 | 01 | 001 | 15-JAN-2020
+---

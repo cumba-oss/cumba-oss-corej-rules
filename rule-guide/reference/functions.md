@@ -868,7 +868,7 @@ Trims the value and collapses each run of internal whitespace to a single space
 **Example**
 
 ```yaml
-expression: 'upper(normalize_space(var_label())) not in upper(library_variable_label_values)'
+expression: 'normalize_space(QVAL) != QVAL'
 ```
 
 **Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` is a present value and yields `""` (it used to yield missing).
@@ -990,6 +990,32 @@ expression: 'suffix(QNAM, 1) =~ /^[A-Z0-9]$/'
 ⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `suffix(values([X, Y]), 2)`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's last `n` characters, the row's `n` applied to every element, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
+
+### rtrim
+
+`rtrim(x)` → **value**
+
+The value with its trailing whitespace removed; leading and inner whitespace are kept. Write it on a
+raw read or a list in an exact comparison — e.g. the submitted labels `$sdtm_labels` of
+`COREJ-ADAM-2057`, read as loaded — so a trailing blank is not a difference while a leading blank, a
+case or an inner-spacing difference still is (labels compare exactly, owner ruling 2026-11-28).
+`var_label()` / `ds_label()` are already right-trimmed by the engine. A leading blank in a label
+reaches a rule from sas7bdat, Dataset-JSON, Define-XML or `.cdt`; the XPT reader trims labels at both
+ends on load.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | any | yes | The value to read |
+
+**Example**
+
+```yaml
+expression: 'rtrim(var_label()) not in library_variable_published_label_values'
+```
+
+**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` yields `""`.
+
+**List form (element-wise)** — as [`trim`](#trim): over a list at `x` (a `$`-list such as the submitted labels `$sdtm_labels` of `COREJ-ADAM-2057`) the function answers a list of the same length, each element right-trimmed.
 
 ### trim
 
@@ -2766,7 +2792,14 @@ expression written in place — `upper(get_column_order_from_dataset())`, `codel
 `dataset_names()`, `distinct(X)`, `minus(…)`, a list literal: the same expression written inline and
 through a binding is judged alike. A per-row expression (one that reads the current record,
 `split_by(AETERM, ";")`) is a load error as the source, bound or inline; a per-variable expression
-(`upper(var_codelist_coded_values("LIBRARY"))`) is read once per variable. `required` is a list
+(`upper(var_codelist_coded_values("LIBRARY"))`) is read once per variable. One per-row source is
+admitted: a value-level codelist accessor written in place (`vlm_codelist_coded_values(varname())`,
+`vlm_codelist_coded_codes(varname())`) is read **per record** — the codelist of the value-level
+definition the record meets — so `contains_all(vlm_codelist_coded_values(varname()), split_by(value(),
+";"))` asks whether every part of the value is a coded value of that codelist; a record that meets no
+value-level definition, or one whose codelist lists no coded values, decides nothing (neither
+`contains_all` nor `not contains_all` is true there). Wrapped (`upper(vlm_codelist_coded_values(…))`)
+or held in a binding, the accessor is still the per-row load error. `required` is a list
 literal (`["Derived"]`), a `$`-list, a dataset-level list expression, a per-variable list accessor
 (`var_vlm_origin_types("DEFINE")`), or a per-row list producer (`split_by(--SPEC, "/")`): a per-row
 required operand is judged **per record** — the record fires when one of its tokens is outside the
@@ -3401,7 +3434,7 @@ reported.
 
 `ds_label([[x,] level])` → **value**
 
-The dataset's label; available at every level
+The dataset's label; available at every level. Read right-trimmed only, as [`var_label`](#var_label): a leading blank is kept
 
 At `DATA` an argument names the dataset read (`ds_label("DM", "DATA")`), resolved through the study's datasets like every dataset-naming read; a dataset the study lacks answers a missing. (Until 2026-10-01 the argument was ignored at `DATA` and the evaluated dataset answered.)
 
@@ -4888,7 +4921,7 @@ Check:
 
 `var_label([x,] [level])` → **value**
 
-The variable's label; available at every level
+The variable's label; available at every level. The label is read right-trimmed only — a trailing blank is dropped, a leading blank kept — so an exact label comparison sees a leading blank as a difference (rule round 2026-11-SA); a whitespace-only label is missing
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5342,7 +5375,9 @@ Check:
 
 `vlm_codelist_coded_values(X)` → **value**
 
-The submission values of the codelist bound by the value-level match, as a list
+The submission values of the codelist bound by the value-level match, as a list. Written in place as
+the source of [`contains_all`](#contains_all) it is read per record, so every part of a delimited value
+can be tested: `contains_all(vlm_codelist_coded_values(varname()), split_by(value(), ";"))`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5821,7 +5856,7 @@ codetable folder into the metadata store beside the CT packages (desktop *Codeta
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `codetable` | string | yes | The codetable's id, a string literal of the closed list `CV DD EG GF GI IG MK ONCOLOGY RE RP SC SR SS TS UR VS`. Any other value fails to load |
+| `codetable` | string | yes | The codetable's id, a string literal of the closed list `CV DD EG GF GI IG MK ONCOLOGY RE RP SC SR SS TS UR VS` — or `ds_domain()`: the evaluated dataset's domain is the id, admitted only when the rule's `Scope.Domains.Include` is a finite list of those ids (see below). Any other value fails to load |
 | `key` | column reference, or a list of column references | yes | The key column(s) the codetable's sheet is keyed by, bare names in the sheet's order: `key=DDTESTCD`, or `key=[RSCAT, RSTESTCD]` for a per-criterion sheet. A quoted name is a load error |
 | `role` | string | no | `"result"` (the default) answers the result codelists' terms; `"unit"` the unit codelists' terms (`XXTEST1` → `DAYS`, `YEARS`, …) |
 
@@ -5848,6 +5883,25 @@ Bindings:
 Check:
   expression: >-
     count($dd_results) > 0 and not empty(DDSTRESC) and DDSTRESC not in $dd_results
+```
+
+**One rule for several codetables — `codetable=ds_domain()`.** Where each scoped domain has its own codetable of the
+same shape (SC, RP, DD), one rule reads each dataset's own: the id is the evaluated dataset's domain as
+`ds_domain()` answers it (a split `SCAB` with `DOMAIN = SC` reads SC). The closure stays a load-time one: the rule's
+`Scope.Domains.Include` must be a finite list whose every entry is a codetable id of the closed list — no `Include`,
+`ALL`, a `--` wildcard or a domain without a codetable is the rule's load error naming it. Only that exact spelling
+(and its canonical form `ds_domain("DATA")`): a named read, another accessor or anything computed fails to load.
+
+```yaml
+Scope:
+  Domains:
+    Include: ["DD", "RP", "SC"]
+Bindings:
+- name: "$responses"
+  expression: 'codetable_terms(codetable=ds_domain(), key=--TESTCD)'
+Check:
+  expression: >-
+    count($responses) > 0 and not empty(--STRESC) and --STRESC not in $responses
 ```
 
 **When it cannot answer**, the rule is **SKIPPED** (*"Rule skipped — codetable_terms: &lt;reason&gt;"*), never

@@ -5,9 +5,9 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when TAETORD is populated and --STDTC has a complete\
-  \ date portion strictly inside the date range (SESTDTC to SEENDTC) of one of the\
-  \ subject's Subject Elements (SE) records whose TAETORD differs from the record's\
-  \ TAETORD."
+  \ date portion strictly inside the date range (SESTDTC to SEENDTC), or on the SESTDTC\
+  \ at which no element of the subject ends, of one of the subject's Subject Elements\
+  \ (SE) records whose TAETORD differs from the record's TAETORD."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -38,8 +38,11 @@ Match_Datasets:
 Check:
   expression: >-
     not empty(TAETORD) and is_complete_date_part(--STDTC) and not empty(SE.SESTDTC) and not
-    empty(SE.SEENDTC) and date(--STDTC) > date(SE.SESTDTC) and date(--STDTC) < date(SE.SEENDTC) and
-    not empty(SE.TAETORD) and TAETORD != SE.TAETORD
+    empty(SE.SEENDTC) and (date(--STDTC) > date(SE.SESTDTC) or date(--STDTC) == date(SE.SESTDTC) and
+    none(joined((date(SE.SESTDTC) <= date(--STDTC) or date_overlaps(date(SE.SESTDTC), date(--STDTC))
+    or empty(earliest_possible(SE.SESTDTC)) or empty(latest_possible(SE.SESTDTC))) and
+    (date_overlaps(date(SE.SEENDTC), date(--STDTC)) or empty(SE.SEENDTC))))) and date(--STDTC) <
+    date(SE.SEENDTC) and not empty(SE.TAETORD) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
     \ dates contain --STDTC; TAETORD gives the planned order of the element in which\
@@ -52,13 +55,14 @@ Source:
     \ element whose SE date range contains --STDTC."
   Severity: "Error"
   Rationale: "CE states this in the variable's own note, where AE needs an assumption\
-    \ to say it. Same resolution and boundary rule as COREJ-SDTM-0163; the corpus\
-    \ has the SV analogue (CDISC-CG0217). SDTMIG 3.2's CE table has no TAETORD row\
-    \ and no 3.2 sentence states it for CE, so 3.2 gets no item. An element whose\
-    \ TAETORD is empty is not compared: SE leaves TAETORD unpopulated for an element\
-    \ not planned for the subject's arm (SE Assumption 6 at SDTMIG 3.3 / 3.4; Assumption\
-    \ 8 at 3.2), so a populated TAETORD beside it is no finding (the not empty(SE.TAETORD)\
-    \ guard of COREJ-SDTM-0164; D34 #5-2)."
+    \ to say it. Same resolution and boundary rule as COREJ-SDTM-0163 (an interior\
+    \ boundary not judged, the start of the subject's first element judged; intake\
+    \ B4 (c), owner 2026-11-28); the corpus has the SV analogue (CDISC-CG0217). SDTMIG\
+    \ 3.2's CE table has no TAETORD row and no 3.2 sentence states it for CE, so 3.2\
+    \ gets no item. An element whose TAETORD is empty is not compared: SE leaves TAETORD\
+    \ unpopulated for an element not planned for the subject's arm (SE Assumption\
+    \ 6 at SDTMIG 3.3 / 3.4; Assumption 8 at 3.2), so a populated TAETORD beside it\
+    \ is no finding (the not empty(SE.TAETORD) guard of COREJ-SDTM-0164; D34 #5-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,116 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2241"
+  Status: "Published"
+  Version: "2"
+Description: "Raise an error when --EVALID is populated and --EVAL is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+    - "TR"
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "--EVALID"
+Check:
+  expression: >-
+    not empty(--EVALID) and empty(--EVAL)
+Outcome:
+  Message: "--EVALID is populated but --EVAL is empty; the evaluator identifier is\
+    \ used in conjunction with the evaluator role in --EVAL, which is collected or\
+    \ defaulted whenever the identifier is collected."
+  Message_Folded: "--EVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --EVALID is populated but\
+    \ --EVAL is empty; the evaluator identifier is used in conjunction with the evaluator\
+    \ role in --EVAL, which is collected or defaulted whenever the identifier is collected."
+Source:
+  Class: "Findings, Findings About"
+  Domain: "FA, TR, TU"
+  Variable: "--EVAL"
+  Plain_Text: "A record with --EVALID populated has --EVAL populated."
+  Severity: "Error"
+  Rationale: "The evaluator identifier adds a level of detail to the evaluator role:\
+    \ it tells apart evaluators who share the role in --EVAL, so an identifier on\
+    \ a record with no role details nothing. Each leg stands on its own sentence (F-C1,\
+    \ meta PLAN-corej-q80-neighbour-triage; Q607 R1 one rule per check): the FA row\
+    \ says FAEVALID \"is used in conjunction with FAEVAL\", and the TR / TU assumptions\
+    \ say the role \"must be collected or defaulted\" whenever the identifier is collected\
+    \ (the sub-cites at CDASHIG 2.1–2.3), so the record test holds for FA, TR and\
+    \ TU, and COREJ-CDASH-2639 (TR) and 2610 (TU) merge into this rule. OE is not\
+    \ a leg: its OEEVALID row is a definition only, which grounds the column's presence\
+    \ (Q80), so COREJ-CDASH-2026 carries OE in the presence form. A dataset that collects\
+    \ --EVALID with no --EVAL column, or with --EVAL empty on every record, is reported\
+    \ once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    Scope:
+      Domains:
+        Include:
+        - "FA"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2241"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2241"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2610"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2639"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2241"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2610"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2639"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2241"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2610"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2639"
+        Version: "1"
+      Version: "1.0"

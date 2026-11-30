@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5620"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the label of an Associated Persons dataset does\
+  \ not begin with 'Associated Persons'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Check:
+  expression: >-
+    not starts_with(ds_label(), "Associated Persons", case_sensitive=false)
+Outcome:
+  Message: "The dataset label does not begin with 'Associated Persons'; Associated\
+    \ Persons domains are named beginning with 'Associated Persons', so the label\
+    \ of an AP dataset starts with those words."
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "dataset label"
+  Plain_Text: "The dataset label of an AP-- dataset other than APRELSUB begins with\
+    \ the words \"Associated Persons\", letter case aside."
+  Severity: "Error"
+  Rationale: "The AP IG lists the name as the third of its four mechanisms that keep\
+    \ AP data from being confused with subject data (§2, beside the AP-- dataset prefix,\
+    \ the AP-- domain code and APID); a reader who sees only the dataset's label would\
+    \ otherwise take APMH for the subjects' Medical History. The name a domain carries\
+    \ in a submitted dataset is its label: the IG's own dataset headers print it there\
+    \ (apdm.xpt, Associated Persons Demographics; aprelsub.xpt, Associated Persons\
+    \ Related to Subjects, p. 28:17), and every domain heading of §3.3 opens with\
+    \ the words (Associated Persons Exposure (APEX), Associated Persons Adverse Events\
+    \ (APAE), …). APRELSUB is a relationship dataset, not a domain, and is out of\
+    \ the sentence (its printed label conforms anyway). Letter case is not compared:\
+    \ the sentence fixes the words, not their case. A dataset with no label is reported:\
+    \ it is not named so. Roles: the dataset label, read by ds_label() (one finding\
+    \ per dataset)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5620"
+        Version: "1"
+      Version: "1.0"

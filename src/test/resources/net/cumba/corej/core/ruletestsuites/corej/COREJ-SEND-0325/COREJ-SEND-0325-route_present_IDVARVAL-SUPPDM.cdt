@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0325 expect=violation domain=SUPPDM
+#note "route: PRESENT IDVARVAL (subject IDVARVAL, COL); source BUILD pins 0; predicted 1 at rows 1 because row 1 relates to DM and carries IDVARVAL 1; row 2 has IDVAR and IDVARVAL empty"
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=ABC-1
+#library-ref standard=sendig version=3-0 ct=sendct-2025-09-26
+dataset SUPPDM
+col RDOMAIN type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QEVAL type=Char
+col QLABEL type=Char
+col QNAM type=Char
+col QORIG type=Char
+col QVAL type=Char
+col STUDYID type=Char
+col USUBJID type=Char
+---
+DM |  | 1 |  | Demographics Note | DMNOTE | COLLECTED | Received from a second supplier | ABC | ABC-1
+DM |  |  |  | Demographics Note | DMNOTE | COLLECTED | Received from a second supplier | ABC | ABC-2
+---

@@ -4,12 +4,12 @@ Core:
   Id: "COREJ-SEND-4501"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when a variable is populated with a value that is not\
+Description: "Raise a warning when a variable is populated with a value that is neither\
   \ a coded value of the non-empty codelist declared by the value-level Define-XML\
-  \ definition whose condition the record meets, unless the value is a semicolon-delimited\
-  \ list with a part that is such a coded value."
+  \ definition whose condition the record meets nor a semicolon-delimited list of\
+  \ such coded values."
 Severity: "Warning"
-Executability: "Partially Executable - Possible Underreporting"
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
@@ -17,8 +17,8 @@ Scope:
 Check:
   expression: >-
     not empty(value()) and vlm_has_codelist(varname()) == true and value() not in
-    vlm_codelist_coded_values(varname()) and not (contains(value(), ";") and split_by(value(), ";")
-    in vlm_codelist_coded_values(varname()))
+    vlm_codelist_coded_values(varname()) and not (contains(value(), ";") and
+    contains_all(vlm_codelist_coded_values(varname()), split_by(value(), ";")))
 Outcome:
   Message: "The value is not in the codelist that the value-level Define-XML definition\
     \ applying to this record declares for this variable; under that condition the\
@@ -54,14 +54,16 @@ Source:
     \ be separated by a semicolon unless they only make sense together\"; SENDIG 3.0\
     \ §6.3.8.1, p. 107:27: \"QVAL = concatenated modifiers of the base pathological\
     \ process separated by semicolons\"), and a value-level codelist on that QVAL\
-    \ lists the modifiers one by one. Such a value is not reported when a part of\
-    \ it is a declared coded value (Engine gap: the exact test, every part, cannot\
-    \ be written). A slash-combined value is itself the value and is tested as one.\
-    \ A record that meets the condition of no value-level definition is not tested;\
-    \ where several definitions match, the first by OrderNumber decides. Reads the\
-    \ DEFINE provider only; SKIPS where no Define-XML is supplied (no define_available()\
-    \ arm, DA-D6, Q117). A Define-XML 1.0 value list has no where clauses, so nothing\
-    \ matches and the rule stays silent there (named gap, DA-D8)."
+    \ lists the modifiers one by one. Such a value is reported only when a part of\
+    \ it is not a declared coded value: each part is tested against the codelist of\
+    \ the definition the record meets. An empty part (two adjacent semicolons, or\
+    \ a trailing one) is no coded value and is reported. A slash-combined value is\
+    \ itself the value and is tested as one. A record that meets the condition of\
+    \ no value-level definition is not tested; where several definitions match, the\
+    \ first by OrderNumber decides. Reads the DEFINE provider only; SKIPS where no\
+    \ Define-XML is supplied (no define_available() arm, DA-D6, Q117). A Define-XML\
+    \ 1.0 value list has no where clauses, so nothing matches and the rule stays silent\
+    \ there (named gap, DA-D8)."
 Standards:
 - Organization: "COREJ"
   Standards:

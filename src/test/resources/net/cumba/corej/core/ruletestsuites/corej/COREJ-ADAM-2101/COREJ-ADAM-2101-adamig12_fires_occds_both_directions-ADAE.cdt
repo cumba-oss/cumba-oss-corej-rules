@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-2101 expect=violation domain=ADAE
+# 2101 firing arm (G-S, ADaMIG 1-2): row 1 both populated -> silent; row 2 TRT01P populated, TRT01PN empty -> reported; row 3 TRT01PN populated, TRT01P empty -> reported; row 4 both empty -> silent. RED-FIRST: a new rule. (meta PLAN-corej-q80-neighbour-triage P3-B, lane SA-Q80b/A, 2026-11-27; pin derived from the Check and the fixture before the run)
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col TRT01P type=Char
+col TRT01PN type=Num
+---
+S1 | S1-001 | HEADACHE | Headache | Drug A | 1
+S1 | S1-001 | NAUSEA | Nausea | Drug A | 
+S1 | S1-001 | RASH | Rash |  | 1
+S1 | S1-001 | COUGH | Cough |  | 
+---

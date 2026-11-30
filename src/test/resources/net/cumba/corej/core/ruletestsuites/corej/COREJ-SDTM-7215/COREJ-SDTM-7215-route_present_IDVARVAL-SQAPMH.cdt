@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-7215 expect=violation domain=SQAPMH
+#note "route: PRESENT IDVARVAL (subject IDVARVAL, COL); source BUILD pins 0 at rows -; predicted 2 at rows 1,2 because row 2 repeats row 1 verbatim, so the key STUDYID RDOMAIN APID IDVAR IDVARVAL QNAM occurs twice and not is_unique_set fires on both records"
+#expectViolationCount 2
+#expectViolationAt row=1 RDOMAIN=APMH APID=2011-02-02-NS123 QNAM=NUMDX
+#expectViolationAt row=2 RDOMAIN=APMH APID=2011-02-02-NS123 QNAM=NUMDX
+# SDTMIG-AP 1.0 §3.3.3 sqapmh.xpt (p. 16).
+# The parent apmh.xpt of the same APMH Example 1 (p. 16, rows 1-4) is carried as printed (W5YR-R10 2026-11-23: a cross-dataset SUPP-- rule reads the parent; without it the example read as a qualifier of nothing).
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset SQAPMH label="Supplemental Qualifiers for APMH"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col APID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+2011-02-02 | APMH | 2011-02-02-NS123 | MHSEQ | 1 | NUMDX | Number Diagnosed | 2 | CRF | 
+2011-02-02 | APMH | 2011-02-02-NS123 | MHSEQ | 1 | NUMDX | Number Diagnosed | 2 | CRF | 
+---
+dataset APMH label="Associated Persons Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col MHSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col MHTERM type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+---
+2011-02-02 | APMH | 2011-02-02-N120 | 1 | 2011-02-02-031 | MOTHER, BIOLOGICAL | POMPE DISEASE | Y | N
+2011-02-02 | APMH | 2011-02-02-N121 | 2 | 2011-02-02-031 | FATHER, BIOLOGICAL | POMPE DISEASE | Y | Y
+2011-02-02 | APMH | 2011-02-02-NS122 | 3 | 2011-02-02-031 | SIBLING, FULL | POMPE DISEASE | Y | N
+2011-02-02 | APMH | 2011-02-02-NS123 | 4 | 2011-02-02-031 | COUSIN, BIOLOGICAL | POMPE DISEASE | Y | Y
+---

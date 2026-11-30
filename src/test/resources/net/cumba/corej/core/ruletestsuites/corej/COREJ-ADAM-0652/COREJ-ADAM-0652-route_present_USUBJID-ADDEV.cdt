@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0652 expect=violation domain=ADDEV
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source corej/COREJ-ADAM-0652/COREJ-ADAM-0652-m3_device_only-ADDEV.cdt pins 2; predicted 2 at rows 1, 2 because USUBJID is the constant X, so device D1 still has two LVOTFL=Y records; unchanged against the device-only source"
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+# lane A-MD 2026-10-23 hand case (ADaMIG 1.3 leg): review M3: device-only (no USUBJID): the same finding by device
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col LVOTFL type=Char
+col USUBJID type=Char
+col PARAM type=Char
+---
+S1 | D1 | IMP | 5 | Y | X | X
+S1 | D1 | IMP | 6 | Y | X | X
+S1 | D2 | IMP | 7 | | X | X
+S1 | D2 | IMP | 9 | Y | X | X
+---

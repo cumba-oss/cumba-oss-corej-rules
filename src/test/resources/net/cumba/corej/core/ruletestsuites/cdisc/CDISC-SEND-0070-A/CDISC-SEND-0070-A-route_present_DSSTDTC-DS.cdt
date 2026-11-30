@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0070-A expect=violation domain=DS
+#note "route: PRESENT DSSTDTC (subject --STDTC, COL); source BUILD pins 0; predicted 2 at rows 1,2 because both rows carry 1996-07-30T08:13/1996-08-01, a minute-precision start against a day-precision end"
+#expectViolationCount 2
+#expectViolationAt row=1 DSSEQ=1
+#expectViolationAt row=2 DSSEQ=2
+#library-ref standard=sendig version=3-0 ct=sendct-2026-03-27
+dataset DS
+col DSSTDTC type=Char
+col DOMAIN type=Char
+col DSDECOD type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col STUDYID type=Char
+col USUBJID type=Char
+col VISITDY type=Num
+---
+1996-07-30T08:13/1996-08-01 | DS | ACCIDENTAL DEATH | 1 | X | X | X | 1
+1996-07-30T08:13/1996-08-01 | DS | ACCIDENTAL DEATH | 2 | X | X | X | 1
+---

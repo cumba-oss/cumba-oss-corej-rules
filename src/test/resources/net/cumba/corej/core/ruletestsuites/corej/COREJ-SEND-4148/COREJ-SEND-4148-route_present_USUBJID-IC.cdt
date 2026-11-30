@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SEND-4148 expect=violation domain=IC
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source BUILD pins 0; predicted 1 at rows 3 because FETUSID is blank on every record; the FETUS rows 3,4 (Left Horn site 3, ICSEQ 3 and 11) and 10,11 (Right Horn site 9, the twins) share a site key within TST01-014 and IMPSCHCT, so 4 rows meet the Check; empty(FETUSID) is the only polarity-live leaf and is decided on every record, so Message_Folded collapses them to one dataset-level finding at the first firing row 3"
+#expectViolationCount 1
+#expectViolationAt row=3
+# SENDIG-DART 1.1 IC Example 1, p. 14 (10 rows as printed; read from the PDF table, words by cell).
+#   Exp columns the example does not print, added EMPTY (Q119 (a)): none.
+#library-ref standard=sendig version=dart-1-1
+#runLevel Info
+dataset IC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FETUSID type=Char
+col ICSEQ type=Num
+col ICTESTCD type=Char
+col ICTEST type=Char
+col ICORRES type=Char
+col ICSTRESC type=Char
+col ICIMPLBL type=Char
+col ICRESCAT type=Char
+col ICRESLOC type=Char
+col ICSPEC type=Char
+col RPHASE type=Char
+col RPPLDY type=Num
+col ICDTC type=Char
+col ICDY type=Num
+col ICRPDY type=Num
+---
+TST01 | IC | TST01-014 |  | 1 | IMPSCHCT | Implantation Site Characterization | Early Resorption | EARLY INTRAUTERINE DEATH | 1 | RESORPTION | Left Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 2 | IMPSCHCT | Implantation Site Characterization | Late Resorption | LATE INTRAUTERINE DEATH | 2 | RESORPTION | Left Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 3 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 3 | FETUS | Left Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 11 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 3 | FETUS | Left Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 4 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 4 | FETUS | Left Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 5 | IMPSCHCT | Implantation Site Characterization | Early Resorption | EARLY INTRAUTERINE DEATH | 5 | RESORPTION | Left Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 6 | IMPSCHCT | Implantation Site Characterization | Dead | DEAD | 6 | FETUS | Right Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 7 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 7 | FETUS | Right Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 8 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 8 | FETUS | Right Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 9 | IMPSCHCT | Implantation Site Characterization | Twin, Dead | DEAD | 9 | FETUS | Right Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+TST01 | IC | TST01-014 |  | 10 | IMPSCHCT | Implantation Site Characterization | Twin, Alive | ALIVE | 9 | FETUS | Right Horn | UTERUS | GESTATION | 20 | 2004-12-08T08:03 | 21 | 20
+---

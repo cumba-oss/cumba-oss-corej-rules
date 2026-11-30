@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-CG0537 expect=violation domain=DS
+#note "route: PRESENT EPOCH (subject EPOCH, COL); source cdisc/CDISC-CG0537/CDISC-CG0537-violation_no_epoch_no_dsscat-DS.cdt pins 1 at rows 1; predicted 1 at rows 1 because rows 1-2 duplicate (DISPOSITION EVENT, BASELINE, 01-701-1015); one group finding at row 1 - as the source"
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=01-701-1015
+#library standard=sdtmig version=3-4
+dataset DS label="Disposition"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num  label="Sequence Number"
+col DSCAT    type=Char label="Category for Disposition Event"
+col EPOCH type=Char
+col DSDECOD type=Char
+col DSSTDTC type=Char
+col DSSTDY type=Num
+col DSTERM type=Char
+---
+CDISCPILOT01 | DS | 01-701-1015 | 1 | DISPOSITION EVENT | BASELINE | DECLINED TO CONTINUE INTO NEXT TRIAL ELEMENT | 2020-01-01 | 1 | X
+CDISCPILOT01 | DS | 01-701-1015 | 2 | DISPOSITION EVENT | BASELINE | DECLINED TO CONTINUE INTO NEXT TRIAL ELEMENT | 2020-01-01 | 1 | X
+CDISCPILOT01 | DS | 01-701-1023 | 3 | DISPOSITION EVENT | BASELINE | DECLINED TO CONTINUE INTO NEXT TRIAL ELEMENT | 2020-01-01 | 1 | X
+---
