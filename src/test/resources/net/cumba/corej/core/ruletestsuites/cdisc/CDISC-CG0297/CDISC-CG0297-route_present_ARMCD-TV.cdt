@@ -1,0 +1,28 @@
+#!RuleTest
+#test CDISC-CG0297 expect=violation domain=TV
+#note "route: PRESENT ARMCD (subject ARMCD, COL); source BUILD pins 0; predicted 5 at rows 1,2,3,4,5 because ARMCD 'ARMCD-LONGER-THAN-TWENTY' has 24 characters on every row; record-level rule, no Message_Folded, so the single-value fold decides the leaf once and the record path reports every row"
+#expectViolationCount 5
+#expectViolationAt row=1 ARMCD=ARMCD-LONGER-THAN-TWENTY
+#expectViolationAt row=2 ARMCD=ARMCD-LONGER-THAN-TWENTY
+#expectViolationAt row=3 ARMCD=ARMCD-LONGER-THAN-TWENTY
+#expectViolationAt row=4 ARMCD=ARMCD-LONGER-THAN-TWENTY
+#expectViolationAt row=5 ARMCD=ARMCD-LONGER-THAN-TWENTY
+# SDTMIG 3.2 TV Example 1 (§TV p. 343), first table (specific timings), 5 rows as printed; built by lane T-TDM 2026-11-03 (SDTM thin-domain increment, Q119 (a)).
+#   ARMCD (Exp) is not printed: added blank (synthetic), the one-schedule structure of TV Assumption 1 the example follows; VISIT / VISITDY / ARM (Perm) are not printed.
+#   Labels: the SDTMIG specification labels of TV (the IG prints none in the example).
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col VISITNUM type=Num label="Visit Number"
+col ARMCD type=Char label="Planned Arm Code"
+col TVSTRL type=Char label="Visit Start Rule"
+col TVENRL type=Char label="Visit End Rule"
+---
+EX1 | TV | 1 | ARMCD-LONGER-THAN-TWENTY | Start of Screen Epoch | 1 hour after start of Visit
+EX1 | TV | 2 | ARMCD-LONGER-THAN-TWENTY | 30 minutes before end of Screen Epoch | 30 minutes after start of Run-in Epoch
+EX1 | TV | 3 | ARMCD-LONGER-THAN-TWENTY | 30 minutes before end of Run-in Epoch | 1 hour after start of Treatment Epoch
+EX1 | TV | 4 | ARMCD-LONGER-THAN-TWENTY | 1 week after start of Treatment Epoch | 1 hour after start of Visit
+EX1 | TV | 5 | ARMCD-LONGER-THAN-TWENTY | 2 weeks after start of Treatment Epoch | 1 hour after start of Visit
+---

@@ -1,0 +1,46 @@
+#!RuleTest
+#test CDISC-SEND-0105.1 expect=noViolation domain=DM
+#note "route: PRESENT SPECIES (subject SPECIES, COL); source cdisc/CDISC-SEND-0105.1/CDISC-SEND-0105.1-invalid_species_column_absent-DM.cdt pins 1 at rows 1; predicted 0 at rows - because DM.SPECIES is BOVINE, so empty(SPECIES) is false"
+#expectViolationCount 0
+#library standard=sendig version=3-1-1
+dataset DM label="Demographics" class="SPECIAL PURPOSE"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SETCD   type=Char label="Set Code"
+col SEX     type=Char label="Sex"
+col SPECIES type=Char
+col AGEU type=Char
+col ARMCD type=Char
+col RFENDTC type=Char
+col RFSTDTC type=Char
+col SUBJID type=Char
+---
+S1 | DM | 001 | SET01 | M | BOVINE | DAYS | X | 2020-01-01 | 2020-01-01 | X
+---
+
+dataset TS label="Trial Summary" class="TRIAL DESIGN"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSGRPID type=Char
+---
+S1 | TS | 1 | TITLE  | Trial Title      | Study X | X
+S1 | TS | 2 | SSTDTC | Study Start Date | 2023-01-01 | X
+---
+
+dataset TX label="Trial Sets" class="TRIAL DESIGN"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SETCD    type=Char label="Set Code"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Parameter Value"
+col SET type=Char
+---
+S1 | TX | SET01 | 1 | GRPLBL | Group Label | Control | X
+---

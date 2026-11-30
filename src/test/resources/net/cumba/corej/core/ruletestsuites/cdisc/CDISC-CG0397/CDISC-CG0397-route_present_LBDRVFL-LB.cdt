@@ -1,0 +1,32 @@
+#!RuleTest
+#test CDISC-CG0397 expect=violation domain=LB
+#note "route: PRESENT LBDRVFL (subject --DRVFL, COL); source cdisc/CDISC-CG0397/CDISC-CG0397-invalid_drvfl_absent-LB.cdt pins 1 at rows 2; predicted 1 at rows 2 because row 2 has LBORRES 40 and LBSTRESC blank; row 3 has LBORRES blank and LBDRVFL N; LBSTRESC is filled on row 1, so no collapse - the same single finding as the source (LBDRVFL absent)"
+#expectViolationCount 1
+#expectViolationAt row=2 LBSEQ=2
+#library standard=sdtmig version=3-4
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBORRES  type=Char label="Result or Finding in Original Units"
+col LBSTRESC type=Char label="Character Result/Finding in Std Format"
+col LBDRVFL type=Char
+col LBCAT type=Char
+col LBDTC type=Char
+col LBLOBXFL type=Char
+col LBNRIND type=Char
+col LBORNRHI type=Char
+col LBORNRLO type=Char
+col LBORRESU type=Char
+col LBSTNRHI type=Num
+col LBSTNRLO type=Num
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBTEST type=Char
+col VISITNUM type=Num
+---
+S1 | LB | 001 | 1 | GLUC | 5.1 | 5.1 | N | X | 2020-01-01 | N | ABNORMAL | X | X | % | 1 | 1 | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | 1
+S1 | LB | 001 | 2 | ALB  | 40  | | N | X | 2020-01-01 | N | ABNORMAL | X | X | % | 1 | 1 | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | 1
+S1 | LB | 001 | 3 | ALT  |     | | N | X | 2020-01-01 | N | ABNORMAL | X | X | % | 1 | 1 | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | 1
