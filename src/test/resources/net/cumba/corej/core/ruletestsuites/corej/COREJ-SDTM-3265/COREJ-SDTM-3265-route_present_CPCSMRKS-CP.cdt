@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-3265 expect=noViolation domain=CP
+#note "route: PRESENT CPCSMRKS (subject CPCSMRKS, COL); source corej/COREJ-SDTM-3265/COREJ-SDTM-3265-fold_strings_absent_34-CP.cdt pins withheld (FINAL-PASS ruling 4); predicted 0 at rows - because the one Sub test (row 1, Monocytes Sub) carries CPCSMRKS CD3+CD4+, so empty(CPCSMRKS) is false there, and row 2 (Monocytes) holds no SUB; CPCSMRKS is filled on a record, so the absent CPSBMRKS and CPCELSTA do not collapse the rule"
+#expectViolationCount 0
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPORRES type=Char
+col CPCSMRKS type=Char
+col CPDTC type=Char
+col CPMRKSTR type=Char
+col CPSTRESC type=Char
+---
+S1 | CP | S1-01 | 1 | MONOSUB | Monocytes Sub | 12 | CD3+CD4+ | 2020-01-01 | X | NORMAL
+S1 | CP | S1-01 | 2 | MONO | Monocytes | 30 |  | 2020-01-01 | X | NORMAL
+---

@@ -1,0 +1,65 @@
+#!RuleTest
+#test COREJ-SDTM-7020 expect=violation domain=SE
+#note "route: PRESENT SESTDY (subject --STDY, ANY); source BUILD pins 0 at rows -; predicted 1 at rows 1 because DM has no RFSTDTC (the None gate holds) and SESTDY is populated on every SE record (SEDY, SEENDY absent); Dataset sensitivity reports one finding at the first firing row, listing SESTDY by name"
+#expectViolationCount 1
+#expectViolationAt row=1 nameOnly=SESTDY
+# SDTMIG 3.4 §5.2 (DM) Example 2 (pp. 68:101-69:21): its dm.xpt and se.xpt as printed; built by COV S3 (lane L-SDTM, 2026-11-12, Q119 (a), A6-R10: its own base). NOT stamped: hand scenarios <ID>-ig34ex2-SE.cdt / -DM.cdt.
+#   TAETORD and EPOCH (Exp) are printed by no row of this SE table: carried EMPTY (no synthetic value).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+col SESTDY type=Num
+---
+ABC | SE | 001 | 1 | SCRN | Screen | 2006-06-01 | 2006-06-07 |  | | 1
+ABC | SE | 001 | 2 | RI | Run-In | 2006-06-07 | 2006-06-21 |  | | 1
+ABC | SE | 001 | 3 | A | Drug A | 2006-06-21 | 2006-07-05 |  | | 1
+ABC | SE | 002 | 1 | SCRN | Screen | 2006-05-03 | 2006-05-10 |  | | 1
+ABC | SE | 002 | 2 | RI | Run-In | 2006-05-10 | 2006-05-24 |  | | 1
+ABC | SE | 002 | 3 | B | Drug B | 2006-05-24 | 2006-06-07 |  | | 1
+ABC | SE | 003 | 1 | SCRN | Screen | 2006-06-27 | 2006-06-30 |  | | 1
+ABC | SE | 004 | 1 | SCRN | Screen | 2006-05-14 | 2006-05-21 |  | | 1
+ABC | SE | 004 | 2 | RI | Run-In | 2006-05-21 | 2006-05-26 |  | | 1
+ABC | SE | 005 | 1 | SCRN | Screen | 2006-05-14 | 2006-05-21 |  | | 1
+ABC | SE | 005 | 2 | RI | Run-In | 2006-05-21 | 2006-05-26 |  | | 1
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARM type=Char
+col ACTARMCD type=Char
+col ACTARM type=Char
+col ARMNRS type=Char
+col ACTARMUD type=Char
+col AGE type=Num
+col AGEU type=Char
+col COUNTRY type=Char
+col DTHDTC type=Char
+col DTHFL type=Char
+col RACE type=Char
+col RFENDTC type=Char
+col RFICDTC type=Char
+col RFPENDTC type=Char
+col RFXENDTC type=Char
+col RFXSTDTC type=Char
+col SEX type=Char
+col SITEID type=Char
+col SUBJID type=Char
+---
+ABC | DM | 001 | A | Drug A | A | Drug A |  | | 1 | DAYS | USA | | | AMERICAN INDIAN OR ALASKA NATIVE | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | F | 001 | 001
+ABC | DM | 002 | B | Drug B | B | Drug B |  | | 1 | DAYS | USA | | | AMERICAN INDIAN OR ALASKA NATIVE | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | F | 001 | 001
+ABC | DM | 003 |  |  |  |  | SCREEN FAILURE | | 1 | DAYS | USA | | | AMERICAN INDIAN OR ALASKA NATIVE | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | F | 001 | 001
+ABC | DM | 004 |  |  |  |  | NOT ASSIGNED | | 1 | DAYS | USA | | | AMERICAN INDIAN OR ALASKA NATIVE | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | F | 001 | 001
+ABC | DM | 005 | A | Drug A |  |  | ASSIGNED, NOT TREATED | | 1 | DAYS | USA | | | AMERICAN INDIAN OR ALASKA NATIVE | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | 2006-06-01 | F | 001 | 001
+---
