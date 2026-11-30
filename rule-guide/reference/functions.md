@@ -5890,7 +5890,11 @@ same shape (SC, RP, DD), one rule reads each dataset's own: the id is the evalua
 `ds_domain()` answers it (a split `SCAB` with `DOMAIN = SC` reads SC). The closure stays a load-time one: the rule's
 `Scope.Domains.Include` must be a finite list whose every entry is a codetable id of the closed list — no `Include`,
 `ALL`, a `--` wildcard or a domain without a codetable is the rule's load error naming it. Only that exact spelling
-(and its canonical form `ds_domain("DATA")`): a named read, another accessor or anything computed fails to load.
+(and its canonical form `ds_domain("DATA")`): a named read, another accessor or anything computed fails to load,
+and so does the spelling inside a `Match_Datasets` Filter (a Filter runs over the partner's rows). At run time the id
+must also be in the rule's `Include`: the scope admits a dataset by its name, so a dataset whose `DOMAIN` declares a
+domain the `Include` does not name (an `SC`-named dataset declaring `RP` under `Include: ["SC"]`), or one without a
+codetable, **SKIPS** the rule naming the dataset and that domain, never reading another codetable.
 
 ```yaml
 Scope:
