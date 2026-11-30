@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-7189 expect=noViolation domain=APAE
+#note "route: PRESENT AEBDSYCD (subject --BDSYCD, COL); source BUILD pins 0; predicted 0 at rows none because every MedDRA text/code pair (LLT, HLT, HLGT, BODSYS, SOC) is one-to-one over the 3 records: row 1 carries the injury node, rows 2-3 the same rash node"
+#expectViolationCount 0
+# SDTMIG-AP 1.0 §3.3.3 APAE Example (p. 15) + §3.4 Example 1 apae.xpt (p. 25), one APAE table (distinct studies and APIDs).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset APAE label="Associated Persons Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col AESEQ type=Num
+col RSUBJID type=Char
+col RDEVID type=Char
+col SREL type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AESER type=Char
+col AEREL type=Char
+col AEOUT type=Char
+col AESHOSP type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AELLT type=Char
+col AELLTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEBODSYS type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AEBDSYCD type=Num
+col AEACN type=Char
+col AEPTCD type=Num
+---
+IM_05_2008 | APAE | DEV_2011_OP04 | 1 |  | ABC_123 | TECHNICIAN | Operator exposed to radioactive contrast agent | Radiation exposure | MODERATE | Y | DEFINITELY RELATED | RECOVERING / RESOLVING | Y | 2008-04-05 |  | Radiation exposure | 10037794 | Radiation injuries NEC | 10037783 | Injuries by physical agents | 10022119 | Injury, poisoning and procedural complications | Injury, poisoning and procedural complications | 10022117 | 10022117 | X | 1
+Y6AOF7 | APAE | AP_01 | 2 | ABC_123 |  | FAMILY MEMBER | Rash | Rash | MODERATE | N | RELATED | RECOVERED / RESOLVED |  | 2005-05-05 | 2005-05-08 | Rash | 10037844 | Rashes, eruptions and exanthems NEC | 10037858 | Epidermal and dermal conditions | 10014982 | Skin and subcutaneous tissue disorders | Skin and subcutaneous tissue disorders | 10040785 | 10040785 | X | 1
+Y6AOF7 | APAE | AP_01 | 3 | ABC_123 |  | FAMILY MEMBER | Rash | Rash | MODERATE | N | RELATED | RECOVERED / RESOLVED |  | 2005-05-05 | 2005-05-08 | Rash | 10037844 | Rashes, eruptions and exanthems NEC | 10037858 | Epidermal and dermal conditions | 10014982 | Skin and subcutaneous tissue disorders | Skin and subcutaneous tissue disorders | 10040785 | 10040785 | X | 1
+---

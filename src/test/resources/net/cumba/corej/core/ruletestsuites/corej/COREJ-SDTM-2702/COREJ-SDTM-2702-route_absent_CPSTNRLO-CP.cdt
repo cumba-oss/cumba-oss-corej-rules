@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-2702 expect=violation domain=CP
+#note "route: ABSENT CPSTNRLO (subject --STNRLO, ANY); source corej/COREJ-SDTM-2702/COREJ-SDTM-2702-COREJ-SDTM-6302-fires_orig_range_inverted_34-CP.cdt pins 1 at rows 2; predicted 1 at rows 2 because row 2 still fires on its original-unit pair CPORNRLO 50 > CPORNRHI 5; the absent CPSTNRLO only kills the standard-unit arm, which was false on both rows anyway"
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=S1-01 CPSEQ=2
+#library-ref standard=sdtmig version=3-4
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPORRES type=Char
+col CPORNRLO type=Char
+col CPORNRHI type=Char
+col CPSTNRHI type=Num
+col CPDTC type=Char
+col CPMRKSTR type=Char
+col CPSTRESC type=Char
+---
+S1 | CP | S1-01 | 1 | CD4 | CD4 | 12 | 5 | 50 | 50 | 2020-01-01 | X | X
+S1 | CP | S1-01 | 2 | CD4 | CD4 | 12 | 50 | 5 | 50 | 2020-01-01 | X | X
+---

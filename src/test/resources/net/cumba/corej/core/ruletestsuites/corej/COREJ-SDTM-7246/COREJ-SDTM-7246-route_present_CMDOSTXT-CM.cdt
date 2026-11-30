@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-7246 expect=noViolation domain=CM
+#note "route: PRESENT CMDOSTXT (subject --DOSTXT, COL); source corej/COREJ-SDTM-7246/COREJ-SDTM-7246-fold_dose_absent_34-CM.cdt pins 1 at rows 1; predicted 0 at rows none because the toggle fills CMDOSTXT 200-400 on every row, so the leaf empty(CMDOSTXT) is false on both rows (the source's folded finding needed CMDOSE, CMDOSTXT and CMDOSTOT all empty)"
+#expectViolationCount 0
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset CM class="INTERVENTIONS"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDOSU type=Char
+col CMDOSTXT type=Char
+---
+S1 | CM | S1-01 | 1 | DRUG A | mg | 200-400
+S1 | CM | S1-01 | 2 | DRUG A | mg | 200-400
+---

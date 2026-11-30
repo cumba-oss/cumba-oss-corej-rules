@@ -1,0 +1,131 @@
+#!RuleTest
+#test COREJ-SDTM-3880 expect=violation domain=RELREC
+#note "route: PRESENT USUBJID (subject USUBJID, COL); source BUILD pins 0; predicted 1 at rows 9 because row 9 (RDOMAIN MB, IDVAR MBGRPID, RELID 2) shares USUBJID 123456 and RELID 2 with AE and LB rows 4-6, so the relationship holds 3 domains"
+#expectViolationCount 1
+#expectViolationAt row=9 USUBJID=123456
+# SDTMIG 3.3 RELREC Example 1 (§8.2.2 / §8.3.1 pp. 402-403, 6 rows as printed) plus the dataset-relationship Example 1 (TU/TR, 2 rows as printed). Built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Parent datasets AE, CM, LB, TU, TR are MINIMAL and INVENTED (keys only): the parent-record stamps are true by construction and count as no evidence (brief lesson 5).
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE type=Char label="Relationship Type"
+col RELID type=Char label="Relationship Identifier"
+---
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 11 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 12 |  | 1
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 47 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 48 |  | 2
+EFC1234 | TU |  | TULNKID |  | ONE | 1
+EFC1234 | TR |  | TRLNKID |  | MANY | 1
+EFC1234 | MB | 123456 | MBGRPID | G1 |  | 2
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AEACN type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESER type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AESTDTC type=Char
+col AETERM type=Char
+---
+EFC1234 | AE | 123456 | 5 | DOSE INCREASED | 1 | X | X | 2020-01-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | X | 1 | 2020-01-01 | X
+---
+dataset CM label="Concomitant Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+---
+EFC1234 | CM | 123456 | 11 | X
+EFC1234 | CM | 123456 | 12 | X
+---
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBCAT type=Char
+col LBDTC type=Char
+col LBLOBXFL type=Char
+col LBNRIND type=Char
+col LBORNRHI type=Char
+col LBORNRLO type=Char
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBSTNRHI type=Num
+col LBSTNRLO type=Num
+col LBSTREFC type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBTEST type=Char
+col LBTESTCD type=Char
+col VISITNUM type=Num
+---
+EFC1234 | LB | 123456 | 47 | X | 2020-01-01 | N | ABNORMAL | X | X | X | % | 1 | 1 | X | ABNORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | A1AGLP | 1
+EFC1234 | LB | 123456 | 48 | X | 2020-01-01 | N | ABNORMAL | X | X | X | % | 1 | 1 | X | ABNORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | A1AGLP | 1
+---
+dataset TU label="Tumor/Lesion Identification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TUSEQ type=Num
+col TULNKID type=Char
+col TUDTC type=Char
+col TUEVAL type=Char
+col TULOBXFL type=Char
+col TULOC type=Char
+col TUMETHOD type=Char
+col TUORRES type=Char
+col TUSTRESC type=Char
+col TUTEST type=Char
+col TUTESTCD type=Char
+col VISITNUM type=Num
+---
+EFC1234 | TU | 123456 | 1 | T01 | 2020-01-01 | ADJUDICATION COMMITTEE | N | 5TH LUMBAR SPINOUS PROCESS | ACCELERATOR MASS SPECTROMETRY | X | BENIGN | Bone Tumors Indicator | CVLIND | 1
+---
+dataset TR label="Tumor/Lesion Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TRSEQ type=Num
+col TRLNKID type=Char
+col TRDTC type=Char
+col TREVAL type=Char
+col TRLOBXFL type=Char
+col TRMETHOD type=Char
+col TRORRES type=Char
+col TRORRESU type=Char
+col TRSTRESC type=Char
+col TRSTRESN type=Num
+col TRSTRESU type=Char
+col TRTEST type=Char
+col TRTESTCD type=Char
+col VISITNUM type=Num
+---
+EFC1234 | TR | 123456 | 1 | T01 | 2020-01-01 | ADJUDICATION COMMITTEE | N | ACCELERATOR MASS SPECTROMETRY | X | % | ABSENT | 1 | % | Absolute Change Baseline in Sum of PPD | ACBSPPD | 1
+EFC1234 | TR | 123456 | 2 | T01 | 2020-01-01 | ADJUDICATION COMMITTEE | N | ACCELERATOR MASS SPECTROMETRY | X | % | ABSENT | 1 | % | Absolute Change Baseline in Sum of PPD | ACBSPPD | 1
+---

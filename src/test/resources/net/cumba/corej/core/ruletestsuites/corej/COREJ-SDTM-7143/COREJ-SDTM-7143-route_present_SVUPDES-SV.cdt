@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-7143 expect=noViolation domain=SV
+#note "route: PRESENT SVUPDES (subject SVUPDES, COL); source corej/COREJ-SDTM-7143/COREJ-SDTM-7143-fires_no_svupdes_column_33-SV.cdt pins 1 at rows 2; predicted 0 at rows none because SVUPDES is populated on both records so the leaf empty(SVUPDES) is FALSE everywhere and both visits read as unplanned; the source pin at row 2 goes"
+#expectViolationCount 0
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+dataset SV label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVUPDES type=Char
+---
+S1 | SV | 101 | 1 | SCREEN | -7 | 2006-01-15 | 2006-01-15 | Unscheduled visit for adverse event follow-up
+S1 | SV | 101 | 3 | WEEK 2 | 8 | 2006-01-29 | 2006-01-29 | Unscheduled visit for adverse event follow-up
+---
+
+dataset TV label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col ARMCD type=Char
+col TVSTRL type=Char
+---
+S1 | TV | 1 | SCREEN | -7 | X | X
+S1 | TV | 2 | DAY 1 | 1 | X | X
+S1 | TV | 3 | WEEK 1 | 8 | X | X
+S1 | TV | 4 | WEEK 2 | 15 | X | X
+S1 | TV | 8 | FOLLOW-UP | | X | X
+---

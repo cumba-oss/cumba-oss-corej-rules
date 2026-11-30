@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-2989 expect=violation domain=SC
+#note "route: PRESENT SCREPNUM (subject SCREPNUM, COL); source corej/COREJ-SDTM-2989/COREJ-SDTM-2989-fires_characteristic_twice_in_visit_34-SC.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because rows 1 and 2 agree on S1-01, EGESTAGE, VISITNUM 10 and on the added SCREPNUM=1; row 3 is visit 11, so the pin is unchanged"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=S1-01 SCSEQ=1
+#expectViolationAt row=2 USUBJID=S1-01 SCSEQ=2
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+dataset SC class="FINDINGS" label="Subject Characteristics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SCSEQ type=Num
+col SCTESTCD type=Char
+col SCTEST type=Char
+col SCORRES type=Char
+col VISITNUM type=Num
+col SCREPNUM type=Num
+col SCSTRESC type=Char
+---
+S1 | SC | S1-01 | 1 | EGESTAGE | Estimated Gestational Age | 100 | 10 | 1 | X
+S1 | SC | S1-01 | 2 | EGESTAGE | Estimated Gestational Age | 101 | 10 | 1 | X
+S1 | SC | S1-01 | 3 | EGESTAGE | Estimated Gestational Age | 135 | 11 | 1 | X
+---

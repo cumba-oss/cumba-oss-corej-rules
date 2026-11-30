@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-7227 expect=violation domain=EG
+#note "route: PRESENT EGTPT (subject EGTPT, COL); source corej/COREJ-SDTM-7227/COREJ-SDTM-7227-sdtmig312_fires_eglead_is_no_key-EG.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because both QTCF records carry a numeric EGSTRESN and the same key USUBJID EGTESTCD VISITNUM EGLOC EGTPT (EGTPT PRE-DOSE on both), so not is_unique_set fires on both as in the source"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=S1-301 EGSEQ=1
+#expectViolationAt row=2 USUBJID=S1-301 EGSEQ=2
+#library standard=sdtmig version=3-1-2
+dataset EG class="FINDINGS" label="ECG Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGTEST type=Char
+col EGORRES type=Char
+col EGSTRESC type=Char
+col EGSTRESN type=Num
+col EGLOC type=Char
+col EGLEAD type=Char
+col VISITNUM type=Num
+col EGTPT type=Char
+col EGBLFL type=Char
+col EGDTC type=Char
+---
+S1 | EG | S1-301 | 1 | QTCF | QTcF Interval | 410 | 410 | 410 | LEAD 2 | LEAD 2 | 4 | PRE-DOSE | N | 2020-01-01
+S1 | EG | S1-301 | 2 | QTCF | QTcF Interval | 430 | 430 | 430 | LEAD 2 | LEAD V5 | 4 | PRE-DOSE | N | 2020-01-01
+---

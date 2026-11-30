@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-2284 expect=violation domain=RELSUB
+#note "route: PRESENT STUDYID (subject STUDYID, COL); source BUILD pins 0 at rows -; predicted 2 at rows 1,2 because the writer repeated RELSUB row 1 verbatim, so rows 1 and 2 share the tuple (HEM021, HEM021-001, HEM021-002, MOTHER, BIOLOGICAL) and not is_unique_set holds on both rows; every other tuple is unique"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=HEM021-001 RSUBJID=HEM021-002
+#expectViolationAt row=2 USUBJID=HEM021-001 RSUBJID=HEM021-002
+# SDTMIG 3.3 RELSUB Example 1 (§8.7 p. 412, 6 rows as printed; SREL TWIN, DIZOGOTIC kept as printed). Built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). POOLID (Perm) is printed by no example. The DM rows the example prints are read by no RELSUB rule here and are left out.
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset RELSUB label="Related Subjects"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RSUBJID type=Char label="Related Subject or Pool Identifier"
+col SREL type=Char label="Subject Relationship"
+---
+HEM021 | HEM021-001 | HEM021-002 | MOTHER, BIOLOGICAL
+HEM021 | HEM021-001 | HEM021-002 | MOTHER, BIOLOGICAL
+HEM021 | HEM021-001 | HEM021-003 | MOTHER, BIOLOGICAL
+HEM021 | HEM021-002 | HEM021-001 | CHILD, BIOLOGICAL
+HEM021 | HEM021-002 | HEM021-003 | TWIN, DIZOGOTIC
+HEM021 | HEM021-003 | HEM021-001 | CHILD, BIOLOGICAL
+HEM021 | HEM021-003 | HEM021-002 | TWIN, DIZOGOTIC
+---
