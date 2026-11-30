@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-3095 expect=violation domain=HO
+#note "route: PRESENT HODECOD (subject HODECOD, COL); source BUILD pins 0; predicted 1 at rows 1 (one folded dataset finding anchored at the first firing row 1) because both rows fire (HODECOD populated, HOENDAT empty, HOONGO empty so !~ /(?i)^(Y|YES)$/ holds, HOOCCUR absent so empty(HOOCCUR)); HOENDAT is blank on every record and is the only live leaf outside Keep_Row_Findings [HOTERM, HODECOD, HOOCCUR], so Message_Folded collapses to one"
+#expectViolationCount 1
+#expectViolationAt row=1 nameOnly=HOENDAT
+#library-ref standard=cdashig version=2-0 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+dataset HO
+col HOTERM type=Char
+col HODECOD type=Char
+col HOENDAT type=Char
+col HOONGO type=Char
+col SITEID type=Char
+col STUDYID type=Char
+col SUBJID type=Char
+---
+ | HOSPITAL |  |  | 01 | S1 | 001
+ | HOSPITAL |  |  | 01 | S1 | 001
+---

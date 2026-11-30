@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-3087 expect=violation domain=HO
+#note "route: PRESENT HODECOD (subject HODECOD, COL); source BUILD pins 0; predicted 2 at rows 1,2 because each subject (001, 002) has one record with HODECOD=HOSPITAL populated and HOOCCUR=Y, so $ho_events=1>0, and HOYN=N on both rows (no Message_Folded)"
+#expectViolationCount 2
+#expectViolationAt row=1 SUBJID=001
+#expectViolationAt row=2 SUBJID=002
+#library-ref standard=cdashig version=2-0 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+dataset HO
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col HOTERM type=Char
+col HOOCCUR type=Char
+col HODECOD type=Char
+col HOYN type=Char
+---
+S1 | 01 | 001 |  | Y | HOSPITAL | N
+S1 | 01 | 002 |  | Y | HOSPITAL | N
+---

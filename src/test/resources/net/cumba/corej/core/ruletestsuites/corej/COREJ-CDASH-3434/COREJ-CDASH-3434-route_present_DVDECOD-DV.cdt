@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-3434 expect=violation domain=DV
+#note "route: PRESENT DVDECOD (subject DVDECOD, COL); source BUILD pins 0; predicted 2 at rows 1,2 because each subject (001, 002) has one record with DVDECOD populated, so $dv_records=1>0, and DVYN=N on both rows (no Message_Folded)"
+#expectViolationCount 2
+#expectViolationAt row=1 SUBJID=001
+#expectViolationAt row=2 SUBJID=002
+#library-ref standard=cdashig version=2-0 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+dataset DV
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DVTERM type=Char
+col DVDECOD type=Char
+col DVYN type=Char
+---
+S1 | 01 | 001 |  | HEADACHE | N
+S1 | 01 | 002 |  | HEADACHE | N
+---

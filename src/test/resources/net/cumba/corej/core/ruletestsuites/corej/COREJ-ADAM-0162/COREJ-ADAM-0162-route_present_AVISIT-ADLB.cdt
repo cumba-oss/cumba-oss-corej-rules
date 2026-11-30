@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-ADAM-0162 expect=noViolation domain=ADLB
+#note "route: PRESENT AVISIT (subject AVISIT, COL); source corej/COREJ-ADAM-0162/COREJ-ADAM-0162-invalid_no_timing-ADLB.cdt pins 1 (dataset-level; per its carried comment, source not opened); predicted 0 at rows none because AVISIT is present, so the conjunct not var_exists('AVISIT') is false and the whole Check is false on the dataset"
+#expectViolationCount 0
+# R6 probe. Two records per subject/parameter, no timing variable: fires (once, authored Sensitivity Dataset).
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col AVISIT type=Char
+---
+S1 | S1-001 | ALT | 10 | Baseline
+S1 | S1-001 | ALT | 11 | Baseline
+---
