@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SEND-0952 expect=violation domain=LB
+#note "route: PRESENT LBDY (subject --DY, COL); source corej/COREJ-SEND-0952/COREJ-SEND-0952-COREJ-SEND-2155-legacy_no_visitdy-LB.cdt pins not read (blind derivation); predicted 1 at rows 1 because row 1 has LBDTC, LBDY and VISITDY all empty; row 2 carries VISITDY 29 (and LBDY 29), row 3 carries LBDTC; VISITDY is populated on row 2 so the Message_Folded collapse does not apply (LBDTC/LBDY are Keep_Row_Findings)"
+#expectViolationCount 1
+#expectViolationAt row=1 LBSEQ=1
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset LB
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col LBDTC   type=Char
+col VISITDY type=Num
+col LBDY type=Num
+col LBBLFL type=Char
+col LBCAT type=Char
+col LBMETHOD type=Char
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBSEQ type=Num
+col LBSPEC type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBTEST type=Char
+col LBTESTCD type=Char
+---
+ABC | LB | ABC-001-001 |  |  |  |  | N | GENERAL | X | NORMAL | % | 1 | ABDOMINAL WALL | NORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | A1AGLP
+ABC | LB | ABC-001-001 |  |  | 29 | 29 | N | GENERAL | X | NORMAL | % | 2 | ABDOMINAL WALL | NORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | A1AGLP
+ABC | LB | ABC-001-001 |  | 2006-07-19 |  | 1 | N | GENERAL | X | NORMAL | % | 3 | ABDOMINAL WALL | NORMAL | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | A1AGLP
+---

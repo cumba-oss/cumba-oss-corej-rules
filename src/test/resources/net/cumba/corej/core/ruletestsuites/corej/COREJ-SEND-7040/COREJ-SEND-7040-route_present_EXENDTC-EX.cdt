@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-7040 expect=violation domain=EX
+#note "route: PRESENT EXENDTC (subject --ENDTC, COL); source corej/COREJ-SEND-7040/COREJ-SEND-7040-fires_ex_no_timing_30-EX.cdt pins not read (blind derivation); predicted 1 at rows 2 because row 2 has EXTPT PM DOSE with EXSTDTC, EXSTDY and EXENDTC empty and VISITDY, EXDTC, EXDY, EXENDY absent; row 1 carries EXSTDTC, EXSTDY and EXENDTC"
+#expectViolationCount 1
+#expectViolationAt row=2 EXSEQ=2
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXTPT type=Char
+col EXSTDTC type=Char
+col EXSTDY type=Num
+col EXENDTC type=Char
+col EXDOSE type=Num
+col EXDOSFRM type=Char
+col EXDOSFRQ type=Char
+col EXDOSU type=Char
+col EXLOT type=Char
+col EXROUTE type=Char
+col EXTRTV type=Char
+---
+S1 | EX | S1-1 | 1 | DRUG A | AM DOSE | 2006-08-01T08:00 | 1 | 2006-08-01T08:10 | 1 | AEROSOL | 1 TIME PER WEEK | % | X | AURICULAR (OTIC) | X
+S1 | EX | S1-1 | 2 | DRUG A | PM DOSE |  |  |  | 1 | AEROSOL | 1 TIME PER WEEK | % | X | AURICULAR (OTIC) | X
+---
