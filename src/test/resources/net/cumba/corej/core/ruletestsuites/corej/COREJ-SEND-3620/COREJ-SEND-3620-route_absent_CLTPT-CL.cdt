@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-3620 expect=violation domain=CL
+#note "route: ABSENT CLTPT (subject --TPT, ANY); source corej/COREJ-SEND-3620/COREJ-SEND-3620-notptnum-CL.cdt pins 2; predicted 1 at rows 3 because row 3 has CLELTM PT1H and CLTPTNUM empty; row 1, the source's CLTPT AM firing row, has no populated time point once CLTPT is absent; row 2 has CLTPTNUM 2, so the fold does not collapse: per record"
+#expectViolationCount 1
+#expectViolationAt row=3 CLSEQ=3
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset CL class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLTPTNUM type=Num
+col CLELTM   type=Char
+col CLCAT type=Char
+col CLDTC type=Char
+col CLLOC type=Char
+col CLNOMDY type=Num
+col CLORRES type=Char
+col CLSTRESC type=Char
+col CLTEST type=Char
+col CLTESTCD type=Char
+---
+S1 | CL | S1-1 | 1 |  | | CAGE OBSERVATION | 2020-01-01 | X | 1 | X | X | X | X
+S1 | CL | S1-1 | 2 | 2 | | CAGE OBSERVATION | 2020-01-01 | X | 1 | X | X | X | X
+S1 | CL | S1-1 | 3 |  | PT1H | CAGE OBSERVATION | 2020-01-01 | X | 1 | X | X | X | X
+---

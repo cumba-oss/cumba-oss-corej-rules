@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-2402 expect=violation domain=MI
+#note "route: PRESENT FOCID (subject FOCID, COL); source corej/COREJ-SEND-2402/COREJ-SEND-2402-dup_finding-MI.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because the toggled column holds one value on all 3 rows, so the source duplicate (rows 1-2, Necrosis grade 2) survives; row 3 (grade 3) is unique"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=123-01 MISEQ=1
+#expectViolationAt row=2 USUBJID=123-01 MISEQ=2
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MITESTCD type=Char
+col MISPEC   type=Char
+col MIORRES  type=Char
+col MISTRESC type=Char
+col FOCID type=Char
+col MICHRON type=Char
+col MIDISTR type=Char
+col MISEQ type=Num
+col MISEV type=Char
+col MISPCCND type=Char
+col MISPCUFL type=Char
+col MITEST type=Char
+---
+123 | MI | 123-01 | MIEXAM | LIVER | Necrosis, grade 2 | NECROSIS | SITE 1 | ACUTE | DIFFUSE | 1 | 1 OF 3 | X | N | General Histopathologic Exam, Qual
+123 | MI | 123-01 | MIEXAM | LIVER | Necrosis, grade 2 | NECROSIS | SITE 1 | ACUTE | DIFFUSE | 2 | 1 OF 3 | X | N | General Histopathologic Exam, Qual
+123 | MI | 123-01 | MIEXAM | LIVER | Necrosis, grade 3 | NECROSIS | SITE 1 | ACUTE | DIFFUSE | 3 | 1 OF 3 | X | N | General Histopathologic Exam, Qual
+---

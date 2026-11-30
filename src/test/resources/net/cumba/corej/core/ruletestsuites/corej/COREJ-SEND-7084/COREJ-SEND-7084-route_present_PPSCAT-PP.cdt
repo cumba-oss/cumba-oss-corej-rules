@@ -1,0 +1,45 @@
+#!RuleTest
+#test COREJ-SEND-7084 expect=violation domain=PP
+#note "route: PRESENT PPSCAT (subject PPSCAT, COL); source corej/COREJ-SEND-7084/COREJ-SEND-7084-fires_undated_profile_dup_v311-PP.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because PPSCAT is X on every row, so the partition equals the source's: rows 1-2 are undated CMAX of pool P1 at PPNOMDY 42 Day 42 Dose and repeat; row 3 another day, row 4 dated, rows 5-6 differ in PPENINT; row 4 fills PPRFTDTC, so no collapse"
+#expectViolationCount 2
+#expectViolationAt row=1 PPSEQ=1
+#expectViolationAt row=2 PPSEQ=2
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPSPEC type=Char
+col PPNOMDY type=Num
+col PPTPTREF type=Char
+col PPRFTDTC type=Char
+col PPSTINT type=Char
+col PPENINT type=Char
+col PPSCAT type=Char
+col PPORRES type=Char
+col PPORRESU type=Char
+col PPSTRESC type=Char
+col PPSTRESN type=Num
+col PPSTRESU type=Char
+col PPTEST type=Char
+---
+S1 | PP |  | P1 | 1 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose |  |  | | X | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 2 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose |  |  | | X | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 3 | CMAX | LMN-123 | PLASMA | 14 | Day 14 Dose |  |  | | X | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 4 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | 2015-05-10 |  | | X | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 5 | AUCINT | LMN-123 | PLASMA | 42 | Day 42 Dose |  | PT0H | PT24H | X | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+S1 | PP |  | P1 | 6 | AUCINT | LMN-123 | PLASMA | 42 | Day 42 Dose |  | PT0H | PT72H | X | X | % | X | 1 | % | AUC %Back Extrapolation Obs
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+---
