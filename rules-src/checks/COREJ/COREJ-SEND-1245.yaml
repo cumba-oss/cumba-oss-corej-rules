@@ -28,8 +28,8 @@ Bindings:
   expression: "distinct(IDVAR, domain=\"RELREC\", filter=(upper(RDOMAIN) == upper($domain)))"
 Check:
   expression: >-
-    $group_variable in $relrec_idvars and not empty(--GRPID) and has_multiple_values_for(--RFTDTC,
-    --GRPID, keep_missings=false, within=[[USUBJID, POOLID]])
+    upper($group_variable) in upper($relrec_idvars) and not empty(--GRPID) and
+    has_multiple_values_for(--RFTDTC, --GRPID, keep_missings=false, within=[[USUBJID, POOLID]])
 Outcome:
   Message: "This --GRPID covers more than one reference time point (--RFTDTC) within\
     \ the subject or pool; when --GRPID relates PC and PP records, its values must\

@@ -25,10 +25,10 @@ Bindings:
   expression: "concat(upper(ds_domain()), \"LNKGRP\")"
 - name: "$links"
   expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(upper(RDOMAIN)\
-    \ == upper($domain) and IDVAR == $link_variable))"
+    \ == upper($domain) and upper(IDVAR) == upper($link_variable)))"
 - name: "$dataset_links"
   expression: "record_count(domain=\"RELREC\", filter=(upper(RDOMAIN) == upper($domain)\
-    \ and IDVAR == $link_variable and empty(USUBJID)))"
+    \ and upper(IDVAR) == upper($link_variable) and empty(USUBJID)))"
 Check:
   expression: >-
     not empty(--LNKGRP) and $dataset_links == 0 and tuple(USUBJID, --LNKGRP) not in $links

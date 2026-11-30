@@ -1,0 +1,69 @@
+#!RuleTest
+#test COREJ-SEND-7096 expect=skipped domain=EX
+#note "Scope boundary (Classes [FINDINGS]): the firing BW fixture (S1-C with post-baseline records and no baseline) offered as an Interventions dataset EX, its columns renamed to the EX prefix; only the class scope keeps the rule off it -> skipped. (rule round 2026-11-SA close, review RV-CLOSE M2, lane FIX-CLOSE, 2026-11-30; verdict derived from the Scope before the run)"
+#library-ref standard=sendig version=3-1-1
+#expect-skip-reason "not in Scope.Classes.Include"
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col SETCD type=Char
+col AGEU type=Char
+col ARMCD type=Char
+col RFENDTC type=Char
+col SEX type=Char
+col SUBJID type=Char
+---
+S1 | DM | S1-A | 2020-01-10 | 1 | WEEKS | 1 | 2020-03-31 | M | A
+S1 | DM | S1-B | 2020-01-10 | 1 | WEEKS | 1 | 2020-03-31 | M | B
+S1 | DM | S1-C | 2020-01-10 | 1 | WEEKS | 1 | 2020-03-31 | M | C
+S1 | DM | S1-T1 | 2020-01-10 | 2 | WEEKS | 1 | 2020-03-31 | M | T1
+S1 | DM | S1-T2 | 2020-01-10 | 2 | WEEKS | 1 | 2020-03-31 | M | T2
+S1 | DM | S1-T3 | 2020-01-10 | 2 | WEEKS | 1 | 2020-03-31 | M | T3
+S1 | DM | S1-R1 | 2020-01-10 | 3 | WEEKS | 1 | 2020-03-31 | M | R1
+S1 | DM | S1-R2 | 2020-01-10 | 3 | WEEKS | 1 | 2020-03-31 | M | R2
+---
+
+dataset TX
+col STUDYID type=Char
+col DOMAIN type=Char
+col SETCD type=Char
+col SET type=Char
+col TXSEQ type=Num
+col TXPARMCD type=Char
+col TXPARM type=Char
+col TXVAL type=Char
+---
+S1 | TX | 1 | Main | 1 | TKDESC | Toxicokinetic Description | NON-TK
+S1 | TX | 2 | Satellite | 2 | TKDESC | Toxicokinetic Description | TK
+S1 | TX | 3 | Recovery | 3 | TKDESC | Toxicokinetic Description | non-TK
+---
+
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTESTCD type=Char
+col EXTEST type=Char
+col EXORRES type=Char
+col EXBLFL type=Char
+col EXDTC type=Char
+col EXDOSE type=Num
+col EXDOSFRM type=Char
+col EXDOSFRQ type=Char
+col EXDOSU type=Char
+col EXLOT type=Char
+col EXROUTE type=Char
+col EXSTDTC type=Char
+col EXTRT type=Char
+col EXTRTV type=Char
+---
+S1 | EX | S1-A | 1 | BW | Body Weight | 250 | Y | 2020-01-05 | 10 | SOLUTION | QD | mg/kg | L001 | ORAL GAVAGE | 2020-01-10 | COMPOUND X | WATER
+S1 | EX | S1-A | 2 | BW | Body Weight | 250 |  | 2020-02-05 | 10 | SOLUTION | QD | mg/kg | L001 | ORAL GAVAGE | 2020-01-10 | COMPOUND X | WATER
+S1 | EX | S1-B | 3 | BW | Body Weight | 250 | Y | 2020-01-05 | 10 | SOLUTION | QD | mg/kg | L001 | ORAL GAVAGE | 2020-01-10 | COMPOUND X | WATER
+S1 | EX | S1-B | 4 | BW | Body Weight | 250 |  | 2020-02-05 | 10 | SOLUTION | QD | mg/kg | L001 | ORAL GAVAGE | 2020-01-10 | COMPOUND X | WATER
+S1 | EX | S1-C | 5 | BW | Body Weight | 250 |  | 2020-02-05 | 10 | SOLUTION | QD | mg/kg | L001 | ORAL GAVAGE | 2020-01-10 | COMPOUND X | WATER
+S1 | EX | S1-C | 6 | BW | Body Weight | 250 |  | 2020-03-05 | 10 | SOLUTION | QD | mg/kg | L001 | ORAL GAVAGE | 2020-01-10 | COMPOUND X | WATER
+---

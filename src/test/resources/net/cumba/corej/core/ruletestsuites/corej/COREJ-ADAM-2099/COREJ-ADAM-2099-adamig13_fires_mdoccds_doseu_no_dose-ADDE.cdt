@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-ADAM-2099 expect=violation domain=ADDE
+# 2099 MDOCCDS leg (ADaMIG 1-3, Scope @1.3 names MEDICAL DEVICE OCCURRENCE DATA STRUCTURE; ADaMIG-MD 1.0 sends the standard variables to OCCDS): row 1 DOSEON + DOSEU -> silent; row 2 DOSEU populated, DOSEON and DOSCUMA empty -> reported; row 3 DOSCUMA + DOSEU -> silent. (rule round 2026-11-SA close, review RV-CLOSE M2, lane FIX-CLOSE, 2026-11-30; verdict derived from the Scope before the run)
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADDE structure=MD-OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col AETERM type=Char
+col DOSEON type=Num
+col DOSCUMA type=Num
+col DOSEU type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AENDT type=Num
+col AENDY type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESEQ type=Num
+col AESER type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+col AESTDTC type=Char
+col ASTDT type=Num
+col ASTDY type=Num
+col TRTEMFL type=Char
+---
+S1 | S1-001 | DEV01 | PAIN | 10 |  | mg | 10018065 | General disorders and administration site conditions | Pain | 2020-01-08 | General system disorders NEC | 10018073 | Pain and discomfort NEC | 10033372 | Pain | 10033371 | 21922 | 8 | 10033371 | NOT RELATED | 1 | N | General disorders and administration site conditions | 10018065 | 2020-01-05 | 21919 | 5 | Y
+S1 | S1-001 | DEV01 | SWELLING |  |  | mg | 10018065 | General disorders and administration site conditions | Pain | 2020-01-08 | General system disorders NEC | 10018073 | Pain and discomfort NEC | 10033372 | Pain | 10033371 | 21922 | 8 | 10033371 | NOT RELATED | 2 | N | General disorders and administration site conditions | 10018065 | 2020-01-05 | 21919 | 5 | Y
+S1 | S1-001 | DEV01 | REDNESS |  | 200 | mg | 10018065 | General disorders and administration site conditions | Pain | 2020-01-08 | General system disorders NEC | 10018073 | Pain and discomfort NEC | 10033372 | Pain | 10033371 | 21922 | 8 | 10033371 | NOT RELATED | 3 | N | General disorders and administration site conditions | 10018065 | 2020-01-05 | 21919 | 5 | Y
+---
