@@ -106,11 +106,11 @@ Standards:
 The three `Version` fields keep their meanings: `3.1.1` is the standard, `1` the rule, and `1.0`
 the version of the `COREJ` rule list. Each (Name, Version) puts the rule into a
 `rules-corej-<standard>-<version>` package — SDTMIG 3.1.2 / 3.1.3 / 3.2 / 3.3 / 3.4, ADaMIG 1.0 / 1.1 / 1.2 / 1.3,
-SENDIG 3.0 / 3.1 / 3.1.1, SENDIG-DART 1.1 / 1.2, SENDIG-GENETOX 1.0 and CDASHIG 1.1.1 / 2.0 / 2.1 / 2.2 / 2.3
-today (20 packages). Those packages sit beside the CDISC, FDA and
+SENDIG 3.0 / 3.1 / 3.1.1, SENDIG-DART 1.1 / 1.2, SENDIG-GENETOX 1.0, CDASHIG 1.1.1 / 2.0 / 2.1 / 2.2 / 2.3 and
+SDTMIG-MD 1.0 / 1.1 today (22 packages). Those packages sit beside the CDISC, FDA and
 PMDA packages of the same standard and version, and a user selects one family or the other: the
 overlap is deliberate. CDASHIG has no publisher package; its `COREJ` rules check collected data in
-CDASH shape, not SDTM submission data.
+CDASH shape, not SDTM submission data. SDTMIG-MD has no publisher package either.
 
 Every `COREJ` rule is **grounded**: each version it lists has its own citation, naming the
 document, section and passage the requirement comes from, and a rule stricter than the guide
@@ -126,12 +126,15 @@ but it may be a **related CDISC document of the same standard family**:
 | the implementation guide | that guide (`SDTMIG`, `ADaMIG`, `SENDIG`, `CDASHIG`) | the guide, e.g. `SDTMIG v3.4` |
 | an ADaM sub-document — OCCDS, medical devices, non-compartmental analysis, population PK, time-to-event | **`ADaMIG`**, at the versions the sub-document supports | the sub-document, e.g. `ADaMIG-OCCDS v1.1`, `ADaMIG-NCA v1.0` |
 | the SDTM implementation guide for associated persons | **`SDTMIG`** | `SDTMIG-AP v1.0` |
+| the SDTM implementation guide for medical devices | **`SDTMIG-MD`**, a standard of its own | `SDTMIG-MD v1.1` |
 | the SDTM model rather than its implementation guide | the guide | the model, e.g. `SDTM v2.0` |
 
 So a sub-document rule ships in the implementation guide's package, and a reviewer finds where
 it comes from in its [citation](provenance.md#the-docs-file--citations), not in `Standards`.
 There is no separate sub-document package: a user validating an OCCDS or medical-device dataset
-under ADaMIG 1.3 selects the ADaMIG 1.3 package and receives those rules with it.
+under ADaMIG 1.3 selects the ADaMIG 1.3 package and receives those rules with it. SDTMIG-MD is the
+exception: it has packages of its own, and a run selects an SDTMIG-MD package on its own — the engine
+refuses a run that selects it beside an SDTMIG package, naming the separate runs.
 
 ## A note on the shipped form
 

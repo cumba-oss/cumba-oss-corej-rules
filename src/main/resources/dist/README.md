@@ -33,11 +33,13 @@ date, which no single sentence states and which report as warnings). Their
 ids are `COREJ-SDTM-nnnn`, `COREJ-ADAM-nnnn`, `COREJ-SEND-nnnn` and `COREJ-CDASH-nnnn`; they are
 not renumbered publisher rules, so a `COREJ` finding carries no CDISC, FDA or PMDA rule id. The
 packages are `rules-corej-<standard>-<version>.json`, for SDTMIG 3.1.2, 3.1.3, 3.2, 3.3 and 3.4, ADaMIG 1.0, 1.1,
-1.2 and 1.3, SENDIG 3.0, 3.1 and 3.1.1, SENDIG-DART 1.1 and 1.2, SENDIG-GENETOX 1.0, and CDASHIG
-1.1.1, 2.0, 2.1, 2.2 and 2.3 (20 packages). The CDASHIG packages check
+1.2 and 1.3, SENDIG 3.0, 3.1 and 3.1.1, SENDIG-DART 1.1 and 1.2, SENDIG-GENETOX 1.0, CDASHIG
+1.1.1, 2.0, 2.1, 2.2 and 2.3, and SDTMIG-MD 1.0 and 1.1 (22 packages). An SDTMIG-MD package (medical
+devices) runs on its own: a run that selects it beside an SDTMIG package is refused, with a message naming
+the separate runs. The CDASHIG packages check
 **collected data in CDASH shape** (for example an EDC export), not SDTM submission data: select one
 for data that follows CDASHIG, never for an SDTM submission. A CDASHIG run reads the CDASHIG metadata of its version (field order, data types, the CDASH core and the codelist of each field) and binds its CDASH and its SDTM controlled terminology together, so the CDASHIG rules that check a field against its codelist need both CT packages in the run. The CDASHIG date rules read a collected date in the house convention `DD-MON-YYYY` (an English month abbreviation, an unknown part written `UN` / `UNK` for the day or month and `UNK` / `UNKN` for the year, set per run with `--date-unknown-token`). A run may declare the study's own convention as well — local-language month names (`--date-month-names`, twelve per table, January first) and further layouts (`--date-layout`, e.g. `DD.MM.YYYY`), or `collectedDates` in a REST run request, or the data browser's coreJ check fields **Collected Date Month Names** and **Collected Date Layouts** — and those are read beside the house convention; a date written in a convention neither reads is not read, and is reported only where a run that declares layouts finds an all-numeric date they read as no date or as two (`COREJ-CDASH-6175`). The rules that need the declaration (`COREJ-CDASH-0228`, `COREJ-CDASH-6175`) are skipped on a run that declares none. Rules grounded in a related CDISC document of the same standard family
-(an ADaM sub-document such as OCCDS or the medical-device IG, or the SDTMIG for associated
+(an ADaM sub-document such as OCCDS or the ADaM medical-device document, or the SDTMIG for associated
 persons) belong to the implementation guide's own package and name that document in their
 citation.
 
