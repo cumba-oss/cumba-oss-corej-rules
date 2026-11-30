@@ -1,0 +1,34 @@
+#!RuleTest
+#test FDA-SE1126 expect=violation domain=LB
+#note "route: PRESENT LBSCAT (subject --SCAT, COL); source fda/FDA-SE1126/FDA-SE1126-invalid-LB.cdt pins 2 at rows 1,2; predicted 2 at rows 1,2 because with LBSCAT GENERAL on every record rows 1 and 2 still share (LB, 1, day 1, CHEMISTRY, GENERAL) with LBTPT 1H POST vs ONE HOUR POST, a tie"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=001 LBSEQ=1
+#expectViolationAt row=2 USUBJID=002 LBSEQ=1
+#library standard=sendig version=3-1-1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBCAT    type=Char label="Category for Lab Test"
+col LBDY     type=Num  label="Study Day of Specimen Collection"
+col LBTPTNUM type=Num  label="Planned Time Point Number"
+col LBTPT    type=Char label="Planned Time Point Name"
+col LBSCAT type=Char
+col LBBLFL type=Char
+col LBDTC type=Char
+col LBMETHOD type=Char
+col LBNOMDY type=Num
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBSPEC type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+col LBTEST type=Char
+col LBUSCHFL type=Char
+---
+S1 | LB | 001 | 1 | ALB | CHEMISTRY | 1 | 1 | 1H POST | GENERAL | N | 2020-01-01 | X | 1 | X | % | ABDOMINAL WALL | X | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | N
+S1 | LB | 002 | 1 | ALB | CHEMISTRY | 1 | 1 | ONE HOUR POST | GENERAL | N | 2020-01-01 | X | 1 | X | % | ABDOMINAL WALL | X | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | N
+S1 | LB | 003 | 1 | ALB | CHEMISTRY | 1 | 2 | 2H POST | GENERAL | N | 2020-01-01 | X | 1 | X | % | ABDOMINAL WALL | X | 1 | % | 1,25-DihydroxyvitD2+1,25-DihydroxyvitD3 | N

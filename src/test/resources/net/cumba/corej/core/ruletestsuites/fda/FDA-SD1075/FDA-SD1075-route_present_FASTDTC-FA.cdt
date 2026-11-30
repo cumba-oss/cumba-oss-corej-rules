@@ -1,0 +1,45 @@
+#!RuleTest
+#test FDA-SD1075 expect=violation domain=FA
+#note "route: PRESENT FASTDTC (subject --STDTC, COL); source BUILD pins 0; predicted 1 at rows - (dataset level) because FASTDTC is present in FA, a Findings About dataset the FINDINGS class scope reaches, so var_exists(--STDTC) is TRUE once for the dataset"
+#expectViolationCount 1
+#expectViolationAt nameOnly=FASTDTC
+# SDTMIG 3.2 §6.4 (FA) FA Example 1 (pp. 285:38-286:18) as printed: its own table, NOT stamped (COV S3, lane L-SDTM, 2026-11-12, Q119 (a), A6-R10). Hand scenarios <ID>-ig32ex1-FA.cdt.
+#   Every FA Exp column at 3.2 (FAORRES, FASTRESC, VISITNUM) is carried; one not printed is carried EMPTY (no synthetic value). ce.xpt / supp / relrec are read by no FA rule and are left out.
+#library-ref standard=sendig version=ar-1-0
+#runLevel Info
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col FASEQ type=Num label="Sequence Number"
+col FASPID type=Char label="Sponsor-Defined Identifier"
+col FATESTCD type=Char label="Findings About Test Short Name"
+col FATEST type=Char label="Findings About Test Name"
+col FAOBJ type=Char label="Object of the Observation"
+col FACAT type=Char label="Category for Findings About"
+col FAORRES type=Char label="Result or Finding in Original Units"
+col FASTRESC type=Char label="Character Result/Finding in Std Format"
+col FADTC type=Char label="Date/Time of Collection"
+col FATPT type=Char label="Planned Time Point Name"
+col FAELTM type=Char label="Planned Elapsed Time from Time Point Ref"
+col FATPTREF type=Char label="Time Point Reference"
+col VISITNUM type=Num label="Visit Number"
+col FASTDTC type=Char
+col FANOMDY type=Num
+---
+ABC | FA | ABC-123 | 1 | 90567 | SEV | Severity/Intensity | Migraine | MIGRAINE SYMPTOMS | SEVERE | SEVERE | 2007-05-16 | 5M PRE-DOSE | -PT5M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 2 | 90567 | OCCUR | Occurrence | Sensitivity To Light | MIGRAINE SYMPTOMS | Y | Y | 2007-05-16 | 5M PRE-DOSE | -PT5M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 3 | 90567 | OCCUR | Occurrence | Sensitivity To Sound | MIGRAINE SYMPTOMS | N | N | 2007-05-16 | 5M PRE-DOSE | -PT5M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 4 | 90567 | OCCUR | Occurrence | Nausea | MIGRAINE SYMPTOMS | Y | Y | 2007-05-16 | 5M PRE-DOSE | -PT5M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 6 | 90567 | OCCUR | Occurrence | Aura | MIGRAINE SYMPTOMS | Y | Y | 2007-05-16 | 5M PRE-DOSE | -PT5M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 7 | 90567 | SEV | Severity/Intensity | Migraine | MIGRAINE SYMPTOMS | MODERATE | MODERATE | 2007-05-16 | 30M POST-DOSE | PT30M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 8 | 90567 | OCCUR | Occurrence | Sensitivity To Light | MIGRAINE SYMPTOMS | Y | Y | 2007-05-16 | 30M POST-DOSE | PT30M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 9 | 90567 | OCCUR | Occurrence | Sensitivity To Sound | MIGRAINE SYMPTOMS | N | N | 2007-05-16 | 30M POST-DOSE | PT30M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 10 | 90567 | OCCUR | Occurrence | Nausea | MIGRAINE SYMPTOMS | N | N | 2007-05-16 | 30M POST-DOSE | PT30M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 12 | 90567 | OCCUR | Occurrence | Aura | MIGRAINE SYMPTOMS | Y | Y | 2007-05-16 | 30M POST-DOSE | PT30M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 13 | 90567 | SEV | Severity/Intensity | Migraine | MIGRAINE SYMPTOMS | MILD | MILD | 2007-05-16 | 90M POST-DOSE | PT90M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 14 | 90567 | OCCUR | Occurrence | Sensitivity To Light | MIGRAINE SYMPTOMS | N | N | 2007-05-16 | 90M POST-DOSE | PT90M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 15 | 90567 | OCCUR | Occurrence | Sensitivity To Sound | MIGRAINE SYMPTOMS | N | N | 2007-05-16 | 90M POST-DOSE | PT90M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 16 | 90567 | OCCUR | Occurrence | Nausea | MIGRAINE SYMPTOMS | N | N | 2007-05-16 | 90M POST-DOSE | PT90M | DOSING | | 2007-05-16 | 1
+ABC | FA | ABC-123 | 18 | 90567 | OCCUR | Occurrence | Aura | MIGRAINE SYMPTOMS | N | N | 2007-05-16 | 90M POST-DOSE | PT90M | DOSING | | 2007-05-16 | 1
+---
