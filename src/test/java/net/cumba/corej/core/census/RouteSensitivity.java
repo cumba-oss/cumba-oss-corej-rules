@@ -25,16 +25,19 @@ import net.cumba.corej.core.census.RouteCoverageCensus.Kind;
 import net.cumba.corej.core.census.RouteCoverageCensus.Result;
 import net.cumba.corej.core.census.RouteCoverageCensus.Route;
 import net.cumba.corej.core.census.RouteCoverageCensus.State;
+import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.exec.ScopeVariableEntry;
 import net.cumba.corej.core.exec.Violation;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.expr.eval.ColumnTypeGate;
+import net.cumba.corej.core.expr.eval.ExprCompiler;
 import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.VariableRequirement;
 import net.cumba.corej.core.ruletestsuites.CorpusScenarioHarness;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRuleSelector;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.EvalOutcome;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.ScenarioEvaluation;
 import org.jspecify.annotations.Nullable;
@@ -253,7 +256,8 @@ public final class RouteSensitivity
     /**
      * A scenario text with a route subject put in the other state: PRESENT → every member's column
      * dropped (a qualified member from its own block, a wildcard name every column it matches);
-     * ABSENT → every member's column added non-blank ({@value #ADDED}).
+     * ABSENT → every member's column added non-blank ({@value #ADDED}, as Char; the overload with
+     * served types types it as the store serves it, WR-FIX6).
      *
      * @param aText
      *            the scenario text
@@ -277,6 +281,33 @@ public final class RouteSensitivity
     public static @Nullable String mutate(String aText, Kind aKind, List<String> aResolved,
             State aState, String aPrimary)
     {
+        return mutate(aText, aKind, aResolved, aState, aPrimary, m -> null);
+    }
+
+
+    /**
+     * As {@link #mutate(String, Kind, List, State, String)}, an ABSENT member's column typed by the
+     * type the store serves for it (WR-FIX6, {@link #servedTypes}): a numeric one is added as
+     * {@code type=Num} with {@code 1}, every other (no type served included) as {@code type=Char}
+     * with {@value #ADDED}.
+     *
+     * @param aText
+     *            the scenario text
+     * @param aKind
+     *            the subject's kind
+     * @param aResolved
+     *            the members resolved at the scenario's dataset
+     * @param aState
+     *            the state the scenario has
+     * @param aPrimary
+     *            the primary block's dataset
+     * @param aServed
+     *            member (as resolved) → the type the store serves, or null when it serves none
+     * @return the mutated text, or null when no member could be mutated
+     */
+    public static @Nullable String mutate(String aText, Kind aKind, List<String> aResolved,
+            State aState, String aPrimary, Function<String, @Nullable String> aServed)
+    {
         String text = aText;
         boolean any = false;
         for (String m : aResolved)
@@ -297,8 +328,10 @@ public final class RouteSensitivity
                 {
                     return null;
                 }
-                next = CdtText.add(text, ds, "col " + var.toUpperCase(Locale.ROOT) + " type=Char",
-                        ADDED);
+                boolean num = numericType(aServed.apply(m));
+                next = CdtText.add(text, ds,
+                        "col " + var.toUpperCase(Locale.ROOT) + " type=" + (num ? "Num" : "Char"),
+                        num ? "1" : ADDED);
             }
             if (next != null)
             {
@@ -314,6 +347,129 @@ public final class RouteSensitivity
     {
         return Pattern.compile(WildcardPattern.parse(aWildcard).regex().pattern(),
                 Pattern.CASE_INSENSITIVE);
+    }
+
+
+    /**
+     * Whether a served data type is numeric ({@link RouteScenarioWriter#NUMERIC_TYPES}).
+     *
+     * @param aType
+     *            the type, or null
+     * @return whether it is numeric (null: no)
+     */
+    static boolean numericType(@Nullable String aType)
+    {
+        return aType != null
+                && RouteScenarioWriter.NUMERIC_TYPES.contains(aType.toLowerCase(Locale.ROOT));
+    }
+
+
+    /**
+     * The data type the metadata store SERVES for each member of a scenario (WR-FIX6), for the
+     * file's standard and version: the scenario's own library as its run resolves it
+     * ({@link ScenarioRunner#resolveLibrary}: its {@code #library-ref} standard and version, its
+     * declared products, the D10-inferred OCCDS, the host's companions) — or, a file without a
+     * {@code #library-ref} (no library line, or a hermetic {@code #library}), the store library of
+     * the package its rule runs from ({@code aPkgKey}, as the census selects it) — read as the
+     * engine's LIBRARY variable read reads it ({@link ExprCompiler#libraryVariableMetadata}: the
+     * structure-keyed tier first, on the member's block): the {@code simpleDatatype} a
+     * {@code var_type("LIBRARY")} sees. A member the store serves no type for (no package, no
+     * product, no variable) maps to null: its column is then added as Char, never typed by a guess.
+     *
+     * @param aText
+     *            the file's own text (unmutated)
+     * @param aFile
+     *            the file (the sidecar base)
+     * @param aPkgKey
+     *            the package key the file's rule runs from ({@code adamig-1-3}), or null when none
+     *            is known (then only a {@code #library-ref} types)
+     * @param aPrimary
+     *            the primary block's dataset (an unqualified member's)
+     * @return member ({@code COL} or {@code DS.COL}) → the served type, or null
+     */
+    static Function<String, @Nullable String> servedTypes(String aText, Path aFile,
+            @Nullable String aPkgKey, String aPrimary)
+    {
+        RuleTestScenario s;
+        try
+        {
+            s = CorpusScenarioHarness.parse(aText, aFile);
+            if (s.getLibraryRef() == null && aPkgKey != null)
+            {
+                s = CorpusScenarioHarness.parse(withLibraryRef(aText, aPkgKey), aFile);
+            }
+        }
+        catch (RuntimeException e)
+        {
+            return m -> null; // a text the typing copy cannot parse: no type served
+        }
+        return servedTypes(s, aPrimary);
+    }
+
+
+    /**
+     * A text's library lines replaced by the {@code #library-ref} of a package, after its
+     * {@code #test} line — the copy {@link #servedTypes(String, Path, String, String)} reads the
+     * store through; never run.
+     */
+    static String withLibraryRef(String aText, String aPkgKey)
+    {
+        StringBuilder b = new StringBuilder();
+        boolean put = false;
+        for (String l : CdtText.lines(aText))
+        {
+            if (l.startsWith("#library"))
+            {
+                continue;
+            }
+            b.append(l).append('\n');
+            if (!put && l.startsWith("#test"))
+            {
+                b.append(RouteScenarioWriter.libraryLine(aPkgKey, true)).append('\n');
+                put = true;
+            }
+        }
+        return b.toString();
+    }
+
+
+    /**
+     * The served types of a parsed scenario's {@code #library-ref}
+     * ({@link #servedTypes(String, Path, String, String)}); none without one.
+     *
+     * @param aScenario
+     *            the scenario, or null
+     * @param aPrimary
+     *            the primary block's dataset
+     * @return member → the served type, or null
+     */
+    static Function<String, @Nullable String> servedTypes(@Nullable RuleTestScenario aScenario,
+            String aPrimary)
+    {
+        if (aScenario == null || aScenario.getLibraryRef() == null)
+        {
+            return m -> null;
+        }
+        var env = CorpusScenarioHarness.environment();
+        MetadataProvider provider = ScenarioRunner
+                .resolveLibrary(aScenario, env.store(), env.companions()).provider();
+        if (provider == null)
+        {
+            return m -> null;
+        }
+        var resolver = aScenario.resolver();
+        var primary = aScenario.primaryTable();
+        return m ->
+        {
+            ScopeVariableEntry e = ScopeVariableEntry.parse(m);
+            String ds = (e.isQualified() && e.qualifier() != null ? e.qualifier() : aPrimary)
+                    .toUpperCase(Locale.ROOT);
+            String var = (e.isQualified() ? e.variable() : m).toUpperCase(Locale.ROOT);
+            var table = ds.equalsIgnoreCase(aPrimary) && primary != null ? primary
+                    : resolver.resolve(ds);
+            return ExprCompiler.libraryVariableMetadata(provider, table, resolver, ds, var)
+                    .get("simpleDatatype");
+        };
     }
 
 
@@ -543,7 +699,9 @@ public final class RouteSensitivity
             {
                 return new Trial(Map.of(), Unmeasured.PAT_ABSENT);
             }
-            mutations.addAll(absentVariants(text, aRule, resolved, primary, prefix));
+            // WR-FIX6: each added column typed as the store serves it for the file's library
+            mutations.addAll(absentVariants(text, aRule, resolved, primary, prefix,
+                    servedTypes(text, aFile, aCover.pkg(), primary)));
             if (mutations.isEmpty())
             {
                 return new Trial(Map.of(), Unmeasured.NO_COLUMN);
@@ -713,6 +871,32 @@ public final class RouteSensitivity
     static List<String> absentVariants(String aText, Rule aRule, List<String> aResolved,
             String aPrimary, String aPrefix)
     {
+        return absentVariants(aText, aRule, aResolved, aPrimary, aPrefix, m -> null);
+    }
+
+
+    /**
+     * As {@link #absentVariants(String, Rule, List, String, String)}, each member typed by the type
+     * the store serves for it (WR-FIX6, {@link #servedTypes}), else — the store serving none — by
+     * the gate ({@link #numericNames}).
+     *
+     * @param aText
+     *            the text
+     * @param aRule
+     *            the rule
+     * @param aResolved
+     *            the resolved members
+     * @param aPrimary
+     *            the primary dataset
+     * @param aPrefix
+     *            the variable prefix
+     * @param aServed
+     *            member (as resolved) → the type the store serves, or null when it serves none
+     * @return the mutated texts, the constant one first (empty when no member could be added)
+     */
+    static List<String> absentVariants(String aText, Rule aRule, List<String> aResolved,
+            String aPrimary, String aPrefix, Function<String, @Nullable String> aServed)
+    {
         Set<String> numeric = numericNames(aRule, aPrefix);
         List<String> strings = new ArrayList<>();
         List<String> numbers = new ArrayList<>();
@@ -727,7 +911,8 @@ public final class RouteSensitivity
                 ScopeVariableEntry e = ScopeVariableEntry.parse(m);
                 String ds = e.isQualified() && e.qualifier() != null ? e.qualifier() : aPrimary;
                 String var = (e.isQualified() ? e.variable() : m).toUpperCase(Locale.ROOT);
-                boolean num = numeric.contains(var);
+                String served = aServed.apply(m);
+                boolean num = served != null ? numericType(served) : numeric.contains(var);
                 List<String> lits = num ? numbers : strings;
                 List<String> values;
                 if (v == 0)
