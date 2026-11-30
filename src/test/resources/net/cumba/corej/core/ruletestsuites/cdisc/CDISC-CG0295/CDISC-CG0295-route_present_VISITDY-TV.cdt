@@ -1,0 +1,37 @@
+#!RuleTest
+#test CDISC-CG0295 expect=violation domain=TV
+#note "route: PRESENT VISITDY (subject VISITDY, COL); source cdisc/CDISC-CG0295/CDISC-CG0295-invalid-TV.cdt pins withheld from the deriver (by derivation 1 at row 1, VISITDY absent = one constant tuple component); predicted 1 at rows 1 because ARMCD is populated, TV arms {P, A} equal TA arms, 4 distinct cells = 4 records and 2 schedule tuples (VISITDY -7 / 8 identical per arm) x 2 arms = 4 records, Sensitivity Dataset reports once at the first firing row"
+#expectViolationCount 1
+#expectViolationAt row=1 nameOnly=ARMCD
+#library standard=sdtmig version=3-4
+dataset TV label="Trial Visits"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col ARMCD    type=Char
+col ARM      type=Char
+col TVSTRL   type=Char
+col TVENRL   type=Char
+col VISITDY type=Num
+---
+EX1 | TV | 1 | SCREEN | P | Placebo | Start of Screen Epoch |  | -7
+EX1 | TV | 2 | WEEK 1 | P | Placebo | 1 week after start of Treatment Epoch |  | 8
+EX1 | TV | 1 | SCREEN | A | Drug A | Start of Screen Epoch |  | -7
+EX1 | TV | 2 | WEEK 1 | A | Drug A | 1 week after start of Treatment Epoch |  | 8
+---
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+col EPOCH type=Char
+col TABRANCH type=Char
+col TATRANS type=Char
+---
+EX1 | TA | P | Placebo | 1 | SCRN | BASELINE | X | X
+EX1 | TA | P | Placebo | 2 | P | BASELINE | X | X
+EX1 | TA | A | Drug A  | 1 | SCRN | BASELINE | X | X
+EX1 | TA | A | Drug A  | 2 | A | BASELINE | X | X
