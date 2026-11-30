@@ -1,0 +1,36 @@
+#!RuleTest
+#test FDA-SD1339 expect=violation domain=AE
+#note "route: PRESENT AEDTC (subject --DTC, COL); source fda/FDA-SD1339/FDA-SD1339-invalid-AE.cdt pins 1 at rows 1 (blind: not read, derived for the source = this file minus AEDTC); predicted 2 at rows 1, 3 because EPOCH is blank on rows 1 and 3 and row 1 has AESTDTC populated, row 3 has AESTDTC blank but AEDTC populated (the target); row 2 has EPOCH=TREATMENT; EPOCH is filled on row 2, so the Message_Folded collapse does not apply"
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=001 AESEQ=1
+#expectViolationAt row=3 USUBJID=001 AESEQ=3
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col EPOCH   type=Char label="Epoch"
+col AESTDTC type=Char label="Start Date/Time of Adverse Event"
+col AEDTC type=Char
+col AEACN type=Char
+col AEBDSYCD type=Num
+col AEBODSYS type=Char
+col AEDECOD type=Char
+col AEENDTC type=Char
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AELLT type=Char
+col AELLTCD type=Num
+col AEPTCD type=Num
+col AEREL type=Char
+col AESER type=Char
+col AESOC type=Char
+col AESOCCD type=Num
+---
+S1 | AE | 001 | 1 | Headache |           | 2023-06-01 | 2023-06-01 | DOSE INCREASED | 1 | NERVOUS SYSTEM DISORDERS | HEADACHE | 2023-06-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | NERVOUS SYSTEM DISORDERS | 1
+S1 | AE | 001 | 2 | Nausea | TREATMENT | 2023-06-02 | 2023-06-02 | DOSE INCREASED | 1 | NERVOUS SYSTEM DISORDERS | HEADACHE | 2023-06-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | NERVOUS SYSTEM DISORDERS | 1
+S1 | AE | 001 | 3 | Fatigue |  |  | 2023-06-05 | DOSE INCREASED | 1 | NERVOUS SYSTEM DISORDERS | HEADACHE | 2023-06-01 | X | 1 | X | 1 | X | 1 | 1 | X | N | NERVOUS SYSTEM DISORDERS | 1
