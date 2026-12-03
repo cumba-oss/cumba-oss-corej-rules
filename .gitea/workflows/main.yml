@@ -5,10 +5,12 @@
 #   * tag matching v1.2.3[.4]     → build + test + release (no Sonar)
 #   * pull_request to main/master → build + test + Sonar
 #
-# Artifact actions are pinned to @v3 ON PURPOSE. Gitea's act_runner implements
-# the GHES-flavoured artifact API; @actions/artifact v2 (i.e. upload-artifact@v4
-# / download-artifact@v4) rejects it outright with
-# "GHESNotSupportedError: ... not currently supported on GHES". Do not bump.
+# Artifact actions are on @v4 (since 2026-12-03). gitea-runner >= 3.0.0
+# patches the official artifact actions, so upload-/download-artifact v4.4.0+
+# work as published (no "GHESNotSupportedError"); ⚠ the runner's
+# `runner.patch_actions` must stay on. Gitea's REST API lists and serves ONLY
+# v4 artifacts. ⚠ An upload and its download move together: v4 cannot read a
+# v3 artifact.
 
 name: Build and Release
 
@@ -211,7 +213,7 @@ jobs:
 
       - name: Upload Maven Build log
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: maven-build-log
           path: maven-build.log
@@ -226,7 +228,7 @@ jobs:
 
       - name: Upload Maven Test log
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: maven-verify-log
           path: maven-verify.log
@@ -234,7 +236,7 @@ jobs:
           retention-days: 14
 
       - name: Upload SpotBugs reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: spotbugs-reports
@@ -243,7 +245,7 @@ jobs:
           retention-days: 7
 
       - name: Upload PMD reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pmd-reports
@@ -272,7 +274,7 @@ jobs:
           pack surefire-reports '*/target/surefire-reports' '*/target/failsafe-reports'
 
       - name: Upload JaCoCo reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: jacoco-reports
@@ -281,7 +283,7 @@ jobs:
           retention-days: 7
 
       - name: Upload Surefire test results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: surefire-reports
@@ -327,7 +329,7 @@ jobs:
 
       - name: Upload Maven Sonar log
         if: ${{ always() && steps.sonar.conclusion != 'skipped' }}
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: maven-sonar-log
           path: maven-sonar.log
@@ -380,7 +382,7 @@ jobs:
       # ⚠ if-no-files-found: error — a silent no-match here cuts a release with no
       #    content at all, which is worse than no release.
       - name: Upload release archives
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/')
         with:
           name: release-archives
@@ -448,18 +450,19 @@ jobs:
         shell: bash
     steps:
       - name: Download release archives
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: release-archives
           path: release-archives
 
       # ⛔ NORMALISE THE LAYOUT — do not guess it.
       #
-      # act_runner's download-artifact does NOT collapse to the least-common-ancestor the
-      # way GitHub's does. Measured on v0.2.2: the download reported "Total number of files
-      # that will be downloaded: 2" and succeeded, and `release-archives/*.zip` STILL
-      # matched nothing — the files land under their original dist/<module>/target/ path
-      # inside release-archives/.
+      # download-artifact@v4 extracts the files relative to the least common ancestor of the
+      # uploaded paths (target/ here), so they normally land flat in release-archives/ and
+      # this step is a no-op. It stays because the layout is the uploader's business: under
+      # @v3 the files kept their target/ path and a flat glob matched nothing (measured on
+      # cumba-oss-corej-rules v0.2.2), and an upload path in another directory would nest
+      # them again.
       #
       # That is why this step exists rather than a cleverer glob: the signing loop and the
       # release action below each need a glob, they are checked by different code, and a
@@ -529,11 +532,11 @@ jobs:
         uses: actions/gitea-release-action@main
         with:
           name: "Cumba OSS CDISC Rules ${{ needs.build.outputs.version }}"
-          # ⚠ FLAT, not `**/`. Both zips come from ONE target dir, so upload-artifact's
-          #    least-common-ancestor collapse lands them directly in release-archives/.
-          #    The signing step above already assumes this shape (`release-archives/*.zip`);
-          #    a `**/` glob that requires ≥ 1 directory would match nothing and cut a
-          #    release with no assets WITHOUT failing the job.
+          # FLAT globs: both zips come from ONE target dir, download-artifact@v4 lands
+          #    them directly in release-archives/, and the flatten step above guarantees
+          #    it. The signing step assumes the same shape (`release-archives/*.zip`), so
+          #    the release attaches exactly what was signed. (The action's glob 10 also
+          #    matches `**/` on zero directories; flat is a choice, not a workaround.)
           files: |
             release-archives/*.zip
             release-archives/*.asc
