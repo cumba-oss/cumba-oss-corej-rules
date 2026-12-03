@@ -4443,7 +4443,9 @@ expression: 'not empty(var_codelist("LIBRARY"))'
 ```
 
 At `LIBRARY`, the first codelist the row names: a variable whose metadata row binds several codelists (RSCAT's CCCAT
-and ONCRSCAT) names the first here, while the list functions answer their union.
+and ONCRSCAT) names the first here, while the list functions answer their union. A finding names every codelist the
+variable was judged against: its `library_variable_codelist` lists the codelists that resolved in the bound CT, in
+order (`AESEV, SEVRS` for an ADaM OCCDS `AESEV`).
 
 ### var_codelist_coded_codes
 
