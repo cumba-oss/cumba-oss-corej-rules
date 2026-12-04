@@ -140,6 +140,9 @@ packages into the engine:
 
 - the assembly's refusals — an incomplete `Standards` entry, a rule the assembly cannot place, an
   unknown family or package, two packages that would share one file name, an unreadable rule;
+- the editor's own **file conventions**, stricter than the build (which keys a rule by its id
+  alone): a rule filed under another family's folder than its id's, a file named for another id,
+  or two files naming one id — a misfiled rule is refused, never silently dropped;
 - an **engine load** of every produced package through its manifest: a package the engine
   refuses to load is a refusal too.
 
@@ -158,7 +161,7 @@ authoring library (`PackageAssembler`, `PackageExporter`, `PackageManifestBuilde
 build is a thin driver over it that reads `rules-src/` from disk; the editor is another driver
 that reads your branch. So the editor's package list and export are what the build would produce
 from the same rules — they cannot disagree about which rules a package holds, what it declares,
-or whether it is valid. Only the `source/` bundle and the `corpus` key, where a release carries
+or whether it is valid (the editor only adds its file conventions above). Only the `source/` bundle and the `corpus` key, where a release carries
 them, are the build's alone.
 
 ---
