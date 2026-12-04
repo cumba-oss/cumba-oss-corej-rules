@@ -56,12 +56,12 @@ class SourceReferenceCensusTest
 
     /**
      * The measured populations, zero slack (Q11 P2, 2026-12-03; COREJ/RATIONALE re-measured at Q11
-     * fold A2, page lists).
+     * fold A2, page lists, and at fold A3, line lists).
      */
     private static final Map<String, Integer> FLOORS = Map.ofEntries(
             Map.entry("CDISC/AUTHORITY", 5216), Map.entry("CDISC/CITATION", 5815),
             Map.entry("CDISC/RATIONALE", 5), Map.entry("COREJ/AUTHORITY", 13028),
-            Map.entry("COREJ/CITATION", 13040), Map.entry("COREJ/RATIONALE", 1231),
+            Map.entry("COREJ/CITATION", 13040), Map.entry("COREJ/RATIONALE", 1248),
             Map.entry("FDA/AUTHORITY", 9175), Map.entry("FDA/CITATION", 6689),
             Map.entry("FDA/RATIONALE", 20), Map.entry("PMDA/AUTHORITY", 5754),
             Map.entry("PMDA/CITATION", 3106), Map.entry("PMDA/RATIONALE", 27),
@@ -443,6 +443,102 @@ class SourceReferenceCensusTest
                 .toList();
         assertEquals(1, rule.size(), String.valueOf(rule));
         assertEquals("SDTMIG-MD/1.1", rule.get(0).documentKey(), String.valueOf(rule));
+    }
+
+
+    /** The Rationale page references of a rule citing each of {@code aCited} (section 1). */
+    private static List<Ref> pagesCiting(List<String> aCited, String aRationale) throws IOException
+    {
+        StringBuilder docs = new StringBuilder("Core: \"X-1\"\nCitations:\n");
+        for (String cited : aCited)
+        {
+            docs.append("  CDISC|SDTMIG|").append(cited.substring(cited.lastIndexOf('v') + 1))
+                    .append("||X-1|1:\n  - Document: \"").append(cited)
+                    .append("\"\n    Section: \"1\"\n");
+        }
+        String check = "Core:\n  Id: \"X-1\"\nSource:\n  Rationale: \"" + aRationale + "\"\n";
+        return classifier
+                .classifyRule(check, YAML.readTree(check), docs.toString(),
+                        YAML.readTree(docs.toString()))
+                .stream().filter(r -> r.origin() == Origin.RATIONALE).toList();
+    }
+
+
+    @Test
+    void aSingleSectionNumberAndACommaLeaveTheNextNumberAVersion() throws IOException
+    {
+        // Q11 fold A3 F1: "(§4.5.7, 3.3 p. 120)" in a rule citing SDTMIG 3.3 and 3.4 is page 120
+        // of 3.3; a list after a section word belongs to it only when it ends in and / &, or
+        // after a plural word. The expectations are written out by hand, not read through
+        // another copy of the grammar.
+        List<String> both = List.of("SDTMIG v3.3", "SDTMIG v3.4");
+        String[][] cases =
+        {
+                {
+                        "(§4.5.7, 3.3 p. 120)", "SDTMIG/3.3"
+                },
+                {
+                        "DS Example 10, 3.3 p. 5", "SDTMIG/3.3"
+                },
+                {
+                        "per assumption 4, 3.3 p. 7", "SDTMIG/3.3"
+                },
+                {
+                        "§4.5.7, 3.4 p. 120", "SDTMIG/3.4"
+                },
+                {
+                        "Figures 2.5.2 and 3.3 p. 9", "SDTMIG/3.4"
+                },
+                {
+                        "Tables 3.1, 3.2 & 3.3 p. 5", "SDTMIG/3.4"
+                },
+                {
+                        "Tables 3.1, 3.3 p. 5", "SDTMIG/3.4"
+                },
+                {
+                        "section 3.3 p. 5", "SDTMIG/3.4"
+                }
+        };
+        for (String[] c : cases)
+        {
+            List<Ref> pages = pagesCiting(both, c[0]);
+            assertEquals(1, pages.size(), c[0] + ": " + pages);
+            assertEquals(c[1], pages.get(0).documentKey(), c[0] + ": " + pages);
+        }
+        assertEquals(List.of("3.3"), SourceReferenceCensus.versionsBefore("(§4.5.7, 3.3 p. 120)"),
+                "the census reads it alike");
+        assertEquals(List.of(""), SourceReferenceCensus.versionsBefore("Tables 3.1, 3.3 p. 5"),
+                "a plural word governs a comma list");
+    }
+
+
+    @Test
+    void aLineListKeepsEveryLine() throws IOException
+    {
+        // Q11 fold A3 F3: COREJ-SDTM-0414's "p. 84:6, 84:9" and COREJ-SEND-1064's "p. 66:19 and
+        // 66:25": one reference per page:line item, the document of the list's first item, the
+        // authored list kept on each
+        String list = "(3.3 p. 84:6, 84:9, 87:2–4 and 88:1–89:3; 3.4 p. 66:19 and 66:25)";
+        List<Ref> pages = pagesCiting(List.of("SDTMIG v3.3", "SDTMIG v3.4"), list);
+        assertEquals(
+                List.of("p. 84:6", "p. 84:9", "p. 87:2–4", "p. 88:1–89:3", "p. 66:19", "p. 66:25"),
+                pages.stream().map(Ref::locator).toList(), String.valueOf(pages));
+        assertEquals(
+                List.of("SDTMIG/3.3", "SDTMIG/3.3", "SDTMIG/3.3", "SDTMIG/3.3", "SDTMIG/3.4",
+                        "SDTMIG/3.4"),
+                pages.stream().map(Ref::documentKey).toList(), String.valueOf(pages));
+        assertEquals("p. 84:6, 84:9, 87:2–4 and 88:1–89:3", pages.get(2).authoredLocator());
+        assertEquals("p. 66:19 and 66:25", pages.get(5).authoredLocator());
+        assertEquals(List.of("3.3", "3.3", "3.3", "3.3", "3.4", "3.4"),
+                SourceReferenceCensus.versionsBefore(list), "the census pairs per line");
+        for (Ref r : pages)
+        {
+            assertNull(SourceReferenceCensus.typed(r, vocabulary), String.valueOf(r));
+        }
+        assertEquals(List.of("p. 12:3", "p. 4"),
+                pagesCiting(List.of("SDTMIG v3.4"), "p. 12:3, 4 rows; p. 4").stream()
+                        .map(Ref::locator).toList(),
+                "a number without a colon after a line is no line item");
     }
 
 

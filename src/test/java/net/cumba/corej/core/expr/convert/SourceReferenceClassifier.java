@@ -126,17 +126,26 @@ public final class SourceReferenceClassifier
     private static final Pattern JOIN = Pattern.compile("[;|]");
 
     /**
-     * A page reference: {@code p.} or {@code pp.}, the page, then either an optional line and an
-     * optional end line, which may name its own page ({@code 214:38–216:22}: groups 3 and 4), or an
-     * optional end page (group 5) and a list of further pages or page ranges (group 6,
+     * A page reference: {@code p.} or {@code pp.}, the page, then either an optional line, an
+     * optional end line, which may name its own page ({@code 214:38–216:22}: groups 3 and 4), and a
+     * list of further page:line items joined by a comma or {@code and} (group 5, {@link #LINE_ITEM}
+     * each), or an optional end page (group 6) and a list of further pages or page ranges (group 7,
      * {@link #PAGE_ITEM} each).
      */
     public static final Pattern PAGE = Pattern
             .compile("pp?\\. ?(\\d+)(?::(\\d+)(?:[–-](?:(\\d+):)?(\\d+))?"
+                    + "((?:(?:,|\\s+and)\\s*\\d+:\\d+(?:[–-](?:\\d+:)?\\d+)?)*)"
                     + "|(?:[–-](\\d+)(?!\\d|:\\d))?((?:,\\s*\\d+(?:[–-]\\d+)?(?!\\d|[.:]\\d))*))");
 
-    /** One element of a page list (group 6 of {@link #PAGE}): a page and an optional end page. */
+    /** One element of a page list (group 7 of {@link #PAGE}): a page and an optional end page. */
     public static final Pattern PAGE_ITEM = Pattern.compile("(\\d+)(?:[–-](\\d+))?");
+
+    /**
+     * One element of a line list (group 5 of {@link #PAGE}): a page, a line and an optional end
+     * line, which may name its own page.
+     */
+    public static final Pattern LINE_ITEM = Pattern
+            .compile("(\\d+):(\\d+)(?:[–-](?:(\\d+):)?(\\d+))?");
 
     /** A {@code <name> v<version>} or {@code <name> <version>} just before a page reference. */
     private static final Pattern NAMED_BEFORE = Pattern
@@ -152,10 +161,18 @@ public final class SourceReferenceClassifier
     public static final Pattern VERSION_BEFORE = Pattern
             .compile("(?:^|[^\\w.])v?(\\d+(?:\\.\\d+)+)[\\s(,;]{1,4}$");
 
-    /** A word after which a dotted number is a section, table or figure, not a version. */
+    /**
+     * A word after which a dotted number is a section, table or figure, not a version. A number
+     * list after the word belongs to it only when it ends in {@code and} or {@code &}
+     * ({@code Tables 3.1, 3.2 and 3.3 p.}), or, after a plural word, also when it ends in a comma
+     * ({@code Tables 3.1, 3.2 p.}); a single number and a comma ({@code §4.5.7, 3.3 p.}) closes the
+     * section reference, so the next number is a version again (Q11 fold A3 F1).
+     */
     public static final Pattern SECTION_WORD = Pattern.compile(
-            "(?i)(?:table|tables|section|sections|figure|figures|appendix|example|assumption"
-                    + "|chapter|item|step|row|§)\\s*v?(?:[\\d.]+\\s*(?:,|and|&)\\s*)*$");
+            "(?i)(?:(?:table|tables|section|sections|figure|figures|appendix|example|assumption"
+                    + "|chapter|item|step|row|§)\\s*v?"
+                    + "(?:(?:[\\d.]+\\s*,\\s*)*[\\d.]+\\s*(?:and|&)\\s*)?"
+                    + "|(?:tables|sections|figures)\\s*v?(?:[\\d.]+\\s*,\\s*)+)$");
 
     /** How far back a name or a version is looked for before a page reference. */
     public static final int LOOK_BACK = 48;
@@ -443,8 +460,8 @@ public final class SourceReferenceClassifier
             PageDocument found = pageDocument(aRationale.substring(0, m.start()), aCited);
             Document doc = found.document();
             // a list may be folded over two lines of the YAML: then its first page's line
-            String head = m.group(6) == null ? authored
-                    : authored.substring(0, m.start(6) - m.start());
+            int list = m.group(5) != null ? 5 : 7;
+            String head = authored.substring(0, m.start(list) - m.start());
             int line = aRationaleLine;
             for (String needle : new String[]
             {
@@ -461,9 +478,17 @@ public final class SourceReferenceClassifier
             }
             List<String> locators = new ArrayList<>();
             locators.add(pageLocator(m));
-            if (m.group(6) != null)
+            if (m.group(5) != null)
             {
-                Matcher item = PAGE_ITEM.matcher(m.group(6));
+                Matcher item = LINE_ITEM.matcher(m.group(5));
+                while (item.find())
+                {
+                    locators.add(pageLocator(item));
+                }
+            }
+            else
+            {
+                Matcher item = PAGE_ITEM.matcher(m.group(7));
                 while (item.find())
                 {
                     locators.add("p. " + item.group(1)
@@ -502,8 +527,8 @@ public final class SourceReferenceClassifier
 
 
     /**
-     * The normalised locator of a page match's first page: {@code p. N}, {@code p. N–M},
-     * {@code p. N:L}, {@code p. N:L–K} or {@code p. N:L–M:K}.
+     * The normalised locator of a page match's first page, or of a {@link #LINE_ITEM}:
+     * {@code p. N}, {@code p. N–M}, {@code p. N:L}, {@code p. N:L–K} or {@code p. N:L–M:K}.
      */
     static String pageLocator(Matcher aPage)
     {
@@ -521,9 +546,9 @@ public final class SourceReferenceClassifier
                 sb.append(aPage.group(4));
             }
         }
-        else if (aPage.group(5) != null)
+        else if (aPage.groupCount() >= 6 && aPage.group(6) != null)
         {
-            sb.append('–').append(aPage.group(5));
+            sb.append('–').append(aPage.group(6));
         }
         return sb.toString();
     }

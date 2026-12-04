@@ -52,26 +52,31 @@ public final class SourceReferenceCensus
      * The census's reading of an authored page reference and of a version directly before it (Q11
      * review H1-1). Its patterns are copies of the classifier's grammar ({@code PAGE},
      * {@code VERSION_BEFORE}, {@code SECTION_WORD}) and the scan around them is its own (look-back,
-     * one version per page of a list, pairing in order). What the check proves: the classifier's
-     * code applies that grammar as stated - every page it emits is paired with a page this scan
-     * reads, in the same order and count, and a page after a version token names that version's
-     * document. What it does NOT prove: that the grammar reads the corpus's prose rightly - a
-     * grammar defect is in both copies and passes here (Q11 fold A2 L-a was one). The grammar is
-     * pinned by the planted sentences of {@code SourceReferenceCensusTest} and was measured against
-     * a separately written python oracle over the shipped corpus.
+     * one version per page or line of a list, pairing in order). What the check proves: the
+     * classifier's code applies that grammar as stated - every page it emits is paired with a page
+     * this scan reads, in the same order and count, and a page after a version token names that
+     * version's document. What it does NOT prove: that the grammar reads the corpus's prose rightly
+     * - a grammar defect is in both copies and passes here (Q11 fold A2 L-a was one). The grammar
+     * is pinned by the planted sentences of {@code SourceReferenceCensusTest} and was measured
+     * against a separately written python oracle over the shipped corpus.
      */
     private static final Pattern AUTHORED_PAGE = Pattern
             .compile("pp?\\. ?\\d+(?::\\d+(?:[–-](?:\\d+:)?\\d+)?"
+                    + "((?:(?:,|\\s+and)\\s*\\d+:\\d+(?:[–-](?:\\d+:)?\\d+)?)*)"
                     + "|(?:[–-]\\d+(?!\\d|:\\d))?((?:,\\s*\\d+(?:[–-]\\d+)?(?!\\d|[.:]\\d))*))");
 
     private static final Pattern LIST_PAGE = Pattern.compile(",\\s*\\d+");
+
+    private static final Pattern LIST_LINE = Pattern.compile("(?:,|\\band)\\s*\\d+:");
 
     private static final Pattern VERSION_JUST_BEFORE = Pattern
             .compile("(?:^|[^\\w.])v?(\\d+(?:\\.\\d+)+)[\\s(,;]{1,4}$");
 
     private static final Pattern NOT_A_VERSION = Pattern.compile(
-            "(?i)(?:table|tables|section|sections|figure|figures|appendix|example|assumption"
-                    + "|chapter|item|step|row|§)\\s*v?(?:[\\d.]+\\s*(?:,|and|&)\\s*)*$");
+            "(?i)(?:(?:table|tables|section|sections|figure|figures|appendix|example|assumption"
+                    + "|chapter|item|step|row|§)\\s*v?"
+                    + "(?:(?:[\\d.]+\\s*,\\s*)*[\\d.]+\\s*(?:and|&)\\s*)?"
+                    + "|(?:tables|sections|figures)\\s*v?(?:[\\d.]+\\s*,\\s*)+)$");
 
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
@@ -250,13 +255,11 @@ public final class SourceReferenceCensus
                             : "";
             // one element per page: a list's pages all follow the version before its first
             int pages = 1;
-            if (m.group(1) != null)
+            java.util.regex.Matcher item = m.group(1) != null ? LIST_LINE.matcher(m.group(1))
+                    : LIST_PAGE.matcher(m.group(2));
+            while (item.find())
             {
-                java.util.regex.Matcher item = LIST_PAGE.matcher(m.group(1));
-                while (item.find())
-                {
-                    pages++;
-                }
+                pages++;
             }
             for (int i = 0; i < pages; i++)
             {
