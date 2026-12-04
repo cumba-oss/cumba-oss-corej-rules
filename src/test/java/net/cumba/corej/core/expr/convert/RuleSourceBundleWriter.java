@@ -90,6 +90,17 @@ public final class RuleSourceBundleWriter
     /** The system property naming the build's {@code git.properties}. */
     public static final String GIT_PROPERTIES_PROPERTY = "corpus.gitProperties";
 
+    /**
+     * The system property that, when {@code true} or {@code false}, is recorded as the dirty flag
+     * instead of the git properties' {@code git.dirty} (blank: not set).
+     * {@code build_distribution.sh
+     * --stack-version} rewrites the corpus pom before the build, so a tagged release's
+     * {@code git.dirty} is {@code true} for the committed corpus; the script passes {@code false}
+     * exactly when the tree was clean before that rewrite and is dirty only in {@code pom.xml}
+     * since (PACK Q final review R2-H1).
+     */
+    public static final String DIRTY_PROPERTY = "corpus.dirty";
+
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
@@ -118,14 +129,18 @@ public final class RuleSourceBundleWriter
 
     /**
      * The corpus build's provenance (RSD-C17) from the system properties the build passes:
-     * {@value #PROVENANCE_PROPERTY} ({@code true} unless {@code false}), {@value #VERSION_PROPERTY}
-     * and {@value #GIT_PROPERTIES_PROPERTY} (default {@code target/classes/git.properties}). What
-     * the git properties do not say (no checkout) is {@code null}: the commit, its time and the
-     * dirty flag, which is then unknown rather than {@code false}.
+     * {@value #PROVENANCE_PROPERTY} ({@code true} unless {@code false}),
+     * {@value #VERSION_PROPERTY}, {@value #GIT_PROPERTIES_PROPERTY} (default
+     * {@code target/classes/git.properties}) and {@value #DIRTY_PROPERTY} (overrides
+     * {@code git.dirty} when set). What the git properties do not say (no checkout) is
+     * {@code null}: the commit, its time and the dirty flag, which is then unknown rather than
+     * {@code false}.
      *
      * @return the provenance, {@code null} when turned off
      * @throws IOException
      *             if the git properties exist but cannot be read
+     * @throws IllegalArgumentException
+     *             if {@value #DIRTY_PROPERTY} is set to anything but {@code true} or {@code false}
      */
     public static RulePackageManifest.@Nullable Corpus provenance() throws IOException
     {
@@ -146,7 +161,17 @@ public final class RuleSourceBundleWriter
         String version = blankToNull(System.getProperty(VERSION_PROPERTY));
         // Q11 review L1-4: without git.properties (or its git.dirty) the tree state is UNKNOWN -
         // null, not written - never false, which would claim a clean tree
-        String dirty = blankToNull(p.getProperty("git.dirty"));
+        String dirty = blankToNull(System.getProperty(DIRTY_PROPERTY));
+        if (dirty != null && !"true".equalsIgnoreCase(dirty) && !"false".equalsIgnoreCase(dirty))
+        {
+            // Boolean.valueOf would read it as false: a clean tree nobody vouched for
+            throw new IllegalArgumentException(
+                    DIRTY_PROPERTY + " must be true or false (or blank), not '" + dirty + "'");
+        }
+        if (dirty == null)
+        {
+            dirty = blankToNull(p.getProperty("git.dirty"));
+        }
         return new RulePackageManifest.Corpus(blankToNull(p.getProperty("git.commit.id")), version,
                 blankToNull(p.getProperty("git.commit.time")),
                 dirty == null ? null : Boolean.valueOf(dirty));

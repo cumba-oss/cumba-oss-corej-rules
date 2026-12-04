@@ -355,6 +355,10 @@
              key (byte-unchanged) and the assemblies do not ship source/. OssReleaseContentTest
              pins both. -->
         <corpus.provenance>false</corpus.provenance>
+        <!-- PACK Q final review R2-H1: the dirty flag the generators record, when set (true / false);
+             blank = git.properties' git.dirty. build_distribution.sh passes false when its
+             stack-version rewrite is the only change in a corpus tree that was clean before it. -->
+        <corpus.dirty></corpus.dirty>
         <!-- The engine commit RuleCorpusGenerator must be assembled by (AuthoringProvenance:
              a core / authoring jar from another commit, or from a dirty tree, refuses to start).
              Empty = informational only (a blank value is a no-op). The exec below forks a JVM,
@@ -2530,6 +2534,7 @@
                                 <argument>-Dcorej.authoring.expectedCommit=${corej.authoring.expectedCommit}</argument>
                                 <argument>-Dcorpus.provenance=${corpus.provenance}</argument>
                                 <argument>-Dcorpus.version=${project.version}</argument>
+                                <argument>-Dcorpus.dirty=${corpus.dirty}</argument>
                                 <argument>-Dcorpus.gitProperties=${project.build.outputDirectory}/git.properties</argument>
                                 <argument>-classpath</argument>
                                 <classpath />
@@ -2549,6 +2554,7 @@
                             <arguments>
                                 <argument>-Dcorpus.provenance=${corpus.provenance}</argument>
                                 <argument>-Dcorpus.version=${project.version}</argument>
+                                <argument>-Dcorpus.dirty=${corpus.dirty}</argument>
                                 <argument>-Dcorpus.gitProperties=${project.build.outputDirectory}/git.properties</argument>
                                 <argument>-classpath</argument>
                                 <classpath />
