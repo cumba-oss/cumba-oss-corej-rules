@@ -513,6 +513,49 @@ class SourceReferenceCensusTest
 
 
     @Test
+    void aSectionWordInsideAnotherWordLeavesTheNumberAVersion() throws IOException
+    {
+        // PACK Q final review R2-L1: "row", "table" and "step" end narrow, acceptable and midstep;
+        // only a whole section word makes the next number a section. Written out by hand.
+        List<String> both = List.of("SDTMIG v3.3", "SDTMIG v3.4");
+        String[][] cases =
+        {
+                {
+                        "the value is acceptable 3.3 p. 120", "SDTMIG/3.3"
+                },
+                {
+                        "a narrow 3.3 p. 5", "SDTMIG/3.3"
+                },
+                {
+                        "as a midstep 3.3 p. 7", "SDTMIG/3.3"
+                },
+                {
+                        "the timetables 3.3 p. 9", "SDTMIG/3.3"
+                },
+                {
+                        "per table 3.3 p. 5", "SDTMIG/3.4"
+                },
+                {
+                        "(row 3.3 p. 5)", "SDTMIG/3.4"
+                }
+        };
+        for (String[] c : cases)
+        {
+            List<Ref> pages = pagesCiting(both, c[0]);
+            assertEquals(1, pages.size(), c[0] + ": " + pages);
+            assertEquals(c[1], pages.get(0).documentKey(), c[0] + ": " + pages);
+        }
+        assertEquals(List.of("3.3"),
+                SourceReferenceCensus.versionsBefore("the value is acceptable 3.3 p. 120"),
+                "the census reads it alike");
+        assertEquals(List.of("3.3"), SourceReferenceCensus.versionsBefore("a narrow 3.3 p. 5"),
+                "the census reads it alike");
+        assertEquals(List.of(""), SourceReferenceCensus.versionsBefore("(row 3.3 p. 5)"),
+                "a whole section word still governs the number");
+    }
+
+
+    @Test
     void aLineListKeepsEveryLine() throws IOException
     {
         // Q11 fold A3 F3: COREJ-SDTM-0414's "p. 84:6, 84:9" and COREJ-SEND-1064's "p. 66:19 and

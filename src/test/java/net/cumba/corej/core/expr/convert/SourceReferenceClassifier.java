@@ -166,11 +166,13 @@ public final class SourceReferenceClassifier
      * list after the word belongs to it only when it ends in {@code and} or {@code &}
      * ({@code Tables 3.1, 3.2 and 3.3 p.}), or, after a plural word, also when it ends in a comma
      * ({@code Tables 3.1, 3.2 p.}); a single number and a comma ({@code §4.5.7, 3.3 p.}) closes the
-     * section reference, so the next number is a version again (Q11 fold A3 F1).
+     * section reference, so the next number is a version again (Q11 fold A3 F1). Only a whole word
+     * counts: a letter before it ({@code narrow}, {@code acceptable}, {@code midstep}) leaves the
+     * number a version (PACK Q final review R2-L1).
      */
     public static final Pattern SECTION_WORD = Pattern.compile(
-            "(?i)(?:(?:table|tables|section|sections|figure|figures|appendix|example|assumption"
-                    + "|chapter|item|step|row|§)\\s*v?"
+            "(?i)(?<![A-Za-z])(?:(?:table|tables|section|sections|figure|figures|appendix|example"
+                    + "|assumption" + "|chapter|item|step|row|§)\\s*v?"
                     + "(?:(?:[\\d.]+\\s*,\\s*)*[\\d.]+\\s*(?:and|&)\\s*)?"
                     + "|(?:tables|sections|figures)\\s*v?(?:[\\d.]+\\s*,\\s*)+)$");
 

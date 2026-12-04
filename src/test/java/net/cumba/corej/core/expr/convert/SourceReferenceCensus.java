@@ -73,8 +73,8 @@ public final class SourceReferenceCensus
             .compile("(?:^|[^\\w.])v?(\\d+(?:\\.\\d+)+)[\\s(,;]{1,4}$");
 
     private static final Pattern NOT_A_VERSION = Pattern.compile(
-            "(?i)(?:(?:table|tables|section|sections|figure|figures|appendix|example|assumption"
-                    + "|chapter|item|step|row|§)\\s*v?"
+            "(?i)(?<![A-Za-z])(?:(?:table|tables|section|sections|figure|figures|appendix|example"
+                    + "|assumption" + "|chapter|item|step|row|§)\\s*v?"
                     + "(?:(?:[\\d.]+\\s*,\\s*)*[\\d.]+\\s*(?:and|&)\\s*)?"
                     + "|(?:tables|sections|figures)\\s*v?(?:[\\d.]+\\s*,\\s*)+)$");
 
