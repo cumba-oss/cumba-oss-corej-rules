@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.cumba.corej.authoring.CorpusLicenseText;
 import net.cumba.corej.authoring.RuleFamily;
 import net.cumba.corej.authoring.RuleTemplates;
 import org.jspecify.annotations.Nullable;
@@ -30,9 +31,10 @@ import org.junit.jupiter.api.Test;
  * PLAN-feature-rule-editor-add-rule-action test 2) against this corpus: (a) it names exactly the
  * fields the two schemas declare, the set derived here from the schema files by rule R, never from
  * a hand list; (b) {@link RuleCanonicalizer} keeps its key order (the template is canonical by
- * construction); (c) its header is {@link RuleFileHeader#HEADER} and the first two lines of every
- * rule file; (d) every rule id of each family passes that family's grammar, and a COREJ id takes no
- * suffix. A schema that grows a field reds (a) until the template names it.
+ * construction); (c) its header, made from this corpus's own {@code LICENSE} (the authoring jar
+ * carries no licence text: PK-C2), is {@link RuleFileHeader#HEADER} and the first two lines of
+ * every rule file; (d) every rule id of each family passes that family's grammar, and a COREJ id
+ * takes no suffix. A schema that grows a field reds (a) until the template names it.
  *
  * <p>
  * Rule R: recurse through declared {@code properties}, through {@code $ref}, through {@code allOf},
@@ -53,6 +55,9 @@ class RuleTemplateSchemaTest
     private static final Path CHECKS = Path.of("rules-src", "checks");
 
     private static final Path DOCS = Path.of("rules-src", "docs");
+
+    /** The corpus licence the template's header is made from. */
+    private static final Path LICENSE = Path.of("rules-src", CorpusLicenseText.FILE);
 
     /** Floor of the walk, so a wrong directory cannot pass over nothing. */
     private static final int MIN_CHECK_FILES = 3000;
@@ -90,8 +95,9 @@ class RuleTemplateSchemaTest
                 "the union of Check's variants and the authority tree: " + checkFields);
         for (String id : IDS)
         {
-            assertEquals(checkFields, templatePaths(RuleTemplates.general(id)), id);
-            assertEquals(schemaPaths(doc), templatePaths(RuleTemplates.generalDocs(id)), id);
+            assertEquals(checkFields, templatePaths(RuleTemplates.general(id, license())), id);
+            assertEquals(schemaPaths(doc), templatePaths(RuleTemplates.generalDocs(id, license())),
+                    id);
         }
     }
 
@@ -291,7 +297,7 @@ class RuleTemplateSchemaTest
     {
         for (String id : IDS)
         {
-            String template = RuleTemplates.general(id);
+            String template = RuleTemplates.general(id, license());
             List<String> warnings = new ArrayList<>();
             Set<String> unknown = new LinkedHashSet<>();
             String canonical = RuleCanonicalizer.canonicalize(template, warnings, unknown);
@@ -335,17 +341,30 @@ class RuleTemplateSchemaTest
     // ---- (c) the header ------------------------------------------------------------------------
 
 
+    /** This corpus's licence, parsed from {@code rules-src/LICENSE} by the authoring parser. */
+    static CorpusLicenseText license() throws IOException
+    {
+        return CorpusLicenseText.parse(Files.readString(LICENSE, StandardCharsets.UTF_8));
+    }
+
+
     @Test
     void theHeaderIsTheCorpusHeader() throws IOException
     {
-        assertEquals(RuleFileHeader.HEADER, RuleTemplates.HEADER);
+        String header = license().ruleFileHeader();
+        assertEquals(RuleFileHeader.HEADER, header);
+        for (String id : IDS)
+        {
+            assertTrue(RuleTemplates.general(id, license()).startsWith(header), id);
+            assertTrue(RuleTemplates.generalDocs(id, license()).startsWith(header), id);
+        }
         List<Path> files = yamlFiles(CHECKS);
         files.addAll(yamlFiles(DOCS));
         assertTrue(files.size() >= 2 * MIN_CHECK_FILES * 9 / 10, "walked " + files.size());
         List<String> without = new ArrayList<>();
         for (Path f : files)
         {
-            if (!Files.readString(f, StandardCharsets.UTF_8).startsWith(RuleTemplates.HEADER))
+            if (!Files.readString(f, StandardCharsets.UTF_8).startsWith(header))
             {
                 without.add(f.toString());
             }
