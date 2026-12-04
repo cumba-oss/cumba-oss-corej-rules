@@ -31,7 +31,7 @@ import net.cumba.corej.core.RulePackageManifest;
  *                  │                                                 trim, manifest + licence)
  *                  ├── RuleExprGenerator.write ──&gt; rules/ + packages.json          (all families)
  *                  └── RuleExprGenerator.write ──&gt; rules-release/ + packages.json  (minus DRAFT)
- *                                                    + LICENSE beside both
+ *                                                    + LICENSE beside both, source/ in the release
  * </pre>
  *
  * <p>
@@ -40,8 +40,9 @@ import net.cumba.corej.core.RulePackageManifest;
  * {@code cumba-corej-authoring} module ({@code PackageAssembler}, {@code PackageExporter},
  * {@code PackageManifestBuilder}), which the rule editor's package export runs too. The driver
  * reads the corpus's inputs off disk — the tree, {@code package-standards.json}, the licence, the
- * id-map registers (absent here: an empty map) — writes the two trees and copies the licence file.
- * The manifest carries no corpus component (null: no {@code corpus} key).
+ * id-map registers, the {@code corpus.provenance} switch — writes the two trees, copies the licence
+ * file and writes the release tree's source bundle ({@link RuleSourceBundleWriter}, which stays
+ * here: PK-C8).
  * </p>
  *
  * <p>
@@ -138,13 +139,16 @@ public final class RuleCorpusGenerator
         // PK-C2: the licence section is the corpus's own LICENSE, parsed by the one parser
         CorpusLicenseText license = CorpusLicenseText
                 .parse(Files.readString(LICENSE, StandardCharsets.UTF_8));
+        // PLAN-feature-rule-view-source-docs RSD-C17: the corpus build's provenance rides every
+        // manifest it writes (off only where the build says so: the OSS twin's release, RSD-Q4 (b))
+        RulePackageManifest.Corpus corpus = RuleSourceBundleWriter.provenance();
+        System.out.printf(Locale.ROOT, "[assemble] corpus provenance %s%n", corpus);
 
         // One assembly, two trees: the release tree is the full tree's packages minus the
         // unreleased families — a subset of the same texts, never a re-derivation, so the released
         // bytes are the very bytes the corpus tests validated. UG-6 (UG-D7): a family in neither
         // roster fails the generation, never ships by default.
-        // PK-C8: no corpus component here (null: the manifests carry no corpus key)
-        PackageExporter.Trees trees = PackageExporter.corpus(assembler.packages(), license, null,
+        PackageExporter.Trees trees = PackageExporter.corpus(assembler.packages(), license, corpus,
                 RuleIdMapPackaging.load());
         for (RulePackageManifest.Entry e : trees.full().manifest().packages())
         {
@@ -163,6 +167,12 @@ public final class RuleCorpusGenerator
         CorpusLicense.copyFile(LICENSE, outputDir);
         CorpusLicense.copyFile(LICENSE, releaseDir);
         System.out.printf(Locale.ROOT, "[release] %s%n", trees.release().report());
+        // RSD-C3: the release tree's source bundle, after its packages (it is derived from them)
+        RuleSourceBundleWriter.Summary bundle = RuleSourceBundleWriter.writeData(releaseDir,
+                Path.of("rules-src"), SourceDocumentVocabulary.load(), corpus);
+        System.out.printf(Locale.ROOT, "[source] %s: %s rules, %d references%n",
+                releaseDir.resolve(RuleSourceBundleWriter.DIR), bundle.counts(),
+                bundle.references());
     }
 
 }

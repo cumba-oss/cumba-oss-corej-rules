@@ -13,9 +13,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.cumba.corej.core.RulePackageManifest;
+import net.cumba.corej.core.RuleSourceBundleCheck;
 import net.cumba.corej.core.expr.convert.CorpusLicense;
 import net.cumba.corej.define.conformance.rule.DefineRulePackageManifest;
 import net.cumba.corej.define.conformance.rule.RuleRepository;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -39,11 +42,25 @@ import org.junit.jupiter.api.Test;
 class DefineRuleCorpusRoundTripTest
 {
 
+    /**
+     * The generated tree's own corpus provenance (an input of the generation, RSD-C17 of
+     * {@code PLAN-feature-rule-view-source-docs.md}), so the reproduction carries it.
+     */
+    private static RulePackageManifest.@Nullable Corpus generatedCorpus() throws IOException
+    {
+        DefineRulePackageManifest.Corpus c = DefineRulePackageManifest
+                .load(DefineRuleCorpusGenerator.target()).corpus();
+        return c == null ? null
+                : new RulePackageManifest.Corpus(c.commit(), c.version(), c.commitTime(),
+                        c.dirty());
+    }
+
+
     @Test
     void regeneratingFromSourceReproducesTheCommittedCorpusByteForByte() throws IOException
     {
-        DefineRuleCorpusGenerator.Result result = DefineRuleCorpusGenerator
-                .generate(RuleRepository.loadDirectory(DefineRuleCorpusGenerator.SOURCE));
+        DefineRuleCorpusGenerator.Result result = DefineRuleCorpusGenerator.generate(
+                RuleRepository.loadDirectory(DefineRuleCorpusGenerator.SOURCE), generatedCorpus());
 
         assertFalse(result.files().isEmpty(),
                 "no packages discovered from " + DefineRuleCorpusGenerator.SOURCE.toAbsolutePath()
@@ -83,6 +100,19 @@ class DefineRuleCorpusRoundTripTest
         assertEquals(expected, onDisk,
                 "rules-define/ does not hold exactly the generated files — a stale package left"
                         + " behind is still loadable, so this is a correctness gate, not tidiness");
+    }
+
+
+    /**
+     * RSD-C3 / RSD-C16: {@code rules-define/source/} holds exactly what its {@code MANIFEST.json}
+     * lists (a stale file reds), its rule ids are the packages' ids, its hashes the packages'
+     * entries', its texts the authored files ({@link RuleSourceBundleCheck}).
+     */
+    @Test
+    void theSourceBundleHoldsExactlyTheShippedRulesAsAuthored() throws IOException
+    {
+        assertEquals(List.of(), RuleSourceBundleCheck.problems(DefineRuleCorpusGenerator.target(),
+                RuleSourceBundleCheck.defineSource(DefineRuleCorpusGenerator.SOURCE), true));
     }
 
 

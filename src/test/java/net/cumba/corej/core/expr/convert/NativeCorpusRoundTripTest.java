@@ -76,8 +76,11 @@ class NativeCorpusRoundTripTest
         assertFalse(nativeShaped.isEmpty(), "no packages discovered from rules-src");
         entries.sort(Comparator.comparing(RulePackageManifest.Entry::file));
 
-        RuleExprGenerator.generate(nativeShaped, new RulePackageManifest("rules-src", entries),
-                aStagingDir);
+        // the corpus provenance is an input of the generation (the build's git state,
+        // PLAN-feature-rule-view-source-docs RSD-C17), not derived from rules-src: the reproduction
+        // carries the generated tree's own
+        RuleExprGenerator.generate(nativeShaped, new RulePackageManifest("rules-src", entries)
+                .withCorpus(RulePackageManifest.load(RULES_DIR).corpus()), aStagingDir);
 
         List<String> files = new ArrayList<>(nativeShaped.keySet());
         files.add(RulePackageManifest.FILE_NAME);

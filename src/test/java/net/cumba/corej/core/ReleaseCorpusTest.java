@@ -531,4 +531,264 @@ class ReleaseCorpusTest
                         + differing);
     }
 
+    // ------------------------------------------------------------------
+    // PLAN-feature-rule-view-source-docs: the source bundle and the provenance (RSD-C3, C16, C17)
+    // ------------------------------------------------------------------
+
+    private static final ObjectMapper BUNDLE_JSON = new ObjectMapper();
+
+    private static final Path RULES_SRC = Path.of("rules-src");
+
+    /**
+     * RSD-C3 / RSD-C16: {@code rules-release/source/} holds exactly what its {@code MANIFEST.json}
+     * lists, per family exactly the released packages' rule ids (no DRAFT), every rule's hash the
+     * one of its package entries, its check and docs texts the authored files.
+     */
+    @Test
+    void theSourceBundleHoldsExactlyTheShippedRulesAsAuthored() throws IOException
+    {
+        assertEquals(List.of(), RuleSourceBundleCheck.problems(CorpusPaths.releaseRules(),
+                RuleSourceBundleCheck.dataSource(RULES_SRC), false));
+    }
+
+    /**
+     * The number of shipped rules whose entry differs between the packages placing them, measured
+     * 2026-12-03 (Q11 P2): all COREJ, all a per-standard-version {@code Scope}. RSD-C17 assumed
+     * none (2026-11-18: 0 of 7 533); the report records the hash of the package a run loaded, and
+     * the bundle carries one hash per package ({@code ruleHashes}).
+     */
+    private static final int RULES_WITH_PER_PACKAGE_ENTRIES = 289;
+
+    /**
+     * RSD-C17's "one rule, one entry", as measured: exactly {@link #RULES_WITH_PER_PACKAGE_ENTRIES}
+     * rules carry a different entry in two of their packages, every one a COREJ rule whose entries
+     * differ in {@code Scope} only. A new divergence (another family, another key) reds here.
+     */
+    @Test
+    void ruleEntriesDifferAcrossPackagesOnlyInTheMeasuredScopes() throws IOException
+    {
+        java.util.Map<String, java.util.Map<String, JsonNode>> placements = new java.util.TreeMap<>();
+        for (RulePackageManifest.Entry e : RulePackageManifest.load(CorpusPaths.releaseRules())
+                .packages())
+        {
+            JsonNode pkg = BUNDLE_JSON
+                    .readTree(CorpusPaths.releaseRules().resolve(e.file()).toFile());
+            pkg.path("rules").properties()
+                    .forEach(r -> placements
+                            .computeIfAbsent(r.getKey(), _ -> new java.util.TreeMap<>())
+                            .put(e.file(), r.getValue()));
+        }
+        Set<String> differing = new TreeSet<>();
+        Set<String> keys = new TreeSet<>();
+        placements.forEach((id, byFile) ->
+        {
+            if (new java.util.HashSet<>(byFile.values()).size() > 1)
+            {
+                differing.add(id);
+                keys.addAll(differingKeys(byFile.values()));
+            }
+        });
+        assertEquals(RULES_WITH_PER_PACKAGE_ENTRIES, differing.size(),
+                "rules whose entry differs between packages");
+        assertTrue(differing.stream().allMatch(id -> id.startsWith("COREJ-")),
+                String.valueOf(differing));
+        assertEquals(Set.of("Scope"), keys, "the keys that differ");
+    }
+
+
+    /**
+     * The top-level keys on which the entries of one rule differ: the UNION of every placement's
+     * keys, so a key one placement lacks counts (Q11 review L1-2).
+     */
+    static Set<String> differingKeys(java.util.Collection<JsonNode> aEntries)
+    {
+        JsonNode first = aEntries.iterator().next();
+        Set<String> keys = new TreeSet<>();
+        for (JsonNode other : aEntries)
+        {
+            Set<String> names = new TreeSet<>();
+            first.fieldNames().forEachRemaining(names::add);
+            other.fieldNames().forEachRemaining(names::add);
+            for (String k : names)
+            {
+                if (!java.util.Objects.equals(other.get(k), first.get(k)))
+                {
+                    keys.add(k);
+                }
+            }
+        }
+        return keys;
+    }
+
+
+    @Test
+    void aKeyMissingFromALaterPlacementIsADifferingKey() throws IOException
+    {
+        JsonNode first = BUNDLE_JSON.readTree("{\"Scope\": 1, \"Check\": 2}");
+        JsonNode later = BUNDLE_JSON.readTree("{\"Scope\": 1}");
+        assertEquals(Set.of("Check"), differingKeys(List.of(first, later)));
+        assertEquals(Set.of("Check"), differingKeys(List.of(later, first)));
+    }
+
+
+    /** A copy of the release tree (packages, manifests, bundle) to plant a defect in. */
+    private static Path copyOfReleaseTree(Path aTemp) throws IOException
+    {
+        Path from = CorpusPaths.releaseRules();
+        Path to = Files.createDirectories(aTemp.resolve("rules-release"));
+        try (Stream<Path> s = Files.walk(from))
+        {
+            for (Path p : s.toList())
+            {
+                Path target = to.resolve(from.relativize(p).toString());
+                if (Files.isDirectory(p))
+                {
+                    Files.createDirectories(target);
+                }
+                else
+                {
+                    Files.copy(p, target);
+                }
+            }
+        }
+        return to;
+    }
+
+
+    private static com.fasterxml.jackson.databind.node.ObjectNode readGz(Path aFile)
+        throws IOException
+    {
+        try (java.io.InputStream in = new java.util.zip.GZIPInputStream(
+                Files.newInputStream(aFile)))
+        {
+            return (com.fasterxml.jackson.databind.node.ObjectNode) BUNDLE_JSON.readTree(in);
+        }
+    }
+
+
+    private static void writeGz(Path aFile, JsonNode aRoot) throws IOException
+    {
+        try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(
+                Files.newOutputStream(aFile)))
+        {
+            out.write(BUNDLE_JSON.writeValueAsBytes(aRoot));
+        }
+    }
+
+
+    private static List<String> problemsOf(Path aTree) throws IOException
+    {
+        return RuleSourceBundleCheck.problems(aTree, RuleSourceBundleCheck.dataSource(RULES_SRC),
+                false);
+    }
+
+
+    /**
+     * The planted controls of section 5.1: a rule removed from the bundle, a DRAFT rule added, a
+     * stale file left in {@code source/} (which the writer's delete-and-recreate removes), the
+     * {@code -A} sibling holding its base's text, and a package entry altered in one package each
+     * red the bundle check.
+     */
+    @Test
+    void theBundleCheckRedsEachPlantedDefect(@TempDir Path aTemp) throws IOException
+    {
+        Path source = CorpusPaths.releaseRules()
+                .resolve(net.cumba.corej.core.expr.convert.RuleSourceBundleWriter.DIR);
+        Path cdiscGz = Path
+                .of(net.cumba.corej.core.expr.convert.RuleSourceBundleWriter.familyFile("CDISC"));
+
+        Path removed = copyOfReleaseTree(aTemp.resolve("removed"));
+        com.fasterxml.jackson.databind.node.ObjectNode cdisc = readGz(
+                removed.resolve("source").resolve(cdiscGz));
+        cdisc.remove("CDISC-AD0040-A");
+        writeGz(removed.resolve("source").resolve(cdiscGz), cdisc);
+        assertTrue(
+                problemsOf(removed).stream().anyMatch(p -> p.contains("missing [CDISC-AD0040-A]")),
+                () -> "an id removed from the bundle: " + safe(removed));
+
+        Path draft = copyOfReleaseTree(aTemp.resolve("draft"));
+        com.fasterxml.jackson.databind.node.ObjectNode withDraft = readGz(
+                draft.resolve("source").resolve(cdiscGz));
+        withDraft.set("DRAFT-X-0001", withDraft.get("CDISC-AD0040").deepCopy());
+        writeGz(draft.resolve("source").resolve(cdiscGz), withDraft);
+        assertTrue(problemsOf(draft).stream().anyMatch(p -> p.contains("extra [DRAFT-X-0001]")),
+                () -> "a DRAFT rule added: " + safe(draft));
+
+        Path stale = copyOfReleaseTree(aTemp.resolve("stale"));
+        Files.writeString(stale.resolve("source").resolve("rule-source-draft.json.gz"), "stale");
+        assertFalse(problemsOf(stale).isEmpty(), "a stale file in source/");
+        net.cumba.corej.core.expr.convert.RuleSourceBundleWriter.writeData(stale, RULES_SRC,
+                net.cumba.corej.core.expr.convert.SourceDocumentVocabulary.load(),
+                RulePackageManifest.load(stale).corpus());
+        assertFalse(Files.exists(stale.resolve("source").resolve("rule-source-draft.json.gz")),
+                "the writer deletes and recreates source/");
+        assertEquals(List.of(), problemsOf(stale), "a rewritten bundle is sound");
+
+        Path base = copyOfReleaseTree(aTemp.resolve("base"));
+        com.fasterxml.jackson.databind.node.ObjectNode baseText = readGz(
+                base.resolve("source").resolve(cdiscGz));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) baseText.get("CDISC-AD0040-A"))
+                .set("check", baseText.get("CDISC-AD0040").get("check"));
+        writeGz(base.resolve("source").resolve(cdiscGz), baseText);
+        assertTrue(
+                problemsOf(base).stream()
+                        .anyMatch(p -> p.startsWith("CDISC-AD0040-A: the bundle's check")),
+                () -> "the -A sibling holding its base's text: " + safe(base));
+
+        Path altered = copyOfReleaseTree(aTemp.resolve("altered"));
+        Path pkg = altered.resolve("rules-cdisc-adamig-1-3.json");
+        com.fasterxml.jackson.databind.node.ObjectNode tree = (com.fasterxml.jackson.databind.node.ObjectNode) BUNDLE_JSON
+                .readTree(pkg.toFile());
+        String id = tree.path("rules").properties().iterator().next().getKey();
+        ((com.fasterxml.jackson.databind.node.ObjectNode) tree.path("rules").path(id))
+                .put("Description", "altered in one package");
+        Files.writeString(pkg, BUNDLE_JSON.writeValueAsString(tree), UTF_8);
+        assertTrue(problemsOf(altered).stream().anyMatch(p -> p.startsWith(id + ": ruleHash")),
+                () -> "an entry altered in one package: " + safe(altered));
+        assertTrue(Files.isDirectory(source), "the generated bundle exists");
+
+        // Q11 review L1-3: family, coreVersion, checkTree and docsTree are checked too
+        for (String[] plant : new String[][]
+        {
+                {
+                        "family", "the bundle's family"
+                },
+                {
+                        "coreVersion", "the bundle's coreVersion"
+                },
+                {
+                        "checkTree", "the bundle's checkTree"
+                },
+                {
+                        "docsTree", "the bundle's docsTree"
+                }
+        })
+        {
+            Path tree2 = copyOfReleaseTree(aTemp.resolve("field-" + plant[0]));
+            com.fasterxml.jackson.databind.node.ObjectNode bundle = readGz(
+                    tree2.resolve("source").resolve(cdiscGz));
+            ((com.fasterxml.jackson.databind.node.ObjectNode) bundle.get("CDISC-AD0040"))
+                    .put(plant[0], "planted");
+            writeGz(tree2.resolve("source").resolve(cdiscGz), bundle);
+            assertTrue(
+                    problemsOf(tree2).stream()
+                            .anyMatch(p -> p.startsWith("CDISC-AD0040: " + plant[1])),
+                    () -> plant[0] + " planted: " + safe(tree2));
+        }
+    }
+
+
+    private static String safe(Path aTree)
+    {
+        try
+        {
+            List<String> p = problemsOf(aTree);
+            return p.size() > 5 ? p.subList(0, 5) + " ..." : p.toString();
+        }
+        catch (IOException e)
+        {
+            return e.toString();
+        }
+    }
+
 }

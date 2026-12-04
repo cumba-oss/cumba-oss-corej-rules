@@ -388,8 +388,10 @@ class RuleSrcExpressionWriterCorpusTest
         entries.sort(Comparator.comparing(RulePackageManifest.Entry::file));
 
         Path emitted = staging.resolve("native");
-        RuleExprGenerator.generate(nativeShaped, new RulePackageManifest("rules-src", entries),
-                emitted);
+        // the corpus provenance is an input of the generation (the build's git state,
+        // PLAN-feature-rule-view-source-docs RSD-C17): the reproduction carries the tree's own
+        RuleExprGenerator.generate(nativeShaped, new RulePackageManifest("rules-src", entries)
+                .withCorpus(RulePackageManifest.load(RULES_DIR).corpus()), emitted);
 
         List<String> files = new ArrayList<>(nativeShaped.keySet());
         files.add(RulePackageManifest.FILE_NAME);

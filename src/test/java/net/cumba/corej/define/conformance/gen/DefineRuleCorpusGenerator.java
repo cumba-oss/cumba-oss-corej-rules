@@ -17,11 +17,15 @@ import java.util.SequencedMap;
 import java.util.TreeSet;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.LfOutput;
+import net.cumba.corej.core.RulePackageManifest;
 import net.cumba.corej.core.expr.convert.CorpusLicense;
+import net.cumba.corej.core.expr.convert.RuleSourceBundleWriter;
+import net.cumba.corej.core.expr.convert.SourceDocumentVocabulary;
 import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.rule.DefineRulePackage;
 import net.cumba.corej.define.conformance.rule.DefineRulePackageManifest;
 import net.cumba.corej.define.conformance.rule.RuleRepository;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Offline developer tool — the Define-XML counterpart of
@@ -122,7 +126,10 @@ public final class DefineRuleCorpusGenerator
         Path target = args.length > 0 && !args[0].isBlank() ? Path.of(args[0]) : target();
 
         Files.createDirectories(target);
-        Result result = generate(RuleRepository.loadDirectory(SOURCE));
+        // PLAN-feature-rule-view-source-docs RSD-C17: the corpus build's provenance, as the data
+        // corpus records it
+        RulePackageManifest.Corpus corpus = RuleSourceBundleWriter.provenance();
+        Result result = generate(RuleRepository.loadDirectory(SOURCE), corpus);
         for (Map.Entry<String, String> file : result.files().entrySet())
         {
             Files.writeString(target.resolve(file.getKey()), file.getValue(),
@@ -134,6 +141,11 @@ public final class DefineRuleCorpusGenerator
         System.out.println(
                 "[define-gen] " + result.files().size() + " package(s), " + result.placements()
                         + " placements from " + result.sourceCount() + " authored rules");
+        // RSD-C3: the source bundle, after the packages it is derived from (RSD-F26)
+        RuleSourceBundleWriter.Summary bundle = RuleSourceBundleWriter.writeDefine(target, SOURCE,
+                SourceDocumentVocabulary.load(), corpus);
+        System.out.println("[define-gen] " + target.resolve(RuleSourceBundleWriter.DIR) + ": "
+                + bundle.counts() + " rules, " + bundle.references() + " references");
     }
 
     /**
@@ -154,8 +166,35 @@ public final class DefineRuleCorpusGenerator
     {
     }
 
-    /** Pure assembly: authored rules in, corpus text out. No filesystem writes. */
+    /**
+     * {@link #generate(List, RulePackageManifest.Corpus)} without corpus provenance.
+     *
+     * @param aAuthored
+     *            the authored rules
+     * @return the corpus text
+     * @throws IOException
+     *             if a package cannot be serialised
+     */
     public static Result generate(List<ConformanceRule> aAuthored) throws IOException
+    {
+        return generate(aAuthored, null);
+    }
+
+
+    /**
+     * Pure assembly: authored rules in, corpus text out. No filesystem writes.
+     *
+     * @param aAuthored
+     *            the authored rules
+     * @param aCorpus
+     *            the corpus build's provenance for {@code packages.json}, or {@code null} for none
+     * @return the corpus text
+     * @throws IOException
+     *             if a package cannot be serialised
+     */
+    public static Result generate(List<ConformanceRule> aAuthored,
+            RulePackageManifest.@Nullable Corpus aCorpus)
+        throws IOException
     {
         // Absent, not null. The CDISC corpus emits no nulls at all, and an absent field
         // deserializes to null anyway, so this keeps the two corpora stylistically identical
@@ -214,8 +253,19 @@ public final class DefineRuleCorpusGenerator
         // the licence section rides on the manifest only — never in a package, which every
         // engine reads strictly (CorpusLicense)
         String manifest = CorpusLicense.withLicense(mapper.writeValueAsString(
-                new DefineRulePackageManifest("rules-define-src", entries)) + "\n");
+                new DefineRulePackageManifest("rules-define-src", entries, defineCorpus(aCorpus)))
+                + "\n");
         return new Result(files, manifest, aAuthored.size(), placements);
+    }
+
+
+    /** The data corpus' provenance record in the Define-XML manifest's own shape. */
+    private static DefineRulePackageManifest.@Nullable Corpus defineCorpus(
+            RulePackageManifest.@Nullable Corpus aCorpus)
+    {
+        return aCorpus == null ? null
+                : new DefineRulePackageManifest.Corpus(aCorpus.commit(), aCorpus.version(),
+                        aCorpus.commitTime(), aCorpus.dirty());
     }
 
 

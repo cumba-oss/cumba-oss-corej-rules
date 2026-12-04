@@ -133,6 +133,30 @@ Consequences you will see in the code:
 
 Everything removed is still enforced internally over the whole corpus.
 
+## The source bundle and the corpus provenance — built here, not released
+
+Beside its packages, the build writes a **`source/`** directory into `target/rules-release/`
+and `target/rules-define/` (`RuleSourceBundleWriter`, deleted and recreated on every build):
+
+- `rule-source-<family>.json.gz` (data: `cdisc`, `corej`, `fda`, `pmda`; Define-XML: `define`) —
+  per **full** rule id the authored check YAML and docs YAML (`null` without a docs file), their
+  parsed trees, the check's `Core.Version` and the rule's content hash (`RuleContentHash` of its
+  package entry: the value the engine records per rule as the report's `rule_hash`);
+- `references.json` — per rule id its typed source references (`SourceReferenceClassifier`),
+  each with its line in the check or docs text;
+- `documents.json` — the document vocabulary, from the authored `rules-src/source-documents.yaml`
+  (names, versions, hashes, page counts, id grammars, codes, URLs; never document text);
+- `MANIFEST.json` — format version, counts per family, the file list.
+
+The census `SourceReferenceCensusTest` types every shipped reference or lists it in
+`src/test/resources/registers/source-reference-exceptions.tsv` (exact, measured on this corpus).
+
+⛔ **The release does not carry them** (owner ruling, 2026-11-18): the two assemblies do not
+include `source/`, and the pom sets `corpus.provenance` to `false`, so no `packages.json` carries a
+`corpus` key (commit, version, commit time, dirty) and a report names no corpus commit; it still
+records `rule_hash` per rule. `OssReleaseContentTest` pins both. Switching the release over is the
+two assembly includes and the property.
+
 ## Building
 
 ```bash

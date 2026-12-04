@@ -347,6 +347,14 @@
              corej.corpus.dir (all families, so the drafts stay lint-scanned and executed); the
              assembly packs THIS one. See CorpusPaths.releaseRules(). -->
         <corej.release.corpus.dir>${project.build.directory}/rules-release</corej.release.corpus.dir>
+        <!-- PLAN-feature-rule-view-source-docs RSD-C17 / RSD-Q4 (b): the generators can write the
+             corpus build's provenance (commit, version, commit time, dirty, from this build's
+             git.properties) into every packages.json they write and into source/MANIFEST.json.
+             OFF in this repository: the owner ruled (2026-11-18) that the public release carries
+             neither the provenance key nor the source/ bundle, so its manifests stay without the
+             key (byte-unchanged) and the assemblies do not ship source/. OssReleaseContentTest
+             pins both. -->
+        <corpus.provenance>false</corpus.provenance>
         <!-- The engine commit RuleCorpusGenerator must be assembled by (AuthoringProvenance:
              a core / authoring jar from another commit, or from a dirty tree, refuses to start).
              Empty = informational only (a blank value is a no-op). The exec below forks a JVM,
@@ -2122,6 +2130,9 @@
                         <generateGitPropertiesFile>true</generateGitPropertiesFile>
                         <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
                         <dateFormat>yyyy-MM-dd'T'HH:mm:ss'Z'</dateFormat>
+                        <!-- Q11 review L2-4: the format says Z, so the time must be UTC, not the
+                             build machine's zone -->
+                        <dateFormatTimeZone>UTC</dateFormatTimeZone>
                         <failOnNoGitDirectory>false</failOnNoGitDirectory>
                         <includeOnlyProperties>
                             <includeOnlyProperty>git.commit.id</includeOnlyProperty>
@@ -2130,6 +2141,9 @@
                             <includeOnlyProperty>git.commit.time</includeOnlyProperty>
                             <includeOnlyProperty>git.build.time</includeOnlyProperty>
                             <includeOnlyProperty>git.total.commit.count</includeOnlyProperty>
+                            <!-- RSD-C17: the generators record whether the corpus was built from
+                                 a working tree with uncommitted changes -->
+                            <includeOnlyProperty>git.dirty</includeOnlyProperty>
                         </includeOnlyProperties>
                     </configuration>
                 </plugin>
@@ -2511,6 +2525,9 @@
                         <configuration>
                             <arguments>
                                 <argument>-Dcorej.authoring.expectedCommit=${corej.authoring.expectedCommit}</argument>
+                                <argument>-Dcorpus.provenance=${corpus.provenance}</argument>
+                                <argument>-Dcorpus.version=${project.version}</argument>
+                                <argument>-Dcorpus.gitProperties=${project.build.outputDirectory}/git.properties</argument>
                                 <argument>-classpath</argument>
                                 <classpath />
                                 <argument>net.cumba.corej.core.expr.convert.RuleCorpusGenerator</argument>
@@ -2527,6 +2544,9 @@
                         </goals>
                         <configuration>
                             <arguments>
+                                <argument>-Dcorpus.provenance=${corpus.provenance}</argument>
+                                <argument>-Dcorpus.version=${project.version}</argument>
+                                <argument>-Dcorpus.gitProperties=${project.build.outputDirectory}/git.properties</argument>
                                 <argument>-classpath</argument>
                                 <classpath />
                                 <argument>net.cumba.corej.define.conformance.gen.DefineRuleCorpusGenerator</argument>
