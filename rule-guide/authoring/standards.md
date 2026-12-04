@@ -147,5 +147,6 @@ authored, that is where it went.
 
 ---
 
-**Next:** back to [Anatomy of a rule](../getting-started/anatomy-of-a-rule.md), or on to
-[Scenarios](../testing/scenarios.md) to prove the rule works.
+**Next:** [Packages and export](packages.md) — what a package is, creating one in the rule
+editor, and exporting it — or back to [Anatomy of a rule](../getting-started/anatomy-of-a-rule.md),
+or on to [Scenarios](../testing/scenarios.md) to prove the rule works.
