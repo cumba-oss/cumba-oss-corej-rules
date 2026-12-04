@@ -12,7 +12,9 @@ package net.cumba.corej.core.expr.convert;
  * ({@link RuleSrcExpressionWriter}, {@link RedundantAbsenceGuardStripper}, and the internal
  * corpus's backfills and editing scripts) keep every untouched line, so it survives them unchanged.
  * The COREJ generator emits it for the files it writes, and {@code AuthoredRuleLicenseHeaderTest}
- * holds every authored file to exactly this text.
+ * holds every authored file to exactly this text. It is the corpus's licence as the rule editor
+ * writes it into a new rule (the authoring {@code CorpusLicenseText.ruleFileHeader()} of
+ * {@code rules-src/LICENSE}): {@link RuleTemplateSchemaTest} holds the two equal.
  * </p>
  */
 public final class RuleFileHeader
