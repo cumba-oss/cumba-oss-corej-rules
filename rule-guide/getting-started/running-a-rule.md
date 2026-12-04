@@ -13,8 +13,9 @@
        (comma-separated Core.Id PREFIXES, startsWith); family subtree + per-family factory
        classes from the class list and the resource tree.
      · the four execution states and their wording: ExecutionVerdictCheck.verify / Outcome.
-     · parking: RuleStorageAssembler.dropParkedRules ("[assemble] N rule(s) parked by
-       Executability: \"Not Executable\"").
+     · parking: the authoring PackageAssembler drops a parked rule before discovery
+       (parkedRules); the corpus driver RuleStorageAssembler prints "[assemble] N rule(s) parked
+       by Executability: \"Not Executable\"".
      · package membership: AbstractRuleTestSuitesFactory ~line 830, pkg.containsKey(coreId).
      · the validator: CdiscValidate.printUsage (option spellings), --rules-dir / COREJ_RULES_DIR
        / corej.rules.dir, and the exit-code contract (0 success / 1 failure / 2 usage) read off

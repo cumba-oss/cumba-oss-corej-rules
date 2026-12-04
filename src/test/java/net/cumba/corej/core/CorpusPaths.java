@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
+import net.cumba.corej.authoring.RuleFamily;
 
 /**
  * The one place that resolves where the <em>generated</em> rule corpora live.
@@ -77,12 +78,18 @@ public final class CorpusPaths
      * directories on disk ({@code rules-src/checks/*}, the scenario family directories) to equal
      * {@link #RELEASED_FAMILIES} ∪ {@link #UNRELEASED_FAMILIES}, the two disjoint — so a sixth
      * family reds there instead of being skipped by every gate, and the release split
-     * ({@code RuleCorpusGenerator}) refuses a family in neither roster instead of shipping it.
+     * ({@code RuleCorpusGenerator}) refuses a family in neither roster instead of shipping it. ⭐
+     * Since {@code PLAN-feature-rule-editor-packaging} P2 (PK-C2) the roster lives in the engine's
+     * {@code cumba-corej-authoring} module ({@link RuleFamily#RELEASED}, which the rule editor's
+     * package export reads too); this constant re-exports it for the corpus tests.
      */
-    public static final List<String> RELEASED_FAMILIES = List.of("CDISC", "COREJ", "FDA", "PMDA");
+    public static final List<String> RELEASED_FAMILIES = RuleFamily.RELEASED;
 
-    /** UG-6: the families authored and tested here but never released (UG-D7). */
-    public static final List<String> UNRELEASED_FAMILIES = List.of(UNRELEASED_FAMILY);
+    /**
+     * UG-6: the families authored and tested here but never released (UG-D7) — re-exported from
+     * {@link RuleFamily#UNRELEASED} (PK-C2).
+     */
+    public static final List<String> UNRELEASED_FAMILIES = RuleFamily.UNRELEASED;
 
     /**
      * UG-6: the publisher families — the released families minus our own {@code COREJ}; the scope

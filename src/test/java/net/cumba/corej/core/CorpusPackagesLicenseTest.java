@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.cumba.corej.authoring.CorpusLicenseText;
 import net.cumba.corej.core.expr.convert.CorpusLicense;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,6 +38,29 @@ class CorpusPackagesLicenseTest
         assertTree(CorpusPaths.rules(), dataLicense);
         assertTree(CorpusPaths.releaseRules(), dataLicense);
         assertTree(CorpusPaths.defineRules(), defineLicense);
+    }
+
+
+    /**
+     * PK-C2 ({@code PLAN-feature-rule-editor-packaging}, RV-Q42-Q43 M5): the generators write the
+     * licence section parsed from the corpus's own {@code LICENSE} by the authoring module's one
+     * parser, while the define generator and this guard read {@link CorpusLicense}'s constants — so
+     * the constants must state exactly what both source trees' {@code LICENSE} files say.
+     */
+    @Test
+    void theConstantsAreWhatTheLicenseFilesSay() throws IOException
+    {
+        Path module = CorpusPaths.moduleDir();
+        for (String tree : new String[]
+        {
+                "rules-src", "rules-define-src"
+        })
+        {
+            CorpusLicenseText parsed = CorpusLicenseText.parse(Files.readString(
+                    module.resolve(tree).resolve(CorpusLicense.FILE), StandardCharsets.UTF_8));
+            assertEquals(CorpusLicense.COPYRIGHT, parsed.copyright(), tree + "/LICENSE line 1");
+            assertEquals(CorpusLicense.SPDX, parsed.spdx(), tree + "/LICENSE line 5");
+        }
     }
 
 

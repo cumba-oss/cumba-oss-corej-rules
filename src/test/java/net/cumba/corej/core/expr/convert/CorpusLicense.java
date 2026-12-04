@@ -1,19 +1,12 @@
 package net.cumba.corej.core.expr.convert;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Iterator;
-import java.util.Map;
-import net.cumba.corej.core.LfOutput;
+import java.nio.file.StandardCopyOption;
+import net.cumba.corej.authoring.CorpusLicenseText;
 
 /**
  * The licence section of a generated {@code packages.json} — the data corpus's
@@ -29,12 +22,20 @@ import net.cumba.corej.core.LfOutput;
  * never as a component of the manifest records, and its guard reads the raw file: a record would
  * drop the section on read and on write alike.
  * </p>
+ *
+ * <p>
+ * ⭐ Since {@code PLAN-feature-rule-editor-packaging} P2 the section is built by the engine's
+ * {@code cumba-corej-authoring} module ({@link CorpusLicenseText}), whose values the generators
+ * parse from the corpus's own {@code rules-src/LICENSE} (PK-C2). The two constants stay here as the
+ * corpus's statement of its licence, and {@code CorpusPackagesLicenseTest} pins them against that
+ * parse; the methods delegate to a {@link CorpusLicenseText} of the constants.
+ * </p>
  */
 public final class CorpusLicense
 {
 
     /** The top-level key of the section. */
-    public static final String KEY = "license";
+    public static final String KEY = CorpusLicenseText.KEY;
 
     /** The copyright statement. */
     public static final String COPYRIGHT = "Copyright (C) 2025-2026 P-300.com";
@@ -43,11 +44,10 @@ public final class CorpusLicense
     public static final String SPDX = "AGPL-3.0-only";
 
     /** The licence file shipped beside the manifest. */
-    public static final String FILE = "LICENSE";
+    public static final String FILE = CorpusLicenseText.FILE;
 
-    private static final ObjectMapper JSON = JsonMapper.builder()
-            .enable(SerializationFeature.INDENT_OUTPUT)
-            .defaultPrettyPrinter(LfOutput.prettyPrinter()).build();
+    /** The licence of the two constants. */
+    private static final CorpusLicenseText TEXT = new CorpusLicenseText(COPYRIGHT, SPDX);
 
     private CorpusLicense()
     {
@@ -57,11 +57,7 @@ public final class CorpusLicense
     /** The section itself: {@code {"copyright": …, "spdx": …, "file": "LICENSE"}}. */
     public static ObjectNode section()
     {
-        ObjectNode s = JSON.createObjectNode();
-        s.put("copyright", COPYRIGHT);
-        s.put("spdx", SPDX);
-        s.put("file", FILE);
-        return s;
+        return TEXT.section();
     }
 
 
@@ -76,29 +72,7 @@ public final class CorpusLicense
      */
     public static String withLicense(String aManifestJson)
     {
-        try
-        {
-            JsonNode root = JSON.readTree(aManifestJson);
-            if (!(root instanceof ObjectNode obj))
-            {
-                throw new IllegalArgumentException("a manifest is a JSON object");
-            }
-            ObjectNode out = JSON.createObjectNode();
-            out.set(KEY, section());
-            for (Iterator<Map.Entry<String, JsonNode>> it = obj.fields(); it.hasNext();)
-            {
-                Map.Entry<String, JsonNode> e = it.next();
-                if (!KEY.equals(e.getKey()))
-                {
-                    out.set(e.getKey(), e.getValue());
-                }
-            }
-            return JSON.writeValueAsString(out) + "\n";
-        }
-        catch (JsonProcessingException e)
-        {
-            throw new UncheckedIOException(e);
-        }
+        return TEXT.withLicense(aManifestJson);
     }
 
 
@@ -128,14 +102,7 @@ public final class CorpusLicense
      */
     public static boolean carriesLicense(String aManifestJson)
     {
-        try
-        {
-            return section().equals(JSON.readTree(aManifestJson).get(KEY));
-        }
-        catch (JsonProcessingException e)
-        {
-            return false;
-        }
+        return TEXT.carriesLicense(aManifestJson);
     }
 
 
@@ -152,7 +119,6 @@ public final class CorpusLicense
      */
     public static void copyFile(Path aLicense, Path aTree) throws IOException
     {
-        Files.copy(aLicense, aTree.resolve(FILE),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(aLicense, aTree.resolve(FILE), StandardCopyOption.REPLACE_EXISTING);
     }
 }

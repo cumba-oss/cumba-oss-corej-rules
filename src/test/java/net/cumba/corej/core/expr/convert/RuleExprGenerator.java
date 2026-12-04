@@ -1,26 +1,33 @@
 package net.cumba.corej.core.expr.convert;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import net.cumba.corej.authoring.ReleaseShapeTrimmer;
+import net.cumba.corej.authoring.CorpusLicenseText;
+import net.cumba.corej.authoring.PackageExporter;
 import net.cumba.corej.authoring.RulePackageConverter;
 import net.cumba.corej.authoring.RulePackageConverter.ConversionReport;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.RulePackageManifest;
 
 /**
- * The package <em>writer</em> of the corpus regeneration flow: serialises the already-assembled
- * packages into the shipped {@code rules/} corpus, writes the authoritative {@code packages.json}
+ * The package <em>writer</em> of the corpus regeneration flow: writes the already-assembled
+ * packages into the shipped {@code rules/} corpus with the authoritative {@code packages.json}
  * manifest, retires the stale legacy {@code packages.txt}, and prunes packages no longer in the
  * corpus ({@link RulePackagePruner}).
+ *
+ * <p>
+ * ⭐ Since {@code PLAN-feature-rule-editor-packaging} P2 the file <em>texts</em> come from the
+ * engine's {@code cumba-corej-authoring} module ({@link PackageExporter#tree}: the conversion, the
+ * rule-id-map rows, the release trim, the manifest with its licence section), the implementation
+ * the rule editor's package export runs too. This class reads the corpus's inputs off disk (the
+ * id-map registers, {@code rules-src/LICENSE}) and writes the files ({@link #write}).
+ * </p>
  *
  * <p>
  * Until {@code plans/done/PLAN-retire-corpus-transforms.md} phase 1 this class also drove the
@@ -49,13 +56,15 @@ import net.cumba.corej.core.RulePackageManifest;
  * The output directory is no longer a constant: since
  * {@code plans/done/PLAN-rules-corpus-build-integration.md} the corpus is generated into
  * {@code target/rules/} by the build rather than committed under the module directory, so
- * {@link RuleCorpusGenerator} passes the destination in and
- * {@link #generate(Map, RulePackageManifest, Path)} is the only entry point that writes.
- * {@link CorpusPaths#rules()} is where the default comes from.
+ * {@link RuleCorpusGenerator} passes the destination in. {@link CorpusPaths#rules()} is where the
+ * default comes from.
  * </p>
  */
 public final class RuleExprGenerator
 {
+
+    /** The data corpus's licence file, relative to the module directory. */
+    static final Path LICENSE = Path.of("rules-src", CorpusLicenseText.FILE);
 
     private RuleExprGenerator()
     {
@@ -85,14 +94,14 @@ public final class RuleExprGenerator
     /**
      * Writes the already-assembled packages as the shipped corpus, with the module's rule-id map
      * ({@link RuleIdMapPackaging#load()}: the register {@code merged-rule-ids.tsv}, its rows after
-     * the id-map baseline).
+     * the id-map baseline) and the module's licence ({@link #license()}).
      *
      * <p>
      * The {@code exprDir} overload exists for {@code NativeCorpusRoundTripTest}, which regenerates
      * the whole native corpus into a {@code @TempDir} and compares it byte for byte with the one
-     * the build generated. ⚑ The map is read HERE, not by each caller
+     * the build generated. ⚑ The map and the licence are read HERE, not by each caller
      * ({@code PLAN-bugfix-corej-rule-per-domain-copies} 3.9): every reproduction of the corpus then
-     * carries the same {@code ruleIdMap}, and a caller cannot forget it.
+     * carries the same {@code ruleIdMap} and licence section, and a caller cannot forget them.
      * </p>
      *
      * @param packages
@@ -103,14 +112,14 @@ public final class RuleExprGenerator
      *            the output directory for the shipped packages
      * @return the carry-through tally accumulated over every package
      * @throws IOException
-     *             if a package cannot be processed, the register cannot be read or the output
-     *             cannot be written
+     *             if a package cannot be processed, the register or the licence cannot be read or
+     *             the output cannot be written
      */
     public static ConversionReport generate(Map<String, String> packages,
             RulePackageManifest manifest, Path exprDir)
         throws IOException
     {
-        return generate(packages, manifest, exprDir, RuleIdMapPackaging.load());
+        return generate(packages, manifest, exprDir, RuleIdMapPackaging.load(), license());
     }
 
 
@@ -128,72 +137,73 @@ public final class RuleExprGenerator
      * @param idMap
      *            the rule-id map: its shipped rows go into every package carrying their terminal
      *            survivor, and into {@code packages.json}
+     * @param aLicense
+     *            the licence section of {@code packages.json}
      * @return the carry-through tally accumulated over every package
      * @throws IOException
      *             if a package cannot be processed or the output cannot be written
      */
     public static ConversionReport generate(Map<String, String> packages,
-            RulePackageManifest manifest, Path exprDir, RuleIdMapPackaging idMap)
+            RulePackageManifest manifest, Path exprDir,
+            net.cumba.corej.authoring.RuleIdMapPackaging idMap, CorpusLicenseText aLicense)
         throws IOException
     {
-        // Completeness gate: every package the manifest declares must actually have been assembled
-        // (replaces the old "expect at least 8" magic floor). A subset check — not an exact count —
-        // so an unrelated non-package entry never trips it; a declared-but-missing package means
-        // assembly and conversion disagree on the corpus.
-        if (manifest.packages().isEmpty())
+        // Completeness gate (inside PackageExporter.tree): every package the manifest declares
+        // must actually have been assembled — a subset check, so an unrelated non-package entry
+        // never trips it; a declared-but-missing package means assembly and conversion disagree.
+        PackageExporter.Tree tree = PackageExporter.tree(packages, manifest, aLicense, idMap);
+        write(tree, exprDir);
+        return tree.report();
+    }
+
+
+    /**
+     * The module's licence: {@code rules-src/LICENSE} parsed by {@link CorpusLicenseText#parse}
+     * (PK-C2: the corpus's own file decides its licence section, never a constant of the jar).
+     *
+     * @return the licence
+     * @throws IOException
+     *             if the file cannot be read
+     */
+    static CorpusLicenseText license() throws IOException
+    {
+        return CorpusLicenseText.parse(
+                Files.readString(CorpusPaths.moduleDir().resolve(LICENSE), StandardCharsets.UTF_8));
+    }
+
+
+    /**
+     * Writes a generated tree into {@code exprDir}: every file as UTF-8, unchanged, in the tree's
+     * order ({@code packages.json} last); then retires the legacy {@code packages.txt} and prunes
+     * every package the manifest no longer declares, so the directory holds exactly the manifest
+     * set.
+     *
+     * @param aTree
+     *            the tree ({@link PackageExporter#tree}, {@link PackageExporter#corpus})
+     * @param exprDir
+     *            the output directory
+     * @throws IOException
+     *             if the output cannot be written
+     */
+    static void write(PackageExporter.Tree aTree, Path exprDir) throws IOException
+    {
+        Files.createDirectories(exprDir);
+        for (Map.Entry<String, String> file : aTree.files().entrySet())
         {
-            throw new IOException("the rule-package manifest is empty; assembly produced no"
-                    + " packages, so there is nothing to convert");
-        }
-        for (RulePackageManifest.Entry e : manifest.packages())
-        {
-            if (!packages.containsKey(e.file()))
+            String name = file.getKey();
+            Files.writeString(exprDir.resolve(name), file.getValue(), StandardCharsets.UTF_8);
+            if (!RulePackageManifest.FILE_NAME.equals(name))
             {
-                throw new IOException("manifest-declared package " + e.file()
-                        + " was not assembled; assembly and conversion disagree on the corpus");
+                System.out.printf(Locale.ROOT, "[gen] %-36s -> %s/%s%n", name, exprDir, name);
             }
         }
-        Files.createDirectories(exprDir);
-
-        ConversionReport report = new ConversionReport();
-        Map<String, Set<String>> idsByFile = new LinkedHashMap<>();
-        for (Map.Entry<String, String> pkg : packages.entrySet())
-        {
-            String name = pkg.getKey();
-            // Convert, then shape for RELEASE. The two are deliberately separate passes:
-            // conversion is a content-preserving carry-through that several tests replay, while
-            // ReleaseShapeTrimmer removes fields on purpose (PLAN-rules-corpus-build-integration
-            // §10). Folding the strip into the converter would silently change what every one of
-            // those tests thinks it is asserting.
-            JsonNode converted = RulePackageConverter
-                    .convertPackageNode(RulePackageConverter.readPackage(pkg.getValue()), report);
-            idsByFile.put(name, RuleIdMapPackaging.ruleIdsOf(converted));
-            // 3.9: the shipped rows whose survivor this package carries, after its other keys
-            String released = RulePackageConverter
-                    .writePackage(ReleaseShapeTrimmer.trim(idMap.addTo(converted)));
-            Files.writeString(exprDir.resolve(name), released, StandardCharsets.UTF_8);
-            System.out.printf(Locale.ROOT, "[gen] %-36s -> %s/%s%n", name, exprDir, name);
-        }
-
-        // The shipped corpus carries its own packages.json, so readers resolve
-        // family/standard/version from the manifest and never by parsing file names.
-        // RulePackageManifest.writeTo is the canonical serialisation.
-        manifest.writeTo(exprDir);
-        // The licence section rides on the manifest only (CorpusLicense): injected into the
-        // written file, never a component of the lenient manifest record, which would drop it.
-        CorpusLicense.addTo(exprDir.resolve(RulePackageManifest.FILE_NAME));
-        // 3.9: the tree's shipped ruleIdMap rows, after the manifest's other keys (none before the
-        // id-map baseline: the manifest is then left as written)
-        idMap.addToManifest(exprDir.resolve(RulePackageManifest.FILE_NAME), idsByFile);
         // Retire the stale legacy text manifest (D7): the typed packages.json replaces it.
         Files.deleteIfExists(exprDir.resolve("packages.txt"));
         // Prune any package no longer in the corpus (e.g. the pre-split
         // rules-<standard>-<version>.json names), so the directory holds exactly the manifest set.
         Set<String> keep = new LinkedHashSet<>();
-        manifest.packages().forEach(e -> keep.add(e.file()));
+        aTree.manifest().packages().forEach(e -> keep.add(e.file()));
         RulePackagePruner.pruneStalePackages(exprDir, keep);
-
-        return report;
     }
 
 }

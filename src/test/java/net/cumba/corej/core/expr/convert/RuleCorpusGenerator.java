@@ -1,20 +1,16 @@
 package net.cumba.corej.core.expr.convert;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import net.cumba.corej.authoring.AuthoringProvenance;
+import net.cumba.corej.authoring.CorpusLicenseText;
+import net.cumba.corej.authoring.PackageExporter;
 import net.cumba.corej.authoring.PackageStandardsMap;
-import net.cumba.corej.authoring.RulePackageConverter.ConversionReport;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.RulePackageManifest;
-import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
 
 /**
  * Offline developer tool — <b>stage 0</b> of {@code scripts/regen-rules-corpus.sh}, and the single
@@ -25,14 +21,28 @@ import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
  * <pre>
  * rules-src/{checks,docs}
  *      │
- *      └── RuleStorageAssembler                assemble once:
+ *      └── RuleStorageAssembler                read the tree; assemble once (authoring's
+ *            │                                   PackageAssembler):
  *            │                                   · Authorities join
  *            │                                   · Sensitivity derive-and-validate
  *            │                                   · Requirements materialisation
  *            │
- *            ├── RuleExprGenerator.generate ──&gt; rules/ + packages.json          (all families)
- *            └── RuleExprGenerator.generate ──&gt; rules-release/ + packages.json  (minus DRAFT)
+ *            └── PackageExporter.corpus ──&gt; Trees(full, release)   (authoring: convert, id map,
+ *                  │                                                 trim, manifest + licence)
+ *                  ├── RuleExprGenerator.write ──&gt; rules/ + packages.json          (all families)
+ *                  └── RuleExprGenerator.write ──&gt; rules-release/ + packages.json  (minus DRAFT)
+ *                                                    + LICENSE beside both
  * </pre>
+ *
+ * <p>
+ * ⭐ Since {@code PLAN-feature-rule-editor-packaging} P2 this is a <b>thin driver</b>: discovery,
+ * assembly, conversion, the release split and the manifest live in the engine's
+ * {@code cumba-corej-authoring} module ({@code PackageAssembler}, {@code PackageExporter},
+ * {@code PackageManifestBuilder}), which the rule editor's package export runs too. The driver
+ * reads the corpus's inputs off disk — the tree, {@code package-standards.json}, the licence, the
+ * id-map registers (absent here: an empty map) — writes the two trees and copies the licence file.
+ * The manifest carries no corpus component (null: no {@code corpus} key).
+ * </p>
  *
  * <p>
  * <b>⚑ Single-branch since wave 33.</b> This driver used to fan out: the same canonical node was
@@ -119,68 +129,40 @@ public final class RuleCorpusGenerator
         System.out.printf(Locale.ROOT, "[assemble] cumba-corej-authoring built from commit %s%n",
                 AuthoringProvenance.describe());
 
-        RuleStorageAssembler assembler = new RuleStorageAssembler();
         // R9 — the ADaMIG->SDTMIG pairing (and every package's primary product) is DATA read here
-        // at packaging time, not a table compiled into the engine.
+        // at packaging time, not a table compiled into the engine. The STRICT map: the shipped
+        // regeneration requires the file (a synthetic fixture directory reads the tolerant one).
+        // The package bodies and the manifest read this one map, so they cannot disagree.
         PackageStandardsMap standardsMap = PackageStandardsMap.load(Path.of(""));
+        RuleStorageAssembler assembler = new RuleStorageAssembler(standardsMap);
+        // PK-C2: the licence section is the corpus's own LICENSE, parsed by the one parser
+        CorpusLicenseText license = CorpusLicenseText
+                .parse(Files.readString(LICENSE, StandardCharsets.UTF_8));
 
-        Map<String, String> nativeShaped = new LinkedHashMap<>();
-        List<RulePackageManifest.Entry> entries = new ArrayList<>();
-
-        for (Triple t : assembler.discoverPackages())
+        // One assembly, two trees: the release tree is the full tree's packages minus the
+        // unreleased families — a subset of the same texts, never a re-derivation, so the released
+        // bytes are the very bytes the corpus tests validated. UG-6 (UG-D7): a family in neither
+        // roster fails the generation, never ships by default.
+        // PK-C8: no corpus component here (null: the manifests carry no corpus key)
+        PackageExporter.Trees trees = PackageExporter.corpus(assembler.packages(), license, null,
+                RuleIdMapPackaging.load());
+        for (RulePackageManifest.Entry e : trees.full().manifest().packages())
         {
-            String file = RuleStorageAssembler.packageFileName(t.family(), t.standard(),
-                    t.version());
-            ObjectNode canonical = assembler.assemblePackage(t.family(), t.standard(), t.version());
-            int ruleCount = canonical.get("rules").size();
-            // Read from the STRICT map: the shipped regeneration requires the file, whereas the
-            // assembler's own copy is tolerant so synthetic fixture directories still work. Both
-            // read the same file, so the package body and the manifest cannot disagree.
-            List<net.cumba.corej.core.model.StandardRef> declared = standardsMap
-                    .forPackage(t.standard(), t.version());
-
-            nativeShaped.put(file, RuleStorageAssembler.serialize(canonical));
-
-            entries.add(new RulePackageManifest.Entry(file, t.family(), t.standard(), t.version(),
-                    ruleCount, declared));
-            System.out.printf(Locale.ROOT, "[assemble] %-34s %d rules%n", file, ruleCount);
+            System.out.printf(Locale.ROOT, "[assemble] %-34s %d rules%n", e.file(), e.ruleCount());
         }
+        System.out.printf(Locale.ROOT, "[assemble] %d packages%n",
+                trees.full().manifest().packages().size());
 
-        entries.sort(Comparator.comparing(RulePackageManifest.Entry::file));
-        RulePackageManifest manifest = new RulePackageManifest("rules-src", entries);
-        System.out.printf(Locale.ROOT, "[assemble] %d packages%n", entries.size());
-
-        ConversionReport report = RuleExprGenerator.generate(nativeShaped, manifest, outputDir);
-        System.out.printf(Locale.ROOT, "[gen] %s%n", report);
-
-        // The release scope: the same nodes, minus the unreleased family. Filtering the already
-        // emitted list (not re-assembling) is what makes the two trees provably the same bytes.
-        Map<String, String> releaseShaped = new LinkedHashMap<>();
-        List<RulePackageManifest.Entry> releaseEntries = new ArrayList<>();
-        for (RulePackageManifest.Entry e : entries)
-        {
-            // UG-6 (UG-D7): a family in neither roster fails the generation, never ships by default
-            if (CorpusPaths.RELEASED_FAMILIES.contains(e.family()))
-            {
-                releaseShaped.put(e.file(), nativeShaped.get(e.file()));
-                releaseEntries.add(e);
-            }
-            else if (!CorpusPaths.UNRELEASED_FAMILIES.contains(e.family()))
-            {
-                throw new IllegalStateException("rule family " + e.family() + " of " + e.file()
-                        + " is in neither CorpusPaths.RELEASED_FAMILIES nor UNRELEASED_FAMILIES:"
-                        + " name it in one before it is generated");
-            }
-        }
+        RuleExprGenerator.write(trees.full(), outputDir);
+        System.out.printf(Locale.ROOT, "[gen] %s%n", trees.full().report());
         System.out.printf(Locale.ROOT, "[release] %d of %d packages (%s excluded)%n",
-                releaseEntries.size(), entries.size(), CorpusPaths.UNRELEASED_FAMILY);
-        RulePackageManifest releaseManifest = new RulePackageManifest("rules-src", releaseEntries);
-        ConversionReport releaseReport = RuleExprGenerator.generate(releaseShaped, releaseManifest,
-                releaseDir);
+                trees.release().manifest().packages().size(),
+                trees.full().manifest().packages().size(), CorpusPaths.UNRELEASED_FAMILY);
+        RuleExprGenerator.write(trees.release(), releaseDir);
         // the licence file ships beside every generated manifest
         CorpusLicense.copyFile(LICENSE, outputDir);
         CorpusLicense.copyFile(LICENSE, releaseDir);
-        System.out.printf(Locale.ROOT, "[release] %s%n", releaseReport);
+        System.out.printf(Locale.ROOT, "[release] %s%n", trees.release().report());
     }
 
 }

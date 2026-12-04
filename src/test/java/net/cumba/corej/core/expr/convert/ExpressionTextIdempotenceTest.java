@@ -37,9 +37,9 @@ import org.junit.jupiter.api.Test;
  * <li><b>P4b — the authored corpus.</b> Since the flip, every {@code rules-src/checks/*.yaml}
  * authors a single {@code Check: {expression}} block — asserted here, so a legacy operator-leaf
  * Check cannot creep back in — and each authored text must equal {@code print(parse(text))}. This
- * covers the four parked {@code CDISC-SEND-020x} rules, which
- * {@code RuleStorageAssembler.dropParkedRules} keeps out of the shipped corpora — {@code rules-src}
- * is their only source, so only this population sees them.</li>
+ * covers the four parked {@code CDISC-SEND-020x} rules, which the authoring
+ * {@code PackageAssembler} (its {@code parkedRules}) keeps out of the shipped corpora —
+ * {@code rules-src} is their only source, so only this population sees them.</li>
  * </ul>
  *
  * <p>
