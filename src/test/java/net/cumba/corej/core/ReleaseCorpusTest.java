@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.cumba.corej.core.expr.convert.RuleSourceBundleWriter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -551,6 +552,47 @@ class ReleaseCorpusTest
                 RuleSourceBundleCheck.dataSource(RULES_SRC), false));
     }
 
+
+    /**
+     * RSD-C17 / RSD-Q4 (b): the generators stamp the corpus provenance (commit and version) into
+     * every manifest they write, the four package manifests' and the two source bundles', exactly
+     * when the build's {@value RuleSourceBundleWriter#PROVENANCE_PROPERTY} switch is on, all with
+     * the one record of the build. The internal corpus turns it on, the OSS twin's release off;
+     * Surefire hands the test the value the pom hands the generators.
+     */
+    @Test
+    void everyGeneratedManifestCarriesTheCorpusProvenanceExactlyWhenSwitchedOn() throws IOException
+    {
+        String property = System.getProperty(RuleSourceBundleWriter.PROVENANCE_PROPERTY);
+        assertTrue(property != null && !property.isBlank(), "Surefire must pass the generators' "
+                + RuleSourceBundleWriter.PROVENANCE_PROPERTY + " switch");
+        // the generators' own reading: on unless "false" (RuleSourceBundleWriter.provenance())
+        boolean on = !"false".equalsIgnoreCase(property.strip());
+        List<Path> manifests = List.of(CorpusPaths.rules().resolve("packages.json"),
+                CorpusPaths.releaseRules().resolve("packages.json"),
+                CorpusPaths.releaseRules().resolve(RuleSourceBundleWriter.DIR)
+                        .resolve(RuleSourceBundleWriter.MANIFEST),
+                CorpusPaths.defineRules().resolve("packages.json"),
+                CorpusPaths.defineRules().resolve(RuleSourceBundleWriter.DIR)
+                        .resolve(RuleSourceBundleWriter.MANIFEST));
+        JsonNode first = BUNDLE_JSON.readTree(manifests.get(0).toFile()).path("corpus");
+        for (Path manifest : manifests)
+        {
+            JsonNode corpus = BUNDLE_JSON.readTree(manifest.toFile()).path("corpus");
+            if (on)
+            {
+                assertTrue(corpus.path("commit").isTextual() && corpus.path("version").isTextual(),
+                        manifest + " lacks the corpus provenance with the switch on: " + corpus);
+                assertEquals(first, corpus, manifest + ": one build, one provenance record");
+            }
+            else
+            {
+                assertTrue(corpus.isMissingNode(),
+                        manifest + " carries a corpus provenance with the switch off: " + corpus);
+            }
+        }
+    }
+
     /**
      * The number of shipped rules whose entry differs between the packages placing them, measured
      * 2026-12-03 (Q11 P2): all COREJ, all a per-standard-version {@code Scope}. RSD-C17 assumed
@@ -692,10 +734,8 @@ class ReleaseCorpusTest
     @Test
     void theBundleCheckRedsEachPlantedDefect(@TempDir Path aTemp) throws IOException
     {
-        Path source = CorpusPaths.releaseRules()
-                .resolve(net.cumba.corej.core.expr.convert.RuleSourceBundleWriter.DIR);
-        Path cdiscGz = Path
-                .of(net.cumba.corej.core.expr.convert.RuleSourceBundleWriter.familyFile("CDISC"));
+        Path source = CorpusPaths.releaseRules().resolve(RuleSourceBundleWriter.DIR);
+        Path cdiscGz = Path.of(RuleSourceBundleWriter.familyFile("CDISC"));
 
         Path removed = copyOfReleaseTree(aTemp.resolve("removed"));
         com.fasterxml.jackson.databind.node.ObjectNode cdisc = readGz(
@@ -717,7 +757,7 @@ class ReleaseCorpusTest
         Path stale = copyOfReleaseTree(aTemp.resolve("stale"));
         Files.writeString(stale.resolve("source").resolve("rule-source-draft.json.gz"), "stale");
         assertFalse(problemsOf(stale).isEmpty(), "a stale file in source/");
-        net.cumba.corej.core.expr.convert.RuleSourceBundleWriter.writeData(stale, RULES_SRC,
+        RuleSourceBundleWriter.writeData(stale, RULES_SRC,
                 net.cumba.corej.core.expr.convert.SourceDocumentVocabulary.load(),
                 RulePackageManifest.load(stale).corpus());
         assertFalse(Files.exists(stale.resolve("source").resolve("rule-source-draft.json.gz")),

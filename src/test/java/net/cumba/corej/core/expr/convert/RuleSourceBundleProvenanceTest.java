@@ -22,33 +22,41 @@ import org.junit.jupiter.api.io.TempDir;
 class RuleSourceBundleProvenanceTest
 {
 
+    /**
+     * The provenance with the switch on (the test JVM carries the build's own switch, which the OSS
+     * twin turns off) and {@code aGitProperties} as the build's git properties; both properties are
+     * restored afterwards.
+     */
     private static RulePackageManifest.Corpus provenanceFrom(Path aGitProperties) throws IOException
     {
-        String before = System.getProperty(RuleSourceBundleWriter.GIT_PROPERTIES_PROPERTY);
+        String switchBefore = System.getProperty(RuleSourceBundleWriter.PROVENANCE_PROPERTY);
+        String gitBefore = System.getProperty(RuleSourceBundleWriter.GIT_PROPERTIES_PROPERTY);
+        System.setProperty(RuleSourceBundleWriter.PROVENANCE_PROPERTY, "true");
         System.setProperty(RuleSourceBundleWriter.GIT_PROPERTIES_PROPERTY,
                 aGitProperties.toString());
         try
         {
             RulePackageManifest.Corpus corpus = RuleSourceBundleWriter.provenance();
-            assertNotNull(corpus, "provenance is on by default");
+            assertNotNull(corpus, "the switch is on");
             return corpus;
         }
         finally
         {
-            restore(before);
+            restore(RuleSourceBundleWriter.PROVENANCE_PROPERTY, switchBefore);
+            restore(RuleSourceBundleWriter.GIT_PROPERTIES_PROPERTY, gitBefore);
         }
     }
 
 
-    private static void restore(@Nullable String aBefore)
+    private static void restore(String aProperty, @Nullable String aBefore)
     {
         if (aBefore == null)
         {
-            System.clearProperty(RuleSourceBundleWriter.GIT_PROPERTIES_PROPERTY);
+            System.clearProperty(aProperty);
         }
         else
         {
-            System.setProperty(RuleSourceBundleWriter.GIT_PROPERTIES_PROPERTY, aBefore);
+            System.setProperty(aProperty, aBefore);
         }
     }
 
