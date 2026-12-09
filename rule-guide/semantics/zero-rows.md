@@ -1,7 +1,6 @@
 # Zero-row datasets
 
-<!-- Grounded: documentation/zero-row-policy.md (owner rulings 2026-08-22 / 2026-08-23, EC-89,
-     Fix #349/#350) — a zero-row dataset is an error case reported ONCE per package by the
+<!-- Grounded: documentation/zero-row-policy.md — a zero-row dataset is an error case reported ONCE per package by the
      "domain table has no records" rule; a row-reading rule returns EXECUTED with zero findings,
      never SKIPPED, which is reserved for an absent provider or dataset; a rule that decides
      without reading a row fires exactly as on a populated dataset; grouped rules see zero

@@ -39,26 +39,6 @@ Source:
   Plain_Text: "Where LBORRES is numeric and the same test carries an original unit\
     \ on another record, LBORRESU should be populated."
   Severity: "Warning"
-  Rationale: "A numeric lab result without a unit cannot be compared or converted.\
-    \ As VS COREJ-SDTM-0012 and EG COREJ-SDTM-0012: the cell defines the unit and\
-    \ states no dependency, so the entry takes their rung (Q172, 2026-10-23). But\
-    \ not their Check. VS's not empty(VSORRES) and is_numeric(VSORRES) and empty(VSORRESU)\
-    \ reports the IG's own conforming LB data: the urine pH record (3.4 Example 1\
-    \ row 14, 3.3/3.2 Example 1 row 8) carries LBORRES = \"7.5\" and no unit, because\
-    \ pH has none — and lab panels hold other dimensionless numeric tests (specific\
-    \ gravity, ratios). So the trigger is narrowed to a test that has a unit: another\
-    \ record of the same LBTESTCD carries LBORRESU (the condition of the generic COREJ-SDTM-2292).\
-    \ A dimensionless test never has one and is never reported; a unit dropped from\
-    \ one record of a test that carries it elsewhere is. Roles: LBORRES a TRIGGER\
-    \ read by positive leaves (is_numeric, no typed position), gated; LBTESTCD a KEY\
-    \ of the record count, gated (Core Req); LBORRESU the SUBJECT, gated — verdict\
-    \ 2-1′: with no LBORRESU column no test can carry a unit, so the rule cannot speak,\
-    \ and the absence is reported by COREJ-SDTM-0754 (Library-free, every version\
-    \ this rule ships into) and 0115; Message folded reports the column present and\
-    \ blank on every record (which, by the same reasoning, never prints: the rest\
-    \ of the condition needs a unit somewhere). The verdict depends on Q119 as EC\
-    \ 0571's does: under Q119 (b) 0754 would be held and only the Library-backed 0115\
-    \ would report the absence."
 Standards:
 - Organization: "COREJ"
   Standards:

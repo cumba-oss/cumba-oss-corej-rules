@@ -1,7 +1,7 @@
 # Outcome, severity and sensitivity
 
 <!-- Grounded: Outcome.java (Message + Output_Variables), OutputVariableToken.java (the `!`
-     exclusion grammar, ruled 2026-08-23; `!` alone and `!!X` are load errors; exclusions
+     exclusion grammar; `!` alone and `!!X` are load errors; exclusions
      subtract from the DERIVED effective list), Rule.effectiveSeverity() (absent => ERROR,
      "Error" not a legal spelling), Severity enum (REJECT/ERROR/WARNING/INFO/NOTICE; NOTICE
      never authorable — LevelCheck.java), Sensitivity.java (Record/Dataset/Group/Study). -->
@@ -185,8 +185,8 @@ every dataset-level finding). Without the key: 961 findings under `Message`.
   qualifier is read per record and never folds.
 - Write the message for the **column(s) whose blankness or absence decides** the rule — a column
   whose blankness makes the Check false (a `not empty(X)` guard) can never print it. The corpus
-  generates and reviews its texts per rule (`scripts/gen-message-folded.py`,
-  `registers/derivation/message-folded-review.tsv`); `MessageFoldedCoverageLintTest` demands the key
+  generates and reviews its texts per rule (`scripts/gen-message-folded.py`);
+  `MessageFoldedCoverageLintTest` demands the key
   on every record-level rule the absent fold can decide or the collapse can report — and, in the
   other direction, **reds a declared key the census proves unusable**: a Check that is false with
   every one of its blank-test columns blank (the two blank tests on the two columns of one pair,

@@ -37,43 +37,6 @@ Source:
     \ the same as their PCRFTDTC; a PPRFTDTC holding a date only (or a coarser value)\
     \ is compared at its own precision."
   Severity: "Warning"
-  Rationale: "The cells state it: PPRFTDTC should be the same as the PCRFTDTC of the\
-    \ related records, and relating PP records to PC records is RELREC's (§6.3.12.3,\
-    \ optional in SEND). So where RELREC relates them, each related PC record's PCRFTDTC\
-    \ is compared. Precision (narrowed, S): at 3.1.1 a pool whose subjects share the\
-    \ reference date may carry PPRFTDTC as the date only (assumption 4; §6.3.13.3\
-    \ p. 148:7–8), so a PPRFTDTC of ten characters or fewer is compared at its own\
-    \ precision (PCRFTDTC must begin with it); a PPRFTDTC with a time compares whole.\
-    \ The engine cannot gate a Check by version, so the date-only leniency also reaches\
-    \ 3.1, where no sentence grants it (under-reporting, sound). At 3.1 / 3.1.1 RELID\
-    \ is unique within the study (SENDIG 3.1 p. 219:13), so a relationship may span\
-    \ subjects and pools: a pooled parameter related to its members' individual PC\
-    \ records is judged against each member's PCRFTDTC, which is the case assumption\
-    \ 4's date-only sentence speaks of. The carriers compare date portions always\
-    \ (date(PPRFTDTC) != date(PC.PCRFTDTC)) and so miss a mismatch of times on one\
-    \ day. X: the §6.3.12.3 relating example at both versions (3.1 pp. 132–136, 3.1.1\
-    \ pp. 131–134) prints PPRFTDTC 2001-02-01T08:35 / 2001-02-08T08:35 on the PP records\
-    \ RELREC relates (methods A–D) to PC records with PCRFTDTC …T08:30, while its\
-    \ own prose says the two are the same for related records (3.1.1 p. 129:95: (PCRFTDTC\
-    \ and PPRFTDTC, which are the same for related records)). The cell governs (Q6·\
-    B26): Example 1 Method D is pinned as a reporter at each version: 12 findings,\
-    \ one per PP record — its 12 related PC records all carry the same PCRFTDTC, and\
-    \ findings that print the same values on one record are one finding (the engine's\
-    \ record-level finding identity: the real row and the related record's cells).\
-    \ A PP record no RELREC row addresses is not judged, and without RELREC COREJ-SEND-1366's\
-    \ subject-level reading remains; on the relating example both report (a named\
-    \ double report, W5-SEND Y7 FW-Y7-1). CDISC-SEND-0339 (3.1.1, subject records,\
-    \ assumption 4) is the same predicate through the same join, owned here. The cross-domain\
-    \ examples §6.3.13.1–3 carry no RELREC: not judged. No 3.0 leg yet (held, engine\
-    \ gap EG-CG-W5R-1): the SENDIG 3.0 PPRFTDTC cell says the same (§6.3.12 p. 132:49–\
-    51), but at 3.0 RELID is unique only within USUBJID (RELREC RELID cell, p. 230:35–\
-    36), while the engine groups a SEND RELREC study-wide by RELID, so two subjects\
-    \ reusing a RELID would pair each other's records. A Check-side subject guard\
-    \ (PC.USUBJID == USUBJID) would have to gate USUBJID and POOLID (R-7.8) and so\
-    \ judge no pooled record at any version; the 3.0 leg waits for the engine fix,\
-    \ as the held COREJ-SEND-7081 does. Roles: PPRFTDTC the SUBJECT, gated (2-2);\
-    \ PC.PCRFTDTC an OPERAND through the relationship, read under PC._matched_ and\
-    \ not empty(…) on each leg (owner Q359 (a))."
 Standards:
 - Organization: "COREJ"
   Standards:

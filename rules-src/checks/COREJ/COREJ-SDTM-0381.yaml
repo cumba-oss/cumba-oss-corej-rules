@@ -3,12 +3,12 @@
 Core:
   Id: "COREJ-SDTM-0381"
   Status: "Published"
-  Version: "2"
+  Version: "3"
 Description: "Raise a warning when CM records with the same CMTRT and the same CMMODIFY\
   \ (or, where CMMODIFY is absent, the same CMTRT), of subjects in the same country\
   \ (DM.COUNTRY), do not all carry the same populated CMDECOD. Raise an informational\
   \ issue when a record's CMDECOD is a minority decode of its CMTRT and CMMODIFY across\
-  \ the study and the record is not reported at the warning rung."
+  \ the study and the record is not reported by the warning-level check."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Overreporting"
 Scope:
@@ -44,8 +44,8 @@ Check:
       is_inconsistent_across_dataset(CMDECOD, keys=[CMTRT, $country])))
     Message: "CMDECOD on this record is a minority decode among the CM records that share\
       \ its CMTRT and, where the dataset carries it, its modified term (CMMODIFY) across\
-      \ the study, and the record is not a within-country difference reported at the warning\
-      \ rung (DM.COUNTRY); a trade name may be coded differently per market, so the difference\
+      \ the study, and the record is not a within-country difference reported by the warning-level\
+      \ check (DM.COUNTRY); a trade name may be coded differently per market, so the difference\
       \ may be correct."
 Outcome:
   Message: "CMDECOD differs between CM records that share the same CMTRT and, where\
@@ -62,29 +62,6 @@ Source:
     \ of subjects in its own country (DM.COUNTRY) is a warning; any other record whose\
     \ CMDECOD is a minority among those records across the study is informational."
   Severity: "Warning / Info"
-  Rationale: "\"Standardized or dictionary-derived … of X\" makes CMDECOD a function\
-    \ of its coding input, and the input is the modified term where one exists (Q3:\
-    \ the coding key is coalesce(--MODIFY, --TERM)). Keying on CMTRT alone flags the\
-    \ exact case CMMODIFY exists for (R-89). The check groups on the pair (CMTRT,\
-    \ CMMODIFY), the shape of its twins COREJ-SDTM-0037 (AE) and COREJ-SDTM-0037 (MH):\
-    \ the pair form never fires where the coalesce form would not, and misses one\
-    \ record's CMMODIFY equalling another's unmodified CMTRT (Inference). keep_missings=true\
-    \ keeps the unmodified rows, the commonest shape, in the comparison (R10-3). An\
-    \ empty CMDECOD is not compared: the cell itself says \"If an intervention term\
-    \ does not have a decode value in the dictionary, then CMDECOD will be left blank\"\
-    , and the engine excludes blank targets. A WHO Drug trade name is coded per market,\
-    \ so the country is part of the coding input (owner ruling Q120): the warning\
-    \ rung groups on the pair and the subject's country ($country, DM's COUNTRY read\
-    \ per subject by USUBJID); the informational rung is the strict study-wide form\
-    \ less what the warning rung reports. The country is read by read_value(…, group=[USUBJID]),\
-    \ not through a Match_Datasets join, so the rule needs no DM: a keyed join whose\
-    \ partner is absent skips the whole rule, and the strict rung needs no country.\
-    \ A record whose subject has no country (an empty COUNTRY, no DM record, no DM\
-    \ dataset or no COUNTRY column — the read answers empty) is outside the warning\
-    \ rung's groups and is judged by the informational rung only; a DM without COUNTRY\
-    \ is reported by COREJ-SDTM-0023 (Required at 3.2, 3.3 and 3.4). Roles: CMDECOD\
-    \ the SUBJECT; CMTRT, CMMODIFY and the country KEYs; USUBJID the per-subject read\
-    \ key."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -94,7 +71,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0381"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -102,7 +79,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0381"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -110,5 +87,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0381"
-        Version: "2"
+        Version: "3"
       Version: "1.0"

@@ -35,34 +35,6 @@ Source:
     \ where it is not collected GVDY, GVNOMDY, with the planned time point GVTPTNUM,\
     \ GVELTM, GVTPTREF, GVRFTDTC) must identify one record."
   Severity: "Error"
-  Rationale: "The structure line states the grain: one record per test, specimen material\
-    \ type, observation time and subject. The GENETOX dataset-level metadata (Table\
-    \ 2.2) gives the GV key — STUDYID, USUBJID, GVTESTCD, GVCAT, GVSCAT, GVSPEC, GVDTC\
-    \ — and assumption 7d lets one test carry several analysis intentions (GVSCAT),\
-    \ each its own record. Assumption 6a says what the observation time is: the time\
-    \ of collection identifies the record, and where GVDTC and GVDY are not collected\
-    \ GVNOMDY is populated in their place. So the observation time is read as GVDTC\
-    \ with the other timing variables of the collection — GVDY, GVNOMDY and the planned\
-    \ time point (GVTPTNUM, GVELTM with its reference GVTPTREF, GVRFTDTC) — and two\
-    \ GV records of one subject equal on the key and on all of them are one result\
-    \ twice. The units (GVORRESU, GVSTRESU) are members too: assumption 7e expects\
-    \ a report that gives one measurement in two units (percent of total and per 1000)\
-    \ and only recommends one unit per GVTEST (\"it is recommended to only use 1 unit\
-    \ per GVTEST\"), so the same test at one time in two units is two records the\
-    \ IG foresees, not a duplicate; the recommendation itself is not tested here.\
-    \ One key serves both cases: a dated record is compared with the records of the\
-    \ same GVDTC, an undated one (GVDTC empty, a value of the key) with the other\
-    \ undated records by its day and time point. A date-only GVDTC shared by two planned\
-    \ time points of one day is therefore not reported. An absent column drops out\
-    \ of the key; an empty value is a value of it. This entry reports every repeat\
-    \ the subject-level carriers CDISC-SEND-0408 (comet) and CDISC-SEND-0409 (micronucleus)\
-    \ report on their duplicate slice except where the records differ only in GVDY\
-    \ (another actual day of collection), since their key holds every member of this\
-    \ one but GVDY; their empty-USUBJID slice is COREJ-SEND-3305's GENETOX leg (the\
-    \ DART-legs plan). Two methods (GVMETHOD) or regions (GVANTREG) for one test,\
-    \ specimen and time are reported: the IG's key names neither. Roles: USUBJID,\
-    \ GVTESTCD KEYs, gated; GVCAT, GVSCAT, GVSPEC, GVORRESU, GVSTRESU, GVDTC, GVDY,\
-    \ GVNOMDY, GVTPTNUM, GVELTM, GVTPTREF, GVRFTDTC KEYs, read ungated."
 Standards:
 - Organization: "COREJ"
   Standards:

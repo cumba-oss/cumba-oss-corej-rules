@@ -43,55 +43,6 @@ Source:
     \ POOLID, CLTESTCD, CLORRES, CLLOC, FOCID, CLSPID, CLDY, CLNOMDY, VISITDY, CLTPT,\
     \ CLTPTNUM, CLTPTREF, CLELTM) must not repeat."
   Severity: "Error"
-  Rationale: "The structure line is the key; subject or pool is the pair USUBJID /\
-    \ POOLID, never both populated (0925), so both sit in the key (an absent POOLID\
-    \ column reads empty). Finding is CLORRES, the complete description (Example 6\
-    \ rows 5–7 share test and time and differ only there), with the columns that place\
-    \ or name it. CLLOC: its cell says it \"Can be used to specify where a clinical\
-    \ sign occurred\" (3.1.1 p. 74:32), §3.2.1.1 describes a sponsor whose data need\
-    \ CLLOC \"to be included in the natural key to identify a unique row\" (3.1.1\
-    \ p. 17:5–10; 3.1 p. 15:68–71; 3.0 p. 17:25–29), and the IG writes a finding's\
-    \ location in CLLOC (§6.3.3.2 Example 2 row 3, Squinting at Both Eyes, p. 76:36).\
-    \ FOCID (3.1, 3.1.1) identifies a focus for which a measurement, test, or examination\
-    \ was performed (3.1.1 p. 73:27–28), each examined apart (Example 15, one record\
-    \ per injection site). CLSPID: \"The mass identification should be unique within\
-    \ the subject, regardless of mass location\" (3.1.1 p. 73:39–40; 3.1 p. 69:46–\
-    47; 3.0 p. 69:32–34), assumption 4 makes it the identifier of each observed mass\
-    \ (3.1.1 p. 75:43), and FOCID \"relates to the test, whereas CLSPID is related\
-    \ to the result\" (p. 83:16–17): two masses at one location are two findings.\
-    \ So the same finding at two locations, two foci or two masses is two findings,\
-    \ not one finding twice; an absent column drops out of the key (FOCID at 3.0).\
-    \ CLCAT is not keyed: only the dataset table's Keys column names it, an example\
-    \ key, not a statement. Until 2026-11-22 the key was CLTESTCD + CLORRES + CLDTC,\
-    \ which reported such pairs. Measured on the IG text: no SENDIG CL example carries\
-    \ such a pair, and Example 15, which writes the site into CLORRES as well, is\
-    \ silent under both keys (W5-SEND Y6 FW-Y6-2). Undated records (since 2026-11-22,\
-    \ W5-SEND-R B7): assumption 5a states that the time of collection is needed to\
-    \ identify the record, and names what times a record without CLDTC: CLDY, or,\
-    \ where neither CLDTC nor CLDY is collected, CLNOMDY (VISITDY at 3.0). So an undated\
-    \ record is identified by every timing variable it carries — CLDY, CLNOMDY, VISITDY\
-    \ and, where present, the time point — and two undated records of one finding\
-    \ that agree on all of them repeat one observation time. Time point, both arms\
-    \ (since 2026-11-22, W5-SEND-R B7, review RV-W5R-B7): assumption 5b names CLTPT,\
-    \ CLTPTNUM and CLELTM (with their reference CLTPTREF) as the timing of observations\
-    \ made at an elapsed time from a reference time point, in every version; so two\
-    \ records at one CLDTC (a date-only CLDTC, or one study day) at two time points\
-    \ (PREDOSE / 1H, CLTPTNUM 1 / 2) are two observation times. CLTPT is keyed beside\
-    \ CLTPTNUM because either may be populated alone. The dated arm keyed time on\
-    \ CLDTC alone until this change: adding the time-point members widens its identity,\
-    \ so it reports less (the 1503 EG key shape: EGTPTREF, EGELTM in the key), and\
-    \ one entry no longer defines observation time two ways. CLDTC stays in the undated\
-    \ key, so an undated record never pairs with a dated one (whose time cannot be\
-    \ compared). A record with no timing at all (no CLDTC, CLDY, CLNOMDY or VISITDY)\
-    \ is not judged here: its time is unknown, not shared, and its missing time is\
-    \ 0951's finding (0952 at 3.0). The undated arm reaches what the dated arm cannot:\
-    \ legacy studies timed by CLNOMDY or VISITDY alone. No SENDIG CL example (3.1.1\
-    \ Examples 1–16, 3.1 and 3.0 Example 1) prints a record without CLDTC, so the\
-    \ arm is silent on the IG. Roles: CLDTC a TRIGGER (Exp, gated by Variables.All;\
-    \ its blank reading is intended, so Keep row findings: a dataset whose CLDTC is\
-    \ empty on every record is judged record by record on its study days); CLDY, CLNOMDY,\
-    \ VISITDY TRIGGERs read by positive leaves inside a disjunction, and KEYs with\
-    \ the rest."
 Standards:
 - Organization: "COREJ"
   Standards:

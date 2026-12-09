@@ -2,8 +2,8 @@
 
 <!-- Grounded: Requirements.java (Variables/Datasets authored; Library/Define/Dictionary marked
      "Derived"), VariableRequirement.java (All/Any/None/All_Or_None semantics, entry vocabulary,
-     the M2-D24 / M3-F.1 owner ruling, None is rare in the corpus), AnyGroupsJson.java (the
-     full parse table shared by Any and All_Or_None, gate R4 arms), ScopeMatcher.java
+     None is rare in the corpus), AnyGroupsJson.java (the
+     full parse table shared by Any and All_Or_None, and the loader's checks on it), ScopeMatcher.java
      (describeAllOrNoneGroup: presence per entry, pattern entries compared resolved),
      Rule.java (Variable_Universe default DATA, skipIfLibraryDefined). -->
 
@@ -46,10 +46,9 @@ Require what the check needs in order to **ask** its question. Never what the ch
 
 ## Which columns to require
 
-<!-- Grounded: the decision procedure of the authoring guidelines §4.4 (2026-10-07; owner decisions
-     D1-D5 2026-10-05 and N1 2026-10-07), restated here in author language; the guide does not
-     link out. MFCA Q6 + the two 2026-10-07 trigger rulings (Message_Folded); M2-D24 (the boundary);
-     D-6 ("only skip on silence, never reduce number of findings"); R-5.25 (split a top-level or). -->
+<!-- Grounded: the decision procedure of the authoring guidelines §4.4, restated here in author
+     language; the guide does not link out. The Message_Folded triggers; the boundary; "only skip on
+     silence, never reduce number of findings"; split a top-level or. -->
 
 The rule above says what never to require. This section says how to decide everything else. Walk it
 in order, column by column.
@@ -206,7 +205,7 @@ same ones exist on both sides, and skips when ADSL has `TRT01P` only while the p
 `TRT01P` and `TRT02P`. A literal entry takes part by presence only, so two differently named
 literals can be paired. Pattern entries in one group must therefore be the **same pattern** on
 each side — `[["TRTxxP", "ADSL.TRTxxPN"]]` is not guaranteed to match the same names and is
-rejected at load. Every pattern *matches* column names ignoring case (`CIT §1`), but this load-time
+rejected at load. Every pattern *matches* column names ignoring case, but this load-time
 check compares the patterns as **written**: a glob may differ in case between the two sides; a
 marker template or a `/regex/` must be spelled identically (a regex's escapes and inline flags make
 its spelling significant, and a template's markers are what make it a template), and a template
@@ -242,11 +241,10 @@ facets are unmet keeps reporting exactly the reason it always did.
 
 ## How the four facets are evaluated
 
-<!-- Confirmed semantics — owner, 2026-09-28 ("Requirements-template semantics (All / Any / None /
-     All_Or_None, including "the rule runs when none of the variables is present") go into the SPEC
-     and rule guide as confirmed semantics"), register entry CIT §2; stated from the engine's
-     requirement gate as implemented, PLAN-case-insensitive-templates. -->
-These are the confirmed semantics of the requirement gate (rulings register entry `CIT §2`),
+<!-- Confirmed semantics of All / Any / None / All_Or_None, including "the rule runs when none of
+     the variables is present" (the SPEC states the same); stated from the engine's requirement gate
+     as implemented. -->
+These are the confirmed semantics of the requirement gate,
 exactly as it evaluates a rule against a dataset:
 
 - **Order: `All`, then `Any`, then `None`, then `All_Or_None`.** The first unmet `All` entry, the
@@ -300,7 +298,7 @@ exactly as it evaluates a rule against a dataset:
   plus any domain-level member of the family, never a sibling's `SUPPLBHE`), not the supplement
   of the dataset the rule runs on —
   whose `QNAM` **equals** the variable name, compared as a string, exactly (a `QNAM` cell is a
-  value; rulings register `CIT §3`). It is looked for **before** a missing dataset counts as
+  value). It is looked for **before** a missing dataset counts as
   unavailable: `All: [AE.AETRTEM]` in a study with no `AE` but a `SUPPAE` row `QNAM = AETRTEM` is
   **met** and the rule runs, and `None: [AE.AETRTEM]` **skips** the rule whenever `SUPPAE` carries
   that `QNAM`, with or without `AE`. A qualified entry naming a split family (`SUPPAE.QNAM` on a
@@ -325,9 +323,7 @@ The same vocabulary on all four facets:
 Any of these may carry a [type suffix](#demanding-a-type-as-well-as-presence) — `AESTDY:N`,
 `DM.AGE:N`, `"/^AE.*DTC$/:C"` — on the `All` and `Any` facets, and on those two only.
 
-<!-- Owner ruling 2026-09-28 ("Case-insensitive everywhere"; "if it is to be revised in the
-     future, than it must be revised everywhere"), PLAN-case-insensitive-templates, register entry
-     CIT §1. -->
+<!-- Case-insensitive everywhere; if it is ever revised, it is revised everywhere. -->
 > ⭐ **Every entry matches a column name ignoring letter case** — a literal, a `--` placeholder, a
 > qualified name, a glob, a `/regex/` and a
 > [marker template](wildcards.md) such as `TRTxxP` alike:
@@ -336,8 +332,8 @@ Any of these may carry a [type suffix](#demanding-a-type-as-well-as-presence) �
 > the Define-XML `ItemDef` and value-level (VLM) metadata behind `var_*("DEFINE")` / `vlm_*`, and
 > the library's metadata for a variable the IG does not list. Write entries in the CDISC upper-case spelling regardless; never rely on
 > case to tell two columns apart. A supplemental qualifier found through the SUPP-QNAM pivot is the
-> exception: its `QNAM` is a cell value and is compared exactly (`CIT §3`). ⛔ This is a decision,
-> not a default (rulings register entry `CIT §1`): if the case rule is ever
+> exception: its `QNAM` is a cell value and is compared exactly. ⛔ This is a decision,
+> not a default: if the case rule is ever
 > revised, it is revised for every surface at once — never for one kind of entry alone.
 
 A qualified entry is how you require a column in a dataset other than the one the rule is running

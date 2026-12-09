@@ -34,27 +34,6 @@ Source:
   Plain_Text: "Where the codelist the Define-XML declares for PARAMCD gives a decode\
     \ for a record's PARAMCD value, PARAM is expected to hold that decode."
   Severity: "Warning"
-  Rationale: "DA-R1. A CodeListItem is one item: a coded value with its decode. In\
-    \ a BDS dataset the decode of a parameter code is the parameter: ADaM 2.1 §5.2.1,\
-    \ p. 15:45–46: \"The variable PARAMCD contains the short name of the analysis\
-    \ parameter in PARAM, with a one-to-one mapping between the two variables.\";\
-    \ the model defines its codelist field as the codes with their decodes (ADaM 2.1\
-    \ §5.2, p. 15:25–26: \"A list of valid values or allowable codes and their corresponding\
-    \ decodes for the variable.\") and reads the codelist of PARAMCD as the index\
-    \ of the parameters of the dataset (ADaM 2.1 §5.2.1, p. 16:35–36: \"By referencing\
-    \ the codelist for PARAMCD, the user of the dataset can determine the unique analysis\
-    \ parameter values found in the dataset\"). So where the declared PARAMCD codelist\
-    \ carries a decode for the record's code, PARAM is that decode, or the data does\
-    \ not match the item. The rule fires on a genuine mismatch only: no verdict where\
-    \ the PARAMCD value is not in the declared codelist (that is COREJ-ADAM-1185's\
-    \ finding), where the codelist gives it no decode (an EnumeratedItem list), or\
-    \ where PARAM is not populated. The comparison is exact, case included. Not a\
-    \ port of the agency carrier's test: it compares the CDISC Controlled Terminology\
-    \ codes that two declared codelists attach to the two values, which needs both\
-    \ codelists to carry such codes and a pairing no CDISC document states; this rule\
-    \ compares the data with the decode the sponsor declared. Reads the DEFINE provider\
-    \ only; SKIPS where no Define-XML is supplied (no define_available() arm, DA-D6,\
-    \ Q117)."
 Standards:
 - Organization: "COREJ"
   Standards:

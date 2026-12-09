@@ -32,9 +32,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The typed reference census ({@code PLAN-feature-rule-view-source-docs.md} section 5.1): every
- * reference of every shipped rule — citation section parts, authority references, Rationale page
- * references, Define-XML rules — has a kind its document can hold and a locator its closed grammar
- * matches, or is listed in the exception register {@code source-reference-exceptions.tsv}, exactly.
+ * reference of every shipped rule — citation section parts, authority references, the page locators
+ * of the docs sidecars' {@code Pages}, Define-XML rules — has a kind its document can hold and a
+ * locator its closed grammar matches, or is listed in the exception register
+ * {@code source-reference-exceptions.tsv}, exactly.
  *
  * <p>
  * Not vacuous: a floor per family and origin at the measured count (zero slack), a roster of the
@@ -55,19 +56,25 @@ class SourceReferenceCensusTest
 {
 
     /**
-     * The measured populations, zero slack (Q11 P2, 2026-12-03; COREJ/RATIONALE re-measured at Q11
-     * fold A2, page lists, and at fold A3, line lists).
+     * The measured populations, zero slack (Q11 P2, 2026-12-03). The four RATIONALE floors are gone
+     * with the Rationale (meta PLAN-cleanup-rule-files-internal-references, RFI-D4): its resolved
+     * pages were lifted into the sidecars' {@code Pages}, now {@code PAGE} references of origin
+     * {@code CITATION}, so the CITATION floor of COREJ grows by the lift. Only the pages on a
+     * document the rule cites, on a line of that edition, were kept: COREJ/CITATION 13904 = 13040 +
+     * the 864 kept COREJ locators, CDISC/CITATION 5815 = 5815 + 0 (its three pages named a document
+     * the rules do not cite). Measured with {@code -Dsource.census.measure} (2026-12-09).
      */
     private static final Map<String, Integer> FLOORS = Map.ofEntries(
             Map.entry("CDISC/AUTHORITY", 5216), Map.entry("CDISC/CITATION", 5815),
-            Map.entry("CDISC/RATIONALE", 5), Map.entry("COREJ/AUTHORITY", 13028),
-            Map.entry("COREJ/CITATION", 13040), Map.entry("COREJ/RATIONALE", 1248),
+            Map.entry("COREJ/AUTHORITY", 13028), Map.entry("COREJ/CITATION", 13904),
             Map.entry("FDA/AUTHORITY", 9175), Map.entry("FDA/CITATION", 6689),
-            Map.entry("FDA/RATIONALE", 20), Map.entry("PMDA/AUTHORITY", 5754),
-            Map.entry("PMDA/CITATION", 3106), Map.entry("PMDA/RATIONALE", 27),
+            Map.entry("PMDA/AUTHORITY", 5754), Map.entry("PMDA/CITATION", 3106),
             Map.entry("DEFINE/DEFINE", 411));
 
-    /** The kinds each family must exhibit (section 5.1; COREJ's authority is its own rules). */
+    /**
+     * The kinds each family must exhibit (section 5.1; COREJ's authority is its own rules; COREJ's
+     * {@code PAGE} comes from its sidecars' {@code Pages} since the Rationale left the rule files).
+     */
     private static final Map<String, Set<Kind>> ROSTER = Map.of("CDISC",
             EnumSet.of(Kind.SECTION, Kind.NAMED_SECTION, Kind.WORKBOOK_ROW), "COREJ",
             EnumSet.of(Kind.SECTION, Kind.NAMED_SECTION, Kind.PAGE, Kind.NONE), "FDA",
@@ -367,299 +374,110 @@ class SourceReferenceCensusTest
     }
 
     // ------------------------------------------------------------------
-    // Rationale pages (Q11 review H1-1, M1-1)
+    // page locators (Pages, RFI-C9)
     // ------------------------------------------------------------------
 
+    private static final String LEG = "CDISC|SENDIG|3.1.1||X-1|1";
 
-    /** The Rationale page references of a rule citing {@code aCited} (section 1). */
-    private static List<Ref> pagesOf(String aCited, String aRationale) throws IOException
+    /** The references of a rule citing {@code aCited} under {@link #LEG}, with {@code aPages}. */
+    private static List<Ref> withPages(String aCited, String aPages) throws IOException
     {
-        String docs = "Core: \"X-1\"\nCitations:\n  CDISC|SENDIG|3.1.1||X-1|1:\n  - Document: \""
-                + aCited + "\"\n    Section: \"1\"\n";
-        String check = "Core:\n  Id: \"X-1\"\nSource:\n  Rationale: \"" + aRationale + "\"\n";
+        String docs = "Core: \"X-1\"\nCitations:\n  " + LEG + ":\n  - Document: \"" + aCited
+                + "\"\n    Section: \"1\"\nPages:\n" + aPages;
+        String check = "Core:\n  Id: \"X-1\"\n";
         return classifier.classifyRule(check, YAML.readTree(check), docs, YAML.readTree(docs))
-                .stream().filter(r -> r.origin() == Origin.RATIONALE).toList();
-    }
-
-
-    @Test
-    void aBareVersionBeforeAPageNamesThatEditionOfTheCitedSeries() throws IOException
-    {
-        // COREJ-SEND-2196's own Rationale: each page is its version's, never the latest edition
-        String check = Files.readString(
-                Path.of("rules-src", "checks", "COREJ", "COREJ-SEND-2196.yaml"),
-                StandardCharsets.UTF_8);
-        String docs = Files.readString(
-                Path.of("rules-src", "docs", "COREJ", "COREJ-SEND-2196.yaml"),
-                StandardCharsets.UTF_8);
-        List<Ref> pages = classifier
-                .classifyRule(check, YAML.readTree(check), docs, YAML.readTree(docs)).stream()
-                .filter(r -> r.origin() == Origin.RATIONALE).toList();
-        assertEquals(List.of("SENDIG/3.1.1", "SENDIG/3.1", "SENDIG/3.0"),
-                pages.stream().map(Ref::documentKey).toList(), String.valueOf(pages));
-        assertEquals(List.of("p. 101", "p. 99", "p. 101–102"),
-                pages.stream().map(Ref::locator).toList(), "pp. 101–102 keeps its end page");
-
-        assertEquals(List.of("SENDIG/3.1", "SENDIG/3.0"),
-                pagesOf("SENDIG v3.1.1", "the same at 3.1 (p. 9) and 3.0, p. 8").stream()
-                        .map(Ref::documentKey).toList(),
-                "a version, then a parenthesis or a comma");
-    }
-
-
-    @Test
-    void aNameBeforePpIsSeenAndASectionNumberIsNoVersion() throws IOException
-    {
-        assertEquals("SENDIG/3.1",
-                pagesOf("SENDIG v3.1.1", "as SENDIG 3.1 pp. 99–100 says").get(0).documentKey(),
-                "pp. names its document as p. does");
-        Ref section = pagesOf("SENDIG v3.1.1", "section 3.1 (p. 12:3-4)").get(0);
-        assertEquals("SENDIG/3.1.1", section.documentKey(), "3.1 is a section here");
-    }
-
-
-    @Test
-    void aNumberListAfterASectionWordIsNoVersion() throws IOException
-    {
-        // Q11 fold A2 L-a: COREJ-SDTM-4218's own sentence; 2.5.8 is a figure, not an edition
-        String sentence = "Figures 2.5.2 and 2.5.8 (p. 9, p. 11) print DO";
-        List<Ref> pages = pagesOf("SENDIG v3.1.1", sentence);
-        assertEquals(List.of("SENDIG/3.1.1", "SENDIG/3.1.1"),
-                pages.stream().map(Ref::documentKey).toList(), String.valueOf(pages));
-        assertEquals("SENDIG/3.1.1",
-                pagesOf("SENDIG v3.1.1", "Tables 3.1, 3.2 & 3.3 p. 5").get(0).documentKey(),
-                "a comma and an ampersand list too");
-        assertEquals(List.of("", ""), SourceReferenceCensus.versionsBefore(sentence),
-                "the census reads it alike");
-        String check = Files.readString(
-                Path.of("rules-src", "checks", "COREJ", "COREJ-SDTM-4218.yaml"),
-                StandardCharsets.UTF_8);
-        String docs = Files.readString(
-                Path.of("rules-src", "docs", "COREJ", "COREJ-SDTM-4218.yaml"),
-                StandardCharsets.UTF_8);
-        List<Ref> rule = classifier
-                .classifyRule(check, YAML.readTree(check), docs, YAML.readTree(docs)).stream()
-                .filter(r -> "p. 9".equals(r.locator()) || "p. 9".equals(r.authoredLocator()))
+                .stream().filter(r -> r.kind() == Kind.PAGE || r.kind() == Kind.UNRESOLVED)
                 .toList();
-        assertEquals(1, rule.size(), String.valueOf(rule));
-        assertEquals("SDTMIG-MD/1.1", rule.get(0).documentKey(), String.valueOf(rule));
-    }
-
-
-    /** The Rationale page references of a rule citing each of {@code aCited} (section 1). */
-    private static List<Ref> pagesCiting(List<String> aCited, String aRationale) throws IOException
-    {
-        StringBuilder docs = new StringBuilder("Core: \"X-1\"\nCitations:\n");
-        for (String cited : aCited)
-        {
-            docs.append("  CDISC|SDTMIG|").append(cited.substring(cited.lastIndexOf('v') + 1))
-                    .append("||X-1|1:\n  - Document: \"").append(cited)
-                    .append("\"\n    Section: \"1\"\n");
-        }
-        String check = "Core:\n  Id: \"X-1\"\nSource:\n  Rationale: \"" + aRationale + "\"\n";
-        return classifier
-                .classifyRule(check, YAML.readTree(check), docs.toString(),
-                        YAML.readTree(docs.toString()))
-                .stream().filter(r -> r.origin() == Origin.RATIONALE).toList();
     }
 
 
     @Test
-    void aSingleSectionNumberAndACommaLeaveTheNextNumberAVersion() throws IOException
+    void aPagesLocatorIsAPageReferenceOfOriginCitation() throws IOException
     {
-        // Q11 fold A3 F1: "(§4.5.7, 3.3 p. 120)" in a rule citing SDTMIG 3.3 and 3.4 is page 120
-        // of 3.3; a list after a section word belongs to it only when it ends in and / &, or
-        // after a plural word. The expectations are written out by hand, not read through
-        // another copy of the grammar.
-        List<String> both = List.of("SDTMIG v3.3", "SDTMIG v3.4");
-        String[][] cases =
-        {
-                {
-                        "(§4.5.7, 3.3 p. 120)", "SDTMIG/3.3"
-                },
-                {
-                        "DS Example 10, 3.3 p. 5", "SDTMIG/3.3"
-                },
-                {
-                        "per assumption 4, 3.3 p. 7", "SDTMIG/3.3"
-                },
-                {
-                        "§4.5.7, 3.4 p. 120", "SDTMIG/3.4"
-                },
-                {
-                        "Figures 2.5.2 and 3.3 p. 9", "SDTMIG/3.4"
-                },
-                {
-                        "Tables 3.1, 3.2 & 3.3 p. 5", "SDTMIG/3.4"
-                },
-                {
-                        "Tables 3.1, 3.3 p. 5", "SDTMIG/3.4"
-                },
-                {
-                        "section 3.3 p. 5", "SDTMIG/3.4"
-                }
-        };
-        for (String[] c : cases)
-        {
-            List<Ref> pages = pagesCiting(both, c[0]);
-            assertEquals(1, pages.size(), c[0] + ": " + pages);
-            assertEquals(c[1], pages.get(0).documentKey(), c[0] + ": " + pages);
-        }
-        assertEquals(List.of("3.3"), SourceReferenceCensus.versionsBefore("(§4.5.7, 3.3 p. 120)"),
-                "the census reads it alike");
-        assertEquals(List.of(""), SourceReferenceCensus.versionsBefore("Tables 3.1, 3.3 p. 5"),
-                "a plural word governs a comma list");
-    }
-
-
-    @Test
-    void aSectionWordInsideAnotherWordLeavesTheNumberAVersion() throws IOException
-    {
-        // PACK Q final review R2-L1: "row", "table" and "step" end narrow, acceptable and midstep;
-        // only a whole section word makes the next number a section. Written out by hand.
-        List<String> both = List.of("SDTMIG v3.3", "SDTMIG v3.4");
-        String[][] cases =
-        {
-                {
-                        "the value is acceptable 3.3 p. 120", "SDTMIG/3.3"
-                },
-                {
-                        "a narrow 3.3 p. 5", "SDTMIG/3.3"
-                },
-                {
-                        "as a midstep 3.3 p. 7", "SDTMIG/3.3"
-                },
-                {
-                        "the timetables 3.3 p. 9", "SDTMIG/3.3"
-                },
-                {
-                        "per table 3.3 p. 5", "SDTMIG/3.4"
-                },
-                {
-                        "(row 3.3 p. 5)", "SDTMIG/3.4"
-                }
-        };
-        for (String[] c : cases)
-        {
-            List<Ref> pages = pagesCiting(both, c[0]);
-            assertEquals(1, pages.size(), c[0] + ": " + pages);
-            assertEquals(c[1], pages.get(0).documentKey(), c[0] + ": " + pages);
-        }
-        assertEquals(List.of("3.3"),
-                SourceReferenceCensus.versionsBefore("the value is acceptable 3.3 p. 120"),
-                "the census reads it alike");
-        assertEquals(List.of("3.3"), SourceReferenceCensus.versionsBefore("a narrow 3.3 p. 5"),
-                "the census reads it alike");
-        assertEquals(List.of(""), SourceReferenceCensus.versionsBefore("(row 3.3 p. 5)"),
-                "a whole section word still governs the number");
-    }
-
-
-    @Test
-    void aLineListKeepsEveryLine() throws IOException
-    {
-        // Q11 fold A3 F3: COREJ-SDTM-0414's "p. 84:6, 84:9" and COREJ-SEND-1064's "p. 66:19 and
-        // 66:25": one reference per page:line item, the document of the list's first item, the
-        // authored list kept on each
-        String list = "(3.3 p. 84:6, 84:9, 87:2–4 and 88:1–89:3; 3.4 p. 66:19 and 66:25)";
-        List<Ref> pages = pagesCiting(List.of("SDTMIG v3.3", "SDTMIG v3.4"), list);
-        assertEquals(
-                List.of("p. 84:6", "p. 84:9", "p. 87:2–4", "p. 88:1–89:3", "p. 66:19", "p. 66:25"),
+        List<Ref> pages = withPages("SENDIG v3.1.1", "  " + LEG
+                + ":\n  - Document: \"SENDIG v3.1.1\"\n"
+                + "    Locators:\n    - \"p. 7:42–8:3\"\n    - \"p. 101–102\"\n    - \"p. 5\"\n"
+                + "    - \"p. 9:3\"\n    - \"p. 9:3–7\"\n");
+        assertEquals(List.of("p. 7:42–8:3", "p. 101–102", "p. 5", "p. 9:3", "p. 9:3–7"),
                 pages.stream().map(Ref::locator).toList(), String.valueOf(pages));
-        assertEquals(
-                List.of("SDTMIG/3.3", "SDTMIG/3.3", "SDTMIG/3.3", "SDTMIG/3.3", "SDTMIG/3.4",
-                        "SDTMIG/3.4"),
-                pages.stream().map(Ref::documentKey).toList(), String.valueOf(pages));
-        assertEquals("p. 84:6, 84:9, 87:2–4 and 88:1–89:3", pages.get(2).authoredLocator());
-        assertEquals("p. 66:19 and 66:25", pages.get(5).authoredLocator());
-        assertEquals(List.of("3.3", "3.3", "3.3", "3.3", "3.4", "3.4"),
-                SourceReferenceCensus.versionsBefore(list), "the census pairs per line");
+        Document sendig = vocabulary.byKey("SENDIG/3.1.1").orElseThrow();
         for (Ref r : pages)
         {
-            assertNull(SourceReferenceCensus.typed(r, vocabulary), String.valueOf(r));
+            assertEquals(Kind.PAGE, r.kind(), String.valueOf(r));
+            assertEquals(Origin.CITATION, r.origin(),
+                    "a lifted page is reference data, a citation's");
+            assertEquals("SENDIG/3.1.1", r.documentKey());
+            assertEquals(LEG, r.standardLeg(), "on the reference key it was lifted to");
+            assertEquals("docs", r.part());
+            assertEquals(sendig.editions().isEmpty() ? null : sendig.editions().get(0).sha256(),
+                    r.editionSha256(), "the edition the data browser resolves a page by");
+            assertNull(SourceReferenceCensus.typed(r, vocabulary), "the census grammar holds it");
+            assertNull(SourceReferenceCensus.pageMismatch(r, vocabulary));
         }
-        assertEquals(List.of("p. 12:3", "p. 4"),
-                pagesCiting(List.of("SDTMIG v3.4"), "p. 12:3, 4 rows; p. 4").stream()
-                        .map(Ref::locator).toList(),
-                "a number without a colon after a line is no line item");
+        assertEquals(List.of(10, 11, 12, 13, 14), pages.stream().map(Ref::line).toList(),
+                "each locator on its own line of the sidecar");
     }
 
 
     @Test
-    void aPageRangeOrListWithoutLinesKeepsEveryPage() throws IOException
+    void aPagesEntryOnADocumentNotCitedUnderItsKeyIsUnresolvedAndReds() throws IOException
     {
-        // Q11 fold A2 L-d: an end page with no line part, and a page-only list (one reference
-        // per page, as a workbook part's id list is)
-        Ref range = pagesOf("SENDIG v3.1.1", "as 3.1 pp. 99–100 says").get(0);
-        assertEquals("SENDIG/3.1", range.documentKey(), String.valueOf(range));
-        assertEquals("p. 99–100", range.locator());
-        assertEquals("pp. 99–100", range.authoredLocator());
-        assertNull(SourceReferenceCensus.typed(range, vocabulary), "the census grammar holds it");
-        assertEquals("p. 236–237",
-                pagesOf("SENDIG v3.1.1", "table (§8.2.8 pp. 236–237: 22 fields").get(0).locator(),
-                "a colon and a space after the end page is no line");
-        String list = "(3.1 pp. 107, 108, 111–112; 3.0 p. 9, 3.1.1 p. 4) and (p. 63, 64).";
-        List<Ref> pages = pagesOf("SENDIG v3.1.1", list);
-        assertEquals(List.of("p. 107", "p. 108", "p. 111–112", "p. 9", "p. 4", "p. 63", "p. 64"),
-                pages.stream().map(Ref::locator).toList(), String.valueOf(pages));
-        assertEquals(
-                List.of("SENDIG/3.1", "SENDIG/3.1", "SENDIG/3.1", "SENDIG/3.0", "SENDIG/3.1.1",
-                        "SENDIG/3.1.1", "SENDIG/3.1.1"),
-                pages.stream().map(Ref::documentKey).toList(), String.valueOf(pages));
-        assertEquals("pp. 107, 108, 111–112", pages.get(1).authoredLocator(),
-                "every page of a list keeps the list as authored");
-        assertEquals(List.of("3.1", "3.1", "3.1", "3.0", "3.1.1", "", ""),
-                SourceReferenceCensus.versionsBefore(list), "the census pairs per page");
-        for (Ref r : pages)
-        {
-            assertNull(SourceReferenceCensus.typed(r, vocabulary), String.valueOf(r));
-        }
-    }
-
-
-    @Test
-    void aVersionNoCitedSeriesPublishesIsUnresolvedAndRegistered() throws IOException
-    {
-        Ref unknown = pagesOf("SENDIG v3.1.1", "as in 9.9 p. 45").get(0);
-        assertEquals(Kind.UNRESOLVED, unknown.kind(), String.valueOf(unknown));
-        assertEquals(SourceReferenceClassifier.PAGE_VERSION_UNKNOWN, unknown.reason());
-        assertFalse(problems(plus(List.of(unknown)), register, vocabulary).isEmpty(),
+        List<Ref> pages = withPages("SENDIG v3.1.1", "  " + LEG
+                + ":\n  - Document: \"SENDIG v3.1\"\n" + "    Locators:\n    - \"p. 5\"\n");
+        assertEquals(1, pages.size(), String.valueOf(pages));
+        assertEquals(Kind.UNRESOLVED, pages.get(0).kind());
+        assertEquals(SourceReferenceClassifier.PAGE_NOT_CITED, pages.get(0).reason());
+        assertFalse(problems(plus(pages), register, vocabulary).isEmpty(),
                 "an unregistered unresolved page reds");
+        assertEquals(SourceReferenceClassifier.UNKNOWN_ALIAS,
+                withPages("SENDIG v3.1.1",
+                        "  " + LEG
+                                + ":\n  - Document: \"no such\"\n    Locators:\n    - \"p. 5\"\n")
+                                        .get(0).reason());
     }
 
 
     @Test
-    void aPageRangeEndingOnALaterPageKeepsBothPages() throws IOException
+    void aPagesLocatorOutsideTheGrammarIsUnresolved() throws IOException
     {
-        Ref range = pagesOf("SENDIG v3.1.1", "the rule CG0349 (3.1.1 p. 7:42-8:3)").get(0);
-        assertEquals(Kind.PAGE, range.kind(), String.valueOf(range));
-        assertEquals("p. 7:42–8:3", range.locator(), "page 7 line 42 to page 8 line 3");
-        assertEquals("p. 7:42-8:3", range.authoredLocator(), "the authored text is kept");
-        assertEquals("p. 214:38–216:22",
-                pagesOf("SENDIG v3.1.1", "at 3.1.1 (pp. 214:38–216:22)").get(0).locator());
-        assertNull(SourceReferenceCensus.typed(range, vocabulary), "the census grammar holds it");
+        for (String locator : List.of("pp. 5", "p.5", "page 5", "p. 5, 6", "p. 5-6", "p. 5:"))
+        {
+            List<Ref> pages = withPages("SENDIG v3.1.1",
+                    "  " + LEG + ":\n  - Document: \"SENDIG v3.1.1\"\n" + "    Locators:\n    - \""
+                            + locator + "\"\n");
+            assertEquals(1, pages.size(), locator + " " + pages);
+            assertEquals(SourceReferenceClassifier.NOT_IN_GRAMMAR, pages.get(0).reason(), locator);
+        }
     }
 
 
     @Test
-    void aPageAfterAVersionThatNamesAnotherEditionReds()
+    void theRationaleIsNoReferenceSource() throws IOException
     {
-        Entry page = population.stream()
-                .filter(e -> e.ref().kind() == Kind.PAGE && e.versionBefore() != null
-                        && !e.versionBefore().isEmpty())
-                .findFirst().orElseThrow(() -> new AssertionError("the corpus cites by version"));
-        Entry other = new Entry(page.ruleId(), page.family(), page.ref(), "0.9");
-        List<Entry> planted = new ArrayList<>(population);
-        planted.set(planted.indexOf(page), other);
-        assertTrue(
-                problems(planted, register, vocabulary).stream()
-                        .anyMatch(p -> p.contains("page reference after version 0.9 names")),
-                "the census reads the version itself");
-        List<Entry> mispaired = new ArrayList<>(population);
-        mispaired.set(mispaired.indexOf(page), new Entry(page.ruleId(), page.family(), page.ref(),
-                SourceReferenceCensus.MISPAIRED));
-        assertTrue(problems(mispaired, register, vocabulary).stream()
-                .anyMatch(p -> p.contains("do not pair")));
+        String docs = "Core: \"X-1\"\nCitations:\n  " + LEG + ":\n  - Document: \"SENDIG v3.1.1\"\n"
+                + "    Section: \"1\"\n";
+        String check = "Core:\n  Id: \"X-1\"\nSource:\n  Rationale: \"as SENDIG 3.1 p. 99 says\"\n";
+        List<Ref> refs = classifier.classifyRule(check, YAML.readTree(check), docs,
+                YAML.readTree(docs));
+        assertEquals(List.of(Origin.CITATION), refs.stream().map(Ref::origin).distinct().toList(),
+                String.valueOf(refs));
+        assertTrue(refs.stream().noneMatch(r -> r.kind() == Kind.PAGE), String.valueOf(refs));
+        assertTrue(population.stream().noneMatch(e -> e.ref().origin() == Origin.RATIONALE),
+                "no shipped reference is read from a Rationale");
+    }
+
+
+    @Test
+    void aPageNotReadFromPagesReds()
+    {
+        Ref old = new Ref(Kind.PAGE, Origin.RATIONALE, "SENDIG/3.1.1", "SENDIG v3.1.1", "p. 5",
+                "p. 5", null, null, "check", 1, null, null);
+        assertTrue(problems(plus(List.of(old)), register, vocabulary).stream()
+                .anyMatch(p -> p.contains("a page reference not read from Pages")));
+        Ref wrong = new Ref(Kind.PAGE, Origin.CITATION, "SENDIG/3.1", "SENDIG v3.1.1", "p. 5",
+                "p. 5", null, LEG, "docs", 1, null, null);
+        assertTrue(problems(plus(List.of(wrong)), register, vocabulary).stream()
+                .anyMatch(p -> p.contains("is not the one SENDIG v3.1.1 names")));
     }
 
 

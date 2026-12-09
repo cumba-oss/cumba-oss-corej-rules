@@ -2,7 +2,7 @@
 
 <!-- Grounded: Binding.java — name + expression only, the JsonAnySetter rejects every other key
      loud (id:, operator:, group:, level:, filter:, …); a binding with no expression is filed on
-     the loadError channel. Since PLAN-binding-expressions (W0): the expression is ANY expression,
+     the loadError channel. The expression is ANY expression,
      and EVERY binding is a compiled binding — RulePackageLoader.materialiseBindings
      parses it once (CompiledBinding), and it is evaluated lazily in the reading context
      (BindingValue). -->
@@ -270,7 +270,7 @@ from `ds_domain()`, the domain the `--` names resolve against, never from the da
 look for `TR` in `RELREC`. The domain
 is compared folded on both sides, `upper(RDOMAIN) == upper($domain)`: a fold probe meets only the
 same fold (the binding answers as its expression written in place). And write it through the binding, not as `ds_domain()` inline in the
-filter: a call written inside the filter belongs to the filter's dataset. (`COREJ-SDTM-2520`, `COREJ-SEND-1245`: rule round 2026-11-SA.)
+filter: a call written inside the filter belongs to the filter's dataset. (`COREJ-SDTM-2520`, `COREJ-SEND-1245`.)
 
 ## When not to use one
 

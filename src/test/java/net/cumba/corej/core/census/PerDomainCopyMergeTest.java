@@ -654,9 +654,9 @@ class PerDomainCopyMergeTest
     void aSourceKeyTheMergeAddsLandsInTheGeneratorsOrder() throws IOException
     {
         ObjectNode a = (ObjectNode) rule("COREJ-SDTM-9001", include("MH"), MH, "", "3.4");
-        a.putObject("Source").put("Domain", "MH").put("Plain_Text", "p").put("Rationale", "r");
+        a.putObject("Source").put("Domain", "MH").put("Plain_Text", "p").put("Severity", "s");
         ObjectNode b = (ObjectNode) rule("COREJ-SDTM-9002", include("CE"), CE, "", "3.4");
-        b.putObject("Source").put("Domain", "CE").put("Plain_Text", "p").put("Rationale", "r");
+        b.putObject("Source").put("Domain", "CE").put("Plain_Text", "p").put("Severity", "s");
         ObjectNode texts = YAML.createObjectNode();
         texts.putObject("Source").put("Variable", "--STAT");
         Merged m = PerDomainCopyMerge.merge(new Request("COREJ-SDTM:COREJ-SDTM-9001",
@@ -665,8 +665,33 @@ class PerDomainCopyMergeTest
         JsonNode back = AuthoredRuleAssembler.readYamlTree(m.fileText());
         List<String> keys = new java.util.ArrayList<>();
         back.path("Source").fieldNames().forEachRemaining(keys::add);
-        assertEquals("[Domain, Variable, Plain_Text, Rationale]", keys.toString(),
+        assertEquals("[Domain, Variable, Plain_Text, Severity]", keys.toString(),
                 "the decided Variable is written in the generator's order, not appended");
+    }
+
+
+    /**
+     * RFI-C9a (meta {@code PLAN-cleanup-rule-files-internal-references}): the merge carries no
+     * {@code Source.Rationale} - neither the {@code message_from} member's nor a decided text's.
+     * The hand-written rationale lives in the private rule catalog; a rule file carrying it reds
+     * {@code RuleFilesInternalReferenceGuardTest} (arm C).
+     */
+    @Test
+    void theMergeCarriesNoRationale() throws IOException
+    {
+        ObjectNode a = (ObjectNode) rule("COREJ-SDTM-9001", include("MH"), MH, "", "3.4");
+        a.putObject("Source").put("Domain", "MH").put("Plain_Text", "p");
+        ObjectNode b = (ObjectNode) rule("COREJ-SDTM-9002", include("CE"), CE, "", "3.4");
+        b.putObject("Source").put("Domain", "CE").put("Plain_Text", "p").put("Rationale",
+                "a member's rationale");
+        ObjectNode texts = YAML.createObjectNode();
+        texts.putObject("Source").put("Rationale", "a decided rationale");
+        Merged m = PerDomainCopyMerge.merge(new Request("COREJ-SDTM:COREJ-SDTM-9001",
+                "COREJ-SDTM-9001", List.of("COREJ-SDTM-9001", "COREJ-SDTM-9002"), "COREJ-SDTM-9002",
+                texts, "UNION"), corpus(a, b), PerDomainCopyMergeTest::store, "test");
+        JsonNode back = AuthoredRuleAssembler.readYamlTree(m.fileText());
+        assertFalse(back.path("Source").has("Rationale"), m.fileText());
+        assertEquals("p", back.path("Source").path("Plain_Text").asText(), m.fileText());
     }
 
 
@@ -708,10 +733,10 @@ class PerDomainCopyMergeTest
                         Outcome:
                           Message: "--REASND is populated but --STAT is not 'NOT DONE'."
                         Source:
-                          Rationale: "The MH, CE and AE cells read the same."
+                          Plain_Text: "The MH, CE and AE cells read the same."
                         Text_Review_Accepted:
-                        - "Source.Rationale: [AE, CE, MH]"
-                        - "Source.Rationale: [XX]"
+                        - "Source.Plain_Text: [AE, CE, MH]"
+                        - "Source.Plain_Text: [XX]"
                         """);
         Merged decided = PerDomainCopyMerge.merge(
                 new Request("k", "COREJ-SDTM-9001", ids, "COREJ-SDTM-9001", texts), c, docs,
@@ -719,9 +744,9 @@ class PerDomainCopyMergeTest
         assertTrue(
                 decided.fileText().contains("Raise an error when --REASND is populated and --STAT"),
                 decided.fileText());
-        assertEquals(List.of("Source.Rationale: [AE, CE, MH]"), decided.textAccepted());
+        assertEquals(List.of("Source.Plain_Text: [AE, CE, MH]"), decided.textAccepted());
         assertEquals(
-                List.of("Text_Review_Accepted names no finding (stale): Source.Rationale: [XX]"),
+                List.of("Text_Review_Accepted names no finding (stale): Source.Plain_Text: [XX]"),
                 decided.textReview());
     }
 

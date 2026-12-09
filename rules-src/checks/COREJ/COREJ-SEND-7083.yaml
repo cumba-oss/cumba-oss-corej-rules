@@ -43,29 +43,6 @@ Source:
   Plain_Text: "Among PC records with no PCDTC and a populated PCELTM, (USUBJID, POOLID,\
     \ PCTESTCD, PCSPEC, PCNOMDY, PCTPTREF, PCELTM) must not repeat."
   Severity: "Error"
-  Rationale: "The structure line makes the observation time part of the record's identity.\
-    \ For a dated record it is PCDTC (COREJ-SEND-1235). §6.3.13.2 is a whole PC dataset\
-    \ with PCDTC empty, and names its timing: PCNOMDY, PCTPTREF and PCELTM are the\
-    \ timing required for the analysis, the three assumption 4 names. So two undated\
-    \ records of one subject or pool, analyte and specimen that agree on PCNOMDY,\
-    \ PCTPTREF and PCELTM share their observation time, which the line forbids. PCDTC\
-    \ is in the key so a dated record never joins an undated group. An undated record\
-    \ without PCELTM (an unscheduled one, assumption 8) is not judged. A split entry,\
-    \ not a widening of 1235: the arm binds SENDIG 3.1.1 only — at 3.0 / 3.1 no sentence\
-    \ names the timing that identifies an undated PC record (their PC assumptions\
-    \ are the definition, the LLOQ sentence and a pointer) — and 1235 binds 3.0–3.1.1;\
-    \ a Check cannot be gated by version, and Version ids would re-id the shipped\
-    \ rule. This is the split shape of TDM COREJ-SEND-0062, written beside a shipped\
-    \ rule whose logic may not change at a version it does not bind. The carrier's\
-    \ key (coalesce(PCDTC, concat(PCTPTREF, \"/\", PCELTM))) is not ported: it drops\
-    \ PCNOMDY and collapses every unscheduled undated record to \"/\". Example walk:\
-    \ §6.3.13.2 (26 rows, PCDTC empty) gives each PCTPTREF of an analyte distinct\
-    \ PCELTM values — silent; every other PC example is dated. Roles: the key members,\
-    \ gated (Requirements); PCDTC the TRIGGER (empty(PCDTC)), gated (2-2, as 1235\
-    \ gates it: without the column the dated and undated records cannot be told apart);\
-    \ PCELTM a TRIGGER read by a positive leaf (2-2). With PCDTC blank on every record\
-    \ (the §6.3.13.2 shape) the findings collapse to one (Message folded). An absent\
-    \ POOLID column reads empty."
 Standards:
 - Organization: "COREJ"
   Standards:

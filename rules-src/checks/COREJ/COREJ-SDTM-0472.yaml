@@ -34,18 +34,6 @@ Source:
     \ first exposure to protocol-specified study treatment — the study must submit\
     \ an EX dataset."
   Severity: "Error"
-  Rationale: "A populated RFXSTDTC is the IG's own condition observed in the data\
-    \ — the parent domain stating that the study had protocol-specified treatment\
-    \ — and it is self-contradictory without EX, since its definition names the column\
-    \ it is derived from. It is therefore not a proxy. The masked-study exception\
-    \ (\"the EX domain is not expected to be populated\", Assumption 1c(v)) does not\
-    \ reach this case: a study that cannot yet populate EX has no EXSTDTC to derive\
-    \ RFXSTDTC from. Scoped to DM, where the trigger lives, and dataset-level through\
-    \ a record count, so the finding is once per study; ds_exists(\"EX\") is the rule's\
-    \ subject (the fire-when-absent half), not an S3 guard. RFXSTDTC is a TRIGGER\
-    \ read positively, gated (R-4.11); it is Core Exp in DM. Never the bare test EX\
-    \ absent at Scope: ALL, which fires on a study with no protocol-specified treatment\
-    \ — stricter than the IG. Never the converse (EX ⟹ EC). The EC witness is COREJ-SDTM-0473."
 Standards:
 - Organization: "COREJ"
   Standards:

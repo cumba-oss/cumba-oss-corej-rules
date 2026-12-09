@@ -45,28 +45,6 @@ Source:
   Plain_Text: "No exposure record of a subject starts or ends on a date after the\
     \ subject's last date of exposure, RFXENDTC."
   Severity: "Error"
-  Rationale: "The cell's first clause is unconditional: RFXENDTC is the last date\
-    \ of exposure to any protocol-specified treatment, so an exposure that starts\
-    \ or ends on a later date is an exposure after the last one, whichever maximum\
-    \ the cell's fallback picks. This covers the case COREJ-SDTM-1324 leaves open\
-    \ — it accepts RFXENDTC equal to either the latest EXENDTC or the latest EXSTDTC\
-    \ (the IG does not say whether missing is judged per record or per subject) and\
-    \ stays silent when RFXENDTC equals the latest EXENDTC while another record starts\
-    \ after it, or equals the latest EXSTDTC while an EXENDTC is later; this rule\
-    \ reports only the record that lies after RFXENDTC, which no reading of last date\
-    \ of exposure admits. The two arms are one condition on one record (one finding\
-    \ even where both dates are after), so one entry with an Any group (R-4.29). Only\
-    \ date portions are compared and only complete ones (is_complete_date_part, and\
-    \ date_diff_days, which counts calendar days between the two date portions and\
-    \ ignores any time): a partial date or a later time on the same day is not judged\
-    \ (an under-report, named; a plain date() comparison would read the times too,\
-    \ measured on silent_partial_and_time_34). The DM record is read through a left\
-    \ join; an EX record whose subject has no DM record reads an empty RFXENDTC and\
-    \ is not judged. Roles: DM.RFXENDTC an OPERAND read by a positive top-level leaf\
-    \ (2-2, gated); EXSTDTC, EXENDTC OPERANDs read under an or (one Any group, R-4.29);\
-    \ USUBJID the KEY. Relation to COREJ-SDTM-1324: a subject with a record after\
-    \ RFXENDTC can also draw 1324's DM finding — another dataset, another finding\
-    \ (named, not subtracted)."
 Standards:
 - Organization: "COREJ"
   Standards:

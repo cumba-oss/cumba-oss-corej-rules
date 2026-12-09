@@ -38,33 +38,6 @@ Source:
   Plain_Text: "A populated AEDECOD that is a MedDRA Preferred Term when letter case\
     \ is ignored is written in the letter case MedDRA gives that term."
   Severity: "Warning"
-  Rationale: "Every version's text-case rule makes an external dictionary that is\
-    \ not in upper case an exception to the upper-case default and asks for the dictionary's\
-    \ own case, naming MedDRA. In AE the dictionary is MedDRA by the IG itself: the\
-    \ AEDECOD cell names it (SDTMIG 3.4 p. 134:55–56: \"Equivalent to the Preferred\
-    \ Term (PT in MedDRA).\", Controlled Terms MedDRA; COREJ-SDTM-0038's Ground),\
-    \ so the rule runs, as 0038 does, wherever a MedDRA dictionary is loaded. CE and\
-    \ MH name no dictionary and are COREJ-SDTM-7014's, under the Define-XML gate (RV-B2-BW\
-    \ HIGH-1). The rule fires only where the case-insensitive lookup succeeds and\
-    \ the case-sensitive one fails: a value that is no Preferred Term in any case\
-    \ is COREJ-SDTM-0038's and 0053's alone (both case_sensitive=false, which stay\
-    \ so), and a Preferred Term in another case is this rule's alone — no double report\
-    \ with them. Relation to COREJ-SDTM-0040 (each MedDRA code maps to one text in\
-    \ AE, AEDECOD ↔ AEPTCD): it reports an AE whose records spell one Preferred Term\
-    \ code two ways — a consistency defect between records, which fires on Headache\
-    \ beside HEADACHE whichever is right and never on a dataset that writes HEADACHE\
-    \ throughout; this rule reports a value not in the dictionary's case, record by\
-    \ record, whatever the other records hold. A different defect: on an AE mixing\
-    \ the two spellings under one AEPTCD both report, named, not subtracted. The dictionary\
-    \ type is static, so without a loaded MedDRA the rule reports SKIPPED, never a\
-    \ pass. Roles: AEDECOD the SUBJECT, gated (Variables.All): an absent column has\
-    \ no value to be in the wrong case, and the lookups read a blank as valid, so\
-    \ no leaf is true on its absence. Examples walked: the AE examples print AEDECOD\
-    \ in MedDRA's case (3.4 Example 1: Headache, Back pain, Pulmonary embolism) —\
-    \ no clash. SDTMIG 3.3 §4.2.4 (and 3.4 alike) also says \"The case used in the\
-    \ text data must match the case used in the Controlled Terminology provided in\
-    \ the Define-XML document.\" (3.3 p. 30:45–46): a comparison against the Define-XML's\
-    \ codelist, not against the dictionary, and not this rule's ground."
 Standards:
 - Organization: "COREJ"
   Standards:

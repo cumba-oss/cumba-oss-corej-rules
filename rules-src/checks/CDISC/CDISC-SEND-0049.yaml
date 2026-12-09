@@ -3,7 +3,7 @@
 Core:
   Id: "CDISC-SEND-0049"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when a variable that the CDISC Library binds to a controlled\
   \ terminology codelist is populated with a single value that is not a term of that\
   \ codelist (on a non-extensible codelist only), or with a semicolon-joined value;\
@@ -14,32 +14,27 @@ Executability: "Partially Executable - Possible Overreporting"
 ExecutabilityHint:
   Category: "partially executable"
   Detail: "The semicolon tolerance is an ALLOW-LIST, deliberately narrower than SEND57.1's\
-    \ literal ALL/ALL/ALL scope (owner ruling O-8, 2026-08-22): it applies only to\
-    \ the variables the implementation guide names for combination - --LAT, --DIR,\
-    \ --PORTOT (the SEND57 row at SENDIG 3.0 names exactly these) - plus the three\
-    \ standardised-result variables MISTRESC, TFSTRESC and EGSTRESC where a combination\
-    \ is plausible. Every other codelist-bound variable is held to a single term,\
-    \ so SEX = F;M, LBBLFL = Y;N, LBTESTCD = ALT;AST or EXROUTE = ORAL;INTRAVENOUS\
-    \ report. --SPEC is excluded on purpose: its lawful combination delimiter is the\
-    \ slash (SEND56/SEND56.1, checked by CDISC-SEND-0056), so MISPEC = LIVER;KIDNEY\
-    \ reports here. Version reach: the --LAT/--DIR/--PORTOT tolerance is licensed\
-    \ at all six SEND packages (SEND57 at 3.0, SEND57.1 above); the three --STRESC\
-    \ variables are licensed by no row at SENDIG 3.0 and by SEND57.1's ALL above it,\
-    \ so at 3.0 only those three are a deliberate under-report (ruling M3-D9, question\
-    \ 3, option (i): no version predicate exists in the Check language). Sheet issues\
-    \ #127 and #152 escalate that the .1 rows over-permit at ALL, #153 that SEND56.1\
-    \ and SEND57.1 contradict each other on --SPEC, and #154 asks whether the three\
-    \ --STRESC variables are meant to be licensed; coreJ accepts them pending the\
-    \ answer. Since 2026-11-01 (PACK K rule round G6.8, restructured by the batch-3\
-    \ review M1) a SINGLE value outside the codelist is reported only on a non-extensible\
-    \ codelist (var_codelist_extensible(\"LIBRARY\") == false, as CDISC-SEND-0296\
-    \ and FDA-CT2001 / CT2002), so a sponsor term on an extensible codelist (SENDIG\
-    \ 3.1.1 p. 46) is no longer reported (finding SEND-0049-F1 closed); a value joining\
-    \ several terms with \";\" is judged on every codelist, extensible or not, because\
-    \ the concatenation itself is the violation outside the allow-list (O-8 / Fix\
-    \ #339: MISPEC = LIVER;KIDNEY reports). Token matching is exact, so a combined\
-    \ value carrying stray whitespace, an empty token or a case-mismatched token still\
-    \ reports."
+    \ literal ALL/ALL/ALL scope: it applies only to the variables the implementation\
+    \ guide names for combination - --LAT, --DIR, --PORTOT (the SEND57 row at SENDIG\
+    \ 3.0 names exactly these) - plus the three standardised-result variables MISTRESC,\
+    \ TFSTRESC and EGSTRESC where a combination is plausible. Every other codelist-bound\
+    \ variable is held to a single term, so SEX = F;M, LBBLFL = Y;N, LBTESTCD = ALT;AST\
+    \ or EXROUTE = ORAL;INTRAVENOUS report. --SPEC is excluded on purpose: its lawful\
+    \ combination delimiter is the slash (SEND56/SEND56.1, checked by CDISC-SEND-0056),\
+    \ so MISPEC = LIVER;KIDNEY reports here. Version reach: the --LAT/--DIR/--PORTOT\
+    \ tolerance is licensed at all six SEND packages (SEND57 at 3.0, SEND57.1 above);\
+    \ the three --STRESC variables are licensed by no row at SENDIG 3.0 and by SEND57.1's\
+    \ ALL above it, so at 3.0 only those three are a deliberate under-report (no version\
+    \ predicate exists in the Check language). The .1 rows over-permit at ALL, SEND56.1\
+    \ and SEND57.1 contradict each other on --SPEC, and it is open whether the three\
+    \ --STRESC variables are meant to be licensed; coreJ accepts them. A single value\
+    \ outside the codelist is reported only on a non-extensible codelist (var_codelist_extensible(\"\
+    LIBRARY\") == false, as CDISC-SEND-0296 and FDA-CT2001 / CT2002), so a sponsor\
+    \ term on an extensible codelist (SENDIG 3.1.1 p. 46) is not reported; a value\
+    \ joining several terms with \";\" is judged on every codelist, extensible or\
+    \ not, because the concatenation itself is the violation outside the allow-list\
+    \ (MISPEC = LIVER;KIDNEY reports). Token matching is exact, so a combined value\
+    \ carrying stray whitespace, an empty token or a case-mismatched token still reports."
 Scope:
   Domains:
     Include:

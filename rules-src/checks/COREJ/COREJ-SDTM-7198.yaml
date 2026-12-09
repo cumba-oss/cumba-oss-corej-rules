@@ -42,26 +42,6 @@ Source:
     \ --DECOD, a populated --HLGT that is a MedDRA High Level Group Term when letter\
     \ case is ignored is written in the letter case MedDRA gives that term."
   Severity: "Warning"
-  Rationale: "The CE / MH slice of COREJ-SDTM-7197, for the reason COREJ-SDTM-7014\
-    \ gives: CE and MH name no dictionary (MH Assumption 2c makes coding conditional),\
-    \ and the engine's dictionary gate is global (a MedDRA dictionary loaded for AE\
-    \ serves every rule), so an unconditional MedDRA case check would report a CE\
-    \ or MH coded with another dictionary whose values happen to name a MedDRA High\
-    \ Level Group Term in another case. The rule runs only where the Define-XML declares\
-    \ MedDRA for the domain's --DECOD — the level is the coding's, and the declaration\
-    \ sits on the decoded term — exactly the gate of COREJ-SDTM-0139 / 0141 / 0268\
-    \ and of BW's 7014 / 7026 (upper(var_external_dictionary(\"--DECOD\", \"DEFINE\"\
-    )) == \"MEDDRA\"), and SKIPS without a Define-XML (the Define reader is unservable)\
-    \ or without a loaded MedDRA. The yield wrote the gate on --HLGT's own declaration;\
-    \ it is taken on --DECOD's, as 7026: a sponsor that adds --HLGT to CE or MH seldom\
-    \ declares a dictionary on it. CE and MH carry no --HLGT in their IG tables; the\
-    \ rule judges a sponsor-added --HLGT (the COREJ-SDTM-0039 CE / MH reading), so\
-    \ a conforming CE or MH without it is SKIPPED by its Variables.All gate. It fires\
-    \ only where the case-insensitive lookup succeeds and the case-sensitive one fails,\
-    \ so a value that is no High Level Group Term in any case stays COREJ-SDTM-0046's\
-    \ — no double report. Roles: --HLGT the SUBJECT, gated (Variables.All); --DECOD\
-    \ is read only as the Define-XML item whose dictionary the gate reads, never as\
-    \ a column."
 Standards:
 - Organization: "COREJ"
   Standards:

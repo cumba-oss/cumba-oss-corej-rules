@@ -3,9 +3,9 @@
 <!-- Grounded: GroupingSpec.java — Variables (ordered, -- resolved at execution time),
      keep_missings (null = engine default = DROP at the rule-level surface; the intended
      direction is true), the deliberate PascalCase/snake_case split, the retired flat
-     Grouping_Variables: key (a load error, PLAN-language-retirements R1);
+     Grouping_Variables: key (a load error);
      RuleRunner.executeGroupedQualified + RulePackageLoader.checkQualifiedGroupMembers — a
-     qualified member, PLAN-rprfdy-offset-tp-join C3. -->
+     qualified member. -->
 
 `Grouping` changes the **unit of evaluation** from the row to the group.
 

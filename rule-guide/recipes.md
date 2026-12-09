@@ -3,17 +3,11 @@
 <!-- Grounded: every YAML fragment on this page is taken from a REAL shipped rule in
      rules-src/checks/, quoted or minimally trimmed, never invented. The rule id above each
      recipe is where it came from, so a reader can diff the recipe against the original.
-     Censused 2026-09-22 over 6 532 authored checks; the pattern frequencies quoted in the
-     prose come from that census (empty 3 207 · var_exists 1 511 · has_multiple_values_for 305
+     The pattern frequencies quoted in the prose come from a census of the authored checks
+     (empty 3 207 · var_exists 1 511 · has_multiple_values_for 305
      · is_inconsistent_across_dataset 203 · is_unique_set 137 · Match_Datasets 207 rules).
-     ⛔ CDISC-AD0688 is deliberately NOT the uniqueness exemplar. It shipped
-     `is_unique_set([USUBJID, USUBJID, SPDEVID])` — USUBJID twice, while its own Description,
-     Message and Source all said "USUBJID and SPDEVID". Surfaced from this page rather than
-     copied, and FIXED 2026-09-22 (the duplicate is gone; the rule now reads
-     `[USUBJID, SPDEVID]`). Root cause: the 2026-08-23 is_unique_set flattening migration
-     preserved member order with no dedup BY DESIGN — see UniqueSetFlattener's javadoc, which
-     names this very rule as "filed, not fixed". The recipe-5 warning stays: nothing in the
-     engine rejects a repeated key and no scenario can catch one. -->
+     ⛔ CDISC-AD0688 is deliberately NOT the uniqueness exemplar. The recipe-5 warning stands:
+     nothing in the engine rejects a repeated is_unique_set key and no scenario can catch one. -->
 
 Nine shapes that cover most of what a new rule needs to say. Each one is a real shipped rule,
 named so you can go and read the original.
@@ -200,7 +194,7 @@ Check:
     not empty(RFXSTDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXSTDTC != $first_exstdtc
 ```
 
-The DM date is compared with the selected extreme **as text**, never wrapped in `date()`: the extreme returns the winning row's own value, and the question is whether DM copied it (rulings register `D130`) — a same-day value at another precision is not the copy. A copy check therefore sets `ties="precise"` on every extreme it reads, nested ones included: of a date and a same-day date-time the extreme then selects the **more precise** value (the first dose as precisely as it is known), and the copy must be that one — `RFXSTDTC = 2020-01-01T08:00` beside EX `2020-01-01` + `2020-01-01T08:00` is quiet, `RFXSTDTC = 2020-01-01` fires (rulings register `DTB`). An **ordering** check keeps the default `ties="hull"`, where the date — which could be the later record — wins. When one rule asks both, it binds the extreme twice: `CDISC-CG0143` picks the subject's earliest informed-consent record with a hull `min_date` over the consent records, and compares `RFICDTC` with a second `min_date(…, ties="precise")` over the same records.
+The DM date is compared with the selected extreme **as text**, never wrapped in `date()`: the extreme returns the winning row's own value, and the question is whether DM copied it — a same-day value at another precision is not the copy. A copy check therefore sets `ties="precise"` on every extreme it reads, nested ones included: of a date and a same-day date-time the extreme then selects the **more precise** value (the first dose as precisely as it is known), and the copy must be that one — `RFXSTDTC = 2020-01-01T08:00` beside EX `2020-01-01` + `2020-01-01T08:00` is quiet, `RFXSTDTC = 2020-01-01` fires. An **ordering** check keeps the default `ties="hull"`, where the date — which could be the later record — wins. When one rule asks both, it binds the extreme twice: `CDISC-CG0143` picks the subject's earliest informed-consent record with a hull `min_date` over the consent records, and compares `RFICDTC` with a second `min_date(…, ties="precise")` over the same records.
 
 SEND records a dose given to a group-housed pool **once per pool**: the EX row carries `POOLID` and a
 blank `USUBJID`, and POOLDEF maps each pool to its subjects (a subject can be in several pools). A

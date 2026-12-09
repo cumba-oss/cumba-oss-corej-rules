@@ -4,7 +4,7 @@
      EQ/NEQ type-directed via equality(); MATCH/NMATCH left CHARACTER; IN/NOT_IN via
      membership:337 — homogeneous static list literals only), TEMPORAL_CALLS {date,time,
      date_part,time_part}; IsoDateComparison (the hull rule, the six forall tests, the
-     complete-vs-complete fast path and the owner ruling 2026-08-13, saturating bounds,
+     complete-vs-complete fast path, saturating bounds,
      isIsoText year re-routing), IsoDateBounds (hull by shape: partial, masked, UTC offset),
      IsoTimeComparison (the time mirror), Primitives.compareWithMissing/orderWithMissing/
      equalsWithMissing (the single total order), Primitives.datePartComparison. -->
@@ -259,16 +259,16 @@ the weaker surface here. It is the same partiality in both.
 > text rather than erroring. So prefer a literal list where you can — for the gate, not for the
 > arithmetic.
 
-`upper(X) in [...]` folds the probe only (`upper` is a plain function, `SVY OQ6`); a
+`upper(X) in [...]` folds the probe only (`upper` is a plain function); a
 case-insensitive membership folds both sides, `upper(X) in upper($list)`. It is textual — numbers
 have no case.
 
-> ⭐ **A column name handled as a value is a string** (rulings register `CIT §3`). Column names match ignoring case wherever the engine looks a column *up* (`CIT §1`),
+> ⭐ **A column name handled as a value is a string**. Column names match ignoring case wherever the engine looks a column *up*,
 > but a `varname()`, a `QNAM` cell or an element of `get_column_order_from_dataset()` is a value,
-> and a value compares as ruled here — exactly. A rule that compares or tests a NAME folds it,
+> and a value compares as stated here — exactly. A rule that compares or tests a NAME folds it,
 > and folds **both sides** of a comparison (the upper-case version of a name against the upper-case
 > version of a list of strings): `upper(varname()) in upper($x)` (the membership
-> compares the members as written, `SVY OQ6`), `equalsIgnoreCase(varname(), …)`, `upper($dataset_variables)`
+> compares the members as written), `equalsIgnoreCase(varname(), …)`, `upper($dataset_variables)`
 > against `upper($required_variables)`; and a name **test** folds the name it tests —
 > `ends_with(varname(), "DTC", case_sensitive=false)`, `upper(varname()) =~ /^ANL\d\dFL$/` — against
 > a literal or pattern authored in upper case. A `QNAM` / `IDVAR` / `DOMAIN` cell is left as it is; the
@@ -284,7 +284,7 @@ have no case.
 > study spells in lower case throughout. A column named after a naming template (`TRT01P`, or
 > `trt01p`) resolves to the template itself, which keeps its lower-case index (`TRTxxP`), and
 > `label_template("LIBRARY")` serves the template's label with the index substituted (`Planned
-> Treatment for Period 01`). Each rule keeps its own authority's exception (ruling `M2-D15`):
+> Treatment for Period 01`). Each rule keeps its own authority's exception:
 > `CDISC-AD0018` excludes every index name, `var_name("LIBRARY") !~ /[a-z]/`; `CDISC-AD0709`
 > excludes the indexes `w`, `y` and `zz` only, `var_name("LIBRARY") !~ /[wyz]/`, and judges an
 > `xx` name with `matches_label_template(var_label(), label_template("LIBRARY"))`;
@@ -314,7 +314,7 @@ date(--DTC) in [date("2020-01-01")]     # matches 2020-01-01T09:15 too — same 
 ```
 
 **So is a `date(…)` probe against a dynamic set** — a `$`-binding, an inline function call, a
-per-row grouped result: membership follows `==` for every set shape (`D81`, closed 2026-10-08). The
+per-row grouped result: membership follows `==` for every set shape (since 2026-10-08). The
 set is read as a value — once for a dataset-level list, per row for a `group=` result — and every
 member is compared by the hull rule, so a date-only probe matches a datetime member of the same day:
 

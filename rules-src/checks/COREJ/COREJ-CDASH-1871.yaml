@@ -45,33 +45,6 @@ Source:
   Plain_Text: "Where the investigator-assessment CRF includes the clinical significance\
     \ assessment, the site completes it for any abnormal or unexpected ECG values."
   Severity: "Error"
-  Rationale: "The obligation holds in one collection scenario only: in Local Reading\
-    \ the clinical significance field is optional and the site may record an interpretation\
-    \ without assessing it. So the rule is scoped to the scenario (Scope.Scenarios):\
-    \ it runs on an EG dataset declared in Central Reading with Investigator Assessment,\
-    \ or inferred there because it carries every field that tells the scenario apart\
-    \ (EGAENO, EGEVAL, EGMHNO, INTP_EGORRES); an EG dataset in another scenario, or\
-    \ in none, is not judged. The abnormal values themselves arrive in the central\
-    \ electronic file, not in the CDASH export; only the overall interpretation is\
-    \ on the CRF, and the IG's example CRF collects it with the NORMABNM terms (Normal;\
-    \ Abnormal). The scenario's EGCLSIG row says the clinical significance could apply\
-    \ to specific measurements or to overall interpretation, and Assumption 5 has\
-    \ the sites assess the abnormal values and/or record the interpretation, so the\
-    \ assessment may sit on a measurement's own record rather than on the interpretation's.\
-    \ The check is therefore judged per ECG: a record whose overall interpretation\
-    \ is ABNORMAL (any letter case) fires only when no record of the same ECG carries\
-    \ a populated EGCLSIG. The ECG is keyed by the subject (STUDYID, SITEID, SUBJID:\
-    \ CDASH collects no USUBJID, and SUBJID is unique within a site and a study) and\
-    \ by the fields of the scenario that tell one ECG of the subject from another:\
-    \ VISIT, EGDAT, EGTIM, EGTPT, EGREPNUM (\"Which repetition of the ECG is this?\"\
-    ) and EGREFID (the identifier of the ECG). Measurement-level fields (EGTEST, EGLEAD,\
-    \ EGORRES) and descriptive ones (EGMETHOD, EGPOS) are not in the key, so the records\
-    \ of one ECG are never split; a key field the collection does not carry is left\
-    \ out of the key, and a blank key value is a value of its own. Nothing is stricter\
-    \ than the IG: a clinical significance recorded anywhere in the ECG satisfies\
-    \ the rule. The sentence holds where the CRF includes site assessment of clinical\
-    \ significance, so EGCLSIG is read only where the dataset carries it; an absent\
-    \ EGCLSIG, a Highly Recommended field of the scenario, is COREJ-CDASH-4253's finding."
 Standards:
 - Organization: "COREJ"
   Standards:

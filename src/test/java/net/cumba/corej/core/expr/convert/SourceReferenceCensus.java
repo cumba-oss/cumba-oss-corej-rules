@@ -48,36 +48,6 @@ public final class SourceReferenceCensus
 
     private static final Pattern PAGE = Pattern.compile("p\\. \\d+(:\\d+(–(\\d+:)?\\d+)?|–\\d+)?");
 
-    /**
-     * The census's reading of an authored page reference and of a version directly before it (Q11
-     * review H1-1). Its patterns are copies of the classifier's grammar ({@code PAGE},
-     * {@code VERSION_BEFORE}, {@code SECTION_WORD}) and the scan around them is its own (look-back,
-     * one version per page or line of a list, pairing in order). What the check proves: the
-     * classifier's code applies that grammar as stated - every page it emits is paired with a page
-     * this scan reads, in the same order and count, and a page after a version token names that
-     * version's document. What it does NOT prove: that the grammar reads the corpus's prose rightly
-     * - a grammar defect is in both copies and passes here (Q11 fold A2 L-a was one). The grammar
-     * is pinned by the planted sentences of {@code SourceReferenceCensusTest} and was measured
-     * against a separately written python oracle over the shipped corpus.
-     */
-    private static final Pattern AUTHORED_PAGE = Pattern
-            .compile("pp?\\. ?\\d+(?::\\d+(?:[–-](?:\\d+:)?\\d+)?"
-                    + "((?:(?:,|\\s+and)\\s*\\d+:\\d+(?:[–-](?:\\d+:)?\\d+)?)*)"
-                    + "|(?:[–-]\\d+(?!\\d|:\\d))?((?:,\\s*\\d+(?:[–-]\\d+)?(?!\\d|[.:]\\d))*))");
-
-    private static final Pattern LIST_PAGE = Pattern.compile(",\\s*\\d+");
-
-    private static final Pattern LIST_LINE = Pattern.compile("(?:,|\\band)\\s*\\d+:");
-
-    private static final Pattern VERSION_JUST_BEFORE = Pattern
-            .compile("(?:^|[^\\w.])v?(\\d+(?:\\.\\d+)+)[\\s(,;]{1,4}$");
-
-    private static final Pattern NOT_A_VERSION = Pattern.compile(
-            "(?i)(?<![A-Za-z])(?:(?:table|tables|section|sections|figure|figures|appendix|example"
-                    + "|assumption" + "|chapter|item|step|row|§)\\s*v?"
-                    + "(?:(?:[\\d.]+\\s*,\\s*)*[\\d.]+\\s*(?:and|&)\\s*)?"
-                    + "|(?:tables|sections|figures)\\s*v?(?:[\\d.]+\\s*,\\s*)+)$");
-
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
     private SourceReferenceCensus()
@@ -93,27 +63,9 @@ public final class SourceReferenceCensus
      *            its family ({@value #DEFINE} for a Define-XML rule)
      * @param ref
      *            the reference
-     * @param versionBefore
-     *            a Rationale page reference's version token directly before it in the authored text
-     *            ({@code 3.1 p. 99}), {@code null} when none or for another origin
      */
-    public record Entry(String ruleId, String family, Ref ref, @Nullable String versionBefore)
+    public record Entry(String ruleId, String family, Ref ref)
     {
-
-        /**
-         * An entry with no version before it.
-         *
-         * @param ruleId
-         *            the rule's full id
-         * @param family
-         *            its family
-         * @param ref
-         *            the reference
-         */
-        public Entry(String ruleId, String family, Ref ref)
-        {
-            this(ruleId, family, ref, null);
-        }
     }
 
 
@@ -188,28 +140,10 @@ public final class SourceReferenceCensus
                     ? Files.readString(docs, StandardCharsets.UTF_8)
                     : null;
             JsonNode checkTree = YAML.readTree(checkText);
-            List<String> before = versionsBefore(
-                    checkTree.path("Source").path("Rationale").asText(""));
-            int page = 0;
             for (Ref ref : aClassifier.classifyRule(checkText, checkTree, docsText,
                     docsText == null ? null : YAML.readTree(docsText)))
             {
-                String version = null;
-                if (ref.origin() == SourceReferenceClassifier.Origin.RATIONALE)
-                {
-                    // the census's own scan pairs with the classifier's in order; a different
-                    // count is a problem of its own (see problems)
-                    version = page < before.size() ? before.get(page) : MISPAIRED;
-                    page++;
-                }
-                out.add(new Entry(r.getKey(), r.getValue(), ref, version));
-            }
-            if (page != before.size())
-            {
-                out.add(new Entry(r.getKey(), r.getValue(),
-                        new Ref(Kind.UNRESOLVED, SourceReferenceClassifier.Origin.RATIONALE, null,
-                                "", null, "", null, null, "check", 1, null, null),
-                        MISPAIRED));
+                out.add(new Entry(r.getKey(), r.getValue(), ref));
             }
         }
         TreeMap<String, String> defineFamilyOf = new TreeMap<>();
@@ -226,45 +160,6 @@ public final class SourceReferenceCensus
                     StandardCharsets.UTF_8);
             out.add(new Entry(r.getKey(), DEFINE,
                     aClassifier.classifyDefineRule(text, YAML.readTree(text))));
-        }
-        return out;
-    }
-
-    /** The version mark of a page reference the census's own scan cannot pair. */
-    static final String MISPAIRED = "?";
-
-    /**
-     * Per authored page of a Rationale (each page of a page list), in order, the version token
-     * directly before its reference ({@code ""} when none): the census's own scan, see
-     * {@link #AUTHORED_PAGE}.
-     *
-     * @param aRationale
-     *            the Rationale text
-     * @return one element per page reference
-     */
-    static List<String> versionsBefore(String aRationale)
-    {
-        List<String> out = new ArrayList<>();
-        java.util.regex.Matcher m = AUTHORED_PAGE.matcher(aRationale);
-        while (m.find())
-        {
-            String before = aRationale.substring(Math.max(0, m.start() - 48), m.start());
-            java.util.regex.Matcher v = VERSION_JUST_BEFORE.matcher(before);
-            String version = v.find()
-                    && !NOT_A_VERSION.matcher(before.substring(0, v.start(1))).find() ? v.group(1)
-                            : "";
-            // one element per page: a list's pages all follow the version before its first
-            int pages = 1;
-            java.util.regex.Matcher item = m.group(1) != null ? LIST_LINE.matcher(m.group(1))
-                    : LIST_PAGE.matcher(m.group(2));
-            while (item.find())
-            {
-                pages++;
-            }
-            for (int i = 0; i < pages; i++)
-            {
-                out.add(version);
-            }
         }
         return out;
     }
@@ -368,10 +263,10 @@ public final class SourceReferenceCensus
             {
                 out.add(e.ruleId() + ": " + typed + " - " + e.ref());
             }
-            String version = versionMismatch(e, aVocabulary);
-            if (version != null)
+            String page = pageMismatch(e.ref(), aVocabulary);
+            if (page != null)
             {
-                out.add(e.ruleId() + ": " + version + " - " + e.ref());
+                out.add(e.ruleId() + ": " + page + " - " + e.ref());
             }
         }
         Map<Row, Integer> wanted = rows(aPopulation);
@@ -425,26 +320,32 @@ public final class SourceReferenceCensus
 
 
     /**
-     * Q11 review H1-1: a page reference directly after a version token names that version's
-     * document (a bare {@code 3.1 p. 99} is never the latest edition), or the census and the
-     * classifier did not read the Rationale's pages alike. {@code null} when it holds.
+     * A page reference is read from a sidecar's {@code Pages}: origin {@code CITATION}, on a
+     * reference key, and its document is the one its authored {@code Document} names (the census's
+     * own reading of the alias, against the classifier's). {@code null} when it holds.
      */
-    static @Nullable String versionMismatch(Entry aEntry, SourceDocumentVocabulary aVocabulary)
+    static @Nullable String pageMismatch(Ref aRef, SourceDocumentVocabulary aVocabulary)
     {
-        String before = aEntry.versionBefore();
-        if (MISPAIRED.equals(before))
-        {
-            return "the Rationale's page references do not pair with the census's own reading";
-        }
-        if (before == null || before.isEmpty() || aEntry.ref().kind() != Kind.PAGE
-                || aEntry.ref().documentKey() == null)
+        if (aRef.kind() != Kind.PAGE)
         {
             return null;
         }
-        String version = aVocabulary.byKey(aEntry.ref().documentKey()).map(Document::version)
-                .orElse(null);
-        return before.equals(version) ? null
-                : "page reference after version " + before + " names " + aEntry.ref().documentKey();
+        if (aRef.origin() != SourceReferenceClassifier.Origin.CITATION
+                || aRef.standardLeg() == null)
+        {
+            return "a page reference not read from Pages";
+        }
+        for (String part : aRef.authoredDocument().split("[;|]", -1))
+        {
+            Optional<Document> d = aVocabulary.byAlias(part.strip());
+            if (d.isPresent())
+            {
+                return d.get().key().equals(aRef.documentKey()) ? null
+                        : "page document " + aRef.documentKey() + " is not the one "
+                                + aRef.authoredDocument() + " names (" + d.get().key() + ")";
+            }
+        }
+        return "page document " + aRef.authoredDocument() + " is no alias";
     }
 
 

@@ -1,14 +1,14 @@
 # Joins
 
 <!-- Grounded: MatchDataset.java (Name, Keys incl. the sided {left,right} shape, Child,
-     Join_Type, Filter + its right-side-only / D89 skip contract, Cardinality), JoinType.java (json
-     values "inner" / "left"), MergedEvaluation.java (the one merged evaluation table per rule —
-     PLAN-merged-evaluation-table), ChildEntries.java (Child:true — RDOMAIN/IDVAR/IDVARVAL parent
+     Join_Type, Filter + its right-side-only skip contract, Cardinality), JoinType.java (json
+     values "inner" / "left"), MergedEvaluation.java (the one merged evaluation table per
+     rule), ChildEntries.java (Child:true — RDOMAIN/IDVAR/IDVARVAL parent
      resolution into a part qualified with the parent's domain), RelrecEntries.java (forward
      RELREC — one part per related domain, the cross product per relationship; under SENDIG 3.0
-     two subject rows relate only within one USUBJID, EG-CG-W5R-1), KeyGates +
-     RulePackageLoader.checkQualifiedKeys / qualifiedSourceError (a qualified key,
-     PLAN-rprfdy-offset-tp-join C1; its one-side drop, REG-Q3, KeyGates + MergedEvaluation.keyedSpecs
+     two subject rows relate only within one USUBJID), KeyGates +
+     RulePackageLoader.checkQualifiedKeys / qualifiedSourceError (a qualified key;
+     its one-side drop, KeyGates + MergedEvaluation.keyedSpecs
      + KeyDropWarning), RulePackageLoader.checkCardinality /
      checkSuppKeys (Cardinality, Supp_Keys), the datatable's net.cumba.datatable.merge specs
      (KeyedMergeSpec, ChildMergeSpec, RelrecPartSpec, SuppMergeSpec.DEFAULT_KEYS). `_matched_` usage
@@ -214,8 +214,8 @@ Match_Datasets:
   only for a first key, but a group alone lets a study that lacks `RPATHCD` on **both** sides run,
   and there the qualified key is [dropped](#when-a-qualified-key-cannot-be-resolved) and the join
   runs on the remaining keys — every path's stages.
-- **Expansion-template keys** (`&DOM&`, `&DOM&SEQ`) cannot be declared — loader gate R6 bars a
-  token from `Requirements` — so only a literal first key goes in `All`.
+- **Expansion-template keys** (`&DOM&`, `&DOM&SEQ`) cannot be declared — the loader refuses an expansion token in
+  `Requirements` — so only a literal first key goes in `All`.
 
 The corpus is held to this by `JoinKeyDeclarationLintTest`, and **every package by the loader**
 (`RulePackageLoader.validateJoinKeyDeclarations`, the same shape rules): a keyed entry whose key is not
@@ -483,7 +483,7 @@ or not SV._matched_ and <what to conclude with no SV record>
 ⛔ **Two things this obliges you to do:**
 
 - **Declare the dataset.** `_matched_` is unresolvable without it — `Requirements.Datasets: ["SV"]`
-  — and the rule is a hard **ERROR** otherwise, not a skip (`D89b`: declare ⇒ skip, don't declare ⇒
+  — and the rule is a hard **ERROR** otherwise, not a skip (declare ⇒ skip, don't declare ⇒
   error, with no third answer).
 - **Then cover the population that declaration excludes.** The rule now skips when the dataset is
   absent. If that absence is legitimate, the study needs a sibling rule gated `not ds_exists("SV")`.
@@ -752,8 +752,8 @@ Four things to know:
   `POOLDEF` on `[POOLID]` and through it to `DM` on `[POOLDEF.USUBJID]`, with
   `all(joined(is_complete_date_part(DM.RFSTDTC) and CLDY != dy(CLDTC, DM.RFSTDTC)))`, reports
   a two-member pool twice when the members' `RFSTDTC` differ (and once when they agree). This is
-  the documented grain (owner, 2026-10-23: the engine does not carve the quantifier out — *"otherwise
-  this is the start to exceptions"*). The idiom: list the member column as an exclusion,
+  the documented grain: the engine does not carve the quantifier out, since that would be the start
+  of exceptions. The idiom: list the member column as an exclusion,
   `Output_Variables: ["!DM.RFSTDTC"]` — the record is then one finding whatever its members
   print, with an authored include list and with the derived one alike. Every rule that reads a
   joined column **only** inside `any` / `all` / `none(joined(…))` authors the `!J.X` for it; one

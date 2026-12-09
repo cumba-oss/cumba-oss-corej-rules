@@ -44,35 +44,6 @@ Source:
     \ is neither the name of a variable the parent dataset has nor the name of a variable\
     \ the SDTM model defines for the parent domain."
   Severity: "Error"
-  Rationale: "A QNAM named after a standard variable of the parent's model (AESCAN\
-    \ beside a 3.4 AE that omits the Perm AESCAN) records a standard variable as non-standard.\
-    \ The parent model roster is get_parent_model_column_order(RDOMAIN) — per record,\
-    \ the SDTM model column order of the dataset RDOMAIN names (the parent dataset\
-    \ of that exact name, else its split members, model orders unioned); the submitted\
-    \ columns are read as well (referenced_dataset_variables), so a sponsor variable\
-    \ the parent carries is caught too (the SEND COREJ-SEND-0317 shape). A SUPP--\
-    \ dataset none of whose parents is submitted, or a run without the CDISC Library,\
-    \ skips (the function's no-parent / no-Library arm); a record whose own parent\
-    \ is blank or unknown reads the empty list and is silent. One Check, the ground\
-    \ per version (FIX-L 2026-10-25, L-2): the roster is the model version the IG\
-    \ version names in the store — SDTMIG 3.2 → SDTM v1.4, 3.3 → v1.7, 3.4 → v2.0.\
-    \ The Appendix C2 name code --CLSIG (3.2 p. 381:36, 3.3 p. 420:33) is no variable\
-    \ of v1.4 or v1.7, so an EGCLSIG / LBCLSIG / OECLSIG qualifier is silent at 3.2\
-    \ and 3.3 (the 3.3 SUPPEG, SUPPLB and SUPPOE examples are walked); SDTMIG 3.4\
-    \ \"Promoted the concept --CLSIG to an SDTM variable\" (3.4 p. 454:27, v2.0 carries\
-    \ it), so there it is a standard variable and the qualifier fires. The former\
-    \ 3.2-only sister COREJ-SDTM-2139 is folded in. The IG table too (batch R9, 2026-11-23):\
-    \ the model walk never merges the IG's own variables, and SDTMIG 3.3 tables carry\
-    \ four Permissible variables that the SDTM v1.7 walk lacks (MHEVDTYP, EGBEATNO,\
-    \ MSCONC, MSCONCU, present in the metadata store's 3.3 tables; meta PLAN-model-vs-ig-column-order\
-    \ measured none at the other versions), so a QNAM naming one of them beside a\
-    \ parent that omits it was reported by nothing. The third arm reads the IG's variable\
-    \ list of the dataset RDOMAIN names (referenced_library_variables), at every version;\
-    \ it reports nothing the walk already holds, and since no SDTMIG 3.2 or 3.3 table\
-    \ carries a --CLSIG variable the --CLSIG reading above is unchanged. The SDTMIG\
-    \ 3.3 / 3.4 §2.5 sentence says such a data item goes in its Permissible variable.\
-    \ Roles: QNAM the SUBJECT and RDOMAIN an OPERAND, both read by positive leaves\
-    \ (2-2, gated)."
 Standards:
 - Organization: "COREJ"
   Standards:

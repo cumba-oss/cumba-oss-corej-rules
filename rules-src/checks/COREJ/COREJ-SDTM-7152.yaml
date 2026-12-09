@@ -37,32 +37,6 @@ Source:
     \ the date portion of the date of collection --DTC, and not a time of that day\
     \ definitely before the collection, --STRTPT is not AFTER."
   Severity: "Error"
-  Rationale: "§4.1.4.7 / §4.4.7 lists the allowable values of --STRTPT and --ENRTPT\
-    \ for the case where \"the reference time point corresponds to the date of collection\
-    \ or assessment\" — start values BEFORE, COINCIDENT and UNKNOWN (U at 3.2 / 3.3)\
-    \ — and says \"AFTER is not a valid value in this case because it would represent\
-    \ an event after the date of collection\". The observable form of the case is\
-    \ a reference time point --STTPT that is a complete date whose date portion is\
-    \ the date portion of --DTC; the record's own --DTC is the date of collection.\
-    \ The date portions are compared with date_part (both guarded by is_complete_date_part),\
-    \ since a --DTC with a time of day is a point inside its day, and date() equality\
-    \ under the hull rule would answer false for it. A reference datetime on that\
-    \ day but definitely before the collection (--STTPT 2020-01-05T08:00, --DTC 2020-01-05T10:30)\
-    \ is the IG's other case, a reference time point prior to the date of collection,\
-    \ where AFTER is allowed: it is left out by date(latest_possible(--STTPT)) >=\
-    \ earliest_possible(--DTC) (the NegatedDateComparisonLint escape form, a point\
-    \ comparison), while a date-only anchor on the collection's day still fires (RV-W5YR-R5\
-    \ MED-1). Values outside the list at all are COREJ-SDTM-0123's (3.4) and the 3.2\
-    \ / 3.3 per-domain value rules'; this entry adds the one value the list case forbids\
-    \ that those rules allow. Interventions and Events only, the yield's port form\
-    \ (S): a Findings or special-purpose dataset that carries the pair is not judged,\
-    \ though the carrier's ALL reaches it. AP reach (SPLIT §2, AP-FIX K1): an associated-persons\
-    \ dataset takes its parent domain's class and, by SDTMIG-AP 1.0 §2.1 (its Ground\
-    \ item), the general assumptions of the SDTMIG, so its records are judged as the\
-    \ subject's are (the 3.2–3.4 legs; SDTMIG-AP binds no 3.1.x). The same sentence\
-    \ stands at SDTMIG 3.1.2 / 3.1.3 (§4.1.4.7, p. 42), where no carrier binds it:\
-    \ recorded, not proposed (U2-Y). The end pair is COREJ-SDTM-7153. Roles: --STRTPT,\
-    \ --STTPT and --DTC the OPERANDs, gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

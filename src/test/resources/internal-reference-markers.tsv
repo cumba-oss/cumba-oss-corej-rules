@@ -1,0 +1,60 @@
+# The internal-reference markers of the rule files (RuleFilesInternalReferenceGuardTest; read also by the catalog's
+# generator, which refuses an entry whose published leaves match one - one list, two readers).
+# A marker is text that names the authoring process (a plan, review, ruling, lane, catalog file, meeting), never the
+# authority. The list is a FLOOR, not the definition: authoring jargon that names no process passes every pattern.
+# Tab-separated. Row kinds:
+#   class           class  id  pattern  profiles  note       (Java / Python regex; (?i) only at the start)
+#   profile         -  name  -  -  note
+#   licence         -  -  exact line text  -  note        (exempt by exact text in the YAML profile)
+#   exempt-pointer  class  tree  file#pointer  -  note     (exempt by pointer alone: never stale)
+#   allow           tree  file  rule  part  pointer  class  matched  count  reason
+#                   (exact both ways: a row matching fewer or more hits reds, one matching none is stale; row count pinned)
+kind	class	id	pattern	profiles	note
+class	K1	plan	\bPLAN-[a-z0-9]	yaml,markdown
+class	K1	plans-dir	\bplans/	yaml,markdown
+class	K1	pack	\bPACK [A-Z]\b	yaml,markdown
+class	K1	handoff	\bHANDOFF-	yaml,markdown
+class	K1	blueprint	\bBLUEPRINT-	yaml,markdown
+class	K2	file-md-tsv	\b[\w-]+\.(?:md|tsv)\b	yaml
+class	K2	folder	\b(?:decisions|method|audits|sweeps|registers|findings|lanes|scoring|rule-rounds)/	yaml,markdown
+class	K2	lessons	\bLESSONS\b	yaml,markdown
+class	K2	handover	\bHANDOVER\b	yaml,markdown
+class	K3	owner	\bowner\b	yaml,markdown
+class	K3	ruling	\brulings?\b	yaml,markdown
+class	K3	ruled	\bruled\b	yaml,markdown
+class	K3	qid	\bQ\d{1,4}\b	yaml,markdown
+class	K3	dog-id	\b[DOG]-(?:[A-Z]{2,4}-)?\d+\b	yaml,markdown	P0 widened: optional infix catches D-TA-2 (CDISC-AD0591 hint)
+class	K3	prefixed-qdcg	\b[A-Z]{2,4}-[QDCG]\d+\b	yaml,markdown
+class	K3	short-id	\b(?!(?:UTF|SF|PHQ|GAD)-\d)[A-Z]{2,4}-\d{1,2}\b(?![.\d])	yaml,markdown	P0 tightened: (?!UTF|SF|PHQ|GAD-n) drops charset/instrument names (44 FP rows avoided); MED-n NOT excluded: measured as review-finding severities (RV-… MED-2), never an instrument, in this corpus
+class	K3	batch	\bbatch \d+ #\d+	yaml,markdown
+class	K3	authoring-rule-id	\bR-\d+(?:\.\d+)*[a-z]?\b	yaml,markdown	P0 new: R-n.n authoring-rule ids of the private catalog (R-4.11, R-5.26, R-93); 52 kept-text source hits, 0 FP
+class	K4	rv	\bRV-[A-Z0-9]	yaml,markdown
+class	K4	fix	\bFIX-[A-Z0-9]	yaml,markdown
+class	K4	sev-id	\b(?:HIGH|MED(?:IUM)?|LOW)-\d	yaml,markdown	P0 widened: MED-n (24 Rationale hits, review severities)
+class	K4	rule-round	(?i)\brule round\b	yaml,markdown
+class	K4	lane	\blanes?\b	yaml,markdown
+class	K4	sweep	\bsweeps?\b	yaml,markdown
+class	K4	fix-pass	\bfix[- ]pass	yaml,markdown
+class	K4	coordinator	\bcoordinator\b	yaml,markdown
+class	K4	meta	(?<!-)\bmeta\b	yaml,markdown	P0 tightened: (?<!-) drops the CLI name codelist-meta (rule-guide scenario-directives.md:227)
+class	K4	catalog	\bcatalog(?:/|'s\b| entr| (?:corpus )?(?:queue|task)\b| decisions\b| Q\d| R-| row)	yaml,markdown	narrowed per RV-RFI1 M5; 0 FP measured
+class	K4	corpus-queue	\bcorpus queue\b	yaml,markdown
+class	K5	hash	\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b	yaml,markdown	0 FP outside /corpus/commit (all 12 distinct hashes resolve to commits but one store.zip digest - also internal)
+class	K6	review-file	\breview-[a-z0-9][\w-]*	yaml,markdown	3 FP: PMDA landingPage URL path review-services (allow rows)
+class	K6	review-finding	(?i)\breview finding\b	yaml,markdown
+class	K7	minted	\bMINTED\b	yaml,markdown
+class	K7	precedent	(?i)\bprecedents?\b	yaml,markdown
+class	K7	disagreement	\bDISAGREEMENT\b	yaml,markdown
+class	K7	dated-note	(?i)\b(?:owner|ruling|round|checked|lane|minted)\b.{0,40}\b20\d\d-\d\d-\d\d\b	yaml	YAML profile only; context-anchored
+profile	-	yaml	-	-	rule files (raw text, comments included, minus the two licence lines by exact text), source-documents.yaml values, package-standards.json values, and every release-tree file (text lines of bundle check/docs, leaves of checkTree/docsTree and of every packaged JSON)
+profile	-	markdown	-	-	rule-guide/**/*.md and src/main/resources/dist/README.md: raw lines, HTML comment spans scanned like prose (RFI-D5 h2); K2 file-md-tsv and K7 dated-note do not run
+licence	-	-	# Copyright (C) 2025-2026 P-300.com	-	exempt by exact line text (YAML profile)
+licence	-	-	# SPDX-License-Identifier: AGPL-3.0-only	-	exempt by exact line text (YAML profile)
+exempt-pointer	K5	release	target/rules-release/packages.json#/corpus/commit	-	the corpus commit (arm B requires it = HEAD); pointer-only, never stale
+exempt-pointer	K5	release	target/rules-release/source/MANIFEST.json#/corpus/commit	-	the corpus commit (arm B requires it = HEAD); pointer-only, never stale
+exempt-pointer	K5	release	target/rules-define/packages.json#/corpus/commit	-	the corpus commit (arm B requires it = HEAD); pointer-only, never stale
+exempt-pointer	K5	release	target/rules-define/source/MANIFEST.json#/corpus/commit	-	the corpus commit (arm B requires it = HEAD); pointer-only, never stale
+allow-header	tree	file	rule	part	pointer	class	matched	count	reason
+allow	source	rules-src/source-documents.yaml	-	value	/documents/59/landingPage	K6	review-services	1	PMDA authority URL path (landingPage), not a review file
+allow	release	target/rules-release/source/documents.json	-	packaged	/documents/59/landingPage	K6	review-services	1	same URL, re-serialised vocabulary
+allow	release	target/rules-define/source/documents.json	-	packaged	/documents/59/landingPage	K6	review-services	1	same URL, re-serialised vocabulary

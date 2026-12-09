@@ -37,31 +37,6 @@ Source:
     \ value matching an empty value; a column the dataset lacks left out) should carry\
     \ the same PESTRESC."
   Severity: "Warning"
-  Rationale: "PESTRESC is a function of its coding input, and the input is the modified\
-    \ term where one exists (Q3: the coding key is coalesce(--MODIFY, --TERM); §4.3.6\
-    \ names PEORRES/PEMODIFY/PESTRESC as PE's triple). Keying on PEORRES alone flags\
-    \ the case PEMODIFY exists for (anti-rule 6). The check groups on the coding input\
-    \ as columns, within PETESTCD and PELOC, because the engine's grouping keys are\
-    \ columns — the COREJ-SDTM-0381 shape, which never fires where the coalesce form\
-    \ would not and misses a modified term equal to another record's unmodified verbatim.\
-    \ keep_missings=true keeps unmodified rows in the comparison. An empty PESTRESC\
-    \ is not compared (the engine excludes blank targets; COREJ-SDTM-0799 reports\
-    \ it). not empty(PEORRES) keeps a blank verbatim out of the grouping. Q3's premise\
-    \ was ruled on MedDRA, where one verbatim has one preferred term — the dictionary\
-    \ the PE row and Example 1 name, so the WHO Drug doubt of COREJ-SDTM-0381 (Q120)\
-    \ does not arise; an uncoded finding's PESTRESC is PEORRES itself and is constant\
-    \ by construction. In PE the coded field is a result, and a result is qualified\
-    \ by the body system examined and the location. One verbatim legitimately codes\
-    \ differently in two body systems: ENLARGED at LIVER is Hepatomegaly, at SPLEEN\
-    \ Splenomegaly. Keyed on (PEORRES, PEMODIFY) alone, that correctly coded pair\
-    \ raised a WARNING. The key is now [PETESTCD, PELOC, PEORRES, PEMODIFY] with keep_missings=true,\
-    \ so a blank PELOC or PEMODIFY groups with blank (PELOC and PEMODIFY are Perm,\
-    \ PETESTCD Req and gated). An absent PELOC or PEMODIFY column is dropped from\
-    \ the grouping key (GroupSemantics.inconsistentAcrossDatasetViolations, EC-44,\
-    \ read in source at cumba-corej, not run), which is why the struck var_exists\
-    \ split is no longer needed. The row guard not empty(PEORRES) stays. Q3 names\
-    \ PE among its coalesce(--MODIFY, --TERM) domains, a premise that does not fit\
-    \ a result-coded domain."
 Standards:
 - Organization: "COREJ"
   Standards:

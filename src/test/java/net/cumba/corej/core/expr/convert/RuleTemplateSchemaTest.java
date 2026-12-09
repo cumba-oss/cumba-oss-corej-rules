@@ -34,7 +34,8 @@ import org.junit.jupiter.api.Test;
  * construction); (c) its header, made from this corpus's own {@code LICENSE} (the authoring jar
  * carries no licence text: PK-C2), is {@link RuleFileHeader#HEADER} and the first two lines of
  * every rule file; (d) every rule id of each family passes that family's grammar, and a COREJ id
- * takes no suffix. A schema that grows a field reds (a) until the template names it.
+ * takes no suffix. A schema that grows a field reds (a) until the template names it; the one
+ * exception is {@link #DOCS_NOT_TEMPLATED}, held exact both ways.
  *
  * <p>
  * Rule R: recurse through declared {@code properties}, through {@code $ref}, through {@code allOf},
@@ -61,6 +62,13 @@ class RuleTemplateSchemaTest
 
     /** Floor of the walk, so a wrong directory cannot pass over nothing. */
     private static final int MIN_CHECK_FILES = 3000;
+
+    /**
+     * The docs schema's top-level keys a new rule's template does not carry: {@code Pages} holds
+     * page locators attached to citations the rule already has, so an empty sidecar has none to
+     * name. Exact both ways: the schema must declare each, and the template must name none.
+     */
+    private static final Set<String> DOCS_NOT_TEMPLATED = Set.of("Pages");
 
     /** One id per family, the plan's fixtures. */
     private static final List<String> IDS = List.of("COREJ-SDTM-0001", "CDISC-CG0001", "FDA-SD0001",
@@ -93,11 +101,16 @@ class RuleTemplateSchemaTest
                         && checkFields.contains(
                                 "Standards[].Standards[].References[].Rule_Identifier.Id"),
                 "the union of Check's variants and the authority tree: " + checkFields);
+        Set<String> docFields = schemaPaths(doc);
+        assertTrue(docFields.containsAll(DOCS_NOT_TEMPLATED),
+                "the docs schema declares " + DOCS_NOT_TEMPLATED + ": " + docFields);
+        Set<String> templatedDocFields = new TreeSet<>(docFields);
+        templatedDocFields.removeAll(DOCS_NOT_TEMPLATED);
         for (String id : IDS)
         {
             assertEquals(checkFields, templatePaths(RuleTemplates.general(id, license())), id);
-            assertEquals(schemaPaths(doc), templatePaths(RuleTemplates.generalDocs(id, license())),
-                    id);
+            assertEquals(templatedDocFields,
+                    templatePaths(RuleTemplates.generalDocs(id, license())), id);
         }
     }
 

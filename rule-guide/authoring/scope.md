@@ -1,16 +1,16 @@
 # Scope
 
-<!-- Grounded: Scope.java (seven axes; Use_Case is a single String; the spaced "Data Structures" is retired, PLAN-language-retirements R2;
-     Scope.Variables rejected by loader gate R1; unknown keys -> gate R2),
+<!-- Grounded: Scope.java (seven axes; Use_Case is a single String; the spaced "Data Structures" is retired;
+     Scope.Variables and unknown keys rejected by the loader),
      DomainScope (Include/Exclude/include_split_datasets), ClassScope, DataStructureScope,
      SubclassScope, DatasetScope (no split re-test, no include_split_datasets),
      ScopeMatcher.describeDomainMismatch / describeDatasetMismatch / describeClassMismatch
      (FINDINGS ABOUT widening via containsFindings) / describeUseCaseMismatch (comma-split,
-     case-insensitive, absent-matches-all; wired in by PLAN-use-case-scope-filter: first axis of
+     case-insensitive, absent-matches-all; the first axis of
      DatasetRuleResolver.describeScopeSkip, and LibraryValidator's anchor pass), RulePackageLoader
-     validateUseCaseShape (R-4.10 / R-4.10a load error), StudyValidationParams (single-code input).
+     validateUseCaseShape (the load error), StudyValidationParams (single-code input).
      Vocabularies and the Include+Exclude measurement taken from rules-src/checks 2026-09-21.
-     Scenarios (PLAN-corej-engine-cdash-scenarios): ScenarioScope, RulePackageLoader.checkScenarioList
+     Scenarios: ScenarioScope, RulePackageLoader.checkScenarioList
      (load errors), CdashPlacement (declared first, else the whole distinguishing set, else unknown),
      ScopeMatcher.describeScenarioMismatch (the SKIP reasons), StudyRuleClassifier (never study-level). -->
 
@@ -209,8 +209,7 @@ Scope:
 `…TERM` / `…TRT` / `…DECOD` column an OCCDS, the name `ADSL` the subject-level dataset, anything
 else `ADAM OTHER`; `SPDEVID` turns a BDS or OCCDS into its `MEDICAL DEVICE …` specialisation, and
 an `ADAM OTHER` dataset into `DEVICE LEVEL ANALYSIS DATASET` **only when the dataset is named
-`ADDL`** (ADaMIG MD 1.0 names exactly that one; its `ADDATES` example stays ADaM Other — owner
-ruling `Q355` (a), 2026-10-23). The vocabulary is **closed** — exactly these eight tokens, plus the
+`ADDL`** (ADaMIG MD 1.0 names exactly that one; its `ADDATES` example stays ADaM Other). The vocabulary is **closed** — exactly these eight tokens, plus the
 `ALL` sentinel in `Include`:
 
 `SUBJECT LEVEL ANALYSIS DATASET` · `BASIC DATA STRUCTURE` · `OCCURRENCE DATA STRUCTURE` ·
@@ -374,8 +373,8 @@ Use_Case: "INDH, PROD"
 > trimmed.
 
 > ⛔ **A malformed value is a load error.** The codes are upper-case letters separated by commas
-> (blanks around a comma are fine), with no empty code and no code listed more than once
-> (`R-4.10` / `R-4.10a`). `"INDH;PROD"`, `"indh"`, `"INDH,"` or `" "` make the rule an ERROR
+> (blanks around a comma are fine), with no empty code and no code listed more than once.
+> `"INDH;PROD"`, `"indh"`, `"INDH,"` or `" "` make the rule an ERROR
 > execution instead of running, and the error names the value — plus the spelling to write,
 > when one exists — so the author sees it at load.
 

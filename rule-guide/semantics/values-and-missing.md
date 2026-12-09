@@ -106,7 +106,7 @@ whole purpose — and `is_missing`, listed here because it is so easily mistaken
 > and `is_present` are retired (2026-10-25): each fails the rule's load with the hint *"write not
 > empty(…) (same meaning)"*.
 
-> **`is_missing` means "missing" — and only that** (rulings register `D50`).
+> **`is_missing` means "missing" — and only that**.
 > `is_missing("")` is false;
 > `empty("")` is true. Until 2026-10-05 `is_missing` was an alias of `empty`; a rule that meant
 > "missing or empty" writes `empty`.
@@ -152,9 +152,9 @@ coalesce(.A, "")    →  .A          (every operand skipped: the missing they ca
 ```
 
 Every value function that computes from its input's value hands a missing input's **own** missing
-value through (rulings register `D85c`, identity kept; two or more distinct identities among the
-operands of one call collapse to the plain missing, `D86a`). That holds for the string functions — `upper` / `lower`, `trim`, `normalize_space`,
-`prefix` / `suffix`, `substring`, `concat` (register `D36`) — and for the others: `len`, `char`,
+value through (identity kept; two or more distinct identities among the
+operands of one call collapse to the plain missing). That holds for the string functions — `upper` / `lower`, `trim`, `normalize_space`,
+`prefix` / `suffix`, `substring`, `concat` — and for the others: `len`, `char`,
 `num`, `abs` / `round` / `floor` / `ceil`, `year` / `month` / `day`, `earliest_possible` /
 `latest_possible`, `coalesce` (once every operand is skipped), `split_by`, `dy` and `colref`. Only a
 computed no-result is the plain missing: `substring` with a start past the end, `num("abc")`,

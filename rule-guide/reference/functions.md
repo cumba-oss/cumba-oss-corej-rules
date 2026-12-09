@@ -344,7 +344,7 @@ Check:
   expression: 'empty(coalesce(AEDECOD, AETERM))'
 ```
 
-**Missing and empty** — `""` counts as **not present** and is skipped, exactly like a genuine missing: `coalesce("", "a")` returns `"a"`, and an absent column is skipped as well. For **numbers only a missing value is skipped** — `0` and `0.0` are real values and are returned. When every operand is missing or `""`, the result is missing — and it is the missing the operands carry (rulings register `D85c` / `D86a`): one distinct identity among the genuinely missing operands gives that missing (`coalesce(.A, "")` is `.A`), two or more give the plain `MIS` (`coalesce(.A, .B)`), and none — every operand `""` — gives the plain `MIS`. A plain missing, and an absent numeric column, count as the identity `.`: `coalesce(.A, «missing» .)` is `MIS`; an absent character column reads `""` and contributes no identity. The call's **position passes through to its operands**: in `coalesce(A, B) > 3` an absent `A` takes the default `A > 3` would give it — missing — rule-wide, exactly as `A` read in place; `coalesce`'s own answer is unchanged by it.
+**Missing and empty** — `""` counts as **not present** and is skipped, exactly like a genuine missing: `coalesce("", "a")` returns `"a"`, and an absent column is skipped as well. For **numbers only a missing value is skipped** — `0` and `0.0` are real values and are returned. When every operand is missing or `""`, the result is missing — and it is the missing the operands carry: one distinct identity among the genuinely missing operands gives that missing (`coalesce(.A, "")` is `.A`), two or more give the plain `MIS` (`coalesce(.A, .B)`), and none — every operand `""` — gives the plain `MIS`. A plain missing, and an absent numeric column, count as the identity `.`: `coalesce(.A, «missing» .)` is `MIS`; an absent character column reads `""` and contributes no identity. The call's **position passes through to its operands**: in `coalesce(A, B) > 3` an absent `A` takes the default `A > 3` would give it — missing — rule-wide, exactly as `A` read in place; `coalesce`'s own answer is unchanged by it.
 
 
 ### ds_exists
@@ -374,7 +374,7 @@ expression: 'ds_exists("SJ")'
 
 `empty(x)` → **boolean**
 
-True when the value is missing or `""`. Its negation is written `not empty(x)`. `is_missing(x)` is **not** a spelling of it: it is true only for a genuine missing (rulings register `D50`) — `is_missing("")` is false. Until 2026-10-05 `is_missing` was an alias of `empty`.
+True when the value is missing or `""`. Its negation is written `not empty(x)`. `is_missing(x)` is **not** a spelling of it: it is true only for a genuine missing — `is_missing("")` is false. Until 2026-10-05 `is_missing` was an alias of `empty`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -392,7 +392,7 @@ expression: 'empty(AGE)'
 
 `is_missing(x)` → **boolean**
 
-True only when the value is a genuine missing — `.` or any special missing (`.A`–`.Z`, `._`) — and never for `""`, which is a present value (rulings register `D50`). To ask "missing or `""`" write [`empty(x)`](#empty). Until 2026-10-05 `is_missing` was an alias of `empty`; no shipped rule calls it.
+True only when the value is a genuine missing — `.` or any special missing (`.A`–`.Z`, `._`) — and never for `""`, which is a present value. To ask "missing or `""`" write [`empty(x)`](#empty). Until 2026-10-05 `is_missing` was an alias of `empty`; no shipped rule calls it.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -492,9 +492,9 @@ expression: 'var_is_single_value(ARMCD) and ARMCD != "SCRNFAIL"'
 
 True when every cell of the column is a missing value (the column's fill is `MISSING`); `""` is not missing, so a character column of empty strings answers FALSE
 
-The strict counterpart of `var_is_empty` (register D50: `is_missing` is for missing, `empty` for missing or `""`). Reads one dataset-wide fact; the same three argument shapes as `var_is_empty`.
+The strict counterpart of `var_is_empty` (`is_missing` is for missing, `empty` for missing or `""`). Reads one dataset-wide fact; the same three argument shapes as `var_is_empty`.
 
-**An absent column** takes the type the **rule** expects for it (D76): TRUE when the rule reads the column as numeric (its default is a missing value on every row), FALSE otherwise — **no numeric expectation ⇒ character ⇒ `""` ⇒ FALSE**.
+**An absent column** takes the type the **rule** expects for it: TRUE when the rule reads the column as numeric (its default is a missing value on every row), FALSE otherwise — **no numeric expectation ⇒ character ⇒ `""` ⇒ FALSE**.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -527,7 +527,7 @@ Check:
   expression: 'concat(STUDYID, "-", USUBJID) != SUBJID'
 ```
 
-**Missing and empty** — A missing operand makes the result **that missing value** (rulings register `D36`: one missing part poisons the result). The identity is kept — `.A` in gives `.A` out — and when the operands carry two or more distinct missing identities the result is the plain `MIS` (`D86a`). A present `""` contributes nothing, and so does an absent character column (it reads as `""`).
+**Missing and empty** — A missing operand makes the result **that missing value** (one missing part poisons the result). The identity is kept — `.A` in gives `.A` out — and when the operands carry two or more distinct missing identities the result is the plain `MIS`. A present `""` contributes nothing, and so does an absent character column (it reads as `""`).
 
 **Minimal — required parameters only**
 
@@ -633,7 +633,7 @@ expression: 'ends_with(varname(), "DT")'
 
 `equalsIgnoreCase(x, y)` → **boolean**
 
-Case-insensitive string equality; two empties match. The fold is `upper`'s, so `equalsIgnoreCase(a, b)` answers `upper(a) == upper(b)`: `straße` equals `STRASSE`, and `İ` / `i`, Kelvin `K` / `k`, `Ω` / `ω` are different (owner ruling `CI-Q2`, 2026-10-24 — until then it used Java's per-character fold, which disagreed with `upper` on exactly those non-ASCII pairs). Like `upper(a) == upper(b)` it builds no upper-cased copy.
+Case-insensitive string equality; two empties match. The fold is `upper`'s, so `equalsIgnoreCase(a, b)` answers `upper(a) == upper(b)`: `straße` equals `STRASSE`, and `İ` / `i`, Kelvin `K` / `k`, `Ω` / `ω` are different (since 2026-10-24 — until then it used Java's per-character fold, which disagreed with `upper` on exactly those non-ASCII pairs). Like `upper(a) == upper(b)` it builds no upper-cased copy.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -766,7 +766,7 @@ expression: 'len(ETCD) > 8'
 
 **Bytes** — `len(X, unit="bytes", encoding="UTF-8") > 200` asks per row whether the value would fit a 200-byte XPT column once encoded in UTF-8, whatever the data was read from. `len(X, unit="bytes")` counts in the table's own charset, which for an XPT reproduces the stored byte count; a table without a declared `Encoding` (or with `MIXED`, several charsets in one library) has no single byte count, so the answer is missing and nothing fires — write `encoding=` to count in a charset of your choice. `unit="chars"` counts characters (code points), as `len(X)` does.
 
-**Missing and empty** — `len("")` is **0** — an empty string is a present value of length zero. A genuine missing value yields **that missing value**, not 0 — identity kept (`len(.A)` is `.A`, rulings register `D85c`). An absent character column reads as all-`""`, so `len(x) == 0` is true for it.
+**Missing and empty** — `len("")` is **0** — an empty string is a present value of length zero. A genuine missing value yields **that missing value**, not 0 — identity kept (`len(.A)` is `.A`). An absent character column reads as all-`""`, so `len(x) == 0` is true for it.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `len(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's length in characters (`unit=` / `encoding=` apply to every element) — a list of numbers, never the list's cardinality, which is [`count`](#count), exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -778,7 +778,7 @@ The value lower-cased.
 
 `lower(X) in [...]` compares the lower-cased value with the members **as written**, exactly as
 [`upper`](#upper) does; a member literal that is not lower-case can never match and fails the
-rule's load (`SVY OQ6`).
+rule's load.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -790,13 +790,13 @@ rule's load (`SVY OQ6`).
 expression: 'lower(SEX) == "m"'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (`.A` in, `.A` out — rulings register `D36`). `""` is a present value and yields `""`.
+**Missing and empty** — A missing input yields **that missing value**, identity kept (`.A` in, `.A` out). `""` is a present value and yields `""`.
 
 **List form** — given a list (a `$`-binding such as `get_column_order_from_dataset()` or a
 `distinct(…)` result, a per-row list such as `split_by(…)`, or `lower(values([X, Y]))` over several
 columns' values), returns a **new list** with every element lower-cased, in order; a **missing
 element stays missing** — it is carried through unchanged, in its position (missing propagates
-through the string functions, register `D36`), never folded to `""`. Element-wise as
+through the string functions), never folded to `""`. Element-wise as
 [`upper`](#upper) is: `lower([X, Y])` with bare column names fails to load, the values are read with
 `lower(values([X, Y]))`.
 
@@ -871,7 +871,7 @@ Trims the value and collapses each run of internal whitespace to a single space
 expression: 'normalize_space(QVAL) != QVAL'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` is a present value and yields `""` (it used to yield missing).
+**Missing and empty** — A missing input yields **that missing value**, identity kept. `""` is a present value and yields `""` (it used to yield missing).
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `normalize_space(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element with its whitespace normalised, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -892,7 +892,7 @@ The first `n` characters; a shorter value is returned whole
 expression: 'prefix(TSVCDREF, 5) == "CDISC"'
 ```
 
-**Missing and empty** — A missing `x` yields **that missing value**, identity kept (rulings register `D36`); a missing `n` makes the result missing too (the identities of `x` and `n` combine per `D86a`: one distinct identity ⇒ that identity, two ⇒ `MIS`). `""` yields `""`. A value shorter than `n` — or a non-positive or non-integral `n` — returns the value whole.
+**Missing and empty** — A missing `x` yields **that missing value**, identity kept; a missing `n` makes the result missing too (the identities of `x` and `n` combine: one distinct identity ⇒ that identity, two ⇒ `MIS`). `""` yields `""`. A value shorter than `n` — or a non-positive or non-integral `n` — returns the value whole.
 
 ⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
 
@@ -915,7 +915,7 @@ Splits the value on a literal delimiter into a list of tokens
 expression: 'not contains_all(var_codelist_coded_values("LIBRARY"), split_by(value(), ";"))` (`CDISC-SEND-0049`)'
 ```
 
-**Missing and empty** — A missing `x` yields **that missing value** — a single value, not a list (rulings register `D85c`), so there are no tokens and a membership test over it does not fire. A present `""` is the one-token list `[""]` (tokens = delimiters + 1; owner ruling `SVY OQ2`, 2026-10-16). ⚠ A `[""]` list used as a needle list ([`contains_any`](#contains_any)) matches **every** present string, since every string contains `""`: a rule that means "no tokens ⇒ no finding" guards the split with `not empty(x)`, as every shipped `split_by` rule does.
+**Missing and empty** — A missing `x` yields **that missing value** — a single value, not a list, so there are no tokens and a membership test over it does not fire. A present `""` is the one-token list `[""]` (tokens = delimiters + 1). ⚠ A `[""]` list used as a needle list ([`contains_any`](#contains_any)) matches **every** present string, since every string contains `""`: a rule that means "no tokens ⇒ no finding" guards the split with `not empty(x)`, as every shipped `split_by` rule does.
 
 ### starts_with
 
@@ -961,7 +961,7 @@ Check:
   expression: 'empty(substring(AETERM, 2))'
 ```
 
-**Missing and empty** — A missing `x`, `start` or `length` yields **that operand's missing value**, identity kept (rulings register `D36`; two or more distinct identities collapse to `MIS`, `D86a`). `""` is evaluated literally against the bounds rather than being suppressed beforehand — `substring("", 1)` is a start past the end of a length-0 string, so it is the **empty slice `""`** (owner ruling `SVY OQ1`, 2026-10-16), as is `substring("abc", 4)`; a `start` below 1 or not a whole number, or a `length` that is not a whole number, is the plain missing `MIS`; a `length` of 0 or less is `""`.
+**Missing and empty** — A missing `x`, `start` or `length` yields **that operand's missing value**, identity kept (two or more distinct identities collapse to `MIS`). `""` is evaluated literally against the bounds rather than being suppressed beforehand — `substring("", 1)` is a start past the end of a length-0 string, so it is the **empty slice `""`**, as is `substring("abc", 4)`; a `start` below 1 or not a whole number, or a `length` that is not a whole number, is the plain missing `MIS`; a `length` of 0 or less is `""`.
 
 ⛔ **Type error on character bounds.** `start` and `length` must be numeric; a character column raises a rule ERROR. Convert with `num(...)`.
 
@@ -985,7 +985,7 @@ The last `n` characters; a shorter value is returned whole
 expression: 'suffix(QNAM, 1) =~ /^[A-Z0-9]$/'
 ```
 
-**Missing and empty** — As [`prefix`](#prefix): a missing `x` or `n` yields that missing value, identity kept (rulings register `D36` / `D86a`); `""` yields `""`; a value shorter than `n` — or a non-positive or non-integral `n` — returns the value whole.
+**Missing and empty** — As [`prefix`](#prefix): a missing `x` or `n` yields that missing value, identity kept; `""` yields `""`; a value shorter than `n` — or a non-positive or non-integral `n` — returns the value whole.
 
 ⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
 
@@ -998,7 +998,7 @@ expression: 'suffix(QNAM, 1) =~ /^[A-Z0-9]$/'
 The value with its trailing whitespace removed; leading and inner whitespace are kept. Write it on a
 raw read or a list in an exact comparison — e.g. the submitted labels `$sdtm_labels` of
 `COREJ-ADAM-2057`, read as loaded — so a trailing blank is not a difference while a leading blank, a
-case or an inner-spacing difference still is (labels compare exactly, owner ruling 2026-11-28).
+case or an inner-spacing difference still is (labels compare exactly).
 `var_label()` / `ds_label()` are already right-trimmed by the engine. A leading blank in a label
 reaches a rule from sas7bdat, Dataset-JSON, Define-XML or `.cdt`; the XPT reader trims labels at both
 ends on load.
@@ -1013,7 +1013,7 @@ ends on load.
 expression: 'rtrim(var_label()) not in library_variable_published_label_values'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` yields `""`.
+**Missing and empty** — A missing input yields **that missing value**, identity kept. `""` yields `""`.
 
 **List form (element-wise)** — as [`trim`](#trim): over a list at `x` (a `$`-list such as the submitted labels `$sdtm_labels` of `COREJ-ADAM-2057`) the function answers a list of the same length, each element right-trimmed.
 
@@ -1033,7 +1033,7 @@ The value with leading and trailing whitespace removed
 expression: 'trim(QVAL) != QVAL'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` yields `""`.
+**Missing and empty** — A missing input yields **that missing value**, identity kept. `""` yields `""`.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `trim(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element trimmed, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -1051,7 +1051,7 @@ write the members in upper case; a literal that is not upper-case can never matc
 rule's load** (`upper(X) in ["mild"]`, `upper(X) == "Mild"`). A per-variable metadata accessor on
 the right-hand side goes through a `$` binding — `$v: var_codelist_coded_values("LIBRARY")`, then
 `upper(X) in upper($v)` — because `upper` folds the list the binding holds, not the accessor call.
-Owner ruling `SVY OQ6`, 2026-10-16 — until then `upper(X) in [...]` was a surface of its own that
+Until 2026-10-16 `upper(X) in [...]` was a surface of its own that
 folded the members as well.
 
 **Both sides, always** — the other side of a fold compared by `==`, `!=`, `in` or `not in` is a
@@ -1059,10 +1059,9 @@ literal in the fold's case or **the same fold written out**: `upper(X) == upper(
 `upper(X) in upper($list)`. Anything else fails the rule's load with the hint *"fold both sides"* — a
 `$` binding (even one whose expression is `upper(…)`), a column, an accessor, `concat(…)`, or the
 opposite fold (`upper(X) == lower(Y)` never matches cased text): written that way the comparison
-silently never holds under `==` / `in` and fires on every row under `!=` / `not in` (owner ruling
-`CI-Q7`, 2026-10-24: *"Should be upper on both sides."*). The one exception is the case test
-`X != upper(X)` — the same expression on both sides — which asks whether `X` is not upper-case
-(`CI-Q8`).
+silently never holds under `==` / `in` and fires on every row under `!=` / `not in` (since
+2026-10-24: both sides are folded). The one exception is the case test
+`X != upper(X)` — the same expression on both sides — which asks whether `X` is not upper-case.
 
 **No folded copy** — those four comparisons (`upper(X) == "DM"`, `upper(X) == upper(Y)`,
 `upper(X) in ["A", "B"]`, `upper(X) in upper($list)`, `lower` alike) are compared value by value
@@ -1084,13 +1083,13 @@ the substring tests write `case_sensitive=false` instead of folding the argument
 expression: 'upper(ARMCD) not in upper($study_arms)'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (`.A` in, `.A` out — rulings register `D36`). `""` is a present value and yields `""`.
+**Missing and empty** — A missing input yields **that missing value**, identity kept (`.A` in, `.A` out). `""` is a present value and yields `""`.
 
 **List form** — given a list (a `$`-binding such as `get_column_order_from_dataset()` or a
 `distinct(…)` result, a per-row list such as `split_by(…)`, or the values of several columns read
 with [`values`](#values): `upper(values([X, Y]))`), returns a **new list** with every element
 upper-cased, in order; a **missing element stays missing** — it is carried through unchanged, in its
-position (missing propagates through the string functions, rulings register `D36`), never folded to
+position (missing propagates through the string functions), never folded to
 `""`. The function is **element-wise**: it applies to every element of a list at `x` and answers a
 list of the same length, so `"Y" in upper(values([A, B]))` is a per-row membership. ⚠ `upper([X, Y])`
 with bare column names fails to load — `[X, Y]` is a list of column *names* everywhere; to read their
@@ -1130,7 +1129,7 @@ The un-folded bindings stay available for `Output_Variables` (each sibling is ex
 spellings of the dataset's names, so the missing list keeps a library name — or an unmatched template
 such as `TRTxxP` — verbatim and drops a template instance the dataset carries in its own spelling. The
 scalar spellings are `upper(varname()) in upper($required_variables)` (both sides folded — the
-membership compares the members as written, `SVY OQ6`) and `equalsIgnoreCase(varname(),
+membership compares the members as written) and `equalsIgnoreCase(varname(),
 var_name("LIBRARY"))`; a name **test** is
 `ends_with(varname(), "DTC", case_sensitive=false)` / `upper(varname()) =~ /^ANL\d\dFL$/`. A `QNAM` / `IDVAR`
 **cell** is a value and is not folded — it compares exactly, as every string does. The naming rules
@@ -1160,7 +1159,7 @@ The absolute value of a number
 expression: 'abs(num(BASE) - num(AVAL)) > 0.001'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (`abs(.A)` is `.A`, rulings register `D85c`) — also through `num`: `abs(num(X))` keeps `X`'s `.A`. A non-numeric or empty input yields the plain missing (`MIS`).
+**Missing and empty** — A missing input yields **that missing value**, identity kept (`abs(.A)` is `.A`) — also through `num`: `abs(num(X))` keeps `X`'s `.A`. A non-numeric or empty input yields the plain missing (`MIS`).
 
 ⛔ **Type error on a character column.** The operand must be numeric; a character column raises a rule ERROR rather than being parsed. Convert it explicitly with `num(x)` if the text is meant as a number.
 
@@ -1202,7 +1201,7 @@ The smallest integer not less than `x`
 expression: 'ceil(ADY)'
 ```
 
-**Missing and empty** — As [`abs`](#abs): a missing input yields **that missing value**, identity kept (rulings register `D85c`); a non-numeric or empty input yields the plain missing (`MIS`).
+**Missing and empty** — As [`abs`](#abs): a missing input yields **that missing value**, identity kept; a non-numeric or empty input yields the plain missing (`MIS`).
 
 ⛔ **Type error on a character column.** The operand must be numeric; a character column raises a rule ERROR rather than being parsed. Convert it explicitly with `num(x)` if the text is meant as a number.
 
@@ -1224,7 +1223,7 @@ The largest integer not greater than `x`
 expression: 'floor(ADY)'
 ```
 
-**Missing and empty** — As [`abs`](#abs): a missing input yields **that missing value**, identity kept (rulings register `D85c`); a non-numeric or empty input yields the plain missing (`MIS`).
+**Missing and empty** — As [`abs`](#abs): a missing input yields **that missing value**, identity kept; a non-numeric or empty input yields the plain missing (`MIS`).
 
 ⛔ **Type error on a character column.** The operand must be numeric; a character column raises a rule ERROR rather than being parsed. Convert it explicitly with `num(x)` if the text is meant as a number.
 
@@ -1237,8 +1236,8 @@ expression: 'floor(ADY)'
 True when the value is a finite whole number. Its negation is written `not is_integer(x)` — over a list, `not all(is_integer(L))`.
 
 **What counts as a whole number** — a numeric cell whose value is whole; a text cell that parses as
-one (`3`, `3.0`, `-12`, `1e2`), with the same three exclusions as [`is_numeric`](#is_numeric)
-(owner ruling GS4 (b), 2026-10-23): surrounding blanks, an `f` / `d` suffix and a hexadecimal
+one (`3`, `3.0`, `-12`, `1e2`), with the same three exclusions as [`is_numeric`](#is_numeric):
+surrounding blanks, an `f` / `d` suffix and a hexadecimal
 float are not numbers, so not whole numbers either.
 
 | parameter | type | required | description |
@@ -1270,8 +1269,8 @@ True when the value is a number; there is no `is_not_numeric` — write `not is_
 
 **What counts as a number** — a numeric cell always; a text cell when it parses as a finite
 decimal: a sign (`+5`, `-3`), an exponent (`1e5`, `1.2E-10`), a bare point (`1.`, `.5`) and
-leading zeros (`007`) all do (owner ruling 2026-09-14). ⚠ Three spellings only Java's literal
-grammar admits are **not** numbers (owner ruling GS4 (b), 2026-10-23): surrounding blanks
+leading zeros (`007`) all do. ⚠ Three spellings only Java's literal
+grammar admits are **not** numbers: surrounding blanks
 (`" 150"`, `"150 "`), a type suffix (`5f`, `5d`) and a hexadecimal float (`0x1p3`). `is_integer`
 rejects the same three. This matters for a per-row list: `split_by("100; 150", ";")` keeps its
 second token as `" 150"`, so `all(is_numeric(split_by(QVAL, ";")))` is **false** for that cell —
@@ -1388,7 +1387,7 @@ The value rounded to the nearest integer, a half rounded up toward +∞ (`round(
 expression: 'round(AGE) == AGE'
 ```
 
-**Missing and empty** — As [`abs`](#abs): a missing input yields **that missing value**, identity kept (rulings register `D85c`); a non-numeric or empty input yields the plain missing (`MIS`).
+**Missing and empty** — As [`abs`](#abs): a missing input yields **that missing value**, identity kept; a non-numeric or empty input yields the plain missing (`MIS`).
 
 ⛔ **Type error on a character column.** The operand must be numeric; a character column raises a rule ERROR rather than being parsed. Convert it explicitly with `num(x)` if the text is meant as a number.
 
@@ -1456,7 +1455,7 @@ Check:
   expression: 'is_complete_date(--DTC) and not empty(TFDETECT) and TFDETECT != $days_from_first_dose'
 ```
 
-**When there is nothing to answer** — **missing** — the date or the reference lacks a complete `yyyy-MM-dd` part, a column is absent, or the aggregation has no answer for the record's group (no group, an absent dataset, an [indeterminate](#max_date) extreme). A missing input's own missing is handed through. `empty()` on it is true, and a populated column compared with `!=` against it **fires**: a derived day whose inputs cannot support it is reported, not skipped (EC-45) — declare the reference dataset's columns in `Requirements` if the rule should not run without them.
+**When there is nothing to answer** — **missing** — the date or the reference lacks a complete `yyyy-MM-dd` part, a column is absent, or the aggregation has no answer for the record's group (no group, an absent dataset, an [indeterminate](#max_date) extreme). A missing input's own missing is handed through. `empty()` on it is true, and a populated column compared with `!=` against it **fires**: a derived day whose inputs cannot support it is reported, not skipped — declare the reference dataset's columns in `Requirements` if the rule should not run without them.
 
 **The date portion of an interval** (SDTMIG 3.4 §4.4.4 reads *"the date portion"* of `--DTC`) — an interval is judged by its **start**. Written from its start (`2003-12-15/2003-12-20`, `2003-12-15T10:00/PT2H`), the start's date is the date portion. A duration before its end (`PT2H/2003-12-15T10:00`, §4.4.3.2) has the date portion of its **computed** start — the end minus the duration — when every start consistent with the value falls on one calendar day, read in the end's own clock (its offset ignored): `PT2H/2003-12-15T10:00` → `2003-12-15`, `PT2H/2003-12-15T01:00` → `2003-12-14`, `P2D/2003-12-15` → `2003-12-13`, `P1M/2003-03-15` → `2003-02-15`, `P1MT2H/2003-12-31` → `2003-11-30` (only from 30 November 22:00 does a start reach 31 December). It has **none** when the starts span two days (`PT2H/2003-12-15`; `P1M/2003-02-28`, whose month-end clamp admits 28–31 January), when no start reaches the end at all (`P1M/2003-03-30`: no day plus a month is 30 March — whatever its offset), when the duration carries a fractional year or month (`P0.5M/…`), or without a year.
 
@@ -1496,7 +1495,7 @@ expression: 'is_complete_date(AESTDTC) and day(AESTDTC) > 28'
 
 **Omitted components and intervals** — each written component is read on its own: a component omitted with a single hyphen (SDTMIG 3.4 §4.4.2) is missing, and one written after it is still read (`day("2003---15T07:15")` is 15, `day("--12-15T07:15")` is 15). Whatever the positional `YYYY-MM-DD` reading answers is kept (`year("2024-03-15+05:00")` is 2024). An interval is read at its **start** (`day("2003-12-15T10:00/2003-12-17")` is 15). A duration before its end answers a component of its computed start only when every consistent start shares that component **and every component before it**: `year("P2D/2003-12")` is 2003, while `month` and `day` of it are missing, and `day("P1D/2003-12")` is missing although both of its extreme starts fall on a 30th (30 November, 30 December). A duration before an end that no start reaches has no component at all (`year("P1M/2003-03-30")` is missing: no day plus a month is 30 March).
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (`day(.A)` is `.A`, rulings register `D85c`). `""` carries no date component and yields the plain missing (`MIS`).
+**Missing and empty** — A missing input yields **that missing value**, identity kept (`day(.A)` is `.A`). `""` carries no date component and yields the plain missing (`MIS`).
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `day(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's day, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -1582,9 +1581,9 @@ Check:
 
 **The date portion of an interval** (SDTMIG 3.4 §4.4.4 reads *"the date portion"* of `--DTC`) — an interval is judged by its **start**. Written from its start (`2003-12-15/2003-12-20`, `2003-12-15T10:00/PT2H`), the start's date is the date portion. A duration before its end (`PT2H/2003-12-15T10:00`, §4.4.3.2) has the date portion of its **computed** start — the end minus the duration — when every start consistent with the value falls on one calendar day, read in the end's own clock (its offset ignored): `PT2H/2003-12-15T10:00` → `2003-12-15`, `PT2H/2003-12-15T01:00` → `2003-12-14`, `P2D/2003-12-15` → `2003-12-13`, `P1M/2003-03-15` → `2003-02-15`, `P1MT2H/2003-12-31` → `2003-11-30` (only from 30 November 22:00 does a start reach 31 December). It has **none** when the starts span two days (`PT2H/2003-12-15`; `P1M/2003-02-28`, whose month-end clamp admits 28–31 January), when no start reaches the end at all (`P1M/2003-03-30`: no day plus a month is 30 March — whatever its offset), when the duration carries a fractional year or month (`P0.5M/…`), or without a year.
 
-**When there is nothing to answer** — **missing** — the date or the reference lacks a complete `yyyy-MM-dd` part, or a column is absent. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
+**When there is nothing to answer** — **missing** — the date or the reference lacks a complete `yyyy-MM-dd` part, or a column is absent. `!=` against it fires (a missing is not equal to any value); `==` is true only against the same missing; an order comparison treats it as the lowest value: `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
-**Missing and empty** — A missing date or reference yields **that missing value**, decided before the dates are parsed: with `X` = `.A`, `dy(X, R)` is `.A` whatever present value `R` holds (even an incomplete date), and with `X` = `.A`, `R` = `.B` it is the plain missing (rulings register `D85c` / `D86a`). Only present but incomplete or unparsable dates give the plain missing (`MIS`).
+**Missing and empty** — A missing date or reference yields **that missing value**, decided before the dates are parsed: with `X` = `.A`, `dy(X, R)` is `.A` whatever present value `R` holds (even an incomplete date), and with `X` = `.A`, `R` = `.B` it is the plain missing. Only present but incomplete or unparsable dates give the plain missing (`MIS`).
 
 
 ### earliest_date
@@ -1599,9 +1598,9 @@ The earlier of two dates — exactly what [`min_date`](#min_date) answers over a
 | `b` | date | yes | The second date, likewise. Positional, or by name (`b=`) |
 | `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull; `"precise"` the more precise value. A string literal (a column, a binding or another word fails the rule's load); positional as the third argument, or by name (`ties=`) |
 
-Two dates and the optional `ties`; more than two dates nest (`earliest_date(a, earliest_date(b, c))`), which is exact for determinate operands but not the three-way extreme once an inner pair is undeterminable. A string literal argument fails the rule's load (a type error, `stage A: PARAMETER_TYPE`), as does a number literal — write `earliest_date(date("2012-06"), date("2012-06-01"))`. The result is a **date**, so it meets `date(X) != …` and `date(X) == …` as a date. A **numeric column** is not refused: a number is never a complete calendar date, so it never wins — beside a date it makes the answer undeterminable (no answer) unless its text reads as a year (`2020`), which it then is — a partial date the other date can still beat — exactly as inside `min_date`. When the two arguments differ in column type (a numeric `EXSTDTC` read from an Excel serial beside a character one), the answer is typed as text, which only a character date or a missing can be. A numeric column passed directly as an argument is **observed** as a numeric date read, not an error — the same observe-only treatment `date()` over a numeric column has (`D55`). There is no `missing_values=` parameter: a per-part `indeterminate` belongs on the grouped call that feeds it.
+Two dates and the optional `ties`; more than two dates nest (`earliest_date(a, earliest_date(b, c))`), which is exact for determinate operands but not the three-way extreme once an inner pair is undeterminable. A string literal argument fails the rule's load (a type error, `stage A: PARAMETER_TYPE`), as does a number literal — write `earliest_date(date("2012-06"), date("2012-06-01"))`. The result is a **date**, so it meets `date(X) != …` and `date(X) == …` as a date. A **numeric column** is not refused: a number is never a complete calendar date, so it never wins — beside a date it makes the answer undeterminable (no answer) unless its text reads as a year (`2020`), which it then is — a partial date the other date can still beat — exactly as inside `min_date`. When the two arguments differ in column type (a numeric `EXSTDTC` read from an Excel serial beside a character one), the answer is typed as text, which only a character date or a missing can be. A numeric column passed directly as an argument is **observed** as a numeric date read, not an error — the same observe-only treatment `date()` over a numeric column has. There is no `missing_values=` parameter: a per-part `indeterminate` belongs on the grouped call that feeds it.
 
-**Determinability (EC-46)** — as `min_date`: the determined candidate that reaches every possible completion of the other wins, and its own cell is the answer. `earliest_date(date("2012-06"), date("2012-06-01"))` is `2012-06-01`; `earliest_date(date("2012-06"), date("2012-06-02"))` has no answer (the partial could be the 1st); two partials have no answer; a present value that cannot be positioned (`UNK`, `2020-02-30`) makes the answer undeterminable. On identical text `a` wins.
+**Determinability** — as `min_date`: the determined candidate that reaches every possible completion of the other wins, and its own cell is the answer. `earliest_date(date("2012-06"), date("2012-06-01"))` is `2012-06-01`; `earliest_date(date("2012-06"), date("2012-06-02"))` has no answer (the partial could be the 1st); two partials have no answer; a present value that cannot be positioned (`UNK`, `2020-02-30`) makes the answer undeterminable. On identical text `a` wins.
 
 **Ties** — as [`min_date`](#min_date)'s, in the one accumulator: by default (`ties="hull"`) a date beside a same-day datetime answers the **date** (its hull starts at 00:00, and a same-edge `…T00:00` yields to it in either order); with `ties="precise"` it answers the **datetime** — `earliest_date(date("2020-01-01"), date("2020-01-01T08:00"), ties="precise")` is `2020-01-01T08:00`. One instant spelt twice answers the longer text in both modes. The argument order never decides.
 
@@ -1620,7 +1619,7 @@ Check:
   expression: 'not empty(RFXSTDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXSTDTC != $first_exstdtc'
 ```
 
-**Missing and empty** — The extremes' candidate rule, **not** propagation: a missing argument (any identity) and a blank or whitespace-only argument are not candidates, and the other argument decides alone — `earliest_date(.A, date("2020-01-01"))` is `2020-01-01`. So a grouped extreme that has no answer (a subject in no pool, an undeterminable pool) is skipped and the other part is taken. Only when **both** arguments are missing is their identity carried: `.A` and `.A` give `.A`, two distinct identities give the plain missing (rulings register `D85c` / `D86a`). Any other case with no answer — two blanks, a missing beside a blank, an undeterminable pair — is the plain missing (`MIS`). `!=` against a missing answer fires (`D34a`); `empty()` on it is true.
+**Missing and empty** — The extremes' candidate rule, **not** propagation: a missing argument (any identity) and a blank or whitespace-only argument are not candidates, and the other argument decides alone — `earliest_date(.A, date("2020-01-01"))` is `2020-01-01`. So a grouped extreme that has no answer (a subject in no pool, an undeterminable pool) is skipped and the other part is taken. Only when **both** arguments are missing is their identity carried: `.A` and `.A` give `.A`, two distinct identities give the plain missing. Any other case with no answer — two blanks, a missing beside a blank, an undeterminable pair — is the plain missing (`MIS`). `!=` against a missing answer fires; `empty()` on it is true.
 
 ### earliest_possible
 
@@ -1638,7 +1637,7 @@ The earliest instant an incomplete value could denote
 expression: 'not empty(MHENDTC) and date(latest_possible(MHENDTC)) >= date(earliest_possible(DM.RFSTDTC))'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D85c`). `""`, and a value that cannot be placed on the calendar — an invalid one, or a value without a year (a year-masked date `--12-15`, an omitted date `-----T07:15`, an interval anchored on one, `-----T07:15/PT2H`), the last two of which [`is_valid_date`](#is_valid_date) accepts — yield the plain missing (`MIS`) — never a sentinel date.
+**Missing and empty** — A missing input yields **that missing value**, identity kept. `""`, and a value that cannot be placed on the calendar — an invalid one, or a value without a year (a year-masked date `--12-15`, an omitted date `-----T07:15`, an interval anchored on one, `-----T07:15/PT2H`), the last two of which [`is_valid_date`](#is_valid_date) accepts — yield the plain missing (`MIS`) — never a sentinel date.
 
 **An omitted component with a known year** is placed: each unknown component, omitted or truncated, at its minimum. `earliest_possible("2003-12-15T-:15")` (unknown hour) is `2003-12-15T00:15`, `earliest_possible("2003-12-15T13:-:17")` (unknown minute) `2003-12-15T13:00:17`, `earliest_possible("2003---15T07:15")` `2003-01-15T07:15` — rendered at the value's finest present component. A UTC offset shifts the instant as on any date-time (`2003-12-15T-:15+05:30` ⇒ `2003-12-14T18:45`).
 
@@ -1864,7 +1863,7 @@ The later of two dates — exactly what [`max_date`](#max_date) answers over a g
 | `b` | date | yes | The second date, likewise. Positional, or by name (`b=`) |
 | `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull; `"precise"` the more precise value. A string literal (a column, a binding or another word fails the rule's load); positional as the third argument, or by name (`ties=`) |
 
-**Determinability (EC-46)** — as `max_date`: `latest_date(date("2012-06"), date("2012-06-30"))` is `2012-06-30`; `latest_date(date("2012-06"), date("2012-06-15"))` has no answer (the partial could be the 30th). A date beside a datetime of the same day answers the date by default (`ties="hull"`: its hull ends at the end of the day) and the datetime under `ties="precise"` — as [`max_date`](#max_date)'s **Ties**.
+**Determinability** — as `max_date`: `latest_date(date("2012-06"), date("2012-06-30"))` is `2012-06-30`; `latest_date(date("2012-06"), date("2012-06-15"))` has no answer (the partial could be the 30th). A date beside a datetime of the same day answers the date by default (`ties="hull"`: its hull ends at the end of the day) and the datetime under `ties="precise"` — as [`max_date`](#max_date)'s **Ties**.
 
 **Example**
 
@@ -1900,7 +1899,7 @@ Check:
   expression: 'date(earliest_possible(--STDTC)) > latest_possible(--ENDTC)'
 ```
 
-**Missing and empty** — As [`earliest_possible`](#earliest_possible): a missing input yields **that missing value**, identity kept (rulings register `D85c`); `""` and an unplaceable value yield the plain missing (`MIS`). An omitted component with a known year answers its latest instant, each unknown component at its maximum: `latest_possible("2003-12-15T-:15")` is `2003-12-15T23:15`, `latest_possible("2003-12-15T13:-:17")` `2003-12-15T13:59:17`. An interval with a duration half answers its hull's latest instant (`latest_possible("2003-12-15T10:00/PT2H")` is `2003-12-15T12:00`; see [`earliest_possible`](#earliest_possible)). Over a `duration(…)` operand it is the hull's upper end as a point duration (`P1M` ⇒ `P31D`), see there.
+**Missing and empty** — As [`earliest_possible`](#earliest_possible): a missing input yields **that missing value**, identity kept; `""` and an unplaceable value yield the plain missing (`MIS`). An omitted component with a known year answers its latest instant, each unknown component at its maximum: `latest_possible("2003-12-15T-:15")` is `2003-12-15T23:15`, `latest_possible("2003-12-15T13:-:17")` `2003-12-15T13:59:17`. An interval with a duration half answers its hull's latest instant (`latest_possible("2003-12-15T10:00/PT2H")` is `2003-12-15T12:00`; see [`earliest_possible`](#earliest_possible)). Over a `duration(…)` operand it is the hull's upper end as a point duration (`P1M` ⇒ `P31D`), see there.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `latest_possible(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's latest possible instant, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -1922,7 +1921,7 @@ expression: 'is_complete_date(AESTDTC) and month(AESTDTC) > 12'
 
 **Omitted components and intervals** — each written component is read on its own: a component omitted with a single hyphen (SDTMIG 3.4 §4.4.2) is missing, and one written after it is still read (`month("--12-15T07:15")` is 12, `month("2003---15T07:15")` is missing). Whatever the positional `YYYY-MM-DD` reading answers is kept (`year("2024-03-15+05:00")` is 2024). An interval is read at its **start** (`day("2003-12-15T10:00/2003-12-17")` is 15). A duration before its end answers a component of its computed start only when every consistent start shares that component **and every component before it**: `year("P2D/2003-12")` is 2003, while `month` and `day` of it are missing, and `day("P1D/2003-12")` is missing although both of its extreme starts fall on a 30th (30 November, 30 December). A duration before an end that no start reaches has no component at all (`year("P1M/2003-03-30")` is missing: no day plus a month is 30 March).
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (`month(.A)` is `.A`, rulings register `D85c`). `""` carries no date component and yields the plain missing (`MIS`).
+**Missing and empty** — A missing input yields **that missing value**, identity kept (`month(.A)` is `.A`). `""` carries no date component and yields the plain missing (`MIS`).
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `month(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's month, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -1978,7 +1977,7 @@ expression: 'year(BRTHDTC) < 1900'
 
 **Omitted components and intervals** — each written component is read on its own: a component omitted with a single hyphen (SDTMIG 3.4 §4.4.2) is missing, and one written after it is still read (`year("--12-15T07:15")` is missing, `year("2003---15T07:15")` is 2003). Whatever the positional `YYYY-MM-DD` reading answers is kept (`year("2024-03-15+05:00")` is 2024). An interval is read at its **start** (`day("2003-12-15T10:00/2003-12-17")` is 15). A duration before its end answers a component of its computed start only when every consistent start shares that component **and every component before it**: `year("P2D/2003-12")` is 2003, while `month` and `day` of it are missing, and `day("P1D/2003-12")` is missing although both of its extreme starts fall on a 30th (30 November, 30 December). A duration before an end that no start reaches has no component at all (`year("P1M/2003-03-30")` is missing: no day plus a month is 30 March).
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (`year(.A)` is `.A`, rulings register `D85c`). `""` carries no date component and yields the plain missing (`MIS`).
+**Missing and empty** — A missing input yields **that missing value**, identity kept (`year(.A)` is `.A`). `""` carries no date component and yields the plain missing (`MIS`).
 
 
 ## Aggregates over rows and groups
@@ -2004,8 +2003,8 @@ what it is for — `X not in $set`, `X in $set`, `tuple(A, B) not in $pairs`, `c
 | `group` | list of columns | no | Columns whose combined value defines a group — on the target dataset; the list is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). **A column target only**: `group=` beside a list target is a load error (the retired operation ignored it silently). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group). Requires `group=` |
 
-**What is a value.** Every value of the kept rows is a member, as in a tuple (rulings register
-`SVY OQ7`): a present character cell contributes its **text**, a present numeric cell its **exact
+**What is a value.** Every value of the kept rows is a member, as in a tuple: a present character
+cell contributes its **text**, a present numeric cell its **exact
 number** — shown as it is in a report (`2`, never `2.0`), compared by its value: a numeric probe
 is `in` the set exactly where `==` holds for some member (`0.0` is not in a set holding
 `0.00000000000005`, which prints as `0`), and two numbers that print alike (`4.9999999999994` and
@@ -2119,10 +2118,10 @@ Check:
 |---|---|---|---|
 | `name` | column | yes | The column whose emptiness is tallied (`BASETYPE`) — a column reference, a `--` reference, or a `$`-binding that holds one (written in place at load); a quoted name is a string |
 | `group` | list of columns | no | Columns whose combined value defines a group; none, or none present, is one whole-table group. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list). |
-| `qualifying_any_populated` | list of columns | no | Rows on which none of these columns is populated are out of scope (EC-23); an all-absent list qualifies no row. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `qualifying_any_populated=$names` / `qualifying_any_populated=<expression>` is the one-member list). |
+| `qualifying_any_populated` | list of columns | no | Rows on which none of these columns is populated are out of scope; an all-absent list qualifies no row. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `qualifying_any_populated=$names` / `qualifying_any_populated=<expression>` is the one-member list). |
 | `keep_missings` | boolean | no | Whether a group whose key is missing is kept as its own group (default `true`, the fold) or dropped; requires a non-empty `group` |
 
-Column parameters are **column references** — a quoted name is a string literal and fails to load; a `$`-binding that holds a bare column is written in its place at load, so `$x: BASETYPE` … `($x, group=[$g])` is `(BASETYPE, group=[PARAMCD])` — and an absent group column is dropped from the key (EC-44). An absent subject column is all-unpopulated, so no group is mixed (EC-45). The group key is compared by identity (`4.9999999999994` and `5.0` are two groups, `-0.0` and `0.0` one).
+Column parameters are **column references** — a quoted name is a string literal and fails to load; a `$`-binding that holds a bare column is written in its place at load, so `$x: BASETYPE` … `($x, group=[$g])` is `(BASETYPE, group=[PARAMCD])` — and an absent group column is dropped from the key. An absent subject column is all-unpopulated, so no group is mixed. The group key is compared by identity (`4.9999999999994` and `5.0` are two groups, `-0.0` and `0.0` one).
 
 **Example**
 
@@ -2229,7 +2228,7 @@ dataset does not carry**, answers what that column would answer read directly at
 position: the missing where the call
 — or the binding it is bound to — is read as a number (`--DY > $max_ds_dsstdy`), `""` everywhere else
 (`empty()` is true either way; until 2026-10-05 the missing everywhere). A `max` over a computed
-target keeps the missing. `!=` against the missing fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true. A group whose inputs are all missing carries their missing
+target keeps the missing. `!=` against the missing fires (a missing is not equal to any value); `==` is true only against the same missing; an order comparison treats it as the lowest value: `X > it` and `it < X` fire, `X < it` does not; `empty()` is true. A group whose inputs are all missing carries their missing
 identity.
 
 
@@ -2248,18 +2247,18 @@ cannot be positioned yields no value. A registry function; the parameters are
 | `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference under a literal `domain` is a load error (under `domain="--"` a `--` column is the evaluated dataset's own, as in the target). A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
 | `group` | list of columns | **yes** | Columns whose combined value defines a group — on the target dataset; the value is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
-| `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable (EC-51). `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
-| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull (an ordering check); `"precise"` the more precise of same-day values (a copy check, `D130`). A string literal; any other word is a load error |
+| `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable. `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
+| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull (an ordering check); `"precise"` the more precise of same-day values (a copy check). A string literal; any other word is a load error |
 
-**Determinability (EC-46).** The extreme is answered only when a fully determined candidate wins
+**Determinability.** The extreme is answered only when a fully determined candidate wins
 against every possible completion of every other candidate: `max{2012-06, 2012-06-15}` has no
 answer (the partial could be the 30th), `max{2012-06, 2012-06-30}` is `2012-06-30`. A complete
 date is determined, and so is a time at hour, minute or second precision: `max{2012-06-15T10}` is
-`2012-06-15T10` (one hour lies within one day; owner ruling PI-Q4, 2026-10-17). An interval is not.
+`2012-06-15T10` (one hour lies within one day). An interval is not.
 A present value that cannot be positioned (`UNK`, a masked day) makes the group's extreme
 undeterminable. The answer is the winning cell's own text.
 
-**Ties** (`PLAN-date-extreme-precision-tie`, rulings register `DTB`). Values of the same day at
+**Ties**. Values of the same day at
 different precision tie on the hull rule — `2020-01-01` could be as late as `23:59:59`, so
 `max{2020-01-01, 2020-01-01T08:00}`: the true latest value could be either. `ties=` decides:
 
@@ -2268,7 +2267,7 @@ different precision tie on the hull rule — `2020-01-01` could be as late as `2
 - `"precise"` — the **more precise value**, at every nesting step (date ⊃ hour ⊃ minute ⊃ second): the
   latest value that contains no other, here `2020-01-01T08:00`. A **copy** check wants it — the
   derivation copies the extreme as precisely as it is known, and the copy is compared as text
-  (`D130`): `RFXENDTC != $max_ex_exendtc` with `ties="precise"` is quiet for `2020-01-01T08:00`
+ : `RFXENDTC != $max_ex_exendtc` with `ties="precise"` is quiet for `2020-01-01T08:00`
   and fires for `2020-01-01`. Hour precision (`…T08`) is a determined value and takes part in
   the nesting: `max{2020-01-01T08, 2020-01-01T08:30}` is `…T08` in the hull mode and `…T08:30` in
   the precise one. An interval is not a determined value: it never wins, and where one lies inside
@@ -2307,7 +2306,7 @@ Check:
 ```
 
 **When there is nothing to answer** — **missing** — an undeterminable group, a group with no
-candidate, and a row of the evaluated dataset whose key has no group. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
+candidate, and a row of the evaluated dataset whose key has no group. `!=` against it fires (a missing is not equal to any value); `==` is true only against the same missing; an order comparison treats it as the lowest value: `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
 
 ### min_date
@@ -2329,8 +2328,8 @@ keyword spelling.
 | `filter` | boolean over the target dataset's columns | no | Which rows take part, in parentheses: `filter=(ABLFL == "Y")`. Only bare columns of the target dataset — a dotted or `--` reference under a literal `domain` is a load error (under `domain="--"` a `--` column is the evaluated dataset's own, as in the target). A `$` reference is one of the rule's own bindings, read as **one dataset-level value of the rule's dataset** (never of the target: `filter=(TSVAL in $c)` with `$c: distinct(FLAG)` compares against the evaluated dataset's `FLAG` values) — a per-row binding there is a load error. The retired `filter=filter(K="v")` spelling fails to load, naming this one |
 | `group` | list of columns | **yes** | Columns whose combined value defines a group — on the target dataset; the value is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
-| `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable (EC-51). `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
-| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull (an ordering check); `"precise"` the more precise of same-day values (a copy check, `D130`). A string literal; any other word is a load error |
+| `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable. `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
+| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull (an ordering check); `"precise"` the more precise of same-day values (a copy check). A string literal; any other word is a load error |
 
 **Example**
 
@@ -2870,7 +2869,7 @@ form (`has_next_corresponding_record(…)` not under `not`) fails to load
 | `value` | column reference — or `duration(COL)` | yes | The column read on the next record, marked exactly as `name` is; a `$`-binding that holds a bare column is written in its place at load |
 | `within` | one column reference, or a list of column references | yes | The column(s) that partition the rows: `within=USUBJID`, or a composite key `within=[USUBJID, VISITNUM, CPTPTREF]` — the rows group by every member's value together. The empty `within=[]` is a load error. An absent member drops out of the key (`within=[USUBJID, XX]` on a dataset without `XX` groups as `within=USUBJID`; every member absent = one group). A missing member value leaves the row in **no** group, unless `keep_missings=true`, which keeps each missing marker as a value (distinct markers, distinct groups). May be a `$`-reference to a dataset-level string or list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error); two or more spliced names form the composite key. A splice that resolves to no column at all is the rule's ERROR (*"… takes at least one column, but the spliced member resolves to []"*): an empty key would make the whole dataset one group. |
 | `by` | one column reference or `num(COL)`, or a one-element list `[asc(COL)]` / `[COL]` | yes | The sort key, ascending: exactly one column (`by=AESEQ` or `by=[asc(AESEQ)]`), **required** (a call without it fails to load) — `desc(…)`, two keys or a `nulls=` placement fail to load (*"… is not supported for …"*). The rows are ordered as [`sequence`](#sequence) and [`is_sorted_by`](#is_sorted_by) order a sort key: the key is **classified over the group's cells** — numeric when every present cell is a number (`AESEQ` `9` before `10`, in a character column of numeric text too), else ISO dates and datetimes part by part with a UTC offset applied first, then other text, after every dated value — and a blank (`""`, whitespace only) or missing key cell sorts **first**; a tie keeps file order. This is not [`is_last_in_group`](#is_last_in_group)'s order (by the column's type, a character column as text). The retired spelling `ordering=` fails to load with the hint *"ordering= is retired — write by=…"*. Written **by keyword only** — a positional key (`not has_next_corresponding_record(…, AESEQ)`) fails to load with the hint *"has_next_corresponding_record takes its sort key by keyword — write by=AESEQ"*. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). The key may be **`num(COL)`** (`by=num(VISITNUMC)` or `by=[asc(num(VISITNUMC))]`, [`num`](#num)): the rows are ordered by each cell's converted value, a cell that does not convert (`"UNS"`, `""`) sorting first with the missings; an absent column inside `num()` orders nothing. A sort-key-list binding holding its one ascending key is written in place at load ([Bindings](../authoring/bindings.md)). |
-| `relation` | string | no | How a record must relate to the next one: `"=="` (the default), `"<="`, `">="` or `"same_or_next_day"`, applied **in disjunction with** identity (it only widens what corresponds). The comparison is chosen **once from the two columns' declared types** (under `"<="` / `">="`; owner ruling `SVY OQ9`, 2026-10-16): two numeric columns compare as numbers, two character columns as ISO dates under the date hull rule (numeric-looking text is not compared as numbers), a numeric column beside a character one is a rule ERROR naming both; a column blank in every row takes no part in that choice, and a column of a kindless type (`BOOLEAN`) keeps identity alone. Only when both operands are written `duration(COL)` — durations under the duration hull rule. `"same_or_next_day"` reads two ISO 8601 dates on **calendar days**: the next record's value must fall on or after the current value, at the latest on the next calendar day — the pair corresponds unless the date hulls show a **certain overlap** (the current value certainly after the next one) or a **certain gap** (every day the next value can denote lies two or more calendar days after every day the current value can denote). So `2020-01-01` → `2020-01-02` and `2020-01-01T08:00` → `2020-01-02T20:00` correspond, `2020-01-01` → `2020-01-03` and `2020-01` → `2020-03-05` do not, and `2020-01` → `2020-01-15` corresponds (the dates leave it open). A missing, blank or unpositionable cell (`UNKNOWN`, `----06-15`) takes no part in the comparison — identity alone decides. Two character columns are required: two numeric columns are a rule ERROR naming both (a number has no calendar day), a numeric column beside a character one too, a column blank in every row takes no part whatever its declared type; `duration(…)` on the operands with this spelling fails to load |
+| `relation` | string | no | How a record must relate to the next one: `"=="` (the default), `"<="`, `">="` or `"same_or_next_day"`, applied **in disjunction with** identity (it only widens what corresponds). The comparison is chosen **once from the two columns' declared types** (under `"<="` / `">="`): two numeric columns compare as numbers, two character columns as ISO dates under the date hull rule (numeric-looking text is not compared as numbers), a numeric column beside a character one is a rule ERROR naming both; a column blank in every row takes no part in that choice, and a column of a kindless type (`BOOLEAN`) keeps identity alone. Only when both operands are written `duration(COL)` — durations under the duration hull rule. `"same_or_next_day"` reads two ISO 8601 dates on **calendar days**: the next record's value must fall on or after the current value, at the latest on the next calendar day — the pair corresponds unless the date hulls show a **certain overlap** (the current value certainly after the next one) or a **certain gap** (every day the next value can denote lies two or more calendar days after every day the current value can denote). So `2020-01-01` → `2020-01-02` and `2020-01-01T08:00` → `2020-01-02T20:00` correspond, `2020-01-01` → `2020-01-03` and `2020-01` → `2020-03-05` do not, and `2020-01` → `2020-01-15` corresponds (the dates leave it open). A missing, blank or unpositionable cell (`UNKNOWN`, `----06-15`) takes no part in the comparison — identity alone decides. Two character columns are required: two numeric columns are a rule ERROR naming both (a number has no calendar day), a numeric column beside a character one too, a column blank in every row takes no part whatever its declared type; `duration(…)` on the operands with this spelling fails to load |
 | `keep_missings` | boolean | no | Whether a row with a missing key stays in its group |
 
 **Example**
@@ -3303,7 +3302,7 @@ Check:
 
 The example above is the complete call.
 
-**When there is nothing to answer** — **missing** — the calculation was not possible. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
+**When there is nothing to answer** — **missing** — the calculation was not possible. `!=` against it fires (a missing is not equal to any value); `==` is true only against the same missing; an order comparison treats it as the lowest value: `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
 ### dataset_names
 
@@ -3541,7 +3540,7 @@ Check:
 
 The example above is the complete call.
 
-**When there is nothing to answer** — **missing** — the calculation was not possible. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
+**When there is nothing to answer** — **missing** — the calculation was not possible. `!=` against it fires (a missing is not equal to any value); `==` is true only against the same missing; an order comparison treats it as the lowest value: `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
 ### referenced_dataset_variables
 
@@ -3741,7 +3740,7 @@ and the declaration is checked against that dataset.
 
 By default the policy is `is_unique_set`'s: `""` and a missing are real, distinct key components. A
 pointer or key column the referenced dataset lacks (or a candidate list none of its columns matches) is
-the constant `""` on every record (an absent column reads `""`, D34 #3): under the default it is one real
+the constant `""` on every record (an absent column reads `""`): under the default it is one real
 component every tuple shares, so the verdict is the one over the columns it has; under
 `keep_missings=false` every record carries a blank component and drops — nothing is judged, the
 answer is `true`. A split family is judged as the **one
@@ -3825,7 +3824,7 @@ The example above is the complete call.
 
 `study_domains()` → **value (a list)**
 
-The distinct data-driven SDTM domain codes across the study — the `DOMAIN` cell of each dataset, not its member name — as a list: a split `LB` (`lbch` / `lbhe`) contributes one `LB`, which is what an `RDOMAIN` of `LB` matches; the no-domain datasets (`SUPP--`, `RELREC`) contribute `""`. Each code is **upper-cased** and listed **once after upper-casing**: a `DOMAIN` cell spelled `lb` or `Lb` is the one `LB` in the list (dataset names match ignoring case). To compare a value that may itself be lower case, upper-case it too — and fold both sides, `upper(RDOMAIN) not in upper($study_domains)` (a fold against an unfolded `$` fails to load, `CI-Q7`).
+The distinct data-driven SDTM domain codes across the study — the `DOMAIN` cell of each dataset, not its member name — as a list: a split `LB` (`lbch` / `lbhe`) contributes one `LB`, which is what an `RDOMAIN` of `LB` matches; the no-domain datasets (`SUPP--`, `RELREC`) contribute `""`. Each code is **upper-cased** and listed **once after upper-casing**: a `DOMAIN` cell spelled `lb` or `Lb` is the one `LB` in the list (dataset names match ignoring case). To compare a value that may itself be lower case, upper-case it too — and fold both sides, `upper(RDOMAIN) not in upper($study_domains)` (a fold against an unfolded `$` fails to load).
 
 A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `study_domains(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It reads the study inventory; a run whose dataset resolver cannot enumerate the study is a wiring defect and reports a rule **ERROR** (the retired operation answered the empty set there, silently).
 
@@ -3945,7 +3944,7 @@ Check:
   expression: 'not empty($sdtm_labels) and var_label() not in $sdtm_labels'
 ```
 
-**When there is nothing to answer** — **missing** for a variable the other dataset does not carry (with `"*"`: no SDTM dataset carries it), for every variable when the named dataset is not in the study, and with `"*"` for every variable of a dataset that is no ADaM dataset. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
+**When there is nothing to answer** — **missing** for a variable the other dataset does not carry (with `"*"`: no SDTM dataset carries it), for every variable when the named dataset is not in the study, and with `"*"` for every variable of a dataset that is no ADaM dataset. `!=` against it fires (a missing is not equal to any value); `==` is true only against the same missing; an order comparison treats it as the lowest value: `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
 ### duplicate_label_variables
 
@@ -4039,7 +4038,7 @@ Bindings:
   expression: 'get_column_order_from_library()'
 ```
 
-The example above is the complete call. ⚠ **It is not the IG's list alone.** For a dataset of the Events, Interventions, Findings or Findings About class the list is the **resolved** walk: the model's identifiers, the class variables and the timing variables, with the IG's own rows taking each name's place — so every model variable of the class is in it, whether or not the IG lists it for the domain. For the IG-only list (*"which variables does the implementation guide specify for this domain?"*), read the IG rows through their `core` attribute, which only IG rows carry: [`get_dataset_filtered_variables(key_name="core", key_value=…)`](#get_dataset_filtered_variables) for `Req`, `Exp` and `Perm` — as `FDA-SD1076` / `PMDA-SD1076` do (a model variable the IG does not list for the domain). Until rule round 2026-10-15 those two rules compared against this list and could never report on a store-backed run. For an ADaM dataset the list is the governing data structure's (ADSL, BDS, OCCDS …), selected as `Scope.Data_Structures` detects it, with its naming templates substituted against the dataset's columns (`TRTxxP` → the dataset's `TRT01P`) as `required_variables()` substitutes them. Its `--` and domain-prefixed names resolve as [`required_variables()`](#required_variables) describes. The ADaM stem rules `CDISC-AD0503`–`AD0520` do not read it: they read their stem's phrase through [`label_template("LIBRARY", stem="*SDT")`](#label_template). On a **CDASH run** the list is CDASHIG's own field order for the domain, with no model walk; with `core=["HR"]` it lists the domain's highly recommended fields, present or not. On a domain whose fields CDASHIG publishes per scenario only, the call SKIPs the rule ([The CDISC Library by standard](#the-cdisc-library-by-standard)).
+The example above is the complete call. ⚠ **It is not the IG's list alone.** For a dataset of the Events, Interventions, Findings or Findings About class the list is the **resolved** walk: the model's identifiers, the class variables and the timing variables, with the IG's own rows taking each name's place — so every model variable of the class is in it, whether or not the IG lists it for the domain. For the IG-only list (*"which variables does the implementation guide specify for this domain?"*), read the IG rows through their `core` attribute, which only IG rows carry: [`get_dataset_filtered_variables(key_name="core", key_value=…)`](#get_dataset_filtered_variables) for `Req`, `Exp` and `Perm` — as `FDA-SD1076` / `PMDA-SD1076` do (a model variable the IG does not list for the domain). Until 2026-10-15 those two rules compared against this list and could never report on a store-backed run. For an ADaM dataset the list is the governing data structure's (ADSL, BDS, OCCDS …), selected as `Scope.Data_Structures` detects it, with its naming templates substituted against the dataset's columns (`TRTxxP` → the dataset's `TRT01P`) as `required_variables()` substitutes them. Its `--` and domain-prefixed names resolve as [`required_variables()`](#required_variables) describes. The ADaM stem rules `CDISC-AD0503`–`AD0520` do not read it: they read their stem's phrase through [`label_template("LIBRARY", stem="*SDT")`](#label_template). On a **CDASH run** the list is CDASHIG's own field order for the domain, with no model walk; with `core=["HR"]` it lists the domain's highly recommended fields, present or not. On a domain whose fields CDASHIG publishes per scenario only, the call SKIPs the rule ([The CDISC Library by standard](#the-cdisc-library-by-standard)).
 
 **When there is nothing to answer** — ⚠ **the rule is SKIPPED** for that dataset, an exception to the totality rule above: an absent or empty column order is *library not available* (*"Rule skipped — library returned no data for get_column_order_from_library"*). To keep a rule answering when the IG has no list for the dataset, bind [`get_dataset_filtered_variables()`](#get_dataset_filtered_variables) instead — the same IG-resolved list intersected with the dataset's columns, which answers the empty set.
 
@@ -4747,7 +4746,7 @@ expression: 'var_has_codelist("DEFINE") == true and var_codelist_has_blank_value
 [`var_codelist_extended_values`](#var_codelist_extended_values)) skip a blank item on purpose: a
 list member is a real value, never `""` standing for "no term". So `"" in
 var_codelist_coded_values("DEFINE")` is false by construction, and this boolean is the one read
-that sees the item (owner ruling GS2 (b), 2026-10-23). `false` when the variable binds no
+that sees the item. `false` when the variable binds no
 codelist, when the codelist is an `ExternalCodeList`, and when every item carries a value; an item
 *without* a `CodedValue` attribute names no term and is not a blank one.
 
@@ -4923,7 +4922,7 @@ Check:
 
 `var_label([x,] [level])` → **value**
 
-The variable's label; available at every level. The label is read right-trimmed only — a trailing blank is dropped, a leading blank kept — so an exact label comparison sees a leading blank as a difference (rule round 2026-11-SA); a whitespace-only label is missing
+The variable's label; available at every level. The label is read right-trimmed only — a trailing blank is dropped, a leading blank kept — so an exact label comparison sees a leading blank as a difference; a whitespace-only label is missing
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5194,8 +5193,7 @@ set means for it.
   SKIPPED** (*"Rule skipped — Define-XML returned no data for define_key_variables"*): there is
   nothing to answer, not an empty answer.
 
-(Until 2026-10-24 the first case SKIPped too, so no rule could read "declared, keyless";
-`PLAN-corej-engine-gaps-send` G-204 separated the two.)
+(Until 2026-10-24 the first case SKIPped too, so no rule could read "declared, keyless".)
 
 
 ### codelist_decode
@@ -6140,7 +6138,7 @@ Check:
 
 **Where the roster comes from** — the metadata store's **published CT enumeration**, written when
 the store was seeded: from the web API's package list or from the pickle cache's package files
-(owner ruling GS3 (a′), 2026-10-23: either seeder's enumeration *is* the published roster). It is
+(either seeder's enumeration *is* the published roster). It is
 the store's seeded roster, not a live lookup: a package the store was never seeded with — a version
 older than the seed's corpus, say — reads as **unpublished**, and a rule on this function fires on
 it. Re-seed the store with that package to change the answer; the corpus harness's store lists the
@@ -6353,9 +6351,9 @@ Check:
 **When there is nothing to answer** — the column's **type default**, never an error: `""` for a
 character column, missing for a numeric one — so `empty($x)` is true either way. The character
 default `""` is an ordinary empty text: `$x == ""` is true, and `!=` against a present literal
-(`$x != "RAT"`) is true. The numeric default is a missing: `!=` against it fires (rulings register
-`D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest
-value (`D34 #5`): `X > $x` and `$x < X` fire, `X < $x` does not. That is the answer for a filter no row satisfies.
+(`$x != "RAT"`) is true. The numeric default is a missing: `!=` against it fires; `==` is true
+only against the same missing; an order comparison treats it as the lowest
+value: `X > $x` and `$x < X` fire, `X < $x` does not. That is the answer for a filter no row satisfies.
 An **absent `domain` dataset**, or a **`name` the dataset does not carry**, has no column type to take a
 default from, so the call answers what that column would answer read directly **at the call's
 position**: the missing where the
@@ -6375,7 +6373,7 @@ missing sorts lowest: `X > $x` would fire on every row). A qualifying row whose
 qualifying rows report the rule as ERROR (`… — ONLY asserts exactly one qualifying row`), because the
 rule asserted a single row and the data says otherwise.
 
-⚠ `read_value` cannot express *presence* — a no-match answers the type default (D13), never an
+⚠ `read_value` cannot express *presence* — a no-match answers the type default, never an
 error, whether or not `group=` is given.
 
 
@@ -6398,7 +6396,7 @@ The first character of the value as its numeric code point. To format a number a
 expression: 'not empty(PARAMCD) and not between(char(PARAMCD), char("A"), char("Z"))'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (`char(.A)` is `.A`, rulings register `D85c`); `""` has no first character to take and yields the plain missing (`MIS`).
+**Missing and empty** — A missing input yields **that missing value**, identity kept (`char(.A)` is `.A`); `""` has no first character to take and yields the plain missing (`MIS`).
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `char(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's first code point, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -6434,9 +6432,9 @@ Check:
 
 **Missing and empty** — A named-but-absent column takes the default the **written** name would
 take at the same position: the plain missing where the expression expects a number (`colref(…) <
-3`), `""` otherwise (rulings register `DCF Q14`). A missing `x` yields **that missing value**
-(`D85c`); a present `x` that is not text names no column and yields the plain missing (`DCF Q7`);
-a list keeps a missing member as a member (`DCF Q4`). Through a binding the position is the
+3`), `""` otherwise. A missing `x` yields **that missing value**;
+a present `x` that is not text names no column and yields the plain missing;
+a list keeps a missing member as a member. Through a binding the position is the
 binding's **use**: `$x < 3` over `$x: colref("X")` defaults to the missing, exactly as
 `colref("X") < 3` and `$x: X` do.
 
@@ -6507,7 +6505,7 @@ Outcome:
 **Missing and empty** — The list always has one member per name: a missing cell stays at its
 position **as that missing value** (the list keeps its length), and a named-but-absent column
 contributes the default the written name would take at the same position — `""` in a character
-position, the plain missing where the rule expects a number (`D34 #3/#4`). An empty list
+position, the plain missing where the rule expects a number. An empty list
 `values([])` is a load error.
 
 **Names.** The members are judged at load: a quoted name (`values(["X"])`) is a string literal,
@@ -6719,7 +6717,7 @@ dataset, the same on every row:
 **A run that declares none skips the rule.** Every surface can declare a convention — the CLI
 (`--date-month-names`, `--date-layout`, also with `--remote`), a REST request's `collectedDates`, the
 data browser's coreJ check fields **Collected Date Month Names** and **Collected Date Layouts** — and
-none has to; a run that declares none keeps the verdicts it had before (owner ruling EP-Q1 (a)),
+none has to; a run that declares none keeps the verdicts it had before,
 so a rule that can only judge against the study's own months or layouts — a month in a language
 the run never named is not "no month" — is **SKIPPED** on a run that declares nothing of that part,
 with a reason naming what is missing (`the run declares no local-language month names for its
@@ -6767,7 +6765,7 @@ longer than `PT5H`, and a **month or year** is a range (`P1M` is any length from
 `duration(--STINT) > duration(--ENINT)` fires only where the start offset is *definitely* later.
 Without the marker a comparison on duration text is **no** duration comparison: the order operators'
 unmarked route is numeric, so `"PT9H" > "PT10H"` never holds, and between two operands the rule
-already types as text it is a **load error** (rulings register `SVY OQ5`) — the marker is what
+already types as text it is a **load error** — the marker is what
 selects the family; the engine never decides by the cell's content.
 
 A `duration(…)` operand is also what [`earliest_possible`](#earliest_possible) /
@@ -6875,11 +6873,11 @@ expression: 'num(QVAL) > 8'
 
 **Missing and empty** — A missing input yields **that missing value**; text that is not a number,
 and `""`, yield the plain missing (`MIS`) — and so does text whose number does not fit
-(`"1e400"`, `"Infinity"`, `"NaN"`; owner ruling `SVY OQ3`, 2026-10-16), the text
+(`"1e400"`, `"Infinity"`, `"NaN"`), the text
 [`is_numeric`](#is_numeric) answers `false` for. A numeric cell is handed through as it is.
 ⚠ One difference, deliberate: `num` is a **conversion**, not a judgement, and keeps the plain
-parse — `num(" 150")` is `150` although `is_numeric(" 150")` is `false` (GS4 (b), 2026-10-23,
-rejects the surrounding blank, the `f` / `d` suffix and the hex float in the predicates only).
+parse — `num(" 150")` is `150` although `is_numeric(" 150")` is `false` (since 2026-10-23 the
+number test rejects the surrounding blank, the `f` / `d` suffix and the hex float in the predicates only).
 Guard the conversion with `is_numeric` where the spelling of the text is part of the question.
 
 **As a sort key** — in a `by=` slot ([`is_last_in_group`](#is_last_in_group), [`sequence`](#sequence),
@@ -6991,7 +6989,7 @@ digits (a large integer stays exact), a character value as it is. A computed num
 1)`) is written in the same plain notation, and so is a written number (`str(3.0)` is `"3"`).
 `str(A) == str(B)` compares two values as text, whatever their column types. (Until 2026-09-30
 that comparison read a number written on its **left** side as `"3.0"`; the plain notation is the
-settled answer — owner ruling `SVY OQ4`, 2026-10-16: `str(3.0)` is `"3"`.)
+settled answer since 2026-10-16: `str(3.0)` is `"3"`.)
 
 | parameter | type | required | description |
 |---|---|---|---|

@@ -37,22 +37,6 @@ Source:
     \ a time, --DUR must not be definitely different from the time between --STDTC\
     \ and --ENDTC."
   Severity: "Error"
-  Rationale: "Port of the removed CDISC-SEND-9447 (shape kept: the guard on valid\
-    \ dates that carry a time, since a date-only pair is a range — the IG's own EX\
-    \ Example 3 counts 2013-08-20 to 2013-08-24 as a 5-day duration — and duration_between\
-    \ reads a partial date/time as the range it denotes, != firing only on a definite\
-    \ difference). The IG names --DTC/--ENDTC, the Findings pair; the Events/Interventions\
-    \ start is --STDTC (§4.4.4 lists it beside --DTC), the classes the port binds.\
-    \ Each date guard is followed by not empty(earliest_possible(…)), the IV5 (a)\
-    \ guard: a valid start or end without a position on the calendar is not judged\
-    \ (the order of COREJ-SDTM-1193); an interval with a duration half (2020-01-01T08:00:00/PT2H)\
-    \ has one since PLAN-iso-duration-interval-bounds and is judged by its hull. The\
-    \ time legs read the value's text: =~ /[\\\\d-]T[\\\\d-]/ asks for a T between\
-    \ a digit or a hyphen and a digit or a hyphen — the date part's own time designator\
-    \ (2003-12-15T10:00, 2003----T07, -----T07:15); the T of a duration (PT2H, P1DT2H)\
-    \ follows P or a designator letter and does not count, so a date-only interval\
-    \ with a duration half (2003-12-15/PT2H) is not judged (the 2026-10-16 ruling:\
-    \ judge only instants carrying a time)."
 Standards:
 - Organization: "COREJ"
   Standards:

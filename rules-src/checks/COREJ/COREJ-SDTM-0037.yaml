@@ -37,19 +37,6 @@ Source:
     \ (both empty counts as the same) must carry the same --DECOD; where the dataset\
     \ has no --MODIFY column, records sharing --TERM must."
   Severity: "Error"
-  Rationale: "\"Derived … of X\" makes --DECOD a function of its coding input, and\
-    \ the input is the modified term where one exists (Q3: the coding key is coalesce(--MODIFY,\
-    \ --TERM)). Keying on --TERM alone — the FDA/PMDA shape — flags the exact case\
-    \ --MODIFY exists for: two records with one verbatim term, modified differently,\
-    \ legitimately coding to different terms (R-89). The check groups on the pair\
-    \ (--TERM, --MODIFY) rather than on coalesce(--MODIFY, --TERM): the engine's grouping\
-    \ keys are columns, not expressions (E-UNIQUE-COMPUTED, as COREJ-SDTM-0008). The\
-    \ pair form never fires where the coalesce form would not; it misses the case\
-    \ of one record's --MODIFY equalling another's unmodified --TERM, recorded under\
-    \ Inference. keep_missings=true is load-bearing: the engine's default key policy\
-    \ drops every group with an empty key component, i.e. every unmodified row — the\
-    \ commonest shape — so without it the rule compared nothing (R10-3: 0 findings\
-    \ on a planted defect, 2 with the flag)."
 Standards:
 - Organization: "COREJ"
   Standards:

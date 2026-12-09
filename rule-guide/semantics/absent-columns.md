@@ -1,10 +1,10 @@
 # Absent columns
 
-<!-- Grounded: ExprCompiler EC-43 — ALL_MISSING is a broadcast ConstVector, nameRefPlan /
-     valueRefPlan fold a foldable column reference to it; the fold is TYPE-DERIVED (D76/D131a):
+<!-- Grounded: ExprCompiler — ALL_MISSING is a broadcast ConstVector, nameRefPlan /
+     valueRefPlan fold a foldable column reference to it; the fold is TYPE-DERIVED:
      numeric-expected -> all-missing, otherwise a STRING vector, which is why len(ABSENT) == 0
      holds alongside len(BLANK) == 0 (see BuiltinFunctions' len comment).
-     FIRES_ON_ABSENT_COLUMN = {empty} (is_missing left it with register D50, 2026-10-05). Requirements skip semantics:
+     FIRES_ON_ABSENT_COLUMN = {empty} (is_missing left it on 2026-10-05). Requirements skip semantics:
      VariableRequirement / ScopeMatcher.describeVariablesMismatch. -->
 
 A rule is offered datasets it was written for, but a dataset may still not carry every column the
@@ -49,7 +49,7 @@ The position decides wherever the column is read:
 
 > ⚠ **Mind the direction of an order comparison.** A missing sorts below every value, so
 > `X > $x` over an absent column is **true on every row** where `X` is present — a flood, not
-> silence. Guard a numeric use of such a binding with `not empty($x)` (authoring rule R-4.11b: a
+> silence. Guard a numeric use of such a binding with `not empty($x)` (a
 > value-level rule does not emit more than one finding per dataset for the sole reason that a
 > column is absent).
 
@@ -84,8 +84,8 @@ Three kinds of test are **true on every row** of an absent column:
 
 `empty(x)` reports **every row** of an absent column as empty. (`is_missing(x)` does not: it is
 true only for a genuine missing, so over an absent column it answers the column's default — false
-where the column reads as `""`, true where its position makes it a number and so the missing;
-rulings register `D50`.) An absent column
+where the column reads as `""`, true where its position makes it a number and so the missing.)
+An absent column
 carries no data, so it is empty for every row; that is the honest answer, and it is also a trap:
 
 ```yaml

@@ -42,33 +42,6 @@ Source:
     \ a populated --DECOD that is a MedDRA Preferred Term when letter case is ignored\
     \ is written in the letter case MedDRA gives that term."
   Severity: "Warning"
-  Rationale: "The CE / MH slice of COREJ-SDTM-7012, split by domain in the fold of\
-    \ review RV-B2-BW HIGH-1. Every version's text-case rule asks for the case of\
-    \ the dictionary the data come from. CE and MH name no dictionary (their Controlled\
-    \ Terms cells are *; MH Assumption 2c makes coding conditional, If the sponsor\
-    \ codes …), and the engine's dictionary gate is global (a MedDRA dictionary loaded\
-    \ for AE serves every rule), so a MedDRA case check run unconditionally would\
-    \ report a CE or MH coded with another dictionary whose upper-case values happen\
-    \ to name a MedDRA term in another case (MHDECOD ASTHMA under WHO-ART) — the case\
-    \ that dictionary prescribes is not MedDRA's. So the rule runs only where the\
-    \ Define-XML declares MedDRA for --DECOD, exactly the gate of COREJ-SDTM-0139\
-    \ / 0141 / 0268 (upper(var_external_dictionary(\"--DECOD\", \"DEFINE\")) == \"\
-    MEDDRA\"), and SKIPS without a Define-XML (the Define reader is unservable) or\
-    \ without a loaded MedDRA. It fires only where the case-insensitive lookup succeeds\
-    \ and the case-sensitive one fails, so a value that is no Preferred Term in any\
-    \ case stays COREJ-SDTM-0139's (and 0053's) — no double report. Roles: --DECOD\
-    \ the SUBJECT, gated (Variables.All). The IG examples clash (Q6·B26 / Q71: an\
-    \ example never relaxes a rule): the SDTMIG 3.3 and 3.4 MH examples print MHDECOD\
-    \ values in title case (Ischaemic Stroke, Coronary Artery Disease; 3.3 p. 169,\
-    \ 3.4 p. 176) where the MedDRA Preferred Term, if the dictionary holds it, is\
-    \ in sentence case; under a Define-XML declaring MedDRA the rule reports each\
-    \ such value. The example runs carry neither a Define-XML nor a dictionary (their\
-    \ stamps are SKIPPED), and the dummy test dictionary holds none of those terms,\
-    \ so the clash is named here, not pinned. SDTMIG 3.3 §4.2.4 (and 3.4 alike) also\
-    \ says \"The case used in the text data must match the case used in the Controlled\
-    \ Terminology provided in the Define-XML document.\" (3.3 p. 30:45–46): a comparison\
-    \ against the Define-XML's codelist, not against the dictionary, and not this\
-    \ rule's ground."
 Standards:
 - Organization: "COREJ"
   Standards:

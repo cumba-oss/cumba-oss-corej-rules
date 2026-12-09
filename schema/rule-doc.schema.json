@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cumba.net/corej/rule-doc.schema.json",
   "title": "coreJ split-storage rule documentation sidecar",
-  "description": "One rule's citation prose, at rules-src/docs/<FAMILY>/<Core.Id>.yaml: the bulky Cited_Guidance / Document / Item / Section text lifted out of the check file's Standards block, keyed per reference by its locator Organization|Name|Version|Substandard|Rule_Identifier.Id|Rule_Identifier.Version[#n] so the assembler (AuthoredRuleAssembler) can re-attach it. Never read by the execution engine; released packages drop citations. YAML on disk; validates as JSON Schema after parsing.",
+  "description": "One rule's citation prose, at rules-src/docs/<FAMILY>/<Core.Id>.yaml: the bulky Cited_Guidance / Document / Item / Section text lifted out of the check file's Standards block, keyed per reference by its locator Organization|Name|Version|Substandard|Rule_Identifier.Id|Rule_Identifier.Version[#n] so the assembler (AuthoredRuleAssembler) can re-attach it. Never read by the execution engine; released packages drop citations. A sidecar carries only Core, Citations and the optional Pages; nothing else (the hand-written rationale of a rule lives in the private rule catalog, never in a rule file). YAML on disk; validates as JSON Schema after parsing.",
   "type": "object",
   "required": [
     "Core",
     "Citations"
   ],
+  "additionalProperties": false,
   "properties": {
     "Core": {
       "type": "string",
@@ -22,11 +23,23 @@
         }
       },
       "description": "The citations per reference of the check's Standards block, keyed by its locator Organization|Name|Version|Substandard|Rule_Identifier.Id|Rule_Identifier.Version (an absent part empty; #1, #2, ... on a repeated key). The generator re-attaches them to the matching reference; a key matching no reference is ignored, and released packages drop citations with the collapsed Authorities."
+    },
+    "Pages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/pages"
+        }
+      },
+      "description": "Optional page locators of the cited documents, written after Citations and keyed by the same reference key as Citations (Organization|Name|Version|Substandard|Rule_Identifier.Id|Rule_Identifier.Version[#n]); each value lists the pages per document. Reference data for the rule view's References panel (a PAGE reference of origin CITATION), read only by the corpus's reference census. Never a key inside a citation: the assembler re-joins citations into the rule and the engine binds a citation's keys strictly."
     }
   },
   "$defs": {
     "citation": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "Cited_Guidance": {
           "type": [
@@ -55,6 +68,32 @@
             "null"
           ],
           "description": "The section of the document, e.g. \"4.4.4\" - or, for a validator-rule document, the business or conformance rule id it cites (FDAB011, CG0456) - or null."
+        }
+      },
+      "description": "One citation of a reference: the four keys the engine binds on a citation (Cited_Guidance, Document, Item, Section) and no other - a misplaced key (Pages, a typo) is refused here, not at the rule editor's load."
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Document",
+        "Locators"
+      ],
+      "description": "The page locators of one document under a reference key.",
+      "properties": {
+        "Document": {
+          "type": "string",
+          "description": "The authored Document of a citation under the same reference key, e.g. \"SDTMIG v3.4\"; the page numbers are those of the file of the edition the source-document vocabulary records for it."
+        },
+        "Locators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^p\\. \\d+(:\\d+(–(\\d+:)?\\d+)?|–\\d+)?$",
+            "description": "One page locator: p. N (a page), p. N–M (a page range), p. N:L (page N, line L), p. N:L–M (lines L to M of page N) or p. N:L–M:K (page N line L to page M line K); the range mark is an en dash, lines are 1-based."
+          },
+          "description": "The pages of the document the rule rests on, in authored order; a page may repeat when the rule names it twice."
         }
       }
     }

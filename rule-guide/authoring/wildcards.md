@@ -100,9 +100,8 @@ shipped rule carries a template in `Requirements.Variables.None` any more.
 > simply met, and it is exact only for a top-level conjunct of a single-level Check (under an `or`,
 > `None` skips the whole rule). Prefer `find_vars`.
 
-<!-- Owner ruling 2026-09-28 ("Case-insensitive everywhere"; "if it is to be revised in the
-     future, than it must be revised everywhere"), PLAN-case-insensitive-templates, register entry
-     CIT §1. Until then a template entry was the one case-sensitive Requirements entry, and this page
+<!-- Case-insensitive everywhere; if it is ever revised, it is revised everywhere. Until
+     2026-09-28 a template entry was the one case-sensitive Requirements entry, and this page
      advised a /regex/ per template for that reason alone. -->
 > ⭐ **Write the template, not a `/regex/`.** Column names match **ignoring case on every
 > surface**, templates included: `"TRTxxP"` matches `trt01p` exactly as the Check's `var_exists`,
@@ -113,9 +112,9 @@ shipped rule carries a template in `Requirements.Variables.None` any more.
 > ⛔ **This is a decision, not a default, and it is revised everywhere or nowhere.** Should the
 > case rule ever change, it changes for every surface at once — templates, literals, globs,
 > `/regex/` entries, the Check's column references and its template expansion — never for one of
-> them alone (rulings register entry `CIT §1`). A column name a rule handles as a **value** —
+> them alone. A column name a rule handles as a **value** —
 > `varname()`, the list `get_column_order_from_dataset()` returns — is a string and is folded in
-> the **rule** (`upper(…)`, register entry `CIT §3`), never by the engine; a `QNAM` cell is a value
+> the **rule** (`upper(…)`), never by the engine; a `QNAM` cell is a value
 > and compares exactly. That column names *should* be upper case is reported once, by the dedicated naming
 > rules, not by every rule skipping or misfiring.
 

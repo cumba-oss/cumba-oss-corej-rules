@@ -91,21 +91,25 @@ public final class PerDomainCopyMerge
             .enable(SerializationFeature.INDENT_OUTPUT)
             .defaultPrettyPrinter(LfOutput.prettyPrinter()).build();
 
-    /** The text fields taken from the {@code message_from} member (3.6). */
+    /**
+     * The text fields taken from the {@code message_from} member (3.6). Never
+     * {@code Source.Rationale}: the hand-written rationale lives in the private rule catalog, not
+     * in a rule file (meta {@code PLAN-cleanup-rule-files-internal-references}, RFI-C9a).
+     */
     private static final List<List<String>> TEXT_FIELDS = List.of(List.of("Description"),
             List.of("Outcome", "Message"), List.of("Outcome", "Message_Folded"),
             List.of("Source", "Variable"), List.of("Source", "Variable_or_Item"),
-            List.of("Source", "Plain_Text"), List.of("Source", "Rationale"));
+            List.of("Source", "Plain_Text"));
 
     /**
      * The text fields a decision's text file may set (MED-1; {@code Source.Domain} / {@code Class}
-     * too).
+     * too; never {@code Source.Rationale}, as {@link #TEXT_FIELDS}).
      */
     private static final List<List<String>> DECIDED_TEXT_FIELDS = List.of(List.of("Description"),
             List.of("Outcome", "Message"), List.of("Outcome", "Message_Folded"),
             List.of("Source", "Class"), List.of("Source", "Domain"), List.of("Source", "Variable"),
             List.of("Source", "Variable_or_Item"), List.of("Source", "Subclass"),
-            List.of("Source", "Plain_Text"), List.of("Source", "Rationale"));
+            List.of("Source", "Plain_Text"));
 
     /** The fields TEXT-REVIEW reads (the decided ones). */
     private static final List<List<String>> REVIEWED_FIELDS = DECIDED_TEXT_FIELDS;
@@ -872,8 +876,7 @@ public final class PerDomainCopyMerge
      * Variable_or_Item, ...}); a key outside it keeps its place after them.
      */
     private static final List<String> SOURCE_ORDER = List.of("Class", "Subclass", "Domain",
-            "Variable", "Variable_or_Item", "Condition", "Rule", "Plain_Text", "Severity",
-            "Rationale");
+            "Variable", "Variable_or_Item", "Condition", "Rule", "Plain_Text", "Severity");
 
     /**
      * A3-FIN4: a key the merge adds to {@code Source} (a decided {@code Variable}, a union list) is

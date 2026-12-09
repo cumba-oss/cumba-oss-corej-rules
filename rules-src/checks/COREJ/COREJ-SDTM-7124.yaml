@@ -42,27 +42,6 @@ Source:
   Plain_Text: "A subject whose actual arm code ACTARMCD is NOTTRT (randomized, not\
     \ treated) has no EX record outside the run-in epoch."
   Severity: "Warning"
-  Rationale: "NOTTRT is the code of a randomized subject who was not treated (the\
-    \ ACTARMCD cell), and EX holds a subject's exposure to protocol-specified study\
-    \ treatment (EX Assumption 1a), so an EX record of that subject contradicts the\
-    \ code; one finding per such EX record. The carrier's exemption of run-in records\
-    \ (EPOCH = \"RUN-IN\") is kept as stated and named: a run-in treatment given before\
-    \ randomization is not the randomized treatment NOTTRT denies, and the exemption\
-    \ can only under-report; it is the carrier's, not a ground. The carrier's second\
-    \ trigger, an empty ACTARMCD, is not ported: at SDTMIG 3.1.3 / 3.2 the not-treated\
-    \ state has its own code, and at 3.3 / 3.4 an empty ACTARMCD stands for every\
-    \ reason ARMNRS gives, UNPLANNED TREATMENT included — a treated subject (SDTMIG\
-    \ 3.4 DM Assumption 4a.iv) — so the empty-ACTARMCD slice would report treated\
-    \ subjects. The SDTMIG 3.3 / 3.4 form, where the not-treated subject has ACTARMCD\
-    \ empty and ARMNRS ASSIGNED, NOT TREATED, is COREJ-SDTM-7125; the rule language\
-    \ has no IG-version predicate, hence two entries. The subject's DM record is read\
-    \ through a left join (Join_Type: left): an EX record whose subject has no DM\
-    \ record stays in the view, reads an empty DM.ACTARMCD and is not judged here\
-    \ — the trigger is a positive leaf, so no DM._matched_ guard is needed (as COREJ-SDTM-7126).\
-    \ Roles: DM.ACTARMCD a TRIGGER read by a positive leaf (2-2, gated, :C); USUBJID\
-    \ the KEY; EPOCH an EXEMPTION read ungated (verdict 1: an EX without EPOCH is\
-    \ judged on every record). Relation to COREJ-SDTM-1321 (RFSTDTC empty for a NOTTRT\
-    \ subject, DM only): another dataset, another obligation."
 Standards:
 - Organization: "COREJ"
   Standards:

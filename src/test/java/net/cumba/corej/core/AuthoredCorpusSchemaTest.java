@@ -176,6 +176,72 @@ class AuthoredCorpusSchemaTest
                 "a doc sidecar with no Citations is not a doc sidecar");
     }
 
+    /** A reference key of the planted sidecars below. */
+    private static final String KEY = "CDISC|SDTMIG|3.4||CG0001|1";
+
+    /** A well-formed sidecar with a top-level {@code Pages} under {@link #KEY}. */
+    private static final String PAGES_FILE = "Core: \"T-0001\"\nCitations:\n  \"" + KEY
+            + "\":\n  - Document: \"SDTMIG v3.4\"\n    Section: \"4.1\"\nPages:\n  \"" + KEY
+            + "\":\n  - Document: \"SDTMIG v3.4\"\n    Locators: [\"p. 12\", \"p. 12–13\","
+            + " \"p. 12:3\", \"p. 12:3–9\", \"p. 12:40–13:2\"]\n";
+
+    /**
+     * RFI-P12 (meta PLAN-cleanup-rule-files-internal-references, RFI-C9): page locators live in a
+     * top-level {@code Pages}, never inside a citation (the engine binds a citation's keys
+     * strictly, so a {@code Pages} there would be a load error in the rule editor); a locator
+     * outside the pattern, a top-level {@code Page} and any other root key are refused - the
+     * sidecar root is closed to {@code Core}, {@code Citations}, {@code Pages}.
+     */
+    @Test
+    void theDocSchemaKeepsPagesAtTheTopLevelAndClosesTheRest() throws IOException
+    {
+        Schema doc = schema("rule-doc.schema.json");
+        assertTrue(doc.validate(YAML.readTree(PAGES_FILE)).isEmpty(),
+                "the control sidecar validates: " + doc.validate(YAML.readTree(PAGES_FILE)));
+        List<String> accepted = new ArrayList<>();
+        for (String key : List.of("Pages", "Page"))
+        {
+            JsonNode root = YAML.readTree(PAGES_FILE);
+            ((com.fasterxml.jackson.databind.node.ObjectNode) root.path("Citations").path(KEY)
+                    .get(0)).putArray(key).add("p. 12");
+            if (doc.validate(root).isEmpty())
+            {
+                accepted.add("a citation carrying " + key);
+            }
+        }
+        for (String locator : List.of("pp. 12", "p. 12-13", "p.12", "page 12", "p. 12, 13",
+                "p. 12:", "12"))
+        {
+            JsonNode root = YAML.readTree(PAGES_FILE);
+            ((com.fasterxml.jackson.databind.node.ArrayNode) root.path("Pages").path(KEY).get(0)
+                    .path("Locators")).add(locator);
+            if (doc.validate(root).isEmpty())
+            {
+                accepted.add("the locator " + locator);
+            }
+        }
+        for (String rootKey : List.of("Page", "Rationale", "Source"))
+        {
+            JsonNode root = YAML.readTree(PAGES_FILE);
+            ((com.fasterxml.jackson.databind.node.ObjectNode) root).put(rootKey, "x");
+            if (doc.validate(root).isEmpty())
+            {
+                accepted.add("a root key " + rootKey);
+            }
+        }
+        for (String broken : List.of("Pages:\n  k:\n  - Locators: [\"p. 1\"]\n",
+                "Pages:\n  k:\n  - Document: \"SDTMIG v3.4\"\n",
+                "Pages:\n  k:\n  - Document: \"SDTMIG v3.4\"\n    Locators: []\n",
+                "Pages:\n  k:\n  - Document: \"SDTMIG v3.4\"\n    Locators: [\"p. 1\"]\n    Note: x\n"))
+        {
+            if (doc.validate(YAML.readTree("Core: \"T-0001\"\nCitations: {}\n" + broken)).isEmpty())
+            {
+                accepted.add("the Pages entry " + broken.replace("\n", " / "));
+            }
+        }
+        assertEquals(List.of(), accepted, "the docs schema accepted what it must refuse");
+    }
+
     /**
      * A rule whose SDTMIG 3.2 leg carries the {@code Scope} {@code %s} (the text after
      * {@code Scope:}) and whose SDTMIG 3.3 leg carries none.

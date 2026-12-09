@@ -43,27 +43,6 @@ Source:
   Plain_Text: "A record flagged LBLOBXFL = \"Y\" must not be dated at or after the\
     \ subject's first exposure to study treatment (DM.RFXSTDTC)."
   Severity: "Error"
-  Rationale: "The flag's definition names its own boundary, and the boundary is a\
-    \ DM variable; a post-exposure record flagged pre-exposure inverts every change-from-baseline\
-    \ derivation downstream. Written strict, or with a time on both sides — the measured\
-    \ engine fact: two calendar-complete values are compared at the coarser of their\
-    \ precisions, so a date-only LBDTC on the day of a timed RFXSTDTC compares equal\
-    \ to it, and >= would report the IG's most common pre-dose shape — a Day-1 specimen\
-    \ dated without a time. A date-only value is complete, not partial: the range\
-    \ reading applies only to a truly partial value (1999-06). So the record is reported\
-    \ when it is after RFXSTDTC at the precision both carry (>; a later day, or a\
-    \ later time when both are timed), or when both carry a time and coincide (the\
-    \ flagged specimen was collected at the moment of first dose, not before it);\
-    \ on the day of first dose with a time on only one side the order is not determined\
-    \ and nothing is reported. A partial LBDTC or RFXSTDTC is compared as the range\
-    \ it denotes and reported only when definitely after. LBDTC is the anchor because\
-    \ it is the date/time of specimen collection (the LBDTC cell, 3.4 p. 244:86) and,\
-    \ for a collection over time, its start (Assumption 4); LBENDTC is not read. Keyed\
-    \ to DM on USUBJID; skips without DM (S3). Roles: LBLOBXFL and LBDTC TRIGGERs\
-    \ read by positive leaves, gated; DM.RFXSTDTC an OPERAND read by positive leaves,\
-    \ gated (R-7.8); LBDTC and DM.RFXSTDTC carry :C because the time test =~ /T/ reads\
-    \ them as text (R-4.31; the generator refuses them unsuffixed). The VS sibling\
-    \ is COREJ-SDTM-0630, and this Check is the shape of its fix."
 Standards:
 - Organization: "COREJ"
   Standards:

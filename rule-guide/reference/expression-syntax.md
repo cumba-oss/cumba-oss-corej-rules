@@ -35,7 +35,7 @@
      ⚠ The inventory's three callable categories are a DISPATCH split, not an authoring one, and
      the split the TSV names is itself stale: `HARDCODED_BOOLEAN_CALLS` is RETIRED. Every
      compiler-dispatched callable now carries a real FunctionDescriptor in FunctionRegistry
-     (CompilerDispatchedCalls, phase 7 / D119h) with `fn == null` meaning "compiles through a
+     (CompilerDispatchedCalls) with `fn == null` meaning "compiles through a
      dedicated ExprCompiler plan"; ExprCompiler.isBooleanCall answers from the registry alone.
      Hence one "Functions" section here. -->
 
@@ -269,7 +269,7 @@ any `--STRESN`, says nothing and reads as a misunderstanding.
 > fail, it quietly changes which rows the comparison selects.
 
 **Missing and empty** — A genuinely missing input yields **that missing value**, identity kept:
-`num(.A)` is `.A` (rulings register `D85c`), so `abs(num(X))` keeps `X`'s `.A` as well. `""` and
+`num(.A)` is `.A`, so `abs(num(X))` keeps `X`'s `.A` as well. `""` and
 text that is not a number yield the plain missing (`MIS`).
 
 **`date`, `time` and `duration` are *interpretive*.** The temporal value's carrier is the ISO
@@ -306,8 +306,8 @@ cannot place, a day it lacks or a masked year: `date_part("2003-02-30/2003-03-01
 `str(A) == str(B)` is an ordinary string equality of two converted values, whatever the two
 columns' types. (Until 2026-09-30 `str` was a comparison marker that selected type-insensitive
 equality; the function answers the same on every column operand — a number written inside `str` on
-the left side, which the marker read as `"3.0"`, reads `"3"`: the plain notation, settled by owner
-ruling `SVY OQ4`, 2026-10-16.)
+the left side, which the marker read as `"3.0"`, reads `"3"`: the plain notation, settled on
+2026-10-16.)
 
 > **Use one whenever the operands' own types do not already make the intended reading
 > unambiguous** — and prefer a conversion to a mode where both would express the requirement,
@@ -432,10 +432,10 @@ VISITNUM in [1, 2, 3]              # NUMERIC membership
 
 `upper(X) in [...]` folds the **probe only**: `upper` /
 `lower` are plain functions, the members are matched as written, and a literal member not in the
-fold's case fails the rule's load (owner ruling `SVY OQ6`, 2026-10-16; until then the members were
+fold's case fails the rule's load (since 2026-10-16; until then the members were
 folded too). A case-insensitive membership folds both sides: `upper(X) in upper($list)` — against
 anything but a literal the other side must be the same fold written out, so `upper(X) in $list`
-fails to load with the hint *"fold both sides"* (owner ruling `CI-Q7`, 2026-10-24); the comparison
+fails to load with the hint *"fold both sides"* (since 2026-10-24); the comparison
 itself builds no upper-cased copy of `X`.
 
 A **column name a rule handles as a value** — `varname()`, the list
@@ -443,7 +443,7 @@ A **column name a rule handles as a value** — `varname()`, the list
 string that contains a column name is still a string in the engine. A rule that wants such a name
 to match regardless of letter case folds **both sides** — the upper-case version of a name against
 the upper-case version of a list of strings: `upper(varname()) in upper($required_variables)` (the
-membership compares the members as written, so the list is folded too — `SVY OQ6`), `equalsIgnoreCase(varname(),
+membership compares the members as written, so the list is folded too), `equalsIgnoreCase(varname(),
 var_name("LIBRARY"))`, and for two lists a sibling binding per side —
 `$dataset_variables_upper: upper($dataset_variables)`, `$required_variables_upper:
 upper($required_variables)` — read by `contains_all` / `is_ordered_subset_of` /
@@ -583,7 +583,7 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 
 | function | returns | what it does |
 |---|---|---|
-| [`concat(a, b[, c])`](functions.md#concat) | value | Joins two or three values into one string; a missing operand makes the result that missing (`D36`) |
+| [`concat(a, b[, c])`](functions.md#concat) | value | Joins two or three values into one string; a missing operand makes the result that missing |
 | [`contains(x, needle)`](functions.md#contains) | boolean | True when `needle` occurs anywhere in `x`; `needle` may vary per row. Its negation is written `not contains(x, needle)`. `needle` is one value: a list there fails to load — write `contains_any(x, list)` (`starts_with` / `ends_with` have no list form). |
 | [`count(x)`](functions.md#count) | value | Number of elements in a list-valued operand — 1 for a present scalar, 0 for missing or `""`. |
 | [`does_not_equal_string_part(name, value, regex=)`](functions.md#does_not_equal_string_part) | boolean | True when `value` differs from capture-group 1 of `regex=` applied to `name` |
@@ -617,7 +617,7 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`ceil(x)`](functions.md#ceil) | value | The smallest integer not less than `x` |
 | [`floor(x)`](functions.md#floor) | value | The largest integer not greater than `x` |
 | [`is_integer(x)`](functions.md#is_integer) | boolean | True when the value is a finite whole number. Its negation is written `not is_integer(x)`. |
-| [`is_numeric(x)`](functions.md#is_numeric) | boolean | True when the value is a number — a numeric cell, or text parsing as a finite decimal (sign, exponent, bare point); surrounding blanks, an `f`/`d` suffix and a hex float are not numbers (GS4 (b)); there is no `is_not_numeric` — write `not is_numeric(x)` |
+| [`is_numeric(x)`](functions.md#is_numeric) | boolean | True when the value is a number — a numeric cell, or text parsing as a finite decimal (sign, exponent, bare point); surrounding blanks, an `f`/`d` suffix and a hex float are not numbers; there is no `is_not_numeric` — write `not is_numeric(x)` |
 | [`minus(value, subtract=)`](functions.md#minus) | value | The set difference of two dataset-level lists — the members of `value` not in `subtract`; a tuple member compares structurally |
 | [`union(first, second, …)`](functions.md#union) | value | The set union of two or more dataset-level lists, in order of first occurrence; lists only, one element shape |
 | [`round(x)`](functions.md#round) | value | The value rounded to the nearest integer, a half rounded up toward +∞ (`round(-2.5)` is `-2`) |

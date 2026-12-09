@@ -38,31 +38,6 @@ Source:
   Plain_Text: "A populated AEBODSYS that is a MedDRA System Organ Class when letter\
     \ case is ignored is written in the letter case MedDRA gives that term."
   Severity: "Warning"
-  Rationale: "As COREJ-SDTM-7012, for the body system: every version's text-case rule\
-    \ asks for the case of an external dictionary that is not in upper case, naming\
-    \ MedDRA; AEBODSYS holds, where the events are coded with MedDRA, the System Organ\
-    \ Class the sponsor uses (the SDTMIG 3.4 AEBODSYS cell, p. 134:98–99: \"When using\
-    \ a multi-axial dictionary such as MedDRA, this should contain the SOC used for\
-    \ the sponsor's analyses and summary tables, which may not necessarily be the\
-    \ primary SOC.\"). AE runs ungated, as COREJ-SDTM-0101; CE and MH are COREJ-SDTM-7026's,\
-    \ under the Define-XML gate (RV-B2-BW HIGH-1). The rule fires only where the case-insensitive\
-    \ System Organ Class lookup succeeds and the case-sensitive one fails, so a value\
-    \ that is no System Organ Class in any case is COREJ-SDTM-0101's alone (case_sensitive=false,\
-    \ which stays so) — no double report. Relation to COREJ-SDTM-0054 (AE, 3.1.3–\
-    3.4: AESOC equals AEBODSYS if and only if AESOCCD equals AEBDSYCD, compared case-sensitively):\
-    \ it reports a disagreement between two variables — whichever of AESOC and AEBODSYS\
-    \ is wrong, and also where the codes disagree — and is silent where AESOC and\
-    \ AEBODSYS agree in the wrong case (VASCULAR DISORDERS in both); this rule reports\
-    \ one variable's value against the dictionary, whatever AESOC holds. A different\
-    \ defect: on the record where AEBODSYS alone is in the wrong case and the codes\
-    \ agree (AEBODSYS VASCULAR DISORDERS, AESOC Vascular disorders, both 10047065)\
-    \ both report, named, not subtracted — subtracting it would read AESOC, AESOCCD\
-    \ and AEBDSYCD as compared operands, which R-7.8 gates in Requirements, so the\
-    \ rule would skip every AE that carries no code columns (and every SDTMIG 3.1.2\
-    \ AE, where 0054 does not bind). Runs only where the MedDRA dictionary is loaded\
-    \ (SKIPPED otherwise). Roles: AEBODSYS the SUBJECT, gated (Variables.All), as\
-    \ COREJ-SDTM-7012. Examples walked: the AE examples print AEBODSYS in MedDRA's\
-    \ case (3.4 Example 1) — no clash."
 Standards:
 - Organization: "COREJ"
   Standards:

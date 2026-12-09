@@ -1,6 +1,6 @@
 # Packages and export
 
-<!-- Grounded (PLAN-feature-rule-editor-packaging, read off the code, 2026-12-03):
+<!-- Grounded (read off the code, 2026-12-03):
      · what a package is: cumba-corej-authoring PackageAssembler (class javadoc: Triple, discovery
        from Standards, parked rules dropped, a Standards entry naming no package refused),
        PackageAssembler.Triple.fileName / packageFileName; RuleFamily.RELEASED / UNRELEASED.
