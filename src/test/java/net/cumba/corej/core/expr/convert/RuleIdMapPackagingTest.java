@@ -47,7 +47,7 @@ class RuleIdMapPackagingTest
     @Test
     void aRegisterWithoutItsMarkerFailsTheLoad(@TempDir Path aDir) throws IOException
     {
-        Path register = write(aDir, "register.tsv", HEADER + ROW);
+        Path register = write(aDir, "merged-rule-ids.tsv", HEADER + ROW);
         assertThrows(IOException.class,
                 () -> RuleIdMapPackaging.load(register, aDir.resolve("absent-baseline.tsv")));
     }
@@ -57,7 +57,7 @@ class RuleIdMapPackagingTest
     @Test
     void theFilesLoadAsTheirTextsParse(@TempDir Path aDir) throws IOException
     {
-        Path register = write(aDir, "register.tsv", HEADER + ROW);
+        Path register = write(aDir, "merged-rule-ids.tsv", HEADER + ROW);
         Path marker = write(aDir, "marker.tsv", "# a comment\nkey\tvalue\nbaseline\tv1.0.0\n");
         net.cumba.corej.authoring.RuleIdMapPackaging loaded = RuleIdMapPackaging.load(register,
                 marker);
